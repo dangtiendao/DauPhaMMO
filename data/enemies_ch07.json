@@ -1,0 +1,441 @@
+{
+  "version": "1.0",
+  "chapter": "Chương 07",
+  "enemies": {
+    "ho_phap_van_lam": {
+      "id": "ho_phap_van_lam",
+      "name": "Hộ Pháp Vân Lam Tông (Đấu Vương)",
+      "map_tag": "ch07_tam_thuong_van_lam",
+      "realm_index": 6,
+      "realm_label": "Ngũ Tinh Đấu Vương · Kiếm Trận Vân Lam",
+      "ai_type": "shieldbearer",
+      "sprite": "res://assets/sprites/enemies/mob_van_lam_kiem_si.png",
+      "max_hp": 202500,
+      "atk": 6800,
+      "def": 2700,
+      "move_speed": 182,
+      "detect_range": 520,
+      "attack_range": 160,
+      "exp_reward": 10500,
+      "gold_reward": 2800,
+      "gear_drop_chance": 0.68,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "arm_viem_minh_hoang_bao",
+        "wing_thien_yeu_hoang_canh",
+        "wpn_xich_tam_sac_viem"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_long_huyet_chi",
+          "chance": 0.72
+        },
+        {
+          "item_id": "pill_viem_minh_linh_dan",
+          "chance": 0.45
+        }
+      ],
+      "anim_sheet": "res://assets/sprites/enemies/mob_van_lam_kiem_si_anim.png"
+    },
+    "am_anh_hon_su": {
+      "id": "am_anh_hon_su",
+      "name": "Ám Ảnh Hồn Sứ (Hồn Điện)",
+      "map_tag": "ch07_tam_thuong_van_lam",
+      "realm_index": 6,
+      "realm_label": "Bát Tinh Đấu Vương · Hắc Vụ Tỏa Hồn",
+      "ai_type": "artillery",
+      "sprite": "res://assets/sprites/enemies/mob_hon_dien_hac_y_su.png",
+      "max_hp": 142500,
+      "atk": 6800,
+      "def": 2700,
+      "move_speed": 196,
+      "detect_range": 580,
+      "attack_range": 410,
+      "exp_reward": 12500,
+      "gold_reward": 3300,
+      "gear_drop_chance": 0.7,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "ring_cot_viem_ton_gioi",
+        "arm_viem_minh_hoang_bao",
+        "pend_bo_de_hoa_the_tien"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.8
+        },
+        {
+          "item_id": "pill_viem_minh_linh_dan",
+          "chance": 0.48
+        }
+      ],
+      "anim_sheet": "res://assets/sprites/enemies/mob_hon_dien_hac_y_su_anim.png"
+    },
+    "van_son_boss": {
+      "id": "van_son_boss",
+      "name": "[BOSS VÂN LAM SƠN] Lão Tông Chủ Vân Sơn (Đấu Tông)",
+      "map_tag": "ch07_tam_thuong_van_lam",
+      "realm_index": 8,
+      "realm_label": "Tam Tinh Đấu Tông · Phong Chi Cực: Vẫn Sát",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/van_son_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/van_son_boss_anim.png",
+      "max_hp": 947500,
+      "atk": 8100,
+      "def": 3900,
+      "move_speed": 202,
+      "detect_range": 660,
+      "attack_range": 420,
+      "exp_reward": 92000,
+      "gold_reward": 32000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tam_sac_viem",
+        "arm_viem_minh_hoang_bao",
+        "wing_thien_yeu_hoang_canh"
+      ],
+      "drops": [
+        {
+          "item_id": "pill_viem_minh_linh_dan",
+          "chance": 1.0
+        },
+        {
+          "item_id": "herb_long_huyet_chi",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_loi_5",
+          "chance": 1.0
+        }
+      ]
+    },
+    "vu_ho_phap_boss": {
+      "id": "vu_ho_phap_boss",
+      "name": "[BOSS HỒN ĐIỆN] Vụ Hộ Pháp (Thước Tà Lão Quỷ)",
+      "map_tag": "ch07_tam_thuong_van_lam",
+      "realm_index": 8,
+      "realm_label": "Nhị Tinh Đấu Tông · Thiết Tỏa Hồn Xích",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/vu_ho_phap_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/vu_ho_phap_boss_anim.png",
+      "max_hp": 985000,
+      "atk": 8100,
+      "def": 3900,
+      "move_speed": 206,
+      "detect_range": 670,
+      "attack_range": 430,
+      "exp_reward": 108000,
+      "gold_reward": 36000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "ring_cot_viem_ton_gioi",
+        "wpn_xich_tam_sac_viem",
+        "arm_viem_minh_hoang_bao"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_viem_minh_linh_dan",
+          "chance": 1.0
+        }
+      ]
+    },
+    "doc_thi_chien_binh": {
+      "id": "doc_thi_chien_binh",
+      "name": "Độc Thi Chiến Binh Tam Tông",
+      "map_tag": "ch07_tran_quy_quan_doc_hoa",
+      "realm_index": 6,
+      "realm_label": "Cửu Tinh Đấu Vương · Độc Vụ Cuồng Bạo",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/mob_xuat_van_doc_su.png",
+      "max_hp": 175000,
+      "atk": 7800,
+      "def": 2700,
+      "move_speed": 195,
+      "detect_range": 540,
+      "attack_range": 260,
+      "exp_reward": 14800,
+      "gold_reward": 3800,
+      "gear_drop_chance": 0.72,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "arm_viem_minh_hoang_bao",
+        "wing_thien_yeu_hoang_canh",
+        "ring_cot_viem_ton_gioi"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_hu_cot_thao",
+          "chance": 0.82
+        },
+        {
+          "item_id": "core_doc_6",
+          "chance": 0.4
+        }
+      ],
+      "anim_sheet": "res://assets/sprites/enemies/mob_xuat_van_doc_su_anim.png"
+    },
+    "nhan_lac_thien_boss": {
+      "id": "nhan_lac_thien_boss",
+      "name": "[BOSS TRẤN QUỶ QUAN] Tông Chủ Kim Nhạn Tông Nhạn Lạc Thiên",
+      "map_tag": "ch07_tran_quy_quan_doc_hoa",
+      "realm_index": 8,
+      "realm_label": "Nhị Tinh Đấu Tông · Kim Nhạn Lạc Nhật Trảm",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/nhan_lac_thien_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/nhan_lac_thien_boss_anim.png",
+      "max_hp": 1000000,
+      "atk": 8450,
+      "def": 3900,
+      "move_speed": 212,
+      "detect_range": 680,
+      "attack_range": 430,
+      "exp_reward": 122000,
+      "gold_reward": 40000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wing_thien_yeu_hoang_canh",
+        "wpn_xich_tam_sac_viem",
+        "arm_viem_minh_hoang_bao"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_hu_cot_thao",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_viem_minh_linh_dan",
+          "chance": 1.0
+        }
+      ]
+    },
+    "huyet_ngat_doc_su": {
+      "id": "huyet_ngat_doc_su",
+      "name": "Huyết Ngạt Độc Sư (Vạn Hạt Môn)",
+      "map_tag": "ch07_van_hat_mon_xuat_van",
+      "realm_index": 7,
+      "realm_label": "Nhị Tinh Đấu Hoàng · Độc Bộc Hạt Vĩ",
+      "ai_type": "bomber",
+      "sprite": "res://assets/sprites/enemies/mob_xuat_van_doc_su.png",
+      "max_hp": 125000,
+      "atk": 7800,
+      "def": 2700,
+      "move_speed": 198,
+      "detect_range": 560,
+      "attack_range": 200,
+      "exp_reward": 17200,
+      "gold_reward": 4400,
+      "gear_drop_chance": 0.72,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "ring_cot_viem_ton_gioi",
+        "pend_bo_de_hoa_the_tien",
+        "arm_viem_minh_hoang_bao"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_hu_cot_thao",
+          "chance": 0.88
+        },
+        {
+          "item_id": "core_doc_6",
+          "chance": 0.65
+        }
+      ],
+      "anim_sheet": "res://assets/sprites/enemies/mob_xuat_van_doc_su_anim.png"
+    },
+    "hat_tat_nham_boss": {
+      "id": "hat_tat_nham_boss",
+      "name": "[BOSS XUẤT VÂN] Lão Tổ Vạn Hạt Môn Hạt Tất Nham",
+      "map_tag": "ch07_van_hat_mon_xuat_van",
+      "realm_index": 8,
+      "realm_label": "Tam Tinh Đấu Tông · Vạn Hạt Độc Pháp Thân (Ma Độc Ban)",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/hat_tat_nham_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hat_tat_nham_boss_anim.png",
+      "max_hp": 1100000,
+      "atk": 8450,
+      "def": 3900,
+      "move_speed": 204,
+      "detect_range": 680,
+      "attack_range": 430,
+      "exp_reward": 138000,
+      "gold_reward": 45000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "ring_cot_viem_ton_gioi",
+        "arm_viem_minh_hoang_bao",
+        "wpn_xich_tam_sac_viem"
+      ],
+      "drops": [
+        {
+          "item_id": "core_doc_6",
+          "chance": 1.0
+        },
+        {
+          "item_id": "herb_hu_cot_thao",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 1.0
+        }
+      ]
+    },
+    "ma_viem_chap_phap": {
+      "id": "ma_viem_chap_phap",
+      "name": "Chấp Pháp Ma Viêm Cốc (Đấu Hoàng)",
+      "map_tag": "ch07_hac_hoang_ma_viem",
+      "realm_index": 7,
+      "realm_label": "Ngũ Tinh Đấu Hoàng · Hàn Viêm Sát Trận",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach.png",
+      "max_hp": 157500,
+      "atk": 7800,
+      "def": 2700,
+      "move_speed": 202,
+      "detect_range": 580,
+      "attack_range": 280,
+      "exp_reward": 20500,
+      "gold_reward": 5200,
+      "gear_drop_chance": 0.75,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tam_sac_viem",
+        "wing_thien_yeu_hoang_canh",
+        "pend_bo_de_hoa_the_tien"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.78
+        },
+        {
+          "item_id": "item_thien_thiet_khoang",
+          "chance": 0.55
+        }
+      ],
+      "anim_sheet": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach_anim.png"
+    },
+    "han_phong_dau_tong_boss": {
+      "id": "han_phong_dau_tong_boss",
+      "name": "[BOSS MA VIÊM CỐC] Nghịch Đồ Hàn Phong (Đoạt Xá Đấu Tông)",
+      "map_tag": "ch07_hac_hoang_ma_viem",
+      "realm_index": 8,
+      "realm_label": "Đấu Tông Sơ Kỳ · Hải Tâm Diễm #15 & Hồn Vụ Hồn Điện",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/han_phong_dau_tong_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/han_phong_dau_tong_boss_anim.png",
+      "max_hp": 1150000,
+      "atk": 8800,
+      "def": 3900,
+      "move_speed": 210,
+      "detect_range": 700,
+      "attack_range": 450,
+      "exp_reward": 156000,
+      "gold_reward": 52000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tam_sac_viem",
+        "ring_cot_viem_ton_gioi",
+        "pend_bo_de_hoa_the_tien"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_pha_tong_dan",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_doc_6",
+          "chance": 1.0
+        }
+      ]
+    },
+    "dia_ma_lao_quy_boss": {
+      "id": "dia_ma_lao_quy_boss",
+      "name": "[FINAL BOSS QUYỂN II] Địa Ma Lão Quỷ (Đấu Tông 7 Tinh)",
+      "map_tag": "ch07_hac_hoang_ma_viem",
+      "realm_index": 8,
+      "realm_label": "Thất Tinh Đấu Tông · Cửu U Hàn Băng Không Gian",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/dia_ma_lao_quy_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/dia_ma_lao_quy_boss_anim.png",
+      "max_hp": 1300000,
+      "atk": 9200,
+      "def": 3900,
+      "move_speed": 214,
+      "detect_range": 720,
+      "attack_range": 460,
+      "exp_reward": 195000,
+      "gold_reward": 68000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tam_sac_viem",
+        "arm_viem_minh_hoang_bao",
+        "wing_thien_yeu_hoang_canh",
+        "pend_bo_de_hoa_the_tien"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thien_thiet_khoang",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_pha_tong_dan",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_doc_6",
+          "chance": 1.0
+        }
+      ]
+    }
+  }
+}

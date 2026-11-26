@@ -1,0 +1,540 @@
+{
+  "version": "1.0",
+  "chapter": "Chương 09",
+  "enemies": {
+    "vong_hon_thuc_cot_ve": {
+      "id": "vong_hon_thuc_cot_ve",
+      "name": "Vong Hồn Thực Cốt Vệ (Phệ Hồn Mê Vụ)",
+      "map_tag": "ch09_vong_hon_son_mach",
+      "realm_index": 9,
+      "realm_label": "Nhất Tinh Đấu Tôn · Lưỡi Hái Hút Hồn",
+      "ai_type": "chaser",
+      "sprite": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve.png",
+      "anim_sheet": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve_anim.png",
+      "max_hp": 1350000,
+      "atk": 49000,
+      "def": 23500,
+      "move_speed": 208,
+      "detect_range": 560,
+      "attack_range": 165,
+      "exp_reward": 52000,
+      "gold_reward": 9200,
+      "gear_drop_chance": 0.72,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "arm_tinh_van_thieu_cac_bao",
+        "pend_thiet_kiem_trung_nghia",
+        "wing_xe_rach_hu_khong"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.8
+        },
+        {
+          "item_id": "herb_hon_anh_yeu_qua",
+          "chance": 0.55
+        }
+      ]
+    },
+    "hon_dien_ton_lao": {
+      "id": "hon_dien_ton_lao",
+      "name": "Hồn Điện Tôn Lão (Tỏa Hồn Tháp)",
+      "map_tag": "ch09_vong_hon_son_mach",
+      "realm_index": 9,
+      "realm_label": "Nhị Tinh Đấu Tôn · Tứ Phương Khóa Không",
+      "ai_type": "artillery",
+      "sprite": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve.png",
+      "anim_sheet": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve_anim.png",
+      "max_hp": 1100000,
+      "atk": 49000,
+      "def": 23500,
+      "move_speed": 186,
+      "detect_range": 600,
+      "attack_range": 440,
+      "exp_reward": 61000,
+      "gold_reward": 10800,
+      "gear_drop_chance": 0.76,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "caul_ban_thanh_tinh_than_dinh",
+        "arm_tinh_van_thieu_cac_bao",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.85
+        },
+        {
+          "item_id": "pill_phuc_hon_thanh_dan",
+          "chance": 0.3
+        }
+      ]
+    },
+    "thien_minh_ta_ve": {
+      "id": "thien_minh_ta_ve",
+      "name": "Thiên Minh Tông Tà Vệ (Hoa Tông Ngoại Sơn)",
+      "map_tag": "ch09_hoa_tong_thanh_dia",
+      "realm_index": 9,
+      "realm_label": "Tam Tinh Đấu Tôn · Huyết Sát Độc Chưởng",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach.png",
+      "max_hp": 1350000,
+      "atk": 55500,
+      "def": 23500,
+      "move_speed": 212,
+      "detect_range": 580,
+      "attack_range": 175,
+      "exp_reward": 66000,
+      "gold_reward": 11800,
+      "gear_drop_chance": 0.76,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wing_xe_rach_hu_khong",
+        "arm_tinh_van_thieu_cac_bao",
+        "pend_thiet_kiem_trung_nghia"
+      ],
+      "drops": [
+        {
+          "item_id": "pill_bach_hoa_ngoc_lo",
+          "chance": 0.45
+        },
+        {
+          "item_id": "herb_hon_anh_yeu_qua",
+          "chance": 0.62
+        }
+      ],
+      "anim_sheet": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach_anim.png"
+    },
+    "vien_co_thu_linh_ve": {
+      "id": "vien_co_thu_linh_ve",
+      "name": "Viễn Cổ Thú Linh Vệ & Địa Yêu Khôi Cổ",
+      "map_tag": "ch09_vien_co_di_tich",
+      "realm_index": 9,
+      "realm_label": "Tứ Tinh Đấu Tôn · Thạch Khôi Phá Giáp",
+      "ai_type": "shieldbearer",
+      "sprite": "res://assets/sprites/enemies/mob_vien_co_thu_linh.png",
+      "max_hp": 1550000,
+      "atk": 49000,
+      "def": 23500,
+      "move_speed": 182,
+      "detect_range": 590,
+      "attack_range": 190,
+      "exp_reward": 74000,
+      "gold_reward": 13200,
+      "gear_drop_chance": 0.78,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "caul_ban_thanh_tinh_than_dinh",
+        "arm_tinh_van_thieu_cac_bao"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_vien_co_thu_cot",
+          "chance": 0.72
+        },
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.35
+        }
+      ],
+      "anim_sheet": "res://assets/sprites/enemies/mob_vien_co_thu_linh_anim.png"
+    },
+    "hu_khong_loi_giao": {
+      "id": "hu_khong_loi_giao",
+      "name": "Hư Không Lôi Giao (Hắc Ma Lôi Trì)",
+      "map_tag": "ch09_co_long_loi_tri",
+      "realm_index": 9,
+      "realm_label": "Thất Tinh Đấu Tôn · Hắc Ma Lôi Bộc",
+      "ai_type": "artillery",
+      "sprite": "res://assets/sprites/enemies/hu_khong_loi_giao.png",
+      "anim_sheet": "res://assets/sprites/enemies/hu_khong_loi_giao_anim.png",
+      "max_hp": 1100000,
+      "atk": 49000,
+      "def": 23500,
+      "move_speed": 204,
+      "detect_range": 620,
+      "attack_range": 450,
+      "exp_reward": 85000,
+      "gold_reward": 15200,
+      "gear_drop_chance": 0.8,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wing_xe_rach_hu_khong",
+        "wpn_xich_tao_hoa_thien_mo",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_long_huyet_qua",
+          "chance": 0.74
+        },
+        {
+          "item_id": "pill_kim_cuong_bat_hoai",
+          "chance": 0.32
+        }
+      ]
+    },
+    "co_long_dao_ve": {
+      "id": "co_long_dao_ve",
+      "name": "Tây · Bắc Đảo Long Vệ (Thái Hư Cổ Long)",
+      "map_tag": "ch09_co_long_loi_tri",
+      "realm_index": 9,
+      "realm_label": "Bát Tinh Đấu Tôn · Long Lân Xé Không",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/hu_khong_loi_giao.png",
+      "anim_sheet": "res://assets/sprites/enemies/hu_khong_loi_giao_anim.png",
+      "max_hp": 1350000,
+      "atk": 55500,
+      "def": 23500,
+      "move_speed": 216,
+      "detect_range": 630,
+      "attack_range": 195,
+      "exp_reward": 92000,
+      "gold_reward": 16800,
+      "gear_drop_chance": 0.82,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "arm_tinh_van_thieu_cac_bao",
+        "wing_xe_rach_hu_khong",
+        "pend_thiet_kiem_trung_nghia"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_long_huyet_qua",
+          "chance": 0.78
+        },
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.5
+        }
+      ]
+    },
+    "thien_mo_nang_luong_the": {
+      "id": "thien_mo_nang_luong_the",
+      "name": "Thiên Mộ Năng Lượng Thể (Đấu Tôn · Bán Thánh)",
+      "map_tag": "ch09_thien_mo_tam_tang",
+      "realm_index": 9,
+      "realm_label": "Cửu Chuyển Năng Lượng Thể · Rơi Năng Lượng Hạch 8–9",
+      "ai_type": "bomber",
+      "sprite": "res://assets/sprites/enemies/thien_mo_nang_luong_the.png",
+      "anim_sheet": "res://assets/sprites/enemies/thien_mo_nang_luong_the_anim.png",
+      "max_hp": 1100000,
+      "atk": 55500,
+      "def": 23500,
+      "move_speed": 212,
+      "detect_range": 650,
+      "attack_range": 220,
+      "exp_reward": 125000,
+      "gold_reward": 12000,
+      "gear_drop_chance": 0.85,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "arm_tinh_van_thieu_cac_bao",
+        "wing_xe_rach_hu_khong",
+        "ring_yeu_lien_co_ngoc",
+        "caul_ban_thanh_tinh_than_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.85
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.45
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 0.35
+        }
+      ]
+    },
+    "trich_tinh_lao_quy_boss": {
+      "id": "trich_tinh_lao_quy_boss",
+      "name": "[BOSS VONG HỒN] Trích Tinh Lão Quỷ (Ngũ Tinh Đấu Tôn · Hồn Điện)",
+      "map_tag": "ch09_vong_hon_son_mach",
+      "realm_index": 9,
+      "realm_label": "Ngũ Tinh Đấu Tôn · Trích Tinh Thủ Khóa Không",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/trich_tinh_lao_quy_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/trich_tinh_lao_quy_boss_anim.png",
+      "max_hp": 9700000,
+      "atk": 71500,
+      "def": 34000,
+      "move_speed": 220,
+      "detect_range": 740,
+      "attack_range": 480,
+      "exp_reward": 560000,
+      "gold_reward": 185000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "pend_thiet_kiem_trung_nghia",
+        "arm_tinh_van_thieu_cac_bao",
+        "wing_xe_rach_hu_khong"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_hon_anh_yeu_qua",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 1.0
+        }
+      ]
+    },
+    "hac_bach_thien_ton_boss": {
+      "id": "hac_bach_thien_ton_boss",
+      "name": "[BOSS HỒN ĐIỆN] Hắc Bạch Thiên Tôn & Cửu Thiên Tôn (Tinh Vẫn Kiếp)",
+      "map_tag": "ch09_tinh_van_cac",
+      "realm_index": 9,
+      "realm_label": "Lục Tinh Đấu Tôn · Hắc Bạch Âm Dương Tỏa Hồn",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/hac_bach_thien_ton_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hac_bach_thien_ton_boss_anim.png",
+      "max_hp": 10550000,
+      "atk": 71500,
+      "def": 34000,
+      "move_speed": 224,
+      "detect_range": 560,
+      "attack_range": 460,
+      "exp_reward": 630000,
+      "gold_reward": 210000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "arm_tinh_van_thieu_cac_bao",
+        "caul_ban_thanh_tinh_than_dinh",
+        "wing_xe_rach_hu_khong"
+      ],
+      "drops": [
+        {
+          "item_id": "pill_phuc_hon_thanh_dan",
+          "chance": 1.0
+        },
+        {
+          "item_id": "herb_hon_anh_yeu_qua",
+          "chance": 1.0
+        }
+      ]
+    },
+    "yeu_hoa_ta_quan_boss": {
+      "id": "yeu_hoa_ta_quan_boss",
+      "name": "[BOSS HOA TÔNG] Yêu Hoa Tà Quân & Hoa Cẩm (Lục Tinh Đấu Tôn)",
+      "map_tag": "ch09_hoa_tong_thanh_dia",
+      "realm_index": 9,
+      "realm_label": "Lục Tinh Đấu Tôn · Yêu Hoa Tà Thích & Vạn Hoa Giáp",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/yeu_hoa_ta_quan_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/yeu_hoa_ta_quan_boss_anim.png",
+      "max_hp": 11000000,
+      "atk": 74000,
+      "def": 34000,
+      "move_speed": 230,
+      "detect_range": 740,
+      "attack_range": 470,
+      "exp_reward": 710000,
+      "gold_reward": 235000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wing_xe_rach_hu_khong",
+        "arm_tinh_van_thieu_cac_bao",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "pill_bach_hoa_ngoc_lo",
+          "chance": 1.0
+        },
+        {
+          "item_id": "herb_hon_anh_yeu_qua",
+          "chance": 1.0
+        }
+      ]
+    },
+    "tan_hon_tao_hoa_boss": {
+      "id": "tan_hon_tao_hoa_boss",
+      "name": "[BOSS DI TÍCH] Tàn Hồn Tạo Hóa Thánh Giả (Viễn Cổ Đấu Thánh)",
+      "map_tag": "ch09_vien_co_di_tich",
+      "realm_index": 9,
+      "realm_label": "Tàn Hồn Đấu Thánh · Đại Thiên Tạo Hóa Chưởng Uy",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/tan_hon_tao_hoa_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/tan_hon_tao_hoa_boss_anim.png",
+      "max_hp": 11850000,
+      "atk": 74000,
+      "def": 34000,
+      "move_speed": 222,
+      "detect_range": 760,
+      "attack_range": 500,
+      "exp_reward": 820000,
+      "gold_reward": 270000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "caul_ban_thanh_tinh_than_dinh",
+        "pend_thiet_kiem_trung_nghia"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_vien_co_thu_cot",
+          "chance": 1.0
+        },
+        {
+          "item_id": "herb_hon_anh_yeu_qua",
+          "chance": 1.0
+        }
+      ]
+    },
+    "bac_long_vuong_boss": {
+      "id": "bac_long_vuong_boss",
+      "name": "[BOSS CỔ LONG] Bắc Long Vương (Tam Tinh Bán Thánh Ngụy Cảnh)",
+      "map_tag": "ch09_co_long_loi_tri",
+      "realm_index": 9,
+      "realm_label": "Ngụy Bán Thánh · Huyết Long Trảo & Thôn Long Hắc Động",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/bac_long_vuong_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/bac_long_vuong_boss_anim.png",
+      "max_hp": 13100000,
+      "atk": 76500,
+      "def": 34000,
+      "move_speed": 234,
+      "detect_range": 780,
+      "attack_range": 510,
+      "exp_reward": 960000,
+      "gold_reward": 315000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wing_xe_rach_hu_khong",
+        "wpn_xich_tao_hoa_thien_mo",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_long_huyet_qua",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_kim_cuong_bat_hoai",
+          "chance": 1.0
+        }
+      ]
+    },
+    "co_yeu_do_thong_boss": {
+      "id": "co_yeu_do_thong_boss",
+      "name": "[BOSS CỔ GIỚI] Tu La Đô Thống Cổ Yêu (Bát Tinh Đấu Tôn Đỉnh)",
+      "map_tag": "ch09_co_gioi_thanh_thanh",
+      "realm_index": 9,
+      "realm_label": "Bát Tinh Đấu Tôn Đỉnh · Thiên Giai Đại Tịch Diệt Chỉ",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/co_yeu_do_thong_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/co_yeu_do_thong_boss_anim.png",
+      "max_hp": 13500000,
+      "atk": 76500,
+      "def": 34000,
+      "move_speed": 238,
+      "detect_range": 780,
+      "attack_range": 520,
+      "exp_reward": 1080000,
+      "gold_reward": 350000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "arm_tinh_van_thieu_cac_bao",
+        "ring_yeu_lien_co_ngoc",
+        "wpn_xich_tao_hoa_thien_mo"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 1.0
+        }
+      ]
+    },
+    "huyet_dao_thanh_gia_boss": {
+      "id": "huyet_dao_thanh_gia_boss",
+      "name": "[FINAL BOSS CH.09 · QUYỂN III] Huyết Đao Thánh Giả (Nhị Tinh Đấu Thánh)",
+      "map_tag": "ch09_thien_mo_tam_tang",
+      "realm_index": 9,
+      "realm_label": "Nhị Tinh Đấu Thánh Năng Lượng Thể · Nhất Đao Trảm Thiên Mộ",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/huyet_dao_thanh_gia_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/huyet_dao_thanh_gia_boss_anim.png",
+      "max_hp": 16050000,
+      "atk": 83000,
+      "def": 34000,
+      "move_speed": 244,
+      "detect_range": 800,
+      "attack_range": 540,
+      "exp_reward": 1380000,
+      "gold_reward": 460000,
+      "is_boss": true,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "arm_tinh_van_thieu_cac_bao",
+        "wing_xe_rach_hu_khong",
+        "pend_thiet_kiem_trung_nghia",
+        "ring_yeu_lien_co_ngoc",
+        "caul_ban_thanh_tinh_than_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_bo_de_tu",
+          "chance": 1.0
+        }
+      ]
+    }
+  }
+}

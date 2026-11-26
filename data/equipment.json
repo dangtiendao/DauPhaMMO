@@ -1,0 +1,1889 @@
+{
+  "version": "1.0",
+  "slots": [
+    {
+      "id": "weapon",
+      "name": "Vũ Khí",
+      "default_icon": "res://assets/sprites/weapons/huyen_trong_xich.png"
+    },
+    {
+      "id": "armor",
+      "name": "Áo / Nội Giáp",
+      "default_icon": "res://assets/sprites/icons/icon_armor.png"
+    },
+    {
+      "id": "legs",
+      "name": "Quần / Hộ Tối",
+      "default_icon": "res://assets/sprites/icons/icon_legs.png"
+    },
+    {
+      "id": "boots",
+      "name": "Giày / Chiến Hài",
+      "default_icon": "res://assets/sprites/icons/icon_boots.png"
+    },
+    {
+      "id": "gloves",
+      "name": "Hộ Uyển / Găng",
+      "default_icon": "res://assets/sprites/icons/icon_gloves.png"
+    },
+    {
+      "id": "necklace",
+      "name": "Dây Chuyền",
+      "default_icon": "res://assets/sprites/icons/icon_necklace.png"
+    },
+    {
+      "id": "pendant",
+      "name": "Ngọc Bội",
+      "default_icon": "res://assets/sprites/icons/icon_pendant.png"
+    },
+    {
+      "id": "ring",
+      "name": "Nạp Giới / Nhẫn",
+      "default_icon": "res://assets/sprites/icons/icon_ring.png"
+    },
+    {
+      "id": "wings",
+      "name": "Phi Hành Đấu Dực",
+      "default_icon": "res://assets/sprites/icons/icon_wings.png"
+    },
+    {
+      "id": "cauldron",
+      "name": "Dược Đỉnh",
+      "default_icon": "res://assets/sprites/icons/icon_cauldron.png"
+    }
+  ],
+  "rarities": {
+    "pham": {
+      "id": "pham",
+      "name": "Phàm Phẩm",
+      "color_hex": "#E0E1DD",
+      "stat_mult": 1.0,
+      "affix_count": 0,
+      "weight": 42,
+      "salvage_gold": 15,
+      "salvage_stones": 1
+    },
+    "linh": {
+      "id": "linh",
+      "name": "Linh Phẩm",
+      "color_hex": "#52B788",
+      "stat_mult": 1.25,
+      "affix_count": 1,
+      "weight": 30,
+      "salvage_gold": 32,
+      "salvage_stones": 2
+    },
+    "huyen": {
+      "id": "huyen",
+      "name": "Huyền Phẩm",
+      "color_hex": "#38BDF8",
+      "stat_mult": 1.55,
+      "affix_count": 2,
+      "weight": 17,
+      "salvage_gold": 65,
+      "salvage_stones": 3
+    },
+    "dia": {
+      "id": "dia",
+      "name": "Địa Phẩm",
+      "color_hex": "#C77DFF",
+      "stat_mult": 1.95,
+      "affix_count": 3,
+      "weight": 7,
+      "salvage_gold": 130,
+      "salvage_stones": 5
+    },
+    "thien": {
+      "id": "thien",
+      "name": "Thiên Phẩm",
+      "color_hex": "#FF9F1C",
+      "stat_mult": 2.45,
+      "affix_count": 4,
+      "weight": 3,
+      "salvage_gold": 260,
+      "salvage_stones": 8
+    },
+    "de": {
+      "id": "de",
+      "name": "Đế Phẩm",
+      "color_hex": "#FF4D6D",
+      "stat_mult": 3.2,
+      "affix_count": 4,
+      "weight": 1,
+      "salvage_gold": 500,
+      "salvage_stones": 15
+    }
+  },
+  "affix_pool": [
+    {
+      "stat": "crit_chance",
+      "label": "Chí mạng",
+      "unit": "%",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "stat": "lifesteal",
+      "label": "Hút máu",
+      "unit": "%",
+      "min": 2,
+      "max": 7
+    },
+    {
+      "stat": "exp_bonus",
+      "label": "EXP Đấu Khí",
+      "unit": "%",
+      "min": 6,
+      "max": 18
+    },
+    {
+      "stat": "cooldown_red",
+      "label": "Giảm hồi chiêu",
+      "unit": "%",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "stat": "flame_dmg",
+      "label": "Sát thương Hỏa",
+      "unit": "%",
+      "min": 8,
+      "max": 22
+    },
+    {
+      "stat": "atk",
+      "label": "Công kích",
+      "unit": "",
+      "min": 4,
+      "max": 14
+    },
+    {
+      "stat": "hp",
+      "label": "Sinh lực",
+      "unit": "",
+      "min": 25,
+      "max": 85
+    },
+    {
+      "stat": "soul",
+      "label": "Linh Hồn Lực",
+      "unit": "",
+      "min": 3,
+      "max": 11
+    }
+  ],
+  "sets": {
+    "set_tieu_gia": {
+      "id": "set_tieu_gia",
+      "name": "Bộ Hắc Bào Tiêu Gia",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+15% EXP Đấu Khí & +12 Công kích",
+          "stats": {
+            "exp_bonus": 15,
+            "atk": 12
+          }
+        },
+        {
+          "pieces": 3,
+          "desc": "+12% Chí mạng & +25% Sát thương Hỏa",
+          "stats": {
+            "crit_chance": 12,
+            "flame_dmg": 25
+          }
+        }
+      ]
+    },
+    "set_ma_thu": {
+      "id": "set_ma_thu",
+      "name": "Bộ Thợ Săn Ma Thú Sơn Mạch",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+22 Tốc chạy & +14 Phòng ngự",
+          "stats": {
+            "spd": 22,
+            "def": 14
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+8% Hút máu & -15% Hồi chiêu Đấu Kỹ",
+          "stats": {
+            "lifesteal": 8,
+            "cooldown_red": 15
+          }
+        }
+      ]
+    },
+    "set_sa_mac": {
+      "id": "set_sa_mac",
+      "name": "Bộ Dị Hỏa Đại Mạc Tháp Qua Nhĩ",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+22 Công kích & +25% Sát thương Hỏa",
+          "stats": {
+            "atk": 22,
+            "flame_dmg": 25
+          }
+        },
+        {
+          "pieces": 3,
+          "desc": "+22 Linh Hồn Lực & -18% Hồi chiêu Đấu Kỹ",
+          "stats": {
+            "soul": 22,
+            "cooldown_red": 18
+          }
+        }
+      ]
+    },
+    "set_de_do": {
+      "id": "set_de_do",
+      "name": "Bộ Quán Quân Đế Đô Gia Mã",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+35 Công kích, +35 Phòng ngự & +25 Linh Hồn",
+          "stats": {
+            "atk": 35,
+            "def": 35,
+            "soul": 25
+          }
+        },
+        {
+          "pieces": 3,
+          "desc": "+18% Chí mạng, +30% Sát thương Hỏa & -20% Hồi chiêu",
+          "stats": {
+            "crit_chance": 18,
+            "flame_dmg": 30,
+            "cooldown_red": 20
+          }
+        }
+      ]
+    },
+    "set_tan_sinh_vuong": {
+      "id": "set_tan_sinh_vuong",
+      "name": "Bộ Già Nam Tân Sinh Vương",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+120 Công kích & +15% Chí mạng",
+          "stats": {
+            "atk": 120,
+            "crit_chance": 15
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+650 Sinh lực, +20% Sát thương Hỏa & -12% Hồi chiêu",
+          "stats": {
+            "hp": 650,
+            "flame_dmg": 20,
+            "cooldown_red": 12
+          }
+        }
+      ]
+    },
+    "set_noi_vien_ba_chu": {
+      "id": "set_noi_vien_ba_chu",
+      "name": "Bộ Lưu Ly Bá Chủ Nội Viện",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+220 Công kích, +60 Linh Hồn & +28% Sát thương Hỏa",
+          "stats": {
+            "atk": 220,
+            "soul": 60,
+            "flame_dmg": 28
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+1.500 Sinh lực, +20% Chí mạng, +10% Hút máu & -18% Hồi chiêu",
+          "stats": {
+            "hp": 1500,
+            "crit_chance": 20,
+            "lifesteal": 10,
+            "cooldown_red": 18
+          }
+        }
+      ]
+    },
+    "set_viem_minh_chi_chu": {
+      "id": "set_viem_minh_chi_chu",
+      "name": "Bộ Viêm Minh Chi Chủ · Đấu Hoàng",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+340 Công kích, +95 Linh Hồn & +38% Sát thương Hỏa",
+          "stats": {
+            "atk": 340,
+            "soul": 95,
+            "flame_dmg": 38
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+2.600 Sinh lực, +26% Chí mạng, +14% Hút máu & -22% Hồi chiêu",
+          "stats": {
+            "hp": 2600,
+            "crit_chance": 26,
+            "lifesteal": 14,
+            "cooldown_red": 22
+          }
+        }
+      ]
+    },
+    "set_trung_chau_dan_vuong": {
+      "id": "set_trung_chau_dan_vuong",
+      "name": "Bộ Trung Châu Đấu Tông · Đan Hội Quán Quân",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+520 Công kích, +160 Linh Hồn & +52% Sát thương Hỏa",
+          "stats": {
+            "atk": 520,
+            "soul": 160,
+            "flame_dmg": 52
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+4.400 Sinh lực, +32% Chí mạng, +18% Hút máu & -26% Hồi chiêu",
+          "stats": {
+            "hp": 4400,
+            "crit_chance": 32,
+            "lifesteal": 18,
+            "cooldown_red": 26
+          }
+        }
+      ]
+    },
+    "set_tinh_van_thien_mo": {
+      "id": "set_tinh_van_thien_mo",
+      "name": "Bộ Tinh Vẫn Thiên Mộ · Cửu Chuyển Đấu Tôn",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+920 Công kích, +280 Linh Hồn & +75% Sát thương Hỏa",
+          "stats": {
+            "atk": 920,
+            "soul": 280,
+            "flame_dmg": 75
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+8.500 Sinh lực, +40% Chí mạng, +22% Hút máu & -30% Hồi chiêu",
+          "stats": {
+            "hp": 8500,
+            "crit_chance": 40,
+            "lifesteal": 22,
+            "cooldown_red": 30
+          }
+        }
+      ]
+    },
+    "set_tinh_lien_dau_thanh": {
+      "id": "set_tinh_lien_dau_thanh",
+      "name": "Bộ Tịnh Liên Đấu Thánh · Thiên Phủ Thống Soái",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+1.650 Công kích, +520 Linh Hồn & +105% Sát thương Hỏa",
+          "stats": {
+            "atk": 1650,
+            "soul": 520,
+            "flame_dmg": 105
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+16.000 Sinh lực, +48% Chí mạng, +26% Hút máu & -35% Hồi chiêu",
+          "stats": {
+            "hp": 16000,
+            "crit_chance": 48,
+            "lifesteal": 26,
+            "cooldown_red": 35
+          }
+        }
+      ]
+    },
+    "set_vinh_hang_viem_de": {
+      "id": "set_vinh_hang_viem_de",
+      "name": "Bộ Vĩnh Hằng Viêm Đế · Chúa Tể Đại Thiên",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "desc": "+5.800 Công kích, +1.800 Linh Hồn & +220% Sát thương 23 Dị Hỏa",
+          "stats": {
+            "atk": 5800,
+            "soul": 1800,
+            "flame_dmg": 220
+          }
+        },
+        {
+          "pieces": 4,
+          "desc": "+65.000 Sinh lực, +60% Chí mạng, +35% Hút máu & -45% Hồi chiêu",
+          "stats": {
+            "hp": 65000,
+            "crit_chance": 60,
+            "lifesteal": 35,
+            "cooldown_red": 45
+          }
+        }
+      ]
+    }
+  },
+  "templates": {
+    "wpn_thiet_kiem": {
+      "id": "wpn_thiet_kiem",
+      "name": "Thanh Thiết Kiếm",
+      "slot": "weapon",
+      "set_id": "",
+      "icon": "res://assets/sprites/weapons/thanh_thiet_kiem.png",
+      "weapon_sprite": "res://assets/sprites/weapons/thanh_thiet_kiem.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_sword.png",
+      "attack_speed_mult": 1.2,
+      "base_stats": {
+        "atk": 9,
+        "spd": 14,
+        "crit_chance": 5
+      },
+      "description": "Thanh trường kiếm thép rèn chuẩn của đệ tử Tiêu Gia — nhẹ nhàng, xuất chiêu nhanh.",
+      "visual": {
+        "trail_core_hex": "#FFFFFF",
+        "trail_mid_hex": "#CBD5E1",
+        "trail_outer_hex": "#64748B",
+        "weapon_tint_hex": "#E2E8F0",
+        "weapon_tint_strength": 0.25,
+        "weapon_grip_x": -18.0,
+        "weapon_held_scale": 0.92
+      }
+    },
+    "wpn_tinh_cuong_dao": {
+      "id": "wpn_tinh_cuong_dao",
+      "name": "Tinh Cương Chiến Đao",
+      "slot": "weapon",
+      "set_id": "set_ma_thu",
+      "icon": "res://assets/sprites/weapons/tinh_cuong_dao.png",
+      "weapon_sprite": "res://assets/sprites/weapons/tinh_cuong_dao.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_sabre.png",
+      "attack_speed_mult": 1.05,
+      "base_stats": {
+        "atk": 15,
+        "crit_chance": 10,
+        "flame_dmg": 10
+      },
+      "description": "Chiến đao uốn cong rèn từ tinh cương thợ săn Ma Thú Sơn Mạch, chém cực bén.",
+      "visual": {
+        "trail_core_hex": "#FFF3B0",
+        "trail_mid_hex": "#FB923C",
+        "trail_outer_hex": "#9A3412",
+        "weapon_tint_hex": "#FDBA74",
+        "weapon_tint_strength": 0.35,
+        "weapon_grip_x": -18.0,
+        "weapon_held_scale": 0.95
+      }
+    },
+    "wpn_huyen_trong_xich": {
+      "id": "wpn_huyen_trong_xich",
+      "name": "Huyền Trọng Xích",
+      "slot": "weapon",
+      "set_id": "set_tieu_gia",
+      "icon": "res://assets/sprites/weapons/huyen_trong_xich.png",
+      "weapon_sprite": "res://assets/sprites/weapons/huyen_trong_xich.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 0.92,
+      "base_stats": {
+        "atk": 20,
+        "hp": 35,
+        "exp_bonus": 10
+      },
+      "description": "Bảo vật Dược Lão trao tặng Tiêu Viêm! Rèn từ Diễm Vẫn Huyền Thiết, mang uy lực áp chế Đấu Khí.",
+      "visual": {
+        "trail_core_hex": "#FFE599",
+        "trail_mid_hex": "#F59E0B",
+        "trail_outer_hex": "#451A03",
+        "weapon_tint_hex": "#F59E0B",
+        "weapon_tint_strength": 0.22,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.05
+      }
+    },
+    "arm_ao_vai_tu_luyen": {
+      "id": "arm_ao_vai_tu_luyen",
+      "name": "Hắc Bào Tu Luyện",
+      "slot": "armor",
+      "set_id": "set_tieu_gia",
+      "icon": "res://assets/sprites/equipment/armor/arm_ao_vai_tu_luyen.png",
+      "base_stats": {
+        "hp": 45,
+        "def": 6,
+        "qi": 15
+      },
+      "description": "Chiếc hắc bào quen thuộc của Tiêu Viêm khi ẩn danh lịch luyện khắp đại lục.",
+      "visual": {
+        "robe_hex": "#2A2B36",
+        "trim_hex": "#D4C5A9",
+        "sash_hex": "#6E232E",
+        "sheen_strength": 0.0,
+        "has_cape": false,
+        "outfit_idle": "res://assets/sprites/player/tieu_viem_idle.png",
+        "outfit_run": "res://assets/sprites/player/tieu_viem_run.png",
+        "cape_sprite": "",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_tieu_viem_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_tieu_viem_run.png",
+        "outfit_attack": "res://assets/sprites/player/tieu_viem_attack_unarmed.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_attack_dynamic.png"
+      }
+    },
+    "arm_giap_da_son_tru": {
+      "id": "arm_giap_da_son_tru",
+      "name": "Nội Giáp Thiết Bối Sơn Trư",
+      "slot": "armor",
+      "set_id": "set_ma_thu",
+      "icon": "res://assets/sprites/equipment/armor/arm_giap_da_son_tru.png",
+      "base_stats": {
+        "hp": 90,
+        "def": 14
+      },
+      "description": "Thuộc da từ lưng Thiết Bối Sơn Trư Cấp 1, cứng cáp chống chém cực tốt.",
+      "visual": {
+        "robe_hex": "#7C4D30",
+        "trim_hex": "#D6C6B2",
+        "sash_hex": "#4A2E1B",
+        "sheen_strength": 0.12,
+        "has_cape": false,
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_son_tru_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_son_tru_run.png",
+        "cape_sprite": "",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_son_tru_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_son_tru_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_son_tru_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_son_tru_attack.png"
+      }
+    },
+    "arm_hai_tam_giap": {
+      "id": "arm_hai_tam_giap",
+      "name": "Hải Tâm Giáp",
+      "slot": "armor",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/armor/arm_hai_tam_giap.png",
+      "base_stats": {
+        "hp": 140,
+        "def": 22,
+        "qi": 40,
+        "soul": 8
+      },
+      "description": "Nội giáp phòng ngự kỳ bảo Vân Chi tặng Tiêu Viêm tại Ma Thú Sơn Mạch!",
+      "visual": {
+        "robe_hex": "#0E7490",
+        "trim_hex": "#67E8F9",
+        "sash_hex": "#1D4ED8",
+        "sheen_strength": 0.5,
+        "has_cape": false,
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_hai_tam_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_hai_tam_run.png",
+        "cape_sprite": "",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_hai_tam_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_hai_tam_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_hai_tam_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_hai_tam_attack.png"
+      }
+    },
+    "leg_hac_bao_kho": {
+      "id": "leg_hac_bao_kho",
+      "name": "Hắc Bào Khố",
+      "slot": "legs",
+      "set_id": "set_tieu_gia",
+      "icon": "res://assets/sprites/equipment/legs/leg_hac_bao_kho.png",
+      "base_stats": {
+        "hp": 30,
+        "def": 5,
+        "spd": 8
+      },
+      "description": "Quần vải tơ tằm đen dẻo dai, tiện lợi thi triển thân pháp tốc độ cao.",
+      "visual": {
+        "legs_hex": "#3B4268"
+      }
+    },
+    "leg_bi_giap_kho": {
+      "id": "leg_bi_giap_kho",
+      "name": "Bì Giáp Ma Lang Khố",
+      "slot": "legs",
+      "set_id": "set_ma_thu",
+      "icon": "res://assets/sprites/equipment/legs/leg_bi_giap_kho.png",
+      "base_stats": {
+        "hp": 60,
+        "def": 10,
+        "spd": 12
+      },
+      "description": "Quần giáp khâu từ da Sơn Lang rừng trúc, tăng mạnh linh hoạt và hộ thân.",
+      "visual": {
+        "legs_hex": "#A47148"
+      }
+    },
+    "boot_phong_hanh_hai": {
+      "id": "boot_phong_hanh_hai",
+      "name": "Phong Hành Chiến Hài",
+      "slot": "boots",
+      "set_id": "set_ma_thu",
+      "icon": "res://assets/sprites/equipment/boots/boot_phong_hanh_hai.png",
+      "base_stats": {
+        "spd": 24,
+        "def": 4,
+        "cooldown_red": 6
+      },
+      "description": "Đôi hài khắc phù văn hệ Phong giúp chạy nhanh như gió và lướt né liên tục.",
+      "visual": {
+        "boots_hex": "#14B8A6",
+        "step_fx_hex": "#5EEAD4"
+      }
+    },
+    "glv_thiet_quyen_uyen": {
+      "id": "glv_thiet_quyen_uyen",
+      "name": "Thiết Quyền Hộ Uyển",
+      "slot": "gloves",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/gloves/glv_thiet_quyen_uyen.png",
+      "base_stats": {
+        "atk": 11,
+        "crit_chance": 8,
+        "def": 4
+      },
+      "description": "Hộ uyển bọc thép bảo vệ cổ tay khi xuất chiêu Bát Cực Băng bộc phát 8 tầng Ám Kình.",
+      "visual": {
+        "gloves_hex": "#CBD5E1",
+        "strike_accent_hex": "#E2E8F0"
+      }
+    },
+    "neck_hon_linh_lien": {
+      "id": "neck_hon_linh_lien",
+      "name": "Hồn Linh Hạng Liên",
+      "slot": "necklace",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/necklace/neck_hon_linh_lien.png",
+      "base_stats": {
+        "soul": 10,
+        "qi": 35,
+        "flame_dmg": 10
+      },
+      "description": "Dây chuyền khảm linh thạch ôn dưỡng thức hải, tăng tốc độ hồi Đấu Khí và Linh Hồn Lực.",
+      "visual": {
+        "accent_hex": "#2DD4BF",
+        "neck_style": "spirit"
+      }
+    },
+    "neck_lang_nha_lien": {
+      "id": "neck_lang_nha_lien",
+      "name": "Lang Nha Hạng Liên",
+      "slot": "necklace",
+      "set_id": "set_ma_thu",
+      "icon": "res://assets/sprites/equipment/necklace/neck_lang_nha_lien.png",
+      "base_stats": {
+        "atk": 12,
+        "lifesteal": 4,
+        "crit_chance": 6
+      },
+      "description": "Dây chuyền nanh Ma Lang khát máu, hấp thụ sinh khí địch thủ mỗi khi vung thước.",
+      "visual": {
+        "accent_hex": "#EF4444",
+        "neck_style": "fang"
+      }
+    },
+    "pend_thanh_ngoc_boi": {
+      "id": "pend_thanh_ngoc_boi",
+      "name": "Thanh Liên Ngọc Bội",
+      "slot": "pendant",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/pendant/pend_thanh_ngoc_boi.png",
+      "base_stats": {
+        "hp": 40,
+        "qi": 25,
+        "exp_bonus": 10
+      },
+      "description": "Ngọc bội thanh ngọc giúp tâm cảnh an tĩnh, tăng tốc độ hấp thu Đấu Khí thiên địa.",
+      "visual": {
+        "accent_hex": "#6EE7B7",
+        "aura_style": "jade_orb"
+      }
+    },
+    "pend_co_de_ngoc": {
+      "id": "pend_co_de_ngoc",
+      "name": "Đà Xá Cổ Đế Ngọc",
+      "slot": "pendant",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/pendant/pend_co_de_ngoc.png",
+      "base_stats": {
+        "soul": 18,
+        "exp_bonus": 22,
+        "flame_dmg": 18,
+        "qi": 45
+      },
+      "description": "Kỷ vật bí ẩn truyền đời của Tiêu Gia — chìa khóa mở Đà Xá Cổ Đế Động Phủ!",
+      "visual": {
+        "accent_hex": "#FBBF24",
+        "aura_style": "ancient_seal"
+      }
+    },
+    "ring_nap_gioi_so_cap": {
+      "id": "ring_nap_gioi_so_cap",
+      "name": "Nạp Giới Sơ Cấp",
+      "slot": "ring",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/ring/ring_nap_gioi_so_cap.png",
+      "base_stats": {
+        "qi": 20,
+        "loot_magnet": 60
+      },
+      "description": "Chiếc nhẫn không gian cơ bản giúp hút vật phẩm rớt trên mặt đất từ xa.",
+      "visual": {
+        "accent_hex": "#93C5FD"
+      }
+    },
+    "ring_cot_viem_gioi": {
+      "id": "ring_cot_viem_gioi",
+      "name": "Cốt Viêm Giới (Nhẫn Dược Lão)",
+      "slot": "ring",
+      "set_id": "set_tieu_gia",
+      "icon": "res://assets/sprites/equipment/ring/ring_cot_viem_gioi.png",
+      "base_stats": {
+        "soul": 15,
+        "alchemy_bonus": 12,
+        "loot_magnet": 150,
+        "flame_dmg": 12
+      },
+      "description": "Chiếc nhẫn đen mẫu thân để lại — nơi trú ngụ của Dược Trần, mở rộng tầm hút đồ cực lớn!",
+      "visual": {
+        "accent_hex": "#E0F2FE"
+      }
+    },
+    "wing_tu_van_duc": {
+      "id": "wing_tu_van_duc",
+      "name": "Tử Vân Dực",
+      "slot": "wings",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/wings/wing_tu_van_duc.png",
+      "base_stats": {
+        "spd": 32,
+        "cooldown_red": 12,
+        "crit_chance": 6
+      },
+      "description": "Phi hành Đấu Kỹ cổ đại tìm thấy ở Huyền Nhai Sơn Động — tăng vọt thân pháp!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_tu_van_duc.png",
+        "wing_scale": 0.56,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#7E22CE",
+        "use_energy_shader": false,
+        "wing_particle_hex": "#A855F7"
+      }
+    },
+    "caul_hac_ma_dinh": {
+      "id": "caul_hac_ma_dinh",
+      "name": "Hắc Ma Đỉnh (#8 Thiên Đỉnh Bảng)",
+      "slot": "cauldron",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_hac_ma_dinh.png",
+      "base_stats": {
+        "soul": 14,
+        "alchemy_bonus": 18,
+        "flame_dmg": 15
+      },
+      "description": "Danh đỉnh xếp thứ 8 Thiên Đỉnh Bảng — tăng mạnh tỷ lệ thành đan và sát thương Dị Hỏa!",
+      "visual": {
+        "flame_hex": "#A855F7"
+      }
+    },
+    "arm_giap_vay_xa_hoang": {
+      "id": "arm_giap_vay_xa_hoang",
+      "name": "Hoàng Kim Xà Lân Giáp",
+      "slot": "armor",
+      "set_id": "set_sa_mac",
+      "icon": "res://assets/sprites/equipment/armor/arm_giap_vay_xa_hoang.png",
+      "base_stats": {
+        "hp": 220,
+        "def": 34,
+        "atk": 14,
+        "flame_dmg": 14
+      },
+      "description": "Chiến giáp luyện từ vảy hoàng kim cận vệ Thánh Thành Xà Nhân, kháng lửa và chịu đòn siêu hạng!",
+      "visual": {
+        "robe_hex": "#CA8A04",
+        "trim_hex": "#FEF08A",
+        "sash_hex": "#B91C1C",
+        "sheen_strength": 0.62,
+        "has_cape": true,
+        "cape_hex": "#991B1B",
+        "cape_trim_hex": "#FACC15",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_xa_hoang_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_xa_hoang_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_royal_battle.png",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_xa_hoang_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_xa_hoang_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_xa_hoang_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_xa_hoang_attack.png"
+      }
+    },
+    "neck_bang_hoang_tam": {
+      "id": "neck_bang_hoang_tam",
+      "name": "Hàn Băng Chi Tâm (Băng Hoàng)",
+      "slot": "necklace",
+      "set_id": "set_sa_mac",
+      "icon": "res://assets/sprites/equipment/necklace/neck_bang_hoang_tam.png",
+      "base_stats": {
+        "soul": 22,
+        "qi": 60,
+        "crit_chance": 10,
+        "cooldown_red": 10
+      },
+      "description": "Tinh thể hàn băng do Băng Hoàng Hải Ba Đông ngưng luyện, giúp trấn định tâm thần giữa sa mạc lửa!",
+      "visual": {
+        "accent_hex": "#38BDF8",
+        "neck_style": "frost"
+      }
+    },
+    "pend_thanh_lien_dai": {
+      "id": "pend_thanh_lien_dai",
+      "name": "Thanh Liên Đài Ấn",
+      "slot": "pendant",
+      "set_id": "set_sa_mac",
+      "icon": "res://assets/sprites/equipment/pendant/pend_thanh_lien_dai.png",
+      "base_stats": {
+        "hp": 110,
+        "qi": 75,
+        "exp_bonus": 25,
+        "soul": 20,
+        "flame_dmg": 22
+      },
+      "description": "Tọa đài sen ngọc bích ngàn năm đào từ đáy hồ dung nham Sa Mạc Tháp Qua Nhĩ — bảo vật tu luyện cực phẩm!",
+      "visual": {
+        "accent_hex": "#10B981",
+        "aura_style": "lotus_pad"
+      }
+    },
+    "wpn_chien_phu_thanh_moc": {
+      "id": "wpn_chien_phu_thanh_moc",
+      "name": "Chiến Phủ Thanh Mộc (Mộc Gia)",
+      "slot": "weapon",
+      "set_id": "set_de_do",
+      "icon": "res://assets/sprites/weapons/wpn_chien_phu_thanh_moc.png",
+      "weapon_sprite": "res://assets/sprites/weapons/wpn_chien_phu_thanh_moc.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_sabre.png",
+      "attack_speed_mult": 0.96,
+      "base_stats": {
+        "atk": 34,
+        "hp": 85,
+        "crit_chance": 12,
+        "lifesteal": 5
+      },
+      "description": "Chiến lợi phẩm đánh gục thiếu gia Mộc Chiến tại Tổng Bộ Mễ Đặc Nhĩ — chém nặng đầy sinh khí Mộc!",
+      "visual": {
+        "trail_core_hex": "#DCFCE7",
+        "trail_mid_hex": "#22C55E",
+        "trail_outer_hex": "#14532D",
+        "weapon_tint_hex": "#4ADE80",
+        "weapon_tint_strength": 0.55,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.0
+      }
+    },
+    "caul_xich_duong_dinh": {
+      "id": "caul_xich_duong_dinh",
+      "name": "Xích Dương Dược Đỉnh (Tứ Phẩm)",
+      "slot": "cauldron",
+      "set_id": "set_de_do",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_xich_duong_dinh.png",
+      "base_stats": {
+        "soul": 26,
+        "alchemy_bonus": 24,
+        "flame_dmg": 22,
+        "qi": 45
+      },
+      "description": "Bảo đỉnh Tứ Phẩm Nhã Phi thưởng sau khi chỉnh đốn nội tộc Mễ Đặc Nhĩ — tăng cực mạnh vùng Đan Tâm!",
+      "visual": {
+        "flame_hex": "#F97316"
+      }
+    },
+    "arm_phap_bao_truong_lao": {
+      "id": "arm_phap_bao_truong_lao",
+      "name": "Pháp Bào Trưởng Lão Đan Hội",
+      "slot": "armor",
+      "set_id": "set_de_do",
+      "icon": "res://assets/sprites/equipment/armor/arm_phap_bao_truong_lao.png",
+      "base_stats": {
+        "hp": 310,
+        "def": 48,
+        "soul": 28,
+        "qi": 80,
+        "cooldown_red": 10
+      },
+      "description": "Pháp bào danh dự Quán Quân Đan Hội Gia Mã — biểu tượng bảo hộ của Pháp Mã & Gia Hình Thiên!",
+      "visual": {
+        "robe_hex": "#E2E8D5",
+        "trim_hex": "#10B981",
+        "sash_hex": "#D97706",
+        "sheen_strength": 0.35,
+        "has_cape": true,
+        "cape_hex": "#047857",
+        "cape_trim_hex": "#FDE047",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_phap_bao_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_phap_bao_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
+        "cape_tint_hex": "#D1FAE5",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_phap_bao_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_phap_bao_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_phap_bao_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_phap_bao_attack.png"
+      }
+    },
+    "pend_kim_viem_ho_hon_ngoc": {
+      "id": "pend_kim_viem_ho_hon_ngoc",
+      "name": "Kim Viêm Hộ Hồn Ngọc (Cổ Tộc)",
+      "slot": "pendant",
+      "set_id": "set_de_do",
+      "icon": "res://assets/sprites/equipment/pendant/pend_kim_viem_ho_hon_ngoc.png",
+      "base_stats": {
+        "hp": 180,
+        "soul": 36,
+        "atk": 24,
+        "flame_dmg": 28,
+        "exp_bonus": 25
+      },
+      "description": "Lá Ngọc Vàng Cổ Tộc Huân Nhi nhờ Lăng Ảnh gửi tặng — mang sức mạnh hồi sinh hộ mệnh trước đòn chí mạng!",
+      "visual": {
+        "accent_hex": "#F59E0B",
+        "aura_style": "gold_leaf"
+      }
+    },
+    "wpn_xich_ngung_vat": {
+      "id": "wpn_xich_ngung_vat",
+      "name": "Huyền Trọng Xích · Ngưng Vật Hóa Viêm",
+      "slot": "weapon",
+      "set_id": "",
+      "icon": "res://assets/sprites/weapons/wpn_xich_ngung_vat.png",
+      "weapon_sprite": "res://assets/sprites/weapons/wpn_xich_ngung_vat.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 0.98,
+      "base_stats": {
+        "atk": 68,
+        "hp": 220,
+        "crit_chance": 16,
+        "flame_dmg": 24
+      },
+      "description": "Huyền Trọng Xích tôi luyện qua Đấu Khí Ngưng Vật (Đấu Linh) & Dị Hỏa giữa Hắc Giác Vực — mỗi đòn vung thước mang uy áp phá thế cực mạnh!",
+      "visual": {
+        "trail_core_hex": "#FEF08A",
+        "trail_mid_hex": "#F97316",
+        "trail_outer_hex": "#991B1B",
+        "weapon_tint_hex": "#FF6B00",
+        "weapon_tint_strength": 0.48,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.06
+      }
+    },
+    "caul_song_long_huyet_dinh": {
+      "id": "caul_song_long_huyet_dinh",
+      "name": "Song Long Huyết Đỉnh (Ngũ Phẩm)",
+      "slot": "cauldron",
+      "set_id": "",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_song_long_huyet_dinh.png",
+      "base_stats": {
+        "soul": 45,
+        "alchemy_bonus": 35,
+        "flame_dmg": 28,
+        "qi": 95
+      },
+      "description": "Dược đỉnh bảo vật lưu lạc tại Đại Đấu Giá Trường Bát Phiến Môn — khống hỏa siêu phàm (+35% Luyện Đan, +45 SOUL)!",
+      "visual": {
+        "flame_hex": "#EF4444"
+      }
+    },
+    "arm_hac_bao_an_danh": {
+      "id": "arm_hac_bao_an_danh",
+      "name": "Hắc Bào Ẩn Danh Hắc Giác Vực",
+      "slot": "armor",
+      "set_id": "set_tan_sinh_vuong",
+      "icon": "res://assets/sprites/equipment/armor/arm_hac_bao_an_danh.png",
+      "base_stats": {
+        "hp": 460,
+        "def": 72,
+        "atk": 28,
+        "soul": 32,
+        "cooldown_red": 8
+      },
+      "description": "Chiến bào hắc ti hộ thân khi Tiêu Viêm ẩn danh xông pha Hắc Ấn Thành & Rừng Đêm Huyết Vụ.",
+      "visual": {
+        "robe_hex": "#1F1D2B",
+        "trim_hex": "#94A3B8",
+        "sash_hex": "#9F1239",
+        "sheen_strength": 0.25,
+        "has_cape": true,
+        "cape_hex": "#181825",
+        "cape_trim_hex": "#E11D48",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_hac_bao_mu_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_hac_bao_mu_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_cloak_dark.png",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_hood_dark.png",
+        "head_overlay_mode": "hood",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_hac_bao_mu_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_hac_bao_mu_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_hac_bao_mu_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_hac_bao_mu_attack.png",
+        "baked_cloak": true
+      }
+    },
+    "glv_ho_thu_am_thiet": {
+      "id": "glv_ho_thu_am_thiet",
+      "name": "Hộ Thủ Ám Thiết (Phá Địch)",
+      "slot": "gloves",
+      "set_id": "set_tan_sinh_vuong",
+      "icon": "res://assets/sprites/equipment/gloves/glv_ho_thu_am_thiet.png",
+      "base_stats": {
+        "atk": 46,
+        "crit_chance": 14,
+        "def": 28,
+        "lifesteal": 6
+      },
+      "description": "Hộ uyển ám thiết rèn tại Hòa Bình Trấn — khuếch đại kình lực Đế Ấn Quyết và Tam Thiên Lôi Động!",
+      "visual": {
+        "gloves_hex": "#581C87",
+        "strike_accent_hex": "#F43F5E"
+      }
+    },
+    "wing_hac_diem_tu_van_duc": {
+      "id": "wing_hac_diem_tu_van_duc",
+      "name": "Hắc Diễm Tử Vân Dực",
+      "slot": "wings",
+      "set_id": "set_tan_sinh_vuong",
+      "icon": "res://assets/sprites/equipment/wings/wing_hac_diem_tu_van_duc.png",
+      "base_stats": {
+        "spd": 56,
+        "crit_chance": 16,
+        "cooldown_red": 14,
+        "atk": 32
+      },
+      "description": "Đôi cánh Tử Vân Dực tôi luyện qua Hắc Diễm & Lôi Khí Hắc Giác Vực — thân pháp nhanh như tia chớp!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_hac_diem_tu_van_duc.png",
+        "wing_scale": 0.62,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#F97316",
+        "use_energy_shader": false,
+        "wing_particle_hex": "#FB923C"
+      }
+    },
+    "pend_hac_tinh_the_gia_nam": {
+      "id": "pend_hac_tinh_the_gia_nam",
+      "name": "Hắc Tinh Thẻ Tân Sinh Già Nam",
+      "slot": "pendant",
+      "set_id": "set_tan_sinh_vuong",
+      "icon": "res://assets/sprites/equipment/pendant/pend_hac_tinh_the_gia_nam.png",
+      "base_stats": {
+        "atk": 42,
+        "soul": 48,
+        "hp": 320,
+        "flame_dmg": 26,
+        "exp_bonus": 28
+      },
+      "description": "Hắc Tinh Thẻ chứa 240 ngày Tinh Hỏa Năng của Đệ Nhất Tân Sinh Vương Ngoại Viện Già Nam!",
+      "visual": {
+        "accent_hex": "#FB7185",
+        "aura_style": "fire_card"
+      }
+    },
+    "wpn_xich_luu_ly_viem": {
+      "id": "wpn_xich_luu_ly_viem",
+      "name": "Huyền Trọng Xích · Lưu Ly Liên Tâm",
+      "slot": "weapon",
+      "set_id": "set_noi_vien_ba_chu",
+      "icon": "res://assets/sprites/weapons/xich_luu_ly_viem.png",
+      "weapon_sprite": "res://assets/sprites/weapons/xich_luu_ly_viem.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 1.04,
+      "base_stats": {
+        "atk": 135,
+        "hp": 420,
+        "crit_chance": 20,
+        "flame_dmg": 38
+      },
+      "description": "Huyền Trọng Xích tôi luyện suốt 2 năm dưới đáy biển dung nham Thiên Phần Tháp, khắc ấn Lưu Ly Liên Tâm Hỏa (#19 + #14)!",
+      "visual": {
+        "trail_core_hex": "#E0F2FE",
+        "trail_mid_hex": "#00F5D4",
+        "trail_outer_hex": "#7209B7",
+        "weapon_tint_hex": "#00F5D4",
+        "weapon_tint_strength": 0.55,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.08
+      }
+    },
+    "arm_luu_ly_dau_vuong_bao": {
+      "id": "arm_luu_ly_dau_vuong_bao",
+      "name": "Lưu Ly Đấu Vương Chiến Bào",
+      "slot": "armor",
+      "set_id": "set_noi_vien_ba_chu",
+      "icon": "res://assets/sprites/equipment/armor/arm_luu_ly_dau_vuong_bao.png",
+      "base_stats": {
+        "hp": 880,
+        "def": 135,
+        "atk": 58,
+        "soul": 52,
+        "cooldown_red": 12
+      },
+      "description": "Chiến bào Nội Viện gia cố bằng Địa Tâm Tôi Thể Nhũ & bản nguyên Tâm Hỏa, tỏa uy áp Đấu Vương Đỉnh Phong!",
+      "visual": {
+        "robe_hex": "#4F46E5",
+        "trim_hex": "#22D3EE",
+        "sash_hex": "#C084FC",
+        "sheen_strength": 0.68,
+        "has_cape": true,
+        "cape_hex": "#312E81",
+        "cape_trim_hex": "#00F5D4",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_luu_ly_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_luu_ly_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
+        "cape_tint_hex": "#A5B4FC",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_luu_ly_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_luu_ly_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_luu_ly_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_luu_ly_attack.png"
+      }
+    },
+    "wing_dau_khi_hoa_duc": {
+      "id": "wing_dau_khi_hoa_duc",
+      "name": "Lưu Ly Đấu Khí Hóa Dực",
+      "slot": "wings",
+      "set_id": "set_noi_vien_ba_chu",
+      "icon": "res://assets/sprites/equipment/wings/wing_dau_khi_hoa_duc.png",
+      "base_stats": {
+        "spd": 82,
+        "crit_chance": 22,
+        "cooldown_red": 18,
+        "atk": 68,
+        "flame_dmg": 24
+      },
+      "description": "Đôi cánh Đấu Khí thực chất hóa màu xanh lưu ly ánh tím khi đột phá Đấu Vương — không chiến tự do trên bầu trời Nội Viện!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_dau_khi_hoa_duc.png",
+        "wing_scale": 0.68,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#00F5D4",
+        "use_energy_shader": false,
+        "wing_particle_hex": "#22D3EE"
+      }
+    },
+    "caul_hai_tam_dinh": {
+      "id": "caul_hai_tam_dinh",
+      "name": "Hải Tâm Đỉnh (Lục Phẩm Dược Đỉnh)",
+      "slot": "cauldron",
+      "set_id": "set_noi_vien_ba_chu",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_hai_tam_dinh.png",
+      "base_stats": {
+        "soul": 68,
+        "alchemy_bonus": 48,
+        "flame_dmg": 42,
+        "qi": 180
+      },
+      "description": "Chiến lợi phẩm đoạt từ Dược Hoàng Hàn Phong! Lò đan Lục Phẩm danh chấn Hắc Giác Vực, tăng cực mạnh tỷ lệ luyện đan & chống nổ Đan Lôi!",
+      "visual": {
+        "flame_hex": "#06B6D4"
+      }
+    },
+    "ring_duoc_hoang_nap_gioi": {
+      "id": "ring_duoc_hoang_nap_gioi",
+      "name": "Nạp Giới Dược Hoàng (Hàn Phong)",
+      "slot": "ring",
+      "set_id": "set_noi_vien_ba_chu",
+      "icon": "res://assets/sprites/equipment/ring/ring_duoc_hoang_nap_gioi.png",
+      "base_stats": {
+        "atk": 72,
+        "soul": 65,
+        "hp": 460,
+        "lifesteal": 8,
+        "exp_bonus": 32
+      },
+      "description": "Chiếc Nạp Giới cổ chứa hàng chục cổ đan phương và tinh hoa Hắc Giác Vực thu được sau khi phá hủy nhục thân Hàn Phong!",
+      "visual": {
+        "accent_hex": "#0EA5E9"
+      }
+    },
+    "wpn_xich_tam_sac_viem": {
+      "id": "wpn_xich_tam_sac_viem",
+      "name": "Huyền Trọng Xích · Tam Sắc Dị Hỏa",
+      "slot": "weapon",
+      "set_id": "set_viem_minh_chi_chu",
+      "icon": "res://assets/sprites/weapons/wpn_xich_tam_sac_viem.png",
+      "weapon_sprite": "res://assets/sprites/weapons/wpn_xich_tam_sac_viem.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 1.08,
+      "base_stats": {
+        "atk": 225,
+        "hp": 720,
+        "crit_chance": 24,
+        "flame_dmg": 52
+      },
+      "description": "Huyền Trọng Xích khắc ấn Tam Sắc Dị Hỏa (Thanh Liên + Vẫn Lạc + Cốt Linh Ấn Ký) từng chém ngã Đấu Tông Vân Sơn trên Đỉnh Vân Lam Sơn!",
+      "visual": {
+        "trail_core_hex": "#F8FAFC",
+        "trail_mid_hex": "#34D399",
+        "trail_outer_hex": "#6366F1",
+        "weapon_tint_hex": "#38BDF8",
+        "weapon_tint_strength": 0.58,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.08
+      }
+    },
+    "arm_viem_minh_hoang_bao": {
+      "id": "arm_viem_minh_hoang_bao",
+      "name": "Viêm Minh Chi Chủ · Đấu Hoàng Chiến Bào",
+      "slot": "armor",
+      "set_id": "set_viem_minh_chi_chu",
+      "icon": "res://assets/sprites/equipment/armor/arm_viem_minh_hoang_bao.png",
+      "base_stats": {
+        "hp": 1480,
+        "def": 220,
+        "atk": 95,
+        "soul": 82,
+        "cooldown_red": 15
+      },
+      "description": "Chiến bào tối cao của Minh Chủ Viêm Minh — hội tụ tinh hoa Đan Đường, Hoàng Thất Gia Mã và vảy Hộ Tâm Mỹ Đỗ Toa!",
+      "visual": {
+        "robe_hex": "#991B1B",
+        "trim_hex": "#FBBF24",
+        "sash_hex": "#1E1B24",
+        "sheen_strength": 0.72,
+        "has_cape": true,
+        "cape_hex": "#7F1D1D",
+        "cape_trim_hex": "#F59E0B",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_viem_minh_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_viem_minh_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_royal_battle.png",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_viem_minh_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_viem_minh_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_viem_minh_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_viem_minh_attack.png"
+      }
+    },
+    "wing_thien_yeu_hoang_canh": {
+      "id": "wing_thien_yeu_hoang_canh",
+      "name": "Thiên Yêu Hoàng Cốt Dực (Đấu Hoàng)",
+      "slot": "wings",
+      "set_id": "set_viem_minh_chi_chu",
+      "icon": "res://assets/sprites/equipment/wings/wing_thien_yeu_hoang_canh.png",
+      "base_stats": {
+        "spd": 108,
+        "crit_chance": 26,
+        "cooldown_red": 22,
+        "atk": 115,
+        "flame_dmg": 34
+      },
+      "description": "Đôi cánh Đấu Khí Hoàng Kim gia cố bằng cánh cốt Ma Thú Thượng Cổ Thiên Yêu Hoàng đoạt từ Đấu Giá Hội Hắc Hoàng Tông!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_thien_yeu_hoang_canh.png",
+        "wing_scale": 0.72,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#FACC15",
+        "use_energy_shader": false,
+        "wing_particle_hex": "#FACC15"
+      }
+    },
+    "ring_cot_viem_ton_gioi": {
+      "id": "ring_cot_viem_ton_gioi",
+      "name": "Cốt Viêm Tôn Giới (Ấn Ký Dược Lão)",
+      "slot": "ring",
+      "set_id": "set_viem_minh_chi_chu",
+      "icon": "res://assets/sprites/equipment/ring/ring_cot_viem_ton_gioi.png",
+      "base_stats": {
+        "atk": 122,
+        "soul": 110,
+        "hp": 840,
+        "lifesteal": 12,
+        "exp_bonus": 40
+      },
+      "description": "Chiếc hắc giới khắc Ấn Ký Bản Nguyên Cốt Linh Lãnh Hỏa (#11) Dược Lão liều mình để lại trước khi bị Vụ Hộ Pháp bắt về Hồn Điện!",
+      "visual": {
+        "accent_hex": "#67E8F9"
+      }
+    },
+    "pend_bo_de_hoa_the_tien": {
+      "id": "pend_bo_de_hoa_the_tien",
+      "name": "Bồ Đề Hóa Thể Tiên (Thượng Cổ Linh Vật)",
+      "slot": "pendant",
+      "set_id": "set_viem_minh_chi_chu",
+      "icon": "res://assets/sprites/equipment/pendant/pend_bo_de_hoa_the_tien.png",
+      "base_stats": {
+        "atk": 98,
+        "soul": 125,
+        "hp": 960,
+        "flame_dmg": 38,
+        "cooldown_red": 16
+      },
+      "description": "Kỳ vật Thượng Cổ đoạt tại Đấu Giá Hội Hắc Hoàng Tông — ẩn chứa Bồ Đề Tâm giúp cường hóa Linh Hồn Cảnh & mở đường lên Đấu Tông!",
+      "visual": {
+        "accent_hex": "#34D399",
+        "aura_style": "bodhi_dew"
+      }
+    },
+    "wpn_xich_tam_thien_tinh_viem": {
+      "id": "wpn_xich_tam_thien_tinh_viem",
+      "name": "Huyền Trọng Xích · Tam Thiên Tinh Viêm",
+      "slot": "weapon",
+      "set_id": "set_trung_chau_dan_vuong",
+      "icon": "res://assets/sprites/weapons/xich_tam_thien_tinh_viem.png",
+      "weapon_sprite": "res://assets/sprites/weapons/xich_tam_thien_tinh_viem.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 1.12,
+      "base_stats": {
+        "atk": 380,
+        "hp": 1200,
+        "crit_chance": 28,
+        "flame_dmg": 72
+      },
+      "description": "Huyền Trọng Xích tôi luyện giữa Ngân Hà Tinh Vực, khắc ấn Bất Tử Chi Hỏa [#9 Tam Thiên Diễm Viêm Hỏa] — uy áp chấn nhiếp Đấu Tông Đỉnh Phong!",
+      "visual": {
+        "trail_core_hex": "#F5D0FE",
+        "trail_mid_hex": "#A855F7",
+        "trail_outer_hex": "#3B0764",
+        "weapon_tint_hex": "#C084FC",
+        "weapon_tint_strength": 0.62,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.1
+      }
+    },
+    "arm_dan_hoi_quan_quan_bao": {
+      "id": "arm_dan_hoi_quan_quan_bao",
+      "name": "Thánh Đan Quán Quân · Đấu Tông Pháp Bào",
+      "slot": "armor",
+      "set_id": "set_trung_chau_dan_vuong",
+      "icon": "res://assets/sprites/equipment/armor/arm_dan_hoi_quan_quan_bao.png",
+      "base_stats": {
+        "hp": 2500,
+        "def": 360,
+        "atk": 160,
+        "soul": 150,
+        "cooldown_red": 18
+      },
+      "description": "Thánh bào vinh dự của Quán Quân Đan Hội Trung Châu do Tam Cự Đầu Đan Tháp ban tặng!",
+      "visual": {
+        "robe_hex": "#E2E8F0",
+        "trim_hex": "#F59E0B",
+        "sash_hex": "#7C3AED",
+        "sheen_strength": 0.65,
+        "has_cape": true,
+        "cape_hex": "#CBD5E1",
+        "cape_trim_hex": "#F59E0B",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_dan_hoi_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_dan_hoi_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_dan_hoi_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_dan_hoi_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_dan_hoi_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_dan_hoi_attack.png"
+      }
+    },
+    "wing_dap_hu_khong_anh": {
+      "id": "wing_dap_hu_khong_anh",
+      "name": "Đạp Hư Không · Lôi Phượng Thánh Dực",
+      "slot": "wings",
+      "set_id": "set_trung_chau_dan_vuong",
+      "icon": "res://assets/sprites/equipment/wings/wing_dap_hu_khong_anh.png",
+      "base_stats": {
+        "spd": 135,
+        "crit_chance": 30,
+        "cooldown_red": 25,
+        "atk": 185,
+        "flame_dmg": 46
+      },
+      "description": "Đạp Hư Không kết hợp tinh huyết Thiên Yêu Hoàng trên Lôi Sơn — lướt nhanh như tia sét xuyên không!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_dap_hu_khong_anh.png",
+        "wing_scale": 0.75,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#38BDF8",
+        "use_energy_shader": false,
+        "wing_particle_hex": "#38BDF8"
+      }
+    },
+    "pend_huyen_tam_ho_hon": {
+      "id": "pend_huyen_tam_ho_hon",
+      "name": "Huyền Tâm Hộ Hồn Bội (Cự Đầu Huyền Y)",
+      "slot": "pendant",
+      "set_id": "set_trung_chau_dan_vuong",
+      "icon": "res://assets/sprites/equipment/pendant/pend_huyen_tam_ho_hon.png",
+      "base_stats": {
+        "atk": 150,
+        "soul": 220,
+        "hp": 1650,
+        "flame_dmg": 52,
+        "cooldown_red": 20
+      },
+      "description": "Pháp bảo hộ hồn Cự Đầu Huyền Y trao tặng đệ tử Dược Trần — giảm 25% sát thương từ Hồn Điện & mở rộng Radar Linh Hồn!",
+      "visual": {
+        "accent_hex": "#7DD3FC",
+        "aura_style": "soul_crescent"
+      }
+    },
+    "caul_thien_dinh_dan_thap": {
+      "id": "caul_thien_dinh_dan_thap",
+      "name": "Vạn Thú Thánh Đỉnh · Quán Quân Đan Tháp",
+      "slot": "cauldron",
+      "set_id": "set_trung_chau_dan_vuong",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_thien_dinh_dan_thap.png",
+      "base_stats": {
+        "soul": 185,
+        "alchemy_bonus": 65,
+        "flame_dmg": 62,
+        "qi": 360
+      },
+      "description": "Thánh đỉnh Bát Phẩm thưởng Quán Quân Đan Hội Trung Châu — chịu trọn Ngũ Sắc Đan Lôi & luyện Sinh Cốt Dung Huyết Đan!",
+      "visual": {
+        "flame_hex": "#10B981"
+      }
+    },
+    "wpn_xich_tao_hoa_thien_mo": {
+      "id": "wpn_xich_tao_hoa_thien_mo",
+      "name": "Huyền Trọng Xích · Tạo Hóa Ngũ Sắc",
+      "slot": "weapon",
+      "set_id": "set_tinh_van_thien_mo",
+      "icon": "res://assets/sprites/weapons/wpn_xich_tao_hoa_thien_mo.png",
+      "weapon_sprite": "res://assets/sprites/weapons/wpn_xich_tao_hoa_thien_mo.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 1.16,
+      "base_stats": {
+        "atk": 680,
+        "hp": 2200,
+        "crit_chance": 34,
+        "flame_dmg": 96
+      },
+      "description": "Huyền Trọng Xích tắm qua Hắc Ma Lôi Trì & khắc ấn Tộc Văn Tiêu Huyền dưới Đáy Thiên Mộ — mang thần uy Cửu Chuyển Đấu Tôn!",
+      "visual": {
+        "trail_core_hex": "#FEF9C3",
+        "trail_mid_hex": "#EAB308",
+        "trail_outer_hex": "#7E22CE",
+        "weapon_tint_hex": "#FACC15",
+        "weapon_tint_strength": 0.65,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.12
+      }
+    },
+    "arm_tinh_van_thieu_cac_bao": {
+      "id": "arm_tinh_van_thieu_cac_bao",
+      "name": "Tinh Vẫn Thiếu Các Chủ · Cửu Chuyển Chiến Bào",
+      "slot": "armor",
+      "set_id": "set_tinh_van_thien_mo",
+      "icon": "res://assets/sprites/equipment/armor/arm_tinh_van_thieu_cac_bao.png",
+      "base_stats": {
+        "hp": 4600,
+        "def": 620,
+        "atk": 290,
+        "soul": 260,
+        "cooldown_red": 22
+      },
+      "description": "Thánh bào Thiếu Các Chủ Tinh Vẫn Các dệt từ Tinh Thần Ti và vảy Đông Long Đảo — hộ thân trước áp lực Đấu Thánh!",
+      "visual": {
+        "robe_hex": "#1E3A8A",
+        "trim_hex": "#7DD3FC",
+        "sash_hex": "#E0F2FE",
+        "sheen_strength": 0.8,
+        "has_cape": true,
+        "cape_hex": "#172554",
+        "cape_trim_hex": "#38BDF8",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_tinh_van_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_tinh_van_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
+        "cape_tint_hex": "#93C5FD",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_tinh_van_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_tinh_van_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_tinh_van_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_tinh_van_attack.png"
+      }
+    },
+    "wing_xe_rach_hu_khong": {
+      "id": "wing_xe_rach_hu_khong",
+      "name": "Thái Hư Long Hoàng Dực (Xé Rách Không Gian)",
+      "slot": "wings",
+      "set_id": "set_tinh_van_thien_mo",
+      "icon": "res://assets/sprites/equipment/wings/wing_xe_rach_hu_khong.png",
+      "base_stats": {
+        "spd": 168,
+        "crit_chance": 36,
+        "cooldown_red": 28,
+        "atk": 320,
+        "flame_dmg": 68
+      },
+      "description": "Đôi cánh Đấu Tôn gia trì tinh huyết Long Hoàng Tử Nghiên — xé rách không gian tức thì xuyên mọi trận pháp!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_xe_rach_hu_khong.png",
+        "wing_scale": 0.78,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#A855F7",
+        "use_energy_shader": false,
+        "wing_particle_hex": "#C084FC"
+      }
+    },
+    "pend_thiet_kiem_trung_nghia": {
+      "id": "pend_thiet_kiem_trung_nghia",
+      "name": "Thiết Kiếm Trung Nghĩa Bội (Di Sản Vong Hồn)",
+      "slot": "pendant",
+      "set_id": "set_tinh_van_thien_mo",
+      "icon": "res://assets/sprites/equipment/pendant/pend_thiet_kiem_trung_nghia.png",
+      "base_stats": {
+        "atk": 280,
+        "soul": 340,
+        "hp": 2900,
+        "flame_dmg": 72,
+        "lifesteal": 14
+      },
+      "description": "Di sản khắc từ thanh kiếm gãy của Thiết Kiếm Tôn Giả trên đỉnh Tinh Vẫn Các — tăng +15% sát thương phản kích khi HP dưới 50%!",
+      "visual": {
+        "accent_hex": "#F43F5E",
+        "aura_style": "sword_will"
+      }
+    },
+    "ring_yeu_lien_co_ngoc": {
+      "id": "ring_yeu_lien_co_ngoc",
+      "name": "Yêu Liên Cổ Ngọc · Tứ Mảnh Hợp Nhất (4/4)",
+      "slot": "ring",
+      "set_id": "set_tinh_van_thien_mo",
+      "icon": "res://assets/sprites/equipment/ring/ring_yeu_lien_co_ngoc.png",
+      "base_stats": {
+        "atk": 310,
+        "soul": 360,
+        "hp": 2600,
+        "flame_dmg": 84,
+        "exp_bonus": 55
+      },
+      "description": "Tứ Mảnh Tàn Đồ Tịnh Liên Yêu Hỏa (4/4) hợp nhất thành Cổ Ngọc — chìa khóa duy nhất tiến vào Yêu Hỏa Không Gian (Ch.10)!",
+      "visual": {
+        "accent_hex": "#F472B6"
+      }
+    },
+    "caul_ban_thanh_tinh_than_dinh": {
+      "id": "caul_ban_thanh_tinh_than_dinh",
+      "name": "Bán Thánh Tinh Thần Đỉnh (Dược Trần Chân Truyền)",
+      "slot": "cauldron",
+      "set_id": "set_tinh_van_thien_mo",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_ban_thanh_tinh_than_dinh.png",
+      "base_stats": {
+        "soul": 320,
+        "alchemy_bonus": 82,
+        "flame_dmg": 88,
+        "qi": 640
+      },
+      "description": "Thánh Đỉnh Bát Phẩm Đỉnh Phong do Bán Thánh Dược Trần truyền lại — chịu trọn Thất Sắc Đan Lôi luyện Chuẩn Bồ Đề Hóa Thể Đan!",
+      "visual": {
+        "flame_hex": "#7DD3FC"
+      }
+    },
+    "wpn_xich_tinh_lien_luan_hoi": {
+      "id": "wpn_xich_tinh_lien_luan_hoi",
+      "name": "Huyền Trọng Xích · Luân Hồi Tịnh Liên",
+      "slot": "weapon",
+      "set_id": "set_tinh_lien_dau_thanh",
+      "icon": "res://assets/sprites/weapons/xich_tinh_lien_luan_hoi.png",
+      "weapon_sprite": "res://assets/sprites/weapons/xich_tinh_lien_luan_hoi.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 1.24,
+      "base_stats": {
+        "atk": 1350,
+        "hp": 4800,
+        "crit_chance": 42,
+        "flame_dmg": 140
+      },
+      "description": "Huyền Trọng Xích thấm đẫm Tịnh Liên Yêu Hỏa (#3) & Kim Đế Phần Thiên Viêm (#4) — vung Xích xé toạc không gian Đấu Thánh!",
+      "visual": {
+        "trail_core_hex": "#FFF1F2",
+        "trail_mid_hex": "#FB7185",
+        "trail_outer_hex": "#F59E0B",
+        "weapon_tint_hex": "#FDA4AF",
+        "weapon_tint_strength": 0.72,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.14
+      }
+    },
+    "arm_thien_phu_thong_soai_bao": {
+      "id": "arm_thien_phu_thong_soai_bao",
+      "name": "Thiên Phủ Thống Soái · Đấu Thánh Chiến Bào",
+      "slot": "armor",
+      "set_id": "set_tinh_lien_dau_thanh",
+      "icon": "res://assets/sprites/equipment/armor/arm_thien_phu_thong_soai_bao.png",
+      "base_stats": {
+        "hp": 9200,
+        "def": 1180,
+        "atk": 560,
+        "soul": 480,
+        "cooldown_red": 26
+      },
+      "description": "Chiến bào tối cao của Thống Soái Thiên Phủ Liên Minh — trấn áp vạn quân Hồn Điện Nhân Điện!",
+      "visual": {
+        "robe_hex": "#F8DCE6",
+        "trim_hex": "#FBBF24",
+        "sash_hex": "#F43F5E",
+        "sheen_strength": 0.85,
+        "has_cape": true,
+        "cape_hex": "#FBCFE8",
+        "cape_trim_hex": "#F59E0B",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_thien_phu_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_thien_phu_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
+        "cape_tint_hex": "#FBCFE8",
+        "head_overlay": "",
+        "head_overlay_mode": "",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_thien_phu_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_thien_phu_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_thien_phu_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_thien_phu_attack.png"
+      }
+    },
+    "wing_tinh_lien_song_phung_duc": {
+      "id": "wing_tinh_lien_song_phung_duc",
+      "name": "Tịnh Liên Song Phụng Dực (Kim Đế · Yêu Liên)",
+      "slot": "wings",
+      "set_id": "set_tinh_lien_dau_thanh",
+      "icon": "res://assets/sprites/equipment/wings/wing_tinh_lien_song_phung_duc.png",
+      "base_stats": {
+        "spd": 215,
+        "crit_chance": 44,
+        "cooldown_red": 32,
+        "atk": 620,
+        "flame_dmg": 115
+      },
+      "description": "Đôi cánh sen lửa trắng-hồng pha vàng kim từ nghi thức song luyện của Tiêu Viêm & Cổ Huân Nhi!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_tinh_lien_song_phung_duc.png",
+        "wing_scale": 0.82,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#FDA4AF",
+        "use_energy_shader": false,
+        "wing_particle_hex": "#FDA4AF"
+      }
+    },
+    "pend_phu_nu_dong_tam_ket": {
+      "id": "pend_phu_nu_dong_tam_ket",
+      "name": "Phụ Nữ Đồng Tâm Kết (Tiêu Tiêu & Thải Lân)",
+      "slot": "pendant",
+      "set_id": "set_tinh_lien_dau_thanh",
+      "icon": "res://assets/sprites/equipment/pendant/pend_phu_nu_dong_tam_ket.png",
+      "base_stats": {
+        "atk": 540,
+        "soul": 580,
+        "hp": 6400,
+        "flame_dmg": 108,
+        "lifesteal": 18
+      },
+      "description": "Bùa hộ mệnh gia đình do bé Tiêu Tiêu & Thải Lân tự tay kết — tăng +10% toàn bộ chỉ số khi HP dưới 50%!",
+      "visual": {
+        "accent_hex": "#FB7185",
+        "aura_style": "heart_knot"
+      }
+    },
+    "ring_bo_de_thanh_tam_gioi": {
+      "id": "ring_bo_de_thanh_tam_gioi",
+      "name": "Bồ Đề Thánh Tâm Giới (Bách Thế Luân Hồi)",
+      "slot": "ring",
+      "set_id": "set_tinh_lien_dau_thanh",
+      "icon": "res://assets/sprites/equipment/ring/ring_bo_de_thanh_tam_gioi.png",
+      "base_stats": {
+        "atk": 590,
+        "soul": 680,
+        "hp": 5800,
+        "flame_dmg": 122,
+        "exp_bonus": 75
+      },
+      "description": "Nhẫn ngọc bích kết tinh từ nhựa tim Bồ Đề Cổ Thụ — bảo hộ Đạo Tâm bất diệt trước mọi Tâm Ma!",
+      "visual": {
+        "accent_hex": "#34D399"
+      }
+    },
+    "caul_thien_phu_thanh_dinh": {
+      "id": "caul_thien_phu_thanh_dinh",
+      "name": "Thiên Phủ Thánh Đỉnh (Đan Tháp Lão Tổ Ban)",
+      "slot": "cauldron",
+      "set_id": "set_tinh_lien_dau_thanh",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_thien_phu_thanh_dinh.png",
+      "base_stats": {
+        "soul": 620,
+        "alchemy_bonus": 98,
+        "flame_dmg": 135,
+        "qi": 1250
+      },
+      "description": "Thánh Đỉnh Chuẩn Cửu Phẩm do Đan Tháp Lão Tổ ban tặng — chống trọn Cửu Sắc & Hắc Kim Đan Lôi!",
+      "visual": {
+        "flame_hex": "#F9A8D4"
+      }
+    },
+    "wpn_di_hoa_hang_co_xich": {
+      "id": "wpn_di_hoa_hang_co_xich",
+      "name": "Dị Hỏa Hằng Cổ Xích (Thần Binh 23 Dị Hỏa)",
+      "slot": "weapon",
+      "set_id": "set_vinh_hang_viem_de",
+      "icon": "res://assets/sprites/weapons/xich_di_hoa_hang_co.png",
+      "weapon_sprite": "res://assets/sprites/weapons/xich_di_hoa_hang_co.png",
+      "attack_sheet": "res://assets/sprites/player/tieu_viem_attack_ruler.png",
+      "attack_speed_mult": 1.38,
+      "base_stats": {
+        "atk": 6800,
+        "hp": 28000,
+        "soul": 1600,
+        "crit_chance": 45,
+        "flame_dmg": 260,
+        "lifesteal": 25
+      },
+      "description": "Thần binh chí tôn dung hợp trọn vẹn 23 Dị Hỏa thiên địa — chém gãy Trảm Đế Quỷ Huyết Đao của Hồn Thiên Đế!",
+      "visual": {
+        "trail_core_hex": "#FFFFFF",
+        "trail_mid_hex": "#FFD700",
+        "trail_outer_hex": "#00F5D4",
+        "weapon_tint_hex": "#FFD700",
+        "weapon_tint_strength": 0.78,
+        "rainbow_weapon": true,
+        "weapon_grip_x": -20.0,
+        "weapon_held_scale": 1.18
+      }
+    },
+    "arm_vinh_hang_viem_de_bao": {
+      "id": "arm_vinh_hang_viem_de_bao",
+      "name": "Vĩnh Hằng Viêm Đế Bào (Chúa Tể Đại Thiên)",
+      "slot": "armor",
+      "set_id": "set_vinh_hang_viem_de",
+      "icon": "res://assets/sprites/equipment/armor/arm_vinh_hang_viem_de_bao.png",
+      "base_stats": {
+        "hp": 52000,
+        "def": 3600,
+        "qi": 6500,
+        "soul": 1200,
+        "flame_dmg": 150
+      },
+      "description": "Đế bào đen tuyền thêu 23 sắc cầu vồng Dị Hỏa — biểu tượng bất diệt của Viêm Đế Tiêu Viêm trên Cửu Tiêu Thương Khung!",
+      "visual": {
+        "robe_hex": "#1C1929",
+        "trim_hex": "#FFD700",
+        "sash_hex": "#FF4D6D",
+        "sheen_strength": 0.95,
+        "rainbow_trim": true,
+        "has_cape": true,
+        "cape_hex": "#141024",
+        "cape_trim_hex": "#FFD700",
+        "outfit_idle": "res://assets/sprites/player/outfits/outfit_viem_de_idle.png",
+        "outfit_run": "res://assets/sprites/player/outfits/outfit_viem_de_run.png",
+        "cape_sprite": "res://assets/sprites/equipment/capes/cape_emperor_flame.png",
+        "cape_tint_hex": "#FFFFFF",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_crown_emperor.png",
+        "head_overlay_mode": "crown",
+        "outfit_idle_mask": "res://assets/sprites/player/masks/mask_viem_de_idle.png",
+        "outfit_run_mask": "res://assets/sprites/player/masks/mask_viem_de_run.png",
+        "outfit_attack": "res://assets/sprites/player/outfits/outfit_viem_de_attack.png",
+        "outfit_attack_mask": "res://assets/sprites/player/masks/mask_viem_de_attack.png"
+      }
+    },
+    "wing_van_hoa_thai_so_duc": {
+      "id": "wing_van_hoa_thai_so_duc",
+      "name": "Vạn Hỏa Thái Sơ Chi Dực (23 Sắc Cầu Vồng)",
+      "slot": "wings",
+      "set_id": "set_vinh_hang_viem_de",
+      "icon": "res://assets/sprites/equipment/wings/wing_van_hoa_thai_so_duc.png",
+      "base_stats": {
+        "spd": 185,
+        "atk": 2900,
+        "crit_chance": 38,
+        "cooldown_red": 32,
+        "flame_dmg": 180
+      },
+      "description": "Đôi cánh ngưng tụ từ 23 ngọn Dị Hỏa nguyên thủy — một nhịp vỗ vượt ngàn dặm Đế Bước Hư Không!",
+      "visual": {
+        "wing_sprite": "res://assets/sprites/wings/wing_van_hoa_thai_so_duc.png",
+        "wing_scale": 0.88,
+        "wing_tint_hex": "#FFFFFF",
+        "wing_glow_hex": "#FFD700",
+        "use_energy_shader": false,
+        "rainbow_wings": true,
+        "wing_particle_hex": "#FFD700"
+      }
+    },
+    "pend_loi_de_to_phu_an": {
+      "id": "pend_loi_de_to_phu_an",
+      "name": "Lôi Đế Tổ Phù Ấn (Kỷ Niệm Võ Tổ & Đại Chúa Tể)",
+      "slot": "pendant",
+      "set_id": "set_vinh_hang_viem_de",
+      "icon": "res://assets/sprites/equipment/pendant/pend_loi_de_to_phu_an.png",
+      "base_stats": {
+        "atk": 3200,
+        "def": 1800,
+        "hp": 32000,
+        "soul": 1400,
+        "crit_chance": 30
+      },
+      "description": "Tín vật giao hữu của Võ Tổ Lâm Động & Đại Chúa Tể Mục Trần tại Đại Thiên Thế Giới — cộng +15% toàn bộ sát thương Đấu Kỹ!",
+      "visual": {
+        "accent_hex": "#C084FC",
+        "aura_style": "thunder_seal"
+      }
+    },
+    "ring_da_xa_co_de_gioi": {
+      "id": "ring_da_xa_co_de_gioi",
+      "name": "Đà Xá Cổ Đế Bản Nguyên Giới (Đế Viêm #1)",
+      "slot": "ring",
+      "set_id": "set_vinh_hang_viem_de",
+      "icon": "res://assets/sprites/equipment/ring/ring_da_xa_co_de_gioi.png",
+      "base_stats": {
+        "atk": 2800,
+        "soul": 2200,
+        "hp": 26000,
+        "flame_dmg": 210,
+        "exp_bonus": 120
+      },
+      "description": "Chiếc nhẫn kết tinh từ giọt Nguyên Khí Đấu Đế cuối cùng của Đà Xá Cổ Đế — Đế Cảnh Linh Hồn vạn cổ bất diệt!",
+      "visual": {
+        "accent_hex": "#FFD700",
+        "rainbow_ring": true
+      }
+    },
+    "caul_duoc_de_bach_kim_dinh": {
+      "id": "caul_duoc_de_bach_kim_dinh",
+      "name": "Dược Đế Bạch Kim Đỉnh (Thiên Đỉnh Chí Tôn)",
+      "slot": "cauldron",
+      "set_id": "set_vinh_hang_viem_de",
+      "icon": "res://assets/sprites/equipment/cauldron/caul_duoc_de_bach_kim_dinh.png",
+      "base_stats": {
+        "soul": 2500,
+        "alchemy_bonus": 150,
+        "flame_dmg": 240,
+        "qi": 5000
+      },
+      "description": "Đỉnh luyện đan chí tôn trấn áp mọi Hắc Ma Lôi Kiếp Cửu Phẩm & Đế Phẩm — bảo chứng danh hiệu Đan Tháp Vô Thượng Tôn!",
+      "visual": {
+        "flame_hex": "#FFD700",
+        "rainbow_cauldron": true
+      }
+    }
+  }
+}

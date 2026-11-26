@@ -1,0 +1,293 @@
+{
+  "version": "1.1",
+  "suppression_rules": {
+    "damage_penalty_per_major_realm": 0.38,
+    "damage_taken_bonus_per_major_realm": 0.3,
+    "min_damage_multiplier": 0.1,
+    "description": "Mỗi Đại Cảnh Giới chênh lệch bị giảm 38% sát thương gây ra (tối thiểu còn 10%), trừ đi chỉ số Xuyên Áp Chế từ Dị Hỏa và Đấu Kỹ bậc cao."
+  },
+  "major_realms": [
+    {
+      "index": 1,
+      "id": "dau_chi_khi",
+      "name": "Đấu Chi Khí",
+      "stage_unit": "Đoạn",
+      "max_stage": 9,
+      "level_start": 1,
+      "base_exp": 160,
+      "exp_growth": 1.32,
+      "stats_per_stage": {
+        "hp": 22,
+        "qi": 14,
+        "atk": 4,
+        "def": 2,
+        "spd": 2,
+        "soul": 2
+      },
+      "breakthrough_item": "pill_tu_khi_tan",
+      "unlock_feature": "Tích tụ Đấu Chi Khí sơ khai — Cần Tụ Khí Tán để ngưng tụ Đấu Khí Toàn",
+      "aura_hex": "#D8E2DC"
+    },
+    {
+      "index": 2,
+      "id": "dau_gia",
+      "name": "Đấu Giả",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 10,
+      "base_exp": 900,
+      "exp_growth": 1.24,
+      "stats_per_stage": {
+        "hp": 65,
+        "qi": 38,
+        "atk": 11,
+        "def": 5,
+        "spd": 3,
+        "soul": 4
+      },
+      "breakthrough_item": "pill_ho_mach_dan",
+      "unlock_feature": "Nội Thị Kinh Mạch & Chính thức tu luyện Công pháp Phần Quyết",
+      "aura_hex": "#FFE599"
+    },
+    {
+      "index": 3,
+      "id": "dau_su",
+      "name": "Đấu Sư",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 20,
+      "base_exp": 2800,
+      "exp_growth": 1.22,
+      "stats_per_stage": {
+        "hp": 150,
+        "qi": 85,
+        "atk": 24,
+        "def": 12,
+        "spd": 4,
+        "soul": 7
+      },
+      "breakthrough_item": "pill_pha_chuong_dan",
+      "unlock_feature": "Đấu Khí Sa Y — Giảm 12% sát thương nhận vào",
+      "aura_hex": "#70D6FF"
+    },
+    {
+      "index": 4,
+      "id": "dai_dau_su",
+      "name": "Đại Đấu Sư",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 30,
+      "base_exp": 7500,
+      "exp_growth": 1.22,
+      "stats_per_stage": {
+        "hp": 320,
+        "qi": 160,
+        "atk": 50,
+        "def": 26,
+        "spd": 5,
+        "soul": 12
+      },
+      "breakthrough_item": "pill_tam_van_thanh_linh",
+      "unlock_feature": "Đấu Khí Khải Giáp & Đấu Khí Ngoại Phóng",
+      "aura_hex": "#FF9770"
+    },
+    {
+      "index": 5,
+      "id": "dau_linh",
+      "name": "Đấu Linh",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 40,
+      "base_exp": 18000,
+      "exp_growth": 1.2,
+      "stats_per_stage": {
+        "hp": 680,
+        "qi": 300,
+        "atk": 105,
+        "def": 55,
+        "spd": 6,
+        "soul": 20
+      },
+      "breakthrough_item": "pill_dau_linh_dan",
+      "unlock_feature": "Đấu Khí Ngưng Vật",
+      "aura_hex": "#A06CD5"
+    },
+    {
+      "index": 6,
+      "id": "dau_vuong",
+      "name": "Đấu Vương",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 50,
+      "base_exp": 42000,
+      "exp_growth": 1.2,
+      "stats_per_stage": {
+        "hp": 1400,
+        "qi": 580,
+        "atk": 220,
+        "def": 115,
+        "spd": 8,
+        "soul": 35
+      },
+      "breakthrough_item": "pill_hoang_cuc_dan",
+      "unlock_feature": "Đấu Khí Hóa Dực — Bay lướt tự do",
+      "aura_hex": "#C77DFF"
+    },
+    {
+      "index": 7,
+      "id": "dau_hoang",
+      "name": "Đấu Hoàng",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 60,
+      "base_exp": 110000,
+      "exp_growth": 1.2,
+      "stats_per_stage": {
+        "hp": 2900,
+        "qi": 1100,
+        "atk": 460,
+        "def": 240,
+        "spd": 10,
+        "soul": 60
+      },
+      "breakthrough_item": "pill_pha_tong_dan",
+      "unlock_feature": "Điều Động Thiên Địa Năng Lượng",
+      "aura_hex": "#FFD166"
+    },
+    {
+      "index": 8,
+      "id": "dau_tong",
+      "name": "Đấu Tông",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 70,
+      "base_exp": 260000,
+      "exp_growth": 1.2,
+      "stats_per_stage": {
+        "hp": 6000,
+        "qi": 2100,
+        "atk": 950,
+        "def": 500,
+        "spd": 12,
+        "soul": 100
+      },
+      "breakthrough_item": "pill_sinh_cot_dung_huyet",
+      "unlock_feature": "Đạp Hư Không & Không Gian Phong Tỏa",
+      "aura_hex": "#06D6A0"
+    },
+    {
+      "index": 9,
+      "id": "dau_ton",
+      "name": "Đấu Tôn",
+      "stage_unit": "Tinh / Chuyển",
+      "max_stage": 9,
+      "level_start": 80,
+      "base_exp": 720000,
+      "exp_growth": 1.2,
+      "stats_per_stage": {
+        "hp": 12500,
+        "qi": 4200,
+        "atk": 2000,
+        "def": 1050,
+        "spd": 14,
+        "soul": 180
+      },
+      "breakthrough_item": "item_bo_de_tu",
+      "unlock_feature": "Xé Rách Không Gian — Mở Trùng động",
+      "aura_hex": "#118AB2"
+    },
+    {
+      "index": 10,
+      "id": "ban_thanh",
+      "name": "Bán Thánh",
+      "stage_unit": "Bậc",
+      "max_stage": 3,
+      "level_start": 95,
+      "base_exp": 3200000,
+      "exp_growth": 1.35,
+      "stats_per_stage": {
+        "hp": 28000,
+        "qi": 9000,
+        "atk": 4500,
+        "def": 2400,
+        "spd": 16,
+        "soul": 350
+      },
+      "breakthrough_item": "item_bo_de_tam",
+      "unlock_feature": "Thánh Uy Sơ Khởi",
+      "aura_hex": "#EF476F"
+    },
+    {
+      "index": 11,
+      "id": "dau_thanh",
+      "name": "Đấu Thánh",
+      "stage_unit": "Tinh",
+      "max_stage": 9,
+      "level_start": 100,
+      "base_exp": 4800000,
+      "exp_growth": 1.22,
+      "stats_per_stage": {
+        "hp": 65000,
+        "qi": 20000,
+        "atk": 9800,
+        "def": 5200,
+        "spd": 20,
+        "soul": 700
+      },
+      "breakthrough_item": "pill_de_pham_so_dan",
+      "unlock_feature": "Hư Không Tạo Hóa & Tịnh Liên Giới Vực",
+      "aura_hex": "#FFBE0B"
+    },
+    {
+      "index": 12,
+      "id": "dau_de",
+      "name": "Viêm Đế (Đấu Đế)",
+      "stage_unit": "Cực Hạn",
+      "max_stage": 1,
+      "level_start": 120,
+      "base_exp": 500000000,
+      "exp_growth": 1.0,
+      "stats_per_stage": {
+        "hp": 250000,
+        "qi": 99999,
+        "atk": 45000,
+        "def": 25000,
+        "spd": 35,
+        "soul": 5000
+      },
+      "breakthrough_item": "none",
+      "unlock_feature": "Vạn Hỏa Triều Tông — Hiệu triệu 23 Dị Hỏa thiên địa",
+      "aura_hex": "#FFFFFF"
+    }
+  ],
+  "soul_realms": [
+    {
+      "id": "pham_canh",
+      "name": "Phàm Cảnh Linh Hồn",
+      "min_soul": 0,
+      "alchemy_max_tier": 6,
+      "radar_radius_px": 140
+    },
+    {
+      "id": "linh_canh",
+      "name": "Linh Cảnh Linh Hồn",
+      "min_soul": 250,
+      "alchemy_max_tier": 7,
+      "radar_radius_px": 240
+    },
+    {
+      "id": "thien_canh",
+      "name": "Thiên Cảnh Linh Hồn",
+      "min_soul": 900,
+      "alchemy_max_tier": 9,
+      "radar_radius_px": 380
+    },
+    {
+      "id": "de_canh",
+      "name": "Đế Cảnh Linh Hồn",
+      "min_soul": 3500,
+      "alchemy_max_tier": 10,
+      "radar_radius_px": 640
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "version": "1.0-mmo",
+  "default_zone": "mmo_o_than_thanh",
+  "zone_order": [
+    "mmo_o_than_thanh",
+    "mmo_ma_thu_son_mach",
+    "mmo_hac_giac_vuc"
+  ],
+  "zones": {
+    "mmo_o_than_thanh": {
+      "id": "mmo_o_than_thanh",
+      "name": "Ô Thản Thành — Đại Quảng Trường",
+      "region": "Gia Mã Đế Quốc",
+      "zone_type": "safe",
+      "zone_badge": "Khu An Toàn (Cấm PK)",
+      "max_players_per_channel": 60,
+      "size": [2560, 1600],
+      "ambient_hex": "#cfd8ea",
+      "base_tile": "res://assets/sprites/tiles/courtyard_stone.png",
+      "default_spawn": [1280, 860],
+      "sub_zones": [
+        {
+          "rect": [920, 480, 720, 560],
+          "tile": "res://assets/sprites/tiles/arena_violet.png",
+          "border_hex": "#E6A234",
+          "arena_circle": true
+        },
+        {
+          "rect": [128, 736, 2304, 128],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1216, 128, 128, 1344],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1080, 420],
+          "text": "ĐẠI QUẢNG TRƯỜNG Ô THẢN THÀNH\n(Khu An Toàn · Hội Tụ Đấu Giả)",
+          "color": "#FFE599"
+        },
+        {
+          "pos": [2120, 690],
+          "text": "CỔNG ĐÔNG → MA THÚ SƠN MẠCH\n(Khu Tranh Chấp)",
+          "color": "#80ED99"
+        },
+        {
+          "pos": [1120, 1410],
+          "text": "CỔNG NAM → HẮC GIÁC VỰC\n(Khu Tự Do PK)",
+          "color": "#FF6B6B"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1280, 260] },
+        { "type": "stele", "pos": [860, 640] },
+        { "type": "forge_cauldron", "pos": [1700, 640] },
+        { "type": "pine", "pos": [420, 380] },
+        { "type": "pine", "pos": [2140, 380] },
+        { "type": "pine", "pos": [420, 1240] },
+        { "type": "pine", "pos": [2140, 1240] },
+        { "type": "lantern", "pos": [900, 480] },
+        { "type": "lantern", "pos": [1660, 480] },
+        { "type": "lantern", "pos": [900, 1040] },
+        { "type": "lantern", "pos": [1660, 1040] },
+        { "type": "lantern", "pos": [540, 720] },
+        { "type": "lantern", "pos": [2020, 720] }
+      ],
+      "portals": [
+        {
+          "id": "portal_to_ma_thu",
+          "label": "Sang Ma Thú Sơn Mạch",
+          "pos": [2380, 800],
+          "radius": 78,
+          "target_zone": "mmo_ma_thu_son_mach",
+          "target_spawn": [240, 800],
+          "color_hex": "#52B788"
+        },
+        {
+          "id": "portal_to_hac_giac",
+          "label": "Sang Hắc Giác Vực (PK)",
+          "pos": [1280, 1480],
+          "radius": 78,
+          "target_zone": "mmo_hac_giac_vuc",
+          "target_spawn": [1280, 220],
+          "color_hex": "#FF4D6D"
+        }
+      ]
+    },
+    "mmo_ma_thu_son_mach": {
+      "id": "mmo_ma_thu_son_mach",
+      "name": "Ma Thú Sơn Mạch — Ngoại Vi",
+      "region": "Gia Mã Đế Quốc",
+      "zone_type": "contest",
+      "zone_badge": "Khu Tranh Chấp (Săn Ma Thú)",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#b7d6c6",
+      "base_tile": "res://assets/sprites/tiles/bamboo_grass.png",
+      "default_spawn": [280, 800],
+      "sub_zones": [
+        {
+          "rect": [128, 736, 1600, 128],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1480, 440, 620, 460],
+          "tile": "res://assets/sprites/tiles/oasis_turquoise.png",
+          "border_hex": "#4CC9F0",
+          "arena_circle": false
+        }
+      ],
+      "signs": [
+        {
+          "pos": [190, 670],
+          "text": "← VỀ Ô THẢN THÀNH\n(Khu An Toàn)",
+          "color": "#FFE599"
+        },
+        {
+          "pos": [1550, 380],
+          "text": "BỜ SUỐI LINH TUYỀN\n(Khu Vực Săn Ma Thú · Co-op)",
+          "color": "#70D6FF"
+        }
+      ],
+      "props": [
+        { "type": "bamboo", "pos": [620, 420] },
+        { "type": "bamboo", "pos": [860, 360] },
+        { "type": "bamboo", "pos": [740, 1180] },
+        { "type": "bamboo", "pos": [1160, 1260] },
+        { "type": "pine", "pos": [480, 1080] },
+        { "type": "pine", "pos": [2180, 420] },
+        { "type": "boulder", "pos": [1120, 560] },
+        { "type": "boulder", "pos": [1960, 1120] },
+        { "type": "ancient_altar", "pos": [1790, 670] },
+        { "type": "lantern", "pos": [340, 720] },
+        { "type": "lantern", "pos": [1280, 1360] }
+      ],
+      "portals": [
+        {
+          "id": "portal_back_o_than",
+          "label": "Về Ô Thản Thành",
+          "pos": [180, 800],
+          "radius": 78,
+          "target_zone": "mmo_o_than_thanh",
+          "target_spawn": [2240, 800],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "portal_ma_thu_to_hac_giac",
+          "label": "Tiến Vào Hắc Giác Vực",
+          "pos": [1280, 1480],
+          "radius": 78,
+          "target_zone": "mmo_hac_giac_vuc",
+          "target_spawn": [2240, 800],
+          "color_hex": "#FF4D6D"
+        }
+      ]
+    },
+    "mmo_hac_giac_vuc": {
+      "id": "mmo_hac_giac_vuc",
+      "name": "Hắc Giác Vực — Hắc Ấn Biên Giới",
+      "region": "Hắc Giác Vực",
+      "zone_type": "free_pk",
+      "zone_badge": "Khu Tự Do PK (Hỗn Loạn Chi Địa)",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#b096ba",
+      "base_tile": "res://assets/sprites/tiles/hac_giac_obsidian.png",
+      "default_spawn": [1280, 260],
+      "sub_zones": [
+        {
+          "rect": [860, 500, 840, 600],
+          "tile": "res://assets/sprites/tiles/volcanic_basalt.png",
+          "border_hex": "#FF4D6D",
+          "arena_circle": true
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1080, 440],
+          "text": "HẮC ẤN ĐẤU TRƯỜNG — TỰ DO PK\n(Không Tăng Sát Khí · Tranh Đoạt Bảo Vật)",
+          "color": "#FF6B6B"
+        }
+      ],
+      "props": [
+        { "type": "soul_tower", "pos": [860, 520] },
+        { "type": "soul_tower", "pos": [1700, 520] },
+        { "type": "lava_crystal", "pos": [860, 1080] },
+        { "type": "lava_crystal", "pos": [1700, 1080] },
+        { "type": "boulder", "pos": [440, 440] },
+        { "type": "boulder", "pos": [2120, 1200] },
+        { "type": "lantern", "pos": [1140, 220] },
+        { "type": "lantern", "pos": [1420, 220] }
+      ],
+      "portals": [
+        {
+          "id": "portal_hac_giac_to_o_than",
+          "label": "Về Ô Thản Thành",
+          "pos": [1280, 150],
+          "radius": 78,
+          "target_zone": "mmo_o_than_thanh",
+          "target_spawn": [1280, 1340],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "portal_hac_giac_to_ma_thu",
+          "label": "Về Ma Thú Sơn Mạch",
+          "pos": [2380, 800],
+          "radius": 78,
+          "target_zone": "mmo_ma_thu_son_mach",
+          "target_spawn": [1280, 1340],
+          "color_hex": "#52B788"
+        }
+      ]
+    }
+  }
+}

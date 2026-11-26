@@ -1,0 +1,408 @@
+{
+  "version": "1.0",
+  "chapter": "Chương 11",
+  "enemies": {
+    "hon_toc_huyet_ve": {
+      "id": "hon_toc_huyet_ve",
+      "name": "Hồn Tộc Huyết Vệ Quân",
+      "realm_index": 11,
+      "realm_label": "Tứ Tinh Đấu Thánh",
+      "is_boss": false,
+      "ai_type": "charger",
+      "max_hp": 7650000,
+      "atk": 237500,
+      "def": 132500,
+      "speed": 146,
+      "aggro_range": 420,
+      "attack_range": 74,
+      "exp_reward": 680000,
+      "gold_reward": 82000,
+      "map_tag": "ch11_duoc_gioi_van_duoc_son",
+      "sprite": "res://assets/sprites/enemies/hon_toc_huyet_ve.png",
+      "anim_sheet": "res://assets/sprites/enemies/hon_toc_huyet_ve_anim.png",
+      "drops": [
+        {
+          "item_id": "herb_sinh_linh_thao",
+          "chance": 0.45
+        },
+        {
+          "item_id": "item_hu_vo_am_tinh",
+          "chance": 0.35
+        }
+      ]
+    },
+    "hu_vo_tu_hoa_clone": {
+      "id": "hu_vo_tu_hoa_clone",
+      "name": "Hư Vô Tử Hỏa Phân Thân",
+      "realm_index": 11,
+      "realm_label": "Ngũ Tinh Đấu Thánh",
+      "is_boss": false,
+      "ai_type": "artillery",
+      "max_hp": 6200000,
+      "atk": 210000,
+      "def": 132500,
+      "speed": 138,
+      "aggro_range": 480,
+      "attack_range": 250,
+      "exp_reward": 790000,
+      "gold_reward": 96000,
+      "map_tag": "ch11_tang_thien_son_mach",
+      "sprite": "res://assets/sprites/enemies/hu_vo_tu_hoa_clone.png",
+      "anim_sheet": "res://assets/sprites/enemies/hu_vo_tu_hoa_clone_anim.png",
+      "drops": [
+        {
+          "item_id": "item_hu_vo_am_tinh",
+          "chance": 0.5
+        },
+        {
+          "item_id": "core_kim_loi_9",
+          "chance": 0.16
+        }
+      ]
+    },
+    "co_de_thach_ve": {
+      "id": "co_de_thach_ve",
+      "name": "Cổ Đế Động Phủ Thạch Vệ",
+      "realm_index": 11,
+      "realm_label": "Thất Tinh Đấu Thánh",
+      "is_boss": false,
+      "ai_type": "shieldbearer",
+      "max_hp": 8900000,
+      "atk": 210000,
+      "def": 132500,
+      "speed": 122,
+      "aggro_range": 410,
+      "attack_range": 86,
+      "exp_reward": 960000,
+      "gold_reward": 118000,
+      "map_tag": "ch11_co_de_dong_phu",
+      "sprite": "res://assets/sprites/enemies/co_de_thach_ve.png",
+      "anim_sheet": "res://assets/sprites/enemies/co_de_thach_ve_anim.png",
+      "drops": [
+        {
+          "item_id": "item_co_de_thach_tam",
+          "chance": 0.55
+        },
+        {
+          "item_id": "core_de_viem_10",
+          "chance": 0.14
+        }
+      ]
+    },
+    "huyet_hai_ma_linh": {
+      "id": "huyet_hai_ma_linh",
+      "name": "Huyết Hải Ma Linh (Trảm Đế Huyết Trận)",
+      "realm_index": 11,
+      "realm_label": "Bát Tinh Đấu Thánh",
+      "is_boss": false,
+      "ai_type": "bomber",
+      "max_hp": 6200000,
+      "atk": 237500,
+      "def": 132500,
+      "speed": 158,
+      "aggro_range": 470,
+      "attack_range": 82,
+      "exp_reward": 1150000,
+      "gold_reward": 145000,
+      "map_tag": "ch11_cuu_tieu_thuong_khung",
+      "sprite": "res://assets/sprites/enemies/huyet_hai_ma_linh.png",
+      "anim_sheet": "res://assets/sprites/enemies/huyet_hai_ma_linh_anim.png",
+      "drops": [
+        {
+          "item_id": "item_de_pham_dan_tran",
+          "chance": 0.52
+        },
+        {
+          "item_id": "core_de_viem_10",
+          "chance": 0.18
+        }
+      ]
+    },
+    "vuc_ngoai_ma_de": {
+      "id": "vuc_ngoai_ma_de",
+      "name": "Vực Ngoại Tà Tộc Ma Đế (Khe Nứt Đại Thiên)",
+      "realm_index": 12,
+      "realm_label": "Chuẩn Đấu Đế · Đại Thiên",
+      "is_boss": false,
+      "ai_type": "chaser",
+      "max_hp": 25000000,
+      "atk": 517500,
+      "def": 430000,
+      "speed": 162,
+      "aggro_range": 500,
+      "attack_range": 90,
+      "exp_reward": 1480000,
+      "gold_reward": 185000,
+      "map_tag": "ch11_dai_thien_giao_gioi",
+      "sprite": "res://assets/sprites/enemies/vuc_ngoai_ma_de.png",
+      "anim_sheet": "res://assets/sprites/enemies/vuc_ngoai_ma_de_anim.png",
+      "drops": [
+        {
+          "item_id": "item_de_pham_dan_tran",
+          "chance": 0.55
+        },
+        {
+          "item_id": "core_de_viem_10",
+          "chance": 0.25
+        },
+        {
+          "item_id": "item_hong_tran_de_tinh",
+          "chance": 0.22
+        }
+      ]
+    },
+    "hon_hu_tu_boss": {
+      "id": "hon_hu_tu_boss",
+      "name": "Hồn Hư Tử (Tử Hỏa Hư Vô · Đệ Nhất Đan Sư Hồn Tộc)",
+      "realm_index": 11,
+      "realm_label": "Thất Tinh Đấu Thánh",
+      "is_boss": true,
+      "max_hp": 91000000,
+      "atk": 332500,
+      "def": 192500,
+      "speed": 152,
+      "aggro_range": 520,
+      "attack_range": 108,
+      "exp_reward": 3600000,
+      "gold_reward": 480000,
+      "map_tag": "ch11_duoc_gioi_van_duoc_son",
+      "sprite": "res://assets/sprites/enemies/hon_hu_tu_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hon_hu_tu_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "item_hu_vo_am_tinh",
+          "chance": 1.0
+        },
+        {
+          "item_id": "herb_sinh_linh_thao",
+          "chance": 1.0
+        }
+      ]
+    },
+    "hu_vo_thon_viem_boss": {
+      "id": "hu_vo_thon_viem_boss",
+      "name": "#2 Hư Vô Thôn Viêm (Bản Thể · Hắc Ám Thôn Thiên)",
+      "realm_index": 11,
+      "realm_label": "Cửu Tinh Đấu Thánh Sơ Kỳ",
+      "is_boss": true,
+      "max_hp": 98500000,
+      "atk": 340000,
+      "def": 192500,
+      "speed": 162,
+      "aggro_range": 540,
+      "attack_range": 114,
+      "exp_reward": 4500000,
+      "gold_reward": 620000,
+      "map_tag": "ch11_duoc_gioi_van_duoc_son",
+      "sprite": "res://assets/sprites/enemies/hu_vo_thon_viem_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hu_vo_thon_viem_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "item_hu_vo_am_tinh",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_kim_loi_9",
+          "chance": 0.9
+        }
+      ]
+    },
+    "tu_ma_thanh_boss": {
+      "id": "tu_ma_thanh_boss",
+      "name": "Hồn Tộc Tứ Ma Thánh (Tứ Ma Tuyệt Sát Trận)",
+      "realm_index": 11,
+      "realm_label": "Thất Tinh Đấu Thánh · Tứ Liên Trận",
+      "is_boss": true,
+      "max_hp": 108000000,
+      "atk": 345000,
+      "def": 192500,
+      "speed": 160,
+      "aggro_range": 550,
+      "attack_range": 116,
+      "exp_reward": 5100000,
+      "gold_reward": 720000,
+      "map_tag": "ch11_tang_thien_son_mach",
+      "sprite": "res://assets/sprites/enemies/tu_ma_thanh_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/tu_ma_thanh_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "item_hu_vo_am_tinh",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_loi_kiep_huyen_dan",
+          "chance": 0.85
+        }
+      ]
+    },
+    "de_pham_so_dan_boss": {
+      "id": "de_pham_so_dan_boss",
+      "name": "Đế Phẩm Sồ Đan (Linh Trí Bán Đế Vạn Cổ)",
+      "realm_index": 11,
+      "realm_label": "Nửa Bước Đấu Đế",
+      "is_boss": true,
+      "max_hp": 117500000,
+      "atk": 352500,
+      "def": 192500,
+      "speed": 176,
+      "aggro_range": 560,
+      "attack_range": 122,
+      "exp_reward": 6400000,
+      "gold_reward": 880000,
+      "map_tag": "ch11_co_de_dong_phu",
+      "sprite": "res://assets/sprites/enemies/de_pham_so_dan_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/de_pham_so_dan_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "item_de_pham_dan_tran",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_co_de_thach_tam",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_de_pham_so_dan",
+          "chance": 1.0
+        }
+      ]
+    },
+    "hon_thien_de_boss": {
+      "id": "hon_thien_de_boss",
+      "name": "★ FINAL BOSS — HỒN ĐẾ: HỒN THIÊN ĐẾ (3 PHASE)",
+      "realm_index": 12,
+      "realm_label": "Đấu Đế · Trảm Đế Quỷ Huyết Đao",
+      "is_boss": true,
+      "is_three_phase": true,
+      "max_hp": 360000000,
+      "atk": 960000,
+      "def": 622500,
+      "speed": 182,
+      "aggro_range": 620,
+      "attack_range": 132,
+      "exp_reward": 12000000,
+      "gold_reward": 1800000,
+      "map_tag": "ch11_cuu_tieu_thuong_khung",
+      "sprite": "res://assets/sprites/enemies/hon_thien_de_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hon_thien_de_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "core_de_viem_10",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_de_pham_dan_tran",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_bo_de_cuu_pham_kim_dan",
+          "chance": 1.0
+        }
+      ]
+    },
+    "ho_ve_di_hoa_boss": {
+      "id": "ho_ve_di_hoa_boss",
+      "name": "Hộ Vệ Bản Nguyên 23 Dị Hỏa (Cổ Hỏa Chiến Thần)",
+      "realm_index": 12,
+      "realm_label": "Đấu Đế · Thập Thất Dị Hỏa Bí Cảnh",
+      "is_boss": true,
+      "max_hp": 180000000,
+      "atk": 785000,
+      "def": 622500,
+      "speed": 172,
+      "aggro_range": 560,
+      "attack_range": 124,
+      "exp_reward": 9200000,
+      "gold_reward": 1400000,
+      "map_tag": "ch11_dai_thien_giao_gioi",
+      "sprite": "res://assets/sprites/enemies/ho_ve_di_hoa_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/ho_ve_di_hoa_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "core_de_viem_10",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_de_pham_dan_tran",
+          "chance": 1.0
+        }
+      ]
+    },
+    "vo_to_lam_dong_boss": {
+      "id": "vo_to_lam_dong_boss",
+      "name": "★ SUPERBOSS #1 — VÕ TỔ LÂM ĐỘNG (Bát Đại Tổ Phù)",
+      "realm_index": 12,
+      "realm_label": "Chúa Tể Đại Thiên · Tổ Cảnh",
+      "is_boss": true,
+      "max_hp": 480000000,
+      "atk": 1220000,
+      "def": 622500,
+      "speed": 188,
+      "aggro_range": 620,
+      "attack_range": 134,
+      "exp_reward": 16000000,
+      "gold_reward": 2400000,
+      "map_tag": "ch11_dai_thien_giao_gioi",
+      "sprite": "res://assets/sprites/enemies/vo_to_lam_dong_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/vo_to_lam_dong_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "core_de_viem_10",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_hong_tran_de_tinh",
+          "chance": 1.0
+        }
+      ]
+    },
+    "muc_ton_muc_tran_boss": {
+      "id": "muc_ton_muc_tran_boss",
+      "name": "★ SUPERBOSS #2 — ĐẠI CHÚA TỂ MỤC TRẦN (Nhất Khí Hóa Tam Thanh)",
+      "realm_index": 12,
+      "realm_label": "Chúa Tể Đại Thiên · Thương Khung Bảng",
+      "is_boss": true,
+      "max_hp": 600000000,
+      "atk": 1380000,
+      "def": 622500,
+      "speed": 192,
+      "aggro_range": 640,
+      "attack_range": 138,
+      "exp_reward": 18500000,
+      "gold_reward": 2800000,
+      "map_tag": "ch11_dai_thien_giao_gioi",
+      "sprite": "res://assets/sprites/enemies/muc_ton_muc_tran_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/muc_ton_muc_tran_boss_anim.png",
+      "anim_cols": 4,
+      "anim_rows": 2,
+      "drops": [
+        {
+          "item_id": "core_de_viem_10",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_de_pham_dan_tran",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_hong_tran_de_tinh",
+          "chance": 1.0
+        }
+      ]
+    }
+  }
+}

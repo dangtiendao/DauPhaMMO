@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/network_player.gd" id="1_net_player"]
+
+[node name="NetworkPlayer" type="Node2D"]
+script = ExtResource("1_net_player")
+
+[node name="BodySprite" type="Sprite2D" parent="."]
+position = Vector2(0, 11)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+enabled = false
+position_smoothing_enabled = true
+position_smoothing_speed = 9.0

@@ -1,0 +1,1060 @@
+{
+  "version": "1.0",
+  "items": {
+    "herb_tu_diep_lan": {
+      "id": "herb_tu_diep_lan",
+      "name": "Tử Diệp Lan Thảo",
+      "type": "herb",
+      "tier": 1,
+      "color_hex": "#B5838D",
+      "description": "Thảo dược Nhất phẩm có lá tím nhạt, nguyên liệu chính luyện Trúc Cơ Linh Dịch và Tụ Khí Tán."
+    },
+    "herb_tay_cot_hoa": {
+      "id": "herb_tay_cot_hoa",
+      "name": "Tẩy Cốt Hoa",
+      "type": "herb",
+      "tier": 1,
+      "color_hex": "#EDE0D4",
+      "description": "Đóa hoa trắng ngần mọc nơi vách núi âm hàn, giúp tẩy rửa kinh mạch thiếu niên."
+    },
+    "herb_ngung_huyet_thao": {
+      "id": "herb_ngung_huyet_thao",
+      "name": "Ngưng Huyết Thảo",
+      "type": "herb",
+      "tier": 1,
+      "color_hex": "#E63946",
+      "description": "Dược thảo cầm máu phổ biến nhất cho lính đánh thuê ở Ma Thú Sơn Mạch."
+    },
+    "herb_hoat_khi_qua": {
+      "id": "herb_hoat_khi_qua",
+      "name": "Hoạt Khí Quả",
+      "type": "herb",
+      "tier": 2,
+      "color_hex": "#52B788",
+      "description": "Linh quả Nhị phẩm dồi dào năng lượng, dùng luyện Hồi Khí Đan và Hộ Mạch Đan."
+    },
+    "core_hoa_1": {
+      "id": "core_hoa_1",
+      "name": "Hỏa Ma Hạch (Cấp 1)",
+      "type": "monster_core",
+      "tier": 1,
+      "color_hex": "#FF7B00",
+      "description": "Tinh thể năng lượng Hỏa kết tụ trong cơ thể Ma Thú Cấp 1, dung hòa dược tính khi luyện đan."
+    },
+    "core_moc_2": {
+      "id": "core_moc_2",
+      "name": "Mộc Ma Hạch (Cấp 2)",
+      "type": "monster_core",
+      "tier": 2,
+      "color_hex": "#2EC4B6",
+      "description": "Ma Hạch thuộc tính Mộc ôn hòa, cần thiết cho các loại đan dược đột phá trung cấp."
+    },
+    "herb_sa_chi_man_da_la": {
+      "id": "herb_sa_chi_man_da_la",
+      "name": "Sa Chi Mạn Đà La",
+      "type": "herb",
+      "tier": 3,
+      "color_hex": "#FFD166",
+      "description": "Kỳ hoa sinh trưởng giữa tâm bão cát Sa Mạc Tháp Qua Nhĩ — dược liệu cốt lõi luyện Băng Tâm Đan & Phá Ách Đan!"
+    },
+    "core_hoa_3": {
+      "id": "core_hoa_3",
+      "name": "Viêm Xà Ma Hạch (Cấp 3)",
+      "type": "monster_core",
+      "tier": 3,
+      "color_hex": "#FF4D6D",
+      "description": "Ma Hạch cấp 3 kết tinh từ Ma Thú & Tinh Anh Xà Tộc Đại Mạc, chứa hỏa lực cuồng bạo."
+    },
+    "pill_bang_tam_dan": {
+      "id": "pill_bang_tam_dan",
+      "name": "Băng Tâm Đan (Tứ Phẩm)",
+      "type": "consumable_hp",
+      "tier": 4,
+      "heal_hp": 185,
+      "color_hex": "#70D6FF",
+      "description": "Đan dược Tứ phẩm giữ linh đài thanh tỉnh khi Thôn Phệ Thanh Liên Địa Tâm Hỏa (#19)! Uống hồi ngay +185 HP."
+    },
+    "pill_thanh_lien_tu": {
+      "id": "pill_thanh_lien_tu",
+      "name": "Hạt Thanh Liên Tử",
+      "type": "consumable_qi",
+      "tier": 4,
+      "restore_qi": 140,
+      "color_hex": "#2EC4B6",
+      "description": "Hạt sen ngọc bích kết tụ ngàn năm trên Thanh Liên Đài đáy sông dung nham! Hồi tức thì +140 Đấu Khí."
+    },
+    "pill_ngung_huyet_tan": {
+      "id": "pill_ngung_huyet_tan",
+      "name": "Ngưng Huyết Tán",
+      "type": "consumable_hp",
+      "tier": 1,
+      "heal_hp": 75,
+      "color_hex": "#EF476F",
+      "description": "Nhất phẩm dược tán giúp Tiêu Gia đánh bại Hồi Xuân Tán của Gia Liệt Gia. Hồi ngay 75 HP."
+    },
+    "pill_hoi_khi_dan": {
+      "id": "pill_hoi_khi_dan",
+      "name": "Hồi Khí Đan",
+      "type": "consumable_qi",
+      "tier": 1,
+      "restore_qi": 55,
+      "color_hex": "#4CC9F0",
+      "description": "Đan dược chiến đấu thiết yếu giúp khôi phục nhanh 55 Đấu Khí (QI)."
+    },
+    "pill_truc_co_linh_dich": {
+      "id": "pill_truc_co_linh_dich",
+      "name": "Trúc Cơ Linh Dịch",
+      "type": "consumable_exp",
+      "tier": 2,
+      "grant_exp": 240,
+      "color_hex": "#06D6A0",
+      "description": "Dược dịch ngọc bích Dược Lão dạy Tiêu Viêm luyện đầu tiên! Dùng nhận ngay +240 EXP Đấu Khí."
+    },
+    "pill_tu_khi_tan": {
+      "id": "pill_tu_khi_tan",
+      "name": "Tụ Khí Tán",
+      "type": "breakthrough",
+      "tier": 4,
+      "color_hex": "#FFD166",
+      "description": "Đan dược then chốt giúp Đấu Chi Khí Cửu Đoạn ngưng tụ Đấu Khí Toàn 100% đột phá Đấu Giả!"
+    },
+    "pill_ho_mach_dan": {
+      "id": "pill_ho_mach_dan",
+      "name": "Hộ Mạch Đan",
+      "type": "breakthrough",
+      "tier": 3,
+      "color_hex": "#72EFDD",
+      "description": "Bảo vệ kinh mạch khi ngưng tụ Khí Tuyền đột phá từ Đấu Giả lên Đấu Sư."
+    },
+    "pill_pha_chuong_dan": {
+      "id": "pill_pha_chuong_dan",
+      "name": "Phá Chướng Đan",
+      "type": "breakthrough",
+      "tier": 4,
+      "color_hex": "#FF9F1C",
+      "description": "Phá vỡ bình cảnh giúp Đấu Sư Cửu Tinh đột phá Đại Đấu Sư."
+    },
+    "pill_tam_van_thanh_linh": {
+      "id": "pill_tam_van_thanh_linh",
+      "name": "Tam Văn Thanh Linh Đan",
+      "type": "breakthrough",
+      "tier": 4,
+      "color_hex": "#80ED99",
+      "description": "Đan dược giúp Tiêu Viêm đăng quang Quán Quân Đan Hội Gia Mã — Đột phá lên Đấu Linh."
+    },
+    "herb_that_huyen_tien": {
+      "id": "herb_that_huyen_tien",
+      "name": "Thất Huyễn Thanh Linh Tiên",
+      "type": "herb",
+      "tier": 5,
+      "color_hex": "#72EFDD",
+      "description": "Chí bảo dưỡng hồn của Nạp Lan Vương Phủ: ổn định tàn hồn Dược Lão & nguyên liệu đúc Tam Văn Thanh Linh Đan!"
+    },
+    "core_phong_4": {
+      "id": "core_phong_4",
+      "name": "Phong Ma Hạch (Cấp 4)",
+      "type": "monster_core",
+      "tier": 4,
+      "color_hex": "#70D6FF",
+      "description": "Tinh hạch Ma Thú Cấp 4 thu từ Mặc Gia Trang, Đế Đô và Truy Binh Vân Lam Tông."
+    },
+    "pill_pha_ach_dan": {
+      "id": "pill_pha_ach_dan",
+      "name": "Phá Ách Đan (Lục Phẩm)",
+      "type": "breakthrough",
+      "tier": 6,
+      "color_hex": "#70D6FF",
+      "description": "Lục phẩm bảo đan phá giải Xà Chi Phong Ấn Chú khôi phục thực lực Đấu Hoàng cho Băng Hoàng Hải Ba Đông!"
+    },
+    "herb_huyet_tinh_thao": {
+      "id": "herb_huyet_tinh_thao",
+      "name": "Huyết Tinh Thảo",
+      "type": "herb",
+      "tier": 4,
+      "color_hex": "#E63946",
+      "description": "Dược thảo Tứ phẩm thấm đẫm sát khí nơi rừng đêm Hắc Giác Vực, nguyên liệu chủ đạo luyện Huyết Ngưng Đan & Đấu Linh Đan."
+    },
+    "core_loi_5": {
+      "id": "core_loi_5",
+      "name": "Lôi Ma Hạch (Cấp 5)",
+      "type": "monster_core",
+      "tier": 5,
+      "color_hex": "#E0AAFF",
+      "description": "Tinh hạch Ma Thú Cấp 5 hệ Lôi quý hiếm ở Hắc Giác Vực — khảm lên vũ khí tăng +58 ATK, +10% Crit, +22% Phá Thế!"
+    },
+    "core_huyet_5": {
+      "id": "core_huyet_5",
+      "name": "Huyết Ma Hạch (Cấp 5)",
+      "type": "monster_core",
+      "tier": 5,
+      "color_hex": "#EF476F",
+      "description": "Tinh hạch Cấp 5 ngưng tụ huyết khí cường giả Huyết Tông & Hắc Giác Vực — khảm lên vũ khí tăng +48 ATK, +280 HP, +6% Hút Máu!"
+    },
+    "pill_huyet_ngung_dan": {
+      "id": "pill_huyet_ngung_dan",
+      "name": "Huyết Ngưng Đan (Ngũ Phẩm)",
+      "type": "consumable_hp",
+      "tier": 5,
+      "heal_hp": 320,
+      "color_hex": "#EF476F",
+      "description": "Ngũ phẩm liệu thương bảo đan lưu hành trong Học Viện Già Nam — uống vào hồi tức thì +320 HP!"
+    },
+    "pill_dau_linh_dan": {
+      "id": "pill_dau_linh_dan",
+      "name": "Đấu Linh Đan (Lục Phẩm)",
+      "type": "breakthrough",
+      "tier": 6,
+      "color_hex": "#A06CD5",
+      "description": "Lục phẩm kỳ đan dùng đột phá từ Đấu Linh Cửu Tinh lên ĐẤU VƯƠNG (mở khóa Đấu Khí Hóa Dực)!"
+    },
+    "pill_am_duong_huyen_long": {
+      "id": "pill_am_duong_huyen_long",
+      "name": "Âm Dương Huyền Long Đan (Thất Phẩm)",
+      "type": "consumable_buff",
+      "tier": 7,
+      "buff_sec": 30.0,
+      "color_hex": "#FFD166",
+      "description": "Thất phẩm chí bảo từ Đại Đấu Giá Bát Phiến Môn — Phá Hậu Nhi Lập: hồi đầy HP/QI & +25% ATK trong 30 giây!"
+    },
+    "herb_thanh_moc_tien_dang": {
+      "id": "herb_thanh_moc_tien_dang",
+      "name": "Thanh Mộc Tiên Đằng",
+      "type": "herb",
+      "tier": 5,
+      "color_hex": "#52B788",
+      "description": "Linh thảo Ngũ phẩm mọc sâu trong Hậu Sơn Dược Viên Nội Viện Già Nam — món ăn vặt khoái khẩu của Tử Nghiên & nguyên liệu chính luyện Địa Linh Đan!"
+    },
+    "herb_long_huyet_chi": {
+      "id": "herb_long_huyet_chi",
+      "name": "Long Huyết Chi Ngàn Năm",
+      "type": "herb",
+      "tier": 6,
+      "color_hex": "#E63946",
+      "description": "Linh chi đỏ rực như máu rồng ẩn sâu trong Thung Lũng Tuyết Ma & Hậu Sơn Nội Viện — nguyên liệu luyện Địa Linh Đan & Hoàng Cực Đan!"
+    },
+    "core_bang_5": {
+      "id": "core_bang_5",
+      "name": "Băng Ma Hạch Tuyết Ma (Cấp 5)",
+      "type": "monster_core",
+      "tier": 5,
+      "color_hex": "#72EFDD",
+      "description": "Tinh hạch Cấp 5 cực phẩm của Tuyết Ma Thiên Viên — khảm lên vũ khí tăng +55 ATK, +320 HP, -10% Hồi Chiêu & kháng Tâm Hỏa!"
+    },
+    "pill_dan_hoan_ngot": {
+      "id": "pill_dan_hoan_ngot",
+      "name": "Đan Hoàn Ngọt (Kẹo Đan Tử Nghiên)",
+      "type": "consumable_qi",
+      "tier": 3,
+      "restore_qi": 180,
+      "color_hex": "#E0AAFF",
+      "description": "Viên thảo dược nướng mật thơm ngọt Tiêu Viêm tự tay luyện dụ dỗ 'Tiểu Man Vương' Tử Nghiên! Uống hồi +180 QI hoặc đút cho Tử Nghiên đi tầm bảo!"
+    },
+    "pill_hoa_lien_dan": {
+      "id": "pill_hoa_lien_dan",
+      "name": "Hỏa Liên Đan (Ngũ Phẩm Bàn Môn)",
+      "type": "consumable_hp",
+      "tier": 5,
+      "heal_hp": 520,
+      "color_hex": "#FF9F1C",
+      "description": "Đan dược độc quyền bán chạy số 1 của Đan Đường Bàn Môn — uống vào hồi tức thì +520 HP!"
+    },
+    "pill_dia_linh_dan": {
+      "id": "pill_dia_linh_dan",
+      "name": "Địa Linh Đan (Lục Phẩm)",
+      "type": "breakthrough",
+      "tier": 6,
+      "color_hex": "#2EC4B6",
+      "description": "Lục phẩm bảo đan hộ tâm bảo vệ lục phủ ngũ tạng khi thôn phệ Dị Hỏa #14 Vẫn Lạc Tâm Viêm dưới đáy Thiên Phần Tháp!"
+    },
+    "pill_hoang_cuc_dan": {
+      "id": "pill_hoang_cuc_dan",
+      "name": "Hoàng Cực Đan (Lục Phẩm Đỉnh)",
+      "type": "breakthrough",
+      "tier": 6,
+      "color_hex": "#FFD166",
+      "description": "Lục phẩm đỉnh phong bảo đan giúp Đấu Vương Cửu Tinh Đỉnh Phong phá vỡ gông cùm đột phá ĐẤU HOÀNG!"
+    },
+    "herb_hu_cot_thao": {
+      "id": "herb_hu_cot_thao",
+      "name": "Hủ Cốt Thảo (Xuất Vân Độc Cốc)",
+      "type": "herb",
+      "tier": 6,
+      "color_hex": "#C77DFF",
+      "description": "Độc thảo thượng đẳng sinh trưởng giữa Xuất Vân Độc Chướng — lấy độc trị độc để luyện Thanh Hồn Hóa Sinh Đan & Phá Tông Đan!"
+    },
+    "item_hon_tinh_den": {
+      "id": "item_hon_tinh_den",
+      "name": "Hồn Tinh Đen (Hồn Điện)",
+      "type": "material",
+      "tier": 6,
+      "color_hex": "#9D4EDD",
+      "description": "Tinh thể linh hồn kết tinh từ Hộ Pháp Hồn Điện & oán khí Ma Viêm Cốc — chứa linh hồn lực đậm đặc!"
+    },
+    "core_doc_6": {
+      "id": "core_doc_6",
+      "name": "Vạn Hạt Độc Hạch (Cấp 6)",
+      "type": "monster_core",
+      "tier": 6,
+      "color_hex": "#70E000",
+      "description": "Độc Hạch Cấp 6 tuyệt phẩm từ Thánh Địa Vạn Hạt Môn — khảm lên vũ khí tăng +75 ATK, +420 HP, +10% Chí mạng & +28% Hỏa/Độc thiêu đốt!"
+    },
+    "item_thien_thiet_khoang": {
+      "id": "item_thien_thiet_khoang",
+      "name": "Thiên Thiết & Hàn Tinh Khoáng",
+      "type": "material",
+      "tier": 6,
+      "color_hex": "#90E0EF",
+      "description": "Kim loại thượng cổ rèn cốt xác Đấu Tông thành vệ sĩ bất tử [Địa Yêu Khôi] (đấu giá tại Hắc Hoàng Tông)!"
+    },
+    "item_binh_nap_hon": {
+      "id": "item_binh_nap_hon",
+      "name": "Bình Ngọc Nạp Hồn (Hồn Điện)",
+      "type": "material",
+      "tier": 6,
+      "color_hex": "#A9DEF9",
+      "description": "Bảo vật trấn áp linh hồn đoạt từ mật thất Vạn Hạt Môn — dùng nhốt chặt tàn hồn phản đồ Hàn Phong!"
+    },
+    "pill_viem_minh_linh_dan": {
+      "id": "pill_viem_minh_linh_dan",
+      "name": "Viêm Minh Linh Đan (Lục Phẩm)",
+      "type": "consumable_hp",
+      "tier": 6,
+      "heal_hp": 920,
+      "color_hex": "#FF6B6B",
+      "description": "Đan dược chiến lược của Đan Đường Đế Quốc Viêm Minh — uống vào hồi tức thì +920 HP giữa đại chiến Đấu Tông!"
+    },
+    "pill_thien_hon_dung_huyet": {
+      "id": "pill_thien_hon_dung_huyet",
+      "name": "Thiên Hồn Dung Huyết Đan (Lục Phẩm)",
+      "type": "consumable_hp",
+      "tier": 6,
+      "heal_hp": 1150,
+      "color_hex": "#FF4D6D",
+      "description": "Lục Phẩm đỉnh phong bảo đan dung hòa huyết mạch Thải Lân & Tiêu Viêm, an thai tiểu công chúa Tiêu Tiêu (uống hồi +1.150 HP)!"
+    },
+    "pill_thanh_hon_hoa_sinh": {
+      "id": "pill_thanh_hon_hoa_sinh",
+      "name": "Thanh Hồn Hóa Sinh Đan (Lục Phẩm)",
+      "type": "consumable_qi",
+      "tier": 6,
+      "restore_qi": 380,
+      "color_hex": "#56CFE1",
+      "description": "Bảo đan lấy độc công độc hóa giải tàn độc Phệ Sinh Đan cho Nhị ca Tiêu Lệ (uống hồi +380 Đấu Khí)!"
+    },
+    "pill_pha_tong_dan": {
+      "id": "pill_pha_tong_dan",
+      "name": "Phá Tông Đan (Thất Phẩm Sơ Giai)",
+      "type": "breakthrough",
+      "tier": 7,
+      "color_hex": "#FFE66D",
+      "description": "Thất Phẩm thần đan chuẩn bị cho đại đột phá Đấu Hoàng -> Đấu Tông (yêu cầu Cảnh Linh Hồn: Linh Cảnh >= 250 SOUL để luyện)!"
+    },
+    "herb_thanh_tam_thao": {
+      "id": "herb_thanh_tam_thao",
+      "name": "Thanh Tâm Thảo (Bắc Vực)",
+      "type": "herb",
+      "tier": 6,
+      "color_hex": "#72EFDD",
+      "description": "Thảo dược thanh tâm quý hiếm tại Hẻm Núi Vạn Phong Giản — nguyên liệu chính luyện Thanh Hồn Đan!"
+    },
+    "herb_tuyet_cot_hoa": {
+      "id": "herb_tuyet_cot_hoa",
+      "name": "Tuyết Cốt Hoa (Lạc Thần Giản)",
+      "type": "herb",
+      "tier": 7,
+      "color_hex": "#CAF0F8",
+      "description": "Băng thảo nở giữa rừng băng độc Lạc Thần Giản Băng Hà Cốc — chủ dược luyện Thăng Linh Đan Thất Phẩm!"
+    },
+    "herb_bach_cot_linh_chi": {
+      "id": "herb_bach_cot_linh_chi",
+      "name": "Bạch Cốt Linh Chi (Đan Giới)",
+      "type": "herb",
+      "tier": 7,
+      "color_hex": "#F8F9FA",
+      "description": "Linh chi ngàn năm trân quý trong Vạn Dặm Đan Giới — chủ dược luyện Hỏa Bồ Đan & Bát Phẩm Sinh Cốt Dung Huyết Đan!"
+    },
+    "herb_huyet_tinh_yeu_qua": {
+      "id": "herb_huyet_tinh_yeu_qua",
+      "name": "Huyết Tinh Yêu Quả (Bát Phẩm Chủ Dược)",
+      "type": "herb",
+      "tier": 8,
+      "color_hex": "#FF4D6D",
+      "description": "Thánh quả ngàn năm do Viễn Cổ Long Hùng Hoàng canh giữ — nguyên liệu tối thượng luyện Sinh Cốt Dung Huyết Đan phục sinh Dược Lão!"
+    },
+    "core_loi_7": {
+      "id": "core_loi_7",
+      "name": "Lôi Hoàng Ma Hạch (Cấp 7)",
+      "type": "monster_core",
+      "tier": 7,
+      "color_hex": "#A06CD5",
+      "description": "Ma Hạch Cấp 7 mang lực lượng Thiên Lôi — khảm lên vũ khí tăng +105 ATK, +580 HP, +14% Chí mạng & -14% Hồi chiêu!"
+    },
+    "core_tinh_7": {
+      "id": "core_tinh_7",
+      "name": "Tinh Thần Cổ Long Hạch (Cấp 7 Đỉnh)",
+      "type": "monster_core",
+      "tier": 7,
+      "color_hex": "#F72585",
+      "description": "Tinh hạch cổ long hấp thu ánh sao Tinh Vực — khảm lên vũ khí tăng +120 ATK, +720 HP, +80 SOUL & +35% Sát thương Hỏa!"
+    },
+    "pill_thanh_hon_dan": {
+      "id": "pill_thanh_hon_dan",
+      "name": "Thanh Hồn Đan (Lục Phẩm Đỉnh)",
+      "type": "consumable_qi",
+      "tier": 6,
+      "restore_qi": 520,
+      "color_hex": "#72EFDD",
+      "description": "Lục Phẩm đỉnh phong bảo đan Đan Vực — uống hồi tức thì +520 Đấu Khí và xua tan sát khí Hồn Điện!"
+    },
+    "pill_thang_linh_dan": {
+      "id": "pill_thang_linh_dan",
+      "name": "Thăng Linh Đan (Thất Phẩm Cao Cấp)",
+      "type": "consumable_hp",
+      "tier": 7,
+      "heal_hp": 1800,
+      "color_hex": "#90E0EF",
+      "description": "Thất Phẩm cao cấp bảo đan độ Nhị Sắc Đan Lôi — uống hồi +1.800 HP và bùng nổ khí thế Đấu Tông!"
+    },
+    "pill_hoa_bo_dan": {
+      "id": "pill_hoa_bo_dan",
+      "name": "Hỏa Bồ Đan (Thất Phẩm Đỉnh Phong)",
+      "type": "consumable_hp",
+      "tier": 7,
+      "heal_hp": 2400,
+      "color_hex": "#FF9F1C",
+      "description": "Bảo đan hợp luyện cùng Đường Chấn tại Phần Viêm Cốc — uống hồi +2.400 HP và làm dịu kinh mạch sau Thiên Hỏa Tam Huyền Biến!"
+    },
+    "pill_sinh_cot_dung_huyet": {
+      "id": "pill_sinh_cot_dung_huyet",
+      "name": "Sinh Cốt Dung Huyết Đan (Bát Phẩm Ngũ Sắc)",
+      "type": "breakthrough",
+      "tier": 8,
+      "color_hex": "#F72585",
+      "description": "Bát Phẩm Thượng Hạng thần đan độ Ngũ Sắc Đan Lôi đoạt Quán Quân Đan Hội — dùng đột phá Đấu Tông -> ĐẤU TÔN & phục sinh nhục thân Bán Thánh cho Sư Tôn Dược Trần (Ch.09)!"
+    },
+    "herb_hon_anh_yeu_qua": {
+      "id": "herb_hon_anh_yeu_qua",
+      "name": "Hồn Anh Yêu Quả (Viễn Cổ Di Tích)",
+      "type": "herb",
+      "tier": 8,
+      "color_hex": "#72EFDD",
+      "description": "Thánh quả dưỡng hồn đoạt từ Di Tích Tạo Hóa Thánh Giả — chủ dược khôi phục đỉnh phong linh hồn Dược Trần & luyện Phục Hồn Thánh Đan!"
+    },
+    "herb_long_huyet_qua": {
+      "id": "herb_long_huyet_qua",
+      "name": "Long Huyết Quả & Hắc Ma Lôi Tinh",
+      "type": "herb",
+      "tier": 8,
+      "color_hex": "#FF4D6D",
+      "description": "Thiên tài địa bảo tại Đông Long Đảo & Hư Không Lôi Trì — dùng rèn Kim Sắc Thiên Yêu Khôi & luyện Bát Phẩm Đan!"
+    },
+    "herb_vien_co_thu_cot": {
+      "id": "herb_vien_co_thu_cot",
+      "name": "Viễn Cổ Thú Cốt & Bản Nguyên Hồn Châu",
+      "type": "herb",
+      "tier": 8,
+      "color_hex": "#E0AAFF",
+      "description": "Tinh hoa Hồn Điện Tôn Lão & Ma Thú Cổ Đại — nguyên liệu luyện Kim Cương Bất Hoại Đan & Phục Hồn Thánh Đan!"
+    },
+    "core_nang_luong_8": {
+      "id": "core_nang_luong_8",
+      "name": "Năng Lượng Hạch Cấp 8 (Thiên Mộ Tầng 1–2)",
+      "type": "monster_core",
+      "tier": 8,
+      "color_hex": "#48CAE4",
+      "description": "Tinh hạch cô đặc từ Năng Lượng Thể Đấu Tôn trong Thiên Mộ — dùng ngưng tụ Chuyển 1–5 Cửu Chuyển Đấu Tôn & khảm vũ khí (+185 ATK, +1.150 HP, +120 SOUL)!"
+    },
+    "core_nang_luong_9": {
+      "id": "core_nang_luong_9",
+      "name": "Kim Sắc Năng Lượng Hạch Cấp 9 (Thiên Mộ Tầng 3)",
+      "type": "monster_core",
+      "tier": 9,
+      "color_hex": "#FFD166",
+      "description": "Năng Lượng Hạch Bán Thánh/Đấu Thánh hiếm có ở đáy Thiên Mộ — dùng hoàn tất Chuyển 6–9 Cửu Chuyển Đấu Tôn & khảm vũ khí (+260 ATK, +1.800 HP, +180 SOUL, +48% Sát thương Hỏa)!"
+    },
+    "pill_phuc_hon_thanh_dan": {
+      "id": "pill_phuc_hon_thanh_dan",
+      "name": "Phục Hồn Thánh Đan (Bát Phẩm Sơ)",
+      "type": "consumable_qi",
+      "tier": 8,
+      "restore_qi": 1800,
+      "color_hex": "#72EFDD",
+      "description": "Bát Phẩm Sơ cấp bảo đan độ Nhị Sắc Đan Lôi — hồi tức thì +1.800 Đấu Khí và cường hóa Linh Hồn Thiên Cảnh!"
+    },
+    "pill_cuu_chuyen_ton_nguyen": {
+      "id": "pill_cuu_chuyen_ton_nguyen",
+      "name": "Cửu Chuyển Tôn Nguyên Đan (Bát Phẩm Trung)",
+      "type": "consumable_exp",
+      "tier": 8,
+      "exp_gain": 650000,
+      "color_hex": "#4CC9F0",
+      "description": "Bát Phẩm Trung cấp thần đan độ Tứ Sắc Đan Lôi — dùng đột phá trực tiếp 1 tầng Cửu Chuyển Đấu Tôn trong [B] hoặc uống nhận +650.000 EXP!"
+    },
+    "pill_kim_cuong_bat_hoai": {
+      "id": "pill_kim_cuong_bat_hoai",
+      "name": "Kim Cương Bất Hoại Đan (Bát Phẩm Cao)",
+      "type": "consumable_hp",
+      "tier": 8,
+      "heal_hp": 6500,
+      "color_hex": "#FFD166",
+      "description": "Bát Phẩm Cao cấp bảo đan độ Ngũ Sắc Đan Lôi — hồi tức thì +6.500 HP & củng cố Kim Thân chống áp chế Bán Thánh!"
+    },
+    "pill_bach_hoa_ngoc_lo": {
+      "id": "pill_bach_hoa_ngoc_lo",
+      "name": "Bách Hoa Ngọc Lộ Hoàn (Đặc Sản Hoa Tông)",
+      "type": "consumable_hp",
+      "tier": 7,
+      "heal_hp": 4200,
+      "color_hex": "#FF8FA3",
+      "description": "Thánh dược trân truyền Hoa Tông do Tông Chủ Vân Vận trao tặng — hồi +4.200 HP và làm dịu tâm ma!"
+    },
+    "item_bo_de_tu": {
+      "id": "item_bo_de_tu",
+      "name": "Bồ Đề Tử / Chuẩn Bồ Đề Hóa Thể Đan (Bát Phẩm Đỉnh)",
+      "type": "breakthrough",
+      "tier": 8,
+      "color_hex": "#06D6A0",
+      "description": "Hạt giống & thần đan Bồ Đề độ THẤT SẮC ĐAN LÔI — giúp Cửu Chuyển Đấu Tôn bước vào Bán Thánh & làm dược liệu luyện Bồ Đề Đại Hoàn Đan!"
+    },
+    "item_bo_de_tam": {
+      "id": "item_bo_de_tam",
+      "name": "Bồ Đề Tâm (Nhựa Tim Bồ Đề Cổ Thụ)",
+      "type": "breakthrough",
+      "tier": 9,
+      "color_hex": "#34D399",
+      "description": "Chí bảo vạn năm của Bồ Đề Cổ Thụ — khai mở Ảo Cảnh Bách Thế Luân Hồi để Bán Thánh Đỉnh Phong chứng đạo NHẤT TINH ĐẤU THÁNH!"
+    },
+    "item_that_thai_bao_ngoc": {
+      "id": "item_that_thai_bao_ngoc",
+      "name": "Thất Thải Bảo Ngọc (Linh Ngọc Gia Mã)",
+      "type": "herb",
+      "tier": 7,
+      "color_hex": "#F472B6",
+      "description": "Linh ngọc bảy màu ngọt thơm — nguyên liệu đặc chế Ngũ Phẩm Đường Đậu Đan tặng bé Tiêu Tiêu (SQ_10_01)!"
+    },
+    "herb_mang_hoang_thu_huyet": {
+      "id": "herb_mang_hoang_thu_huyet",
+      "name": "Mãng Hoang Cổ Thú Huyết (Bán Thánh)",
+      "type": "herb",
+      "tier": 8,
+      "color_hex": "#EF4444",
+      "description": "Tinh huyết mãng thú thời hồng hoang — nguyên liệu chính luyện Cửu Dương Hoàn Cốt Đan chữa đôi chân đại ca Tiêu Đỉnh!"
+    },
+    "item_thanh_hon_tinh_phach": {
+      "id": "item_thanh_hon_tinh_phach",
+      "name": "Thánh Hồn Tinh Phách (Nhân Điện · Hoàng Tuyền)",
+      "type": "herb",
+      "tier": 9,
+      "color_hex": "#A78BFA",
+      "description": "Tinh phách linh hồn bậc Đấu Thánh rơi từ Hắc Thánh Vệ & Hoàng Tuyền — nguyên liệu luyện Bồ Đề Đại Hoàn Đan!"
+    },
+    "item_yeu_hoa_tinh_chung": {
+      "id": "item_yeu_hoa_tinh_chung",
+      "name": "Yêu Hỏa Tinh Chủng (Tịnh Liên Bản Nguyên)",
+      "type": "herb",
+      "tier": 9,
+      "color_hex": "#FDA4AF",
+      "description": "Hạt giống lửa trắng-hồng cô đặc trong Yêu Hỏa Không Gian — nguyên liệu luyện Chuẩn Cửu Phẩm Thánh Linh Phục Nguyên Đan!"
+    },
+    "core_kim_loi_9": {
+      "id": "core_kim_loi_9",
+      "name": "Cửu Huyền Kim Lôi Hạch Cấp 9 (Thánh Hạch)",
+      "type": "monster_core",
+      "tier": 9,
+      "color_hex": "#FBBF24",
+      "description": "Tinh hạch Cửu Huyền Kim Lôi siêu hiếm — nâng Bắc Vương lên Thất Tinh Đấu Thánh & khảm Vũ Khí (+420 ATK, +3.200 HP, +280 SOUL, +68% Hỏa)!"
+    },
+    "pill_duong_dau_dan": {
+      "id": "pill_duong_dau_dan",
+      "name": "Ngũ Phẩm Đường Đậu Đan (Kẹo Tiêu Tiêu & Tử Nghiên)",
+      "type": "consumable_hp",
+      "tier": 5,
+      "heal_hp": 3500,
+      "color_hex": "#F9A8D4",
+      "description": "Kẹo đan dược ngọt lịm Tiêu Viêm tự tay luyện cho con gái Tiêu Tiêu (SQ_10_01) — hồi +3.500 HP & làm ấm lòng gia đình!"
+    },
+    "pill_cuu_duong_hoan_cot": {
+      "id": "pill_cuu_duong_hoan_cot",
+      "name": "Cửu Dương Hoàn Cốt Đan (Bát Phẩm Cao · Lục Sắc Lôi)",
+      "type": "consumable_hp",
+      "tier": 8,
+      "heal_hp": 11000,
+      "color_hex": "#FB923C",
+      "description": "Thần đan chữa trị vĩnh viễn mọi ám tật kinh mạch (chữa đôi chân đại ca Tiêu Đỉnh) — hồi tức thì +11.000 HP!"
+    },
+    "pill_bo_de_dai_hoan": {
+      "id": "pill_bo_de_dai_hoan",
+      "name": "Bồ Đề Đại Hoàn Đan (Bát Phẩm Đỉnh · Cửu Sắc Lôi)",
+      "type": "consumable_exp",
+      "tier": 8,
+      "exp_gain": 1650000,
+      "color_hex": "#10B981",
+      "description": "Thần đan độ CỬU SẮC ĐAN LÔI — giúp dàn Đồng Hành đột phá Bán Thánh/Đấu Thánh (SQ_10_02) hoặc uống nhận +1.650.000 EXP!"
+    },
+    "pill_thanh_linh_phuc_nguyen": {
+      "id": "pill_thanh_linh_phuc_nguyen",
+      "name": "Thánh Linh Phục Nguyên Đan (Chuẩn Cửu Phẩm · Hắc Kim Lôi)",
+      "type": "consumable_qi",
+      "tier": 9,
+      "restore_qi": 4200,
+      "heal_hp": 16000,
+      "color_hex": "#F472B6",
+      "description": "Bảo đan Chuẩn Cửu Phẩm độ HẮC KIM ĐAN LÔI — hồi tức thì 80% HP & QI (+16.000 HP / +4.200 QI) giữa chiến trận Đấu Thánh!"
+    },
+    "herb_sinh_linh_thao": {
+      "id": "herb_sinh_linh_thao",
+      "name": "Sinh Linh Cổ Thảo (Vạn Dược Sơn · Dược Giới)",
+      "type": "herb",
+      "tier": 9,
+      "color_hex": "#4ADE80",
+      "description": "Thánh dược ngàn năm đẫm Sinh Linh Chi Diễm của Dược Tộc — dùng luyện Trú Nhan Thánh Đan & Cửu Phẩm Huyền Đan!"
+    },
+    "item_hu_vo_am_tinh": {
+      "id": "item_hu_vo_am_tinh",
+      "name": "Hư Vô Ám Tinh (Tử Hỏa Hư Vô #2)",
+      "type": "herb",
+      "tier": 9,
+      "color_hex": "#6B21A8",
+      "description": "Tinh thể hắc ám rơi từ phân thân Hư Vô Thôn Viêm & Tứ Ma Thánh — dẫn Hắc Ma Lôi Kiếp luyện Cửu Phẩm Huyền Đan!"
+    },
+    "item_co_de_thach_tam": {
+      "id": "item_co_de_thach_tam",
+      "name": "Cổ Đế Thạch Tâm (Đà Xá Động Phủ)",
+      "type": "herb",
+      "tier": 9,
+      "color_hex": "#FBBF24",
+      "description": "Lõi đá mang Nguyên Khí Đấu Đế của Cổ Đế Thạch Vệ — nguyên liệu luyện Bồ Đề Cửu Phẩm Kim Đan!"
+    },
+    "item_de_pham_dan_tran": {
+      "id": "item_de_pham_dan_tran",
+      "name": "Đế Phẩm Đan Trần (Nguyên Khí Đấu Đế)",
+      "type": "herb",
+      "tier": 10,
+      "color_hex": "#F43F5E",
+      "description": "Bụi tiên ngưng tụ từ Đế Phẩm Sồ Đan & Huyết Hải Ma Linh — nguyên liệu tối mật luyện Đà Xá Đế Phẩm Hoàn Đan!"
+    },
+    "item_hong_tran_de_tinh": {
+      "id": "item_hong_tran_de_tinh",
+      "name": "Hồng Trần Đế Tinh (Vật Phẩm Độc Quyền NG+)",
+      "type": "herb",
+      "tier": 10,
+      "color_hex": "#38BDF8",
+      "description": "Tinh thể rơi độc quyền trong Chế Độ Luân Hồi Chuyển Thế (New Game+) — chứng nhân của Đế Giả Trọng Tu!"
+    },
+    "core_de_viem_10": {
+      "id": "core_de_viem_10",
+      "name": "Đế Viêm Bản Nguyên Hạch Cấp 10 (Đế Hạch)",
+      "type": "monster_core",
+      "tier": 10,
+      "color_hex": "#00F5D4",
+      "description": "Tinh hạch cấp Đấu Đế chứa 23 sắc Dị Hỏa — khảm lên Dị Hỏa Hằng Cổ Xích (+1.200 ATK, +12.000 HP, +800 SOUL, +120% Dị Hỏa, +30% Crit)!"
+    },
+    "pill_de_pham_so_dan": {
+      "id": "pill_de_pham_so_dan",
+      "name": "Đế Phẩm Sồ Đan (Bản Nguyên Đà Xá Cổ Đế)",
+      "type": "breakthrough",
+      "tier": 10,
+      "color_hex": "#F59E0B",
+      "description": "Viên đan mang trọn tia Nguyên Khí Đấu Đế cuối cùng của Đấu Khí Đại Lục — chìa khóa đột phá từ Cửu Tinh Đấu Thánh lên VIÊM ĐẾ (Đấu Đế)!"
+    },
+    "pill_tru_nhan_thanh_dan": {
+      "id": "pill_tru_nhan_thanh_dan",
+      "name": "Trú Nhan Thánh Đan (Bát Phẩm Đỉnh · Ngũ Sắc Hương)",
+      "type": "consumable_hp",
+      "tier": 8,
+      "heal_hp": 25000,
+      "color_hex": "#F472B6",
+      "description": "Thánh đan giữ mãi thanh xuân tuyệt sắc dành tặng Hồng Nhan trong Hậu Truyện Song Đế Chi Hậu — hoặc uống hồi +25.000 HP!"
+    },
+    "pill_loi_kiep_huyen_dan": {
+      "id": "pill_loi_kiep_huyen_dan",
+      "name": "Cửu Phẩm Lôi Kiếp Huyền Đan (Hắc Ma Lôi Hóa Thú)",
+      "type": "consumable_exp",
+      "tier": 9,
+      "exp_gain": 6500000,
+      "color_hex": "#34D399",
+      "description": "Đan dược Cửu Phẩm Huyền Đan dẫn Hắc Ma Lôi nhập đan đánh bại Hồn Hư Tử — uống nhận ngay +6.500.000 EXP & +150 SOUL!"
+    },
+    "pill_bo_de_cuu_pham_kim_dan": {
+      "id": "pill_bo_de_cuu_pham_kim_dan",
+      "name": "Bồ Đề Cửu Phẩm Kim Đan (Thiên Địa Triều Bái)",
+      "type": "consumable_qi",
+      "tier": 9,
+      "restore_qi": 18000,
+      "heal_hp": 45000,
+      "color_hex": "#FDE047",
+      "description": "Cửu Phẩm Kim Đan vạn cổ vô lôi — hồi tức thì +45.000 HP & +18.000 Đấu Khí và cường hóa toàn bộ Đồng Hành!"
+    },
+    "pill_da_xa_de_pham_hoan_dan": {
+      "id": "pill_da_xa_de_pham_hoan_dan",
+      "name": "Đà Xá Đế Phẩm Hoàn Đan (ĐẾ PHẨM ĐAN DƯỢC)",
+      "type": "consumable_exp",
+      "tier": 10,
+      "exp_gain": 25000000,
+      "color_hex": "#00F5D4",
+      "description": "Đan dược Đế Phẩm tối thượng (cần Đế Cảnh Linh Hồn 3.500+ SOUL) — lần uống đầu kích hoạt vĩnh viễn +25% TOÀN BỘ CHỈ SỐ để đối đầu Lâm Động & Mục Trần!"
+    }
+  },
+  "recipes": [
+    {
+      "id": "recipe_ngung_huyet_tan",
+      "output_item": "pill_ngung_huyet_tan",
+      "output_count": 2,
+      "tier": 1,
+      "req_soul": 5,
+      "base_success_rate": 0.95,
+      "soul_exp_gain": 2,
+      "ingredients": { "herb_ngung_huyet_thao": 2 }
+    },
+    {
+      "id": "recipe_hoi_khi_dan",
+      "output_item": "pill_hoi_khi_dan",
+      "output_count": 2,
+      "tier": 1,
+      "req_soul": 6,
+      "base_success_rate": 0.92,
+      "soul_exp_gain": 3,
+      "ingredients": { "herb_tu_diep_lan": 1, "herb_ngung_huyet_thao": 1 }
+    },
+    {
+      "id": "recipe_truc_co_linh_dich",
+      "output_item": "pill_truc_co_linh_dich",
+      "output_count": 1,
+      "tier": 2,
+      "req_soul": 8,
+      "base_success_rate": 0.85,
+      "soul_exp_gain": 5,
+      "ingredients": { "herb_tu_diep_lan": 2, "herb_tay_cot_hoa": 1, "core_hoa_1": 1 }
+    },
+    {
+      "id": "recipe_tu_khi_tan",
+      "output_item": "pill_tu_khi_tan",
+      "output_count": 1,
+      "tier": 4,
+      "req_soul": 12,
+      "base_success_rate": 0.80,
+      "soul_exp_gain": 10,
+      "ingredients": { "herb_tu_diep_lan": 3, "herb_tay_cot_hoa": 2, "core_hoa_1": 2 }
+    },
+    {
+      "id": "recipe_ho_mach_dan",
+      "output_item": "pill_ho_mach_dan",
+      "output_count": 1,
+      "tier": 3,
+      "req_soul": 25,
+      "base_success_rate": 0.78,
+      "soul_exp_gain": 15,
+      "ingredients": { "herb_hoat_khi_qua": 2, "herb_tay_cot_hoa": 2, "core_hoa_1": 2 }
+    },
+    {
+      "id": "recipe_bang_tam_dan",
+      "output_item": "pill_bang_tam_dan",
+      "output_count": 1,
+      "tier": 4,
+      "req_soul": 30,
+      "base_success_rate": 0.76,
+      "soul_exp_gain": 18,
+      "ingredients": { "herb_sa_chi_man_da_la": 2, "core_moc_2": 1 }
+    },
+    {
+      "id": "recipe_pha_chuong_dan",
+      "output_item": "pill_pha_chuong_dan",
+      "output_count": 1,
+      "tier": 4,
+      "req_soul": 36,
+      "base_success_rate": 0.75,
+      "soul_exp_gain": 22,
+      "ingredients": { "herb_sa_chi_man_da_la": 2, "herb_hoat_khi_qua": 2, "core_hoa_3": 1 }
+    },
+    {
+      "id": "recipe_pha_ach_dan",
+      "output_item": "pill_pha_ach_dan",
+      "output_count": 1,
+      "tier": 5,
+      "req_soul": 42,
+      "base_success_rate": 0.74,
+      "soul_exp_gain": 26,
+      "ingredients": { "herb_sa_chi_man_da_la": 3, "core_hoa_3": 1 }
+    },
+    {
+      "id": "recipe_tam_van_thanh_linh",
+      "output_item": "pill_tam_van_thanh_linh",
+      "output_count": 1,
+      "tier": 5,
+      "req_soul": 45,
+      "base_success_rate": 0.72,
+      "soul_exp_gain": 35,
+      "ingredients": { "herb_that_huyen_tien": 1, "herb_sa_chi_man_da_la": 2, "core_phong_4": 1 }
+    },
+    {
+      "id": "recipe_huyet_ngung_dan",
+      "output_item": "pill_huyet_ngung_dan",
+      "output_count": 2,
+      "tier": 5,
+      "req_soul": 65,
+      "base_success_rate": 0.78,
+      "soul_exp_gain": 24,
+      "ingredients": { "herb_huyet_tinh_thao": 2, "core_huyet_5": 1 }
+    },
+    {
+      "id": "recipe_dau_linh_dan",
+      "output_item": "pill_dau_linh_dan",
+      "output_count": 1,
+      "tier": 6,
+      "req_soul": 110,
+      "base_success_rate": 0.68,
+      "soul_exp_gain": 42,
+      "ingredients": { "herb_huyet_tinh_thao": 3, "herb_that_huyen_tien": 1, "core_loi_5": 1, "core_huyet_5": 1 }
+    },
+    {
+      "id": "recipe_am_duong_huyen_long",
+      "output_item": "pill_am_duong_huyen_long",
+      "output_count": 1,
+      "tier": 7,
+      "req_soul": 160,
+      "base_success_rate": 0.60,
+      "soul_exp_gain": 65,
+      "ingredients": { "herb_huyet_tinh_thao": 3, "herb_that_huyen_tien": 2, "core_loi_5": 2, "core_huyet_5": 2 }
+    },
+    {
+      "id": "recipe_dan_hoan_ngot",
+      "output_item": "pill_dan_hoan_ngot",
+      "output_count": 3,
+      "tier": 3,
+      "req_soul": 40,
+      "base_success_rate": 0.92,
+      "soul_exp_gain": 18,
+      "ingredients": { "herb_hoat_khi_qua": 2, "herb_thanh_moc_tien_dang": 1 }
+    },
+    {
+      "id": "recipe_hoa_lien_dan",
+      "output_item": "pill_hoa_lien_dan",
+      "output_count": 2,
+      "tier": 5,
+      "req_soul": 85,
+      "base_success_rate": 0.80,
+      "soul_exp_gain": 32,
+      "ingredients": { "herb_thanh_moc_tien_dang": 2, "herb_huyet_tinh_thao": 1, "core_hoa_3": 1 }
+    },
+    {
+      "id": "recipe_dia_linh_dan",
+      "output_item": "pill_dia_linh_dan",
+      "output_count": 1,
+      "tier": 6,
+      "req_soul": 125,
+      "base_success_rate": 0.72,
+      "soul_exp_gain": 52,
+      "ingredients": { "herb_thanh_moc_tien_dang": 2, "herb_long_huyet_chi": 1, "core_bang_5": 1 }
+    },
+    {
+      "id": "recipe_hoang_cuc_dan",
+      "output_item": "pill_hoang_cuc_dan",
+      "output_count": 1,
+      "tier": 6,
+      "req_soul": 150,
+      "base_success_rate": 0.65,
+      "soul_exp_gain": 60,
+      "ingredients": { "herb_long_huyet_chi": 2, "herb_that_huyen_tien": 2, "core_bang_5": 1, "core_loi_5": 1 }
+    },
+    {
+      "id": "recipe_viem_minh_linh_dan",
+      "output_item": "pill_viem_minh_linh_dan",
+      "output_count": 2,
+      "tier": 6,
+      "req_soul": 155,
+      "base_success_rate": 0.78,
+      "soul_exp_gain": 45,
+      "ingredients": { "herb_long_huyet_chi": 1, "herb_hu_cot_thao": 1, "core_bang_5": 1 }
+    },
+    {
+      "id": "recipe_thien_hon_dung_huyet",
+      "output_item": "pill_thien_hon_dung_huyet",
+      "output_count": 1,
+      "tier": 6,
+      "req_soul": 165,
+      "base_success_rate": 0.72,
+      "soul_exp_gain": 68,
+      "ingredients": { "herb_long_huyet_chi": 2, "herb_thanh_moc_tien_dang": 2, "core_huyet_5": 1 }
+    },
+    {
+      "id": "recipe_thanh_hon_hoa_sinh",
+      "output_item": "pill_thanh_hon_hoa_sinh",
+      "output_count": 1,
+      "tier": 6,
+      "req_soul": 180,
+      "base_success_rate": 0.70,
+      "soul_exp_gain": 72,
+      "ingredients": { "herb_hu_cot_thao": 2, "item_hon_tinh_den": 1, "herb_thanh_moc_tien_dang": 2 }
+    },
+    {
+      "id": "recipe_pha_tong_dan",
+      "output_item": "pill_pha_tong_dan",
+      "output_count": 1,
+      "tier": 7,
+      "req_soul": 250,
+      "base_success_rate": 0.58,
+      "soul_exp_gain": 95,
+      "ingredients": { "herb_long_huyet_chi": 2, "herb_hu_cot_thao": 2, "core_doc_6": 1, "item_hon_tinh_den": 1 }
+    },
+    {
+      "id": "recipe_thanh_hon_dan",
+      "output_item": "pill_thanh_hon_dan",
+      "output_count": 2,
+      "tier": 6,
+      "req_soul": 220,
+      "base_success_rate": 0.78,
+      "soul_exp_gain": 75,
+      "ingredients": { "herb_thanh_tam_thao": 3, "item_hon_tinh_den": 1 }
+    },
+    {
+      "id": "recipe_thang_linh_dan",
+      "output_item": "pill_thang_linh_dan",
+      "output_count": 1,
+      "tier": 7,
+      "req_soul": 320,
+      "base_success_rate": 0.68,
+      "soul_exp_gain": 115,
+      "ingredients": { "herb_bach_cot_linh_chi": 2, "herb_tuyet_cot_hoa": 2 }
+    },
+    {
+      "id": "recipe_hoa_bo_dan",
+      "output_item": "pill_hoa_bo_dan",
+      "output_count": 1,
+      "tier": 7,
+      "req_soul": 380,
+      "base_success_rate": 0.64,
+      "soul_exp_gain": 140,
+      "ingredients": { "herb_bach_cot_linh_chi": 2, "herb_long_huyet_chi": 2, "core_loi_7": 1 }
+    },
+    {
+      "id": "recipe_sinh_cot_dung_huyet",
+      "output_item": "pill_sinh_cot_dung_huyet",
+      "output_count": 1,
+      "tier": 8,
+      "req_soul": 900,
+      "base_success_rate": 0.52,
+      "soul_exp_gain": 240,
+      "ingredients": { "herb_huyet_tinh_yeu_qua": 2, "herb_bach_cot_linh_chi": 2, "herb_long_huyet_chi": 2, "core_tinh_7": 1 }
+    },
+    {
+      "id": "recipe_phuc_hon_thanh_dan",
+      "output_item": "pill_phuc_hon_thanh_dan",
+      "output_count": 2,
+      "tier": 8,
+      "req_soul": 920,
+      "base_success_rate": 0.66,
+      "soul_exp_gain": 190,
+      "ingredients": { "herb_hon_anh_yeu_qua": 1, "herb_vien_co_thu_cot": 2 }
+    },
+    {
+      "id": "recipe_cuu_chuyen_ton_nguyen",
+      "output_item": "pill_cuu_chuyen_ton_nguyen",
+      "output_count": 1,
+      "tier": 8,
+      "req_soul": 960,
+      "base_success_rate": 0.58,
+      "soul_exp_gain": 260,
+      "ingredients": { "core_nang_luong_8": 2, "herb_long_huyet_qua": 2 }
+    },
+    {
+      "id": "recipe_kim_cuong_bat_hoai",
+      "output_item": "pill_kim_cuong_bat_hoai",
+      "output_count": 2,
+      "tier": 8,
+      "req_soul": 1000,
+      "base_success_rate": 0.56,
+      "soul_exp_gain": 280,
+      "ingredients": { "herb_long_huyet_qua": 2, "herb_vien_co_thu_cot": 2, "core_loi_7": 1 }
+    },
+    {
+      "id": "recipe_bo_de_hoa_the_dan",
+      "output_item": "item_bo_de_tu",
+      "output_count": 1,
+      "tier": 8,
+      "req_soul": 1100,
+      "base_success_rate": 0.48,
+      "soul_exp_gain": 360,
+      "ingredients": { "core_nang_luong_9": 2, "herb_hon_anh_yeu_qua": 2, "herb_long_huyet_qua": 2 }
+    },
+    {
+      "id": "recipe_duong_dau_dan",
+      "output_item": "pill_duong_dau_dan",
+      "output_count": 3,
+      "tier": 5,
+      "req_soul": 120,
+      "base_success_rate": 0.94,
+      "soul_exp_gain": 45,
+      "ingredients": { "item_that_thai_bao_ngoc": 1, "herb_hoat_khi_qua": 2 }
+    },
+    {
+      "id": "recipe_cuu_duong_hoan_cot",
+      "output_item": "pill_cuu_duong_hoan_cot",
+      "output_count": 1,
+      "tier": 8,
+      "req_soul": 1150,
+      "base_success_rate": 0.62,
+      "soul_exp_gain": 320,
+      "ingredients": { "herb_mang_hoang_thu_huyet": 2, "core_nang_luong_8": 1 }
+    },
+    {
+      "id": "recipe_bo_de_dai_hoan",
+      "output_item": "pill_bo_de_dai_hoan",
+      "output_count": 1,
+      "tier": 8,
+      "req_soul": 1350,
+      "base_success_rate": 0.54,
+      "soul_exp_gain": 460,
+      "ingredients": { "item_bo_de_tu": 1, "item_thanh_hon_tinh_phach": 2 }
+    },
+    {
+      "id": "recipe_thanh_linh_phuc_nguyen",
+      "output_item": "pill_thanh_linh_phuc_nguyen",
+      "output_count": 2,
+      "tier": 9,
+      "req_soul": 1650,
+      "base_success_rate": 0.46,
+      "soul_exp_gain": 620,
+      "ingredients": { "item_yeu_hoa_tinh_chung": 2, "core_nang_luong_9": 1 }
+    },
+    {
+      "id": "recipe_tru_nhan_thanh_dan",
+      "output_item": "pill_tru_nhan_thanh_dan",
+      "output_count": 2,
+      "tier": 8,
+      "req_soul": 1500,
+      "base_success_rate": 0.72,
+      "soul_exp_gain": 380,
+      "ingredients": { "herb_sinh_linh_thao": 2, "item_that_thai_bao_ngoc": 1 }
+    },
+    {
+      "id": "recipe_loi_kiep_huyen_dan",
+      "output_item": "pill_loi_kiep_huyen_dan",
+      "output_count": 1,
+      "tier": 9,
+      "req_soul": 2200,
+      "base_success_rate": 0.48,
+      "soul_exp_gain": 780,
+      "ingredients": { "herb_sinh_linh_thao": 3, "item_hu_vo_am_tinh": 2 }
+    },
+    {
+      "id": "recipe_bo_de_cuu_pham_kim_dan",
+      "output_item": "pill_bo_de_cuu_pham_kim_dan",
+      "output_count": 1,
+      "tier": 9,
+      "req_soul": 3000,
+      "base_success_rate": 0.42,
+      "soul_exp_gain": 980,
+      "ingredients": { "item_co_de_thach_tam": 2, "herb_sinh_linh_thao": 2, "item_bo_de_tu": 1 }
+    },
+    {
+      "id": "recipe_da_xa_de_pham_hoan_dan",
+      "output_item": "pill_da_xa_de_pham_hoan_dan",
+      "output_count": 1,
+      "tier": 10,
+      "req_soul": 3500,
+      "base_success_rate": 0.35,
+      "soul_exp_gain": 1600,
+      "ingredients": { "item_de_pham_dan_tran": 3, "item_co_de_thach_tam": 2, "core_de_viem_10": 1 }
+    }
+  ]
+}
