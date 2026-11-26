@@ -18,4 +18,6 @@ Dự án **MMORPG Thế Giới Mở** độc lập, tách hoàn toàn khỏi b�
 ## 2. Kiểm Thử Tự Động
 Chạy **`tests\run_mmo_smoke_test.bat`** để kiểm thử headless toàn bộ dữ liệu Hybrid A+B, Combat Authoritative, Boss Phase/Poise, PK 3 vùng và Bí Cảnh Hồi Ức.
 
-Xem kiến trúc chi tiết tại [docs/01_Kien_Truc_MMORPG_DauPhaMMO.md](docs/01_Kien_Truc_MMORPG_DauPhaMMO.md).
+Xem tài liệu kỹ thuật & checklist chi tiết tại:
+* [docs/01_Kien_Truc_MMORPG_DauPhaMMO.md](docs/01_Kien_Truc_MMORPG_DauPhaMMO.md) — Kiến trúc Client–Server, hợp đồng RPC & quy tắc Zone/PK
+* [docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md](docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md) — Tiến độ hiện tại & Checklist chi tiết từ Sprint 2 → Sprint 6 (v1.0)
