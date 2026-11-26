@@ -99,7 +99,7 @@ var realm_index: int = 1
 var stage: int = 3
 var exp: int = 0
 var exp_required: int = 180
-var gold: int = 150
+var gold: int = 220
 var enhance_stones: int = 3
 
 var max_hp: float = 360.0
@@ -118,6 +118,14 @@ var shield_hp: float = 0.0
 var max_shield_hp: float = 0.0
 var active_buffs: Array = []   # [{id, label, time, max_time, color}]
 var combo_step: int = 0
+
+# Nghề Luyện Đan, Dị Hỏa / Thú Hỏa & Tổ Đội (Sprint 3)
+var alchemist_soul_bonus: float = 0.0
+var pills_crafted_count: int = 0
+var owned_flames: Array = ["pham_hoa"]
+var active_flame_id: String = "pham_hoa"
+var party_id: String = ""
+var party_leader_id: int = 0
 
 # Trang bị 10 Ô, Túi Nạp Giới, 3 Rãnh Ma Hạch & Vật phẩm xếp chồng (Đan/Ma Hạch/Thảo Dược)
 var equipped_gear: Dictionary = {}
@@ -200,8 +208,15 @@ func grant_starter_kit() -> void:
 		inventory = {
 			"pill_ngung_huyet_tan": 4,
 			"pill_hoi_khi_dan": 4,
-			"core_hoa_1": 1
+			"core_hoa_1": 3,
+			"herb_ngung_huyet_thao": 4,
+			"herb_tu_diep_lan": 3,
+			"herb_tay_cot_hoa": 2
 		}
+	if owned_flames.is_empty():
+		owned_flames = ["pham_hoa"]
+	if active_flame_id == "":
+		active_flame_id = "pham_hoa"
 	sync_unlocked_skills_for_realm()
 	recalc_stats(true)
 
@@ -256,7 +271,12 @@ func recalc_stats(refill_vitals: bool = false) -> void:
 	total_qi += float(gear_b.get("qi", 0.0))
 	total_atk += float(gear_b.get("atk", 0.0))
 	total_def += float(gear_b.get("def", 0.0))
-	total_soul += float(gear_b.get("soul", 0.0))
+	total_soul += float(gear_b.get("soul", 0.0)) + alchemist_soul_bonus
+
+	# Hiệu ứng Dị Hỏa / Thú Hỏa đang trang bị (cân bằng nhẹ cho môi trường MMORPG)
+	var fdef: Dictionary = MmoDatabase.get_flame_def(active_flame_id)
+	var flame_atk_mult: float = 1.0 + maxf(0.0, float(fdef.get("atk_mult", 1.0)) - 1.0) * 0.45
+
 	crit_chance = clampf(0.18 + float(gear_b.get("crit_chance", 0.0)) * 0.01, 0.05, 0.75)
 	lifesteal = clampf(float(gear_b.get("lifesteal", 0.0)) * 0.01, 0.0, 0.35)
 	cooldown_red = clampf(float(gear_b.get("cooldown_red", 0.0)) * 0.01, 0.0, 0.45)
@@ -264,7 +284,7 @@ func recalc_stats(refill_vitals: bool = false) -> void:
 
 	max_hp = roundf(total_hp * hp_mult)
 	max_qi = roundf(total_qi)
-	atk = roundf(total_atk * atk_mult)
+	atk = roundf(total_atk * atk_mult * flame_atk_mult)
 	def = roundf(total_def)
 	soul = roundf(total_soul)
 	exp_required = cur_req
@@ -350,6 +370,7 @@ func to_appearance_dict() -> Dictionary:
 		"realm_index": realm_index,
 		"stage": stage,
 		"active_title": active_title,
+		"active_flame_id": active_flame_id,
 		"equipped_gear": equipped_gear.duplicate(true),
 		"weapon_core_sockets": weapon_core_sockets.duplicate()
 	}
@@ -383,6 +404,12 @@ func to_dict() -> Dictionary:
 		"shield_hp": shield_hp,
 		"max_shield_hp": max_shield_hp,
 		"active_buffs": active_buffs.duplicate(true),
+		"alchemist_soul_bonus": alchemist_soul_bonus,
+		"pills_crafted_count": pills_crafted_count,
+		"owned_flames": owned_flames.duplicate(),
+		"active_flame_id": active_flame_id,
+		"party_id": party_id,
+		"party_leader_id": party_leader_id,
 		"equipped_gear": equipped_gear.duplicate(true),
 		"gear_bag": gear_bag.duplicate(true),
 		"weapon_core_sockets": weapon_core_sockets.duplicate(),
@@ -437,6 +464,17 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 		p.inventory = (d["inventory"] as Dictionary).duplicate(true)
 	if d.get("unlocked_skills") is Array:
 		p.unlocked_skills = (d["unlocked_skills"] as Array).duplicate()
+	p.alchemist_soul_bonus = maxf(0.0, float(d.get("alchemist_soul_bonus", 0.0)))
+	p.pills_crafted_count = maxi(0, int(d.get("pills_crafted_count", 0)))
+	if d.get("owned_flames") is Array and not (d["owned_flames"] as Array).is_empty():
+		p.owned_flames = (d["owned_flames"] as Array).duplicate()
+	else:
+		p.owned_flames = ["pham_hoa"]
+	p.active_flame_id = str(d.get("active_flame_id", "pham_hoa"))
+	if not p.owned_flames.has(p.active_flame_id):
+		p.active_flame_id = str(p.owned_flames[0])
+	p.party_id = str(d.get("party_id", ""))
+	p.party_leader_id = int(d.get("party_leader_id", 0))
 	p.sync_unlocked_skills_for_realm()
 
 	var sl_raw: Variant = d.get("skill_slots", DEFAULT_SKILL_SLOTS)

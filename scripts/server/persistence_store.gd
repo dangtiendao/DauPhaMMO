@@ -8,7 +8,10 @@ extends RefCounted
 const DEFAULT_DB_DIR: String = "user://dauphammo_server_db"
 
 var db_dir: String = DEFAULT_DB_DIR
-var accounts: Dictionary = {}   # username_lower -> { "username", "salt", "pass_hash", "created_at", "character": Dictionary }
+var accounts: Dictionary = {}          # username_lower -> { "username", "salt", "pass_hash", "created_at", "character": Dictionary }
+var auction_listings: Array = []       # Array[Dictionary] (Phòng Đấu Giá Liên Server)
+var mailboxes: Dictionary = {}         # username_lower -> Array[Dictionary] (Hộp Thư nhận tiền/đồ kể cả khi offline)
+var _next_uid_seq: int = 1
 
 
 func _init(custom_dir: String = "") -> void:
@@ -27,6 +30,19 @@ func _accounts_path() -> String:
 
 func _backup_path() -> String:
 	return db_dir.path_join("accounts.json.bak")
+
+
+func _market_path() -> String:
+	return db_dir.path_join("market.json")
+
+
+func _market_backup_path() -> String:
+	return db_dir.path_join("market.json.bak")
+
+
+func generate_unique_id(prefix: String) -> String:
+	_next_uid_seq += 1
+	return "%s_%d_%d" % [prefix, Time.get_ticks_usec(), _next_uid_seq]
 
 
 static func sanitize_username(raw: String) -> String:
@@ -57,31 +73,36 @@ static func _generate_salt() -> String:
 
 func load_all() -> void:
 	accounts.clear()
+	auction_listings.clear()
+	mailboxes.clear()
 	var p: String = _accounts_path()
 	if not FileAccess.file_exists(p) and FileAccess.file_exists(_backup_path()):
 		p = _backup_path()
-	if not FileAccess.file_exists(p):
-		return
-	var f := FileAccess.open(p, FileAccess.READ)
-	if f == null:
-		return
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
-	if parsed is Dictionary and parsed.get("accounts") is Dictionary:
-		accounts = (parsed["accounts"] as Dictionary).duplicate(true)
+	if FileAccess.file_exists(p):
+		var f := FileAccess.open(p, FileAccess.READ)
+		if f != null:
+			var parsed: Variant = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary and parsed.get("accounts") is Dictionary:
+				accounts = (parsed["accounts"] as Dictionary).duplicate(true)
+
+	var mp: String = _market_path()
+	if not FileAccess.file_exists(mp) and FileAccess.file_exists(_market_backup_path()):
+		mp = _market_backup_path()
+	if FileAccess.file_exists(mp):
+		var mf := FileAccess.open(mp, FileAccess.READ)
+		if mf != null:
+			var mparsed: Variant = JSON.parse_string(mf.get_as_text())
+			if mparsed is Dictionary:
+				if mparsed.get("auction_listings") is Array:
+					auction_listings = (mparsed["auction_listings"] as Array).duplicate(true)
+				if mparsed.get("mailboxes") is Dictionary:
+					mailboxes = (mparsed["mailboxes"] as Dictionary).duplicate(true)
 
 
-func save_all() -> bool:
+func _atomic_write_json(main_p: String, bak_p: String, payload: Dictionary) -> bool:
 	_ensure_dirs()
-	var payload: Dictionary = {
-		"version": "1.0-mmo-db",
-		"updated_at": int(Time.get_unix_time_from_system()),
-		"accounts": accounts
-	}
 	var json_str: String = JSON.stringify(payload, "\t")
-	var main_p: String = _accounts_path()
 	var tmp_p: String = main_p + ".tmp"
-	var bak_p: String = _backup_path()
-
 	var f := FileAccess.open(tmp_p, FileAccess.WRITE)
 	if f == null:
 		push_error("[PersistenceStore] Không thể ghi tệp tạm: " + tmp_p)
@@ -93,15 +114,73 @@ func save_all() -> bool:
 	var abs_main: String = ProjectSettings.globalize_path(main_p)
 	var abs_tmp: String = ProjectSettings.globalize_path(tmp_p)
 	var abs_bak: String = ProjectSettings.globalize_path(bak_p)
-
 	if FileAccess.file_exists(main_p):
 		DirAccess.copy_absolute(abs_main, abs_bak)
 	var err: Error = DirAccess.rename_absolute(abs_tmp, abs_main)
 	if err != OK:
-		# Fallback nếu hệ điều hành chặn ghi đè trực tiếp
 		DirAccess.remove_absolute(abs_main)
 		err = DirAccess.rename_absolute(abs_tmp, abs_main)
 	return err == OK
+
+
+func save_all() -> bool:
+	var ok_acc: bool = _atomic_write_json(_accounts_path(), _backup_path(), {
+		"version": "1.1-mmo-db",
+		"updated_at": int(Time.get_unix_time_from_system()),
+		"accounts": accounts
+	})
+	var ok_mkt: bool = save_market()
+	return ok_acc and ok_mkt
+
+
+func save_market() -> bool:
+	return _atomic_write_json(_market_path(), _market_backup_path(), {
+		"version": "1.1-mmo-market",
+		"updated_at": int(Time.get_unix_time_from_system()),
+		"auction_listings": auction_listings,
+		"mailboxes": mailboxes
+	})
+
+
+func add_mail(account_name: String, sender: String, subject: String, body: String, gold: int = 0, item_id: String = "", count: int = 0, gear_inst: Dictionary = {}) -> Dictionary:
+	var uname: String = sanitize_username(account_name)
+	if uname.is_empty():
+		return {}
+	if not mailboxes.has(uname):
+		mailboxes[uname] = []
+	var mail_rec: Dictionary = {
+		"id": generate_unique_id("mail"),
+		"sender": sender,
+		"subject": subject,
+		"body": body,
+		"gold": maxi(0, gold),
+		"item_id": item_id,
+		"count": maxi(0, count),
+		"gear_inst": gear_inst.duplicate(true),
+		"claimed": false,
+		"created_at": int(Time.get_unix_time_from_system())
+	}
+	(mailboxes[uname] as Array).append(mail_rec)
+	save_market()
+	return mail_rec
+
+
+func get_mailbox(account_name: String) -> Array:
+	var uname: String = sanitize_username(account_name)
+	if uname.is_empty() or not mailboxes.has(uname):
+		return []
+	return (mailboxes[uname] as Array).duplicate(true)
+
+
+func append_trade_audit(line: String) -> void:
+	_ensure_dirs()
+	var log_p: String = db_dir.path_join("trade_audit.log")
+	var mode: FileAccess.ModeFlags = FileAccess.READ_WRITE if FileAccess.file_exists(log_p) else FileAccess.WRITE
+	var f := FileAccess.open(log_p, mode)
+	if f != null:
+		f.seek_end()
+		f.store_line("[%d] %s" % [int(Time.get_unix_time_from_system()), line])
+		f.close()
 
 
 ## Đăng ký tài khoản mới + khởi tạo hồ sơ nhân vật Đấu Giả ban đầu.

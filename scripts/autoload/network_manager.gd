@@ -30,6 +30,12 @@ signal combat_vfx_received(zone_id: String, payload: Dictionary)
 signal floating_text_received(zone_id: String, pos: Vector2, text: String, color_hex: String)
 signal skill_cooldown_started(slot_key: String, duration: float)
 signal npc_dialogue_opened(payload: Dictionary)
+signal alchemy_result_received(result: Dictionary)
+signal party_invite_received(invite: Dictionary)
+signal party_state_updated(party_dict: Dictionary)
+signal trade_request_received(req: Dictionary)
+signal trade_state_updated(trade_dict: Dictionary)
+signal market_mail_updated(listings: Array, mailbox: Array)
 signal chat_received(payload: Dictionary)
 signal online_roster_updated(roster: Array)
 
@@ -39,6 +45,10 @@ var is_connected_client: bool = false
 var local_peer_id: int = 0
 var local_pending_auth: Dictionary = {}
 var local_profile_cache: Dictionary = {}
+var local_party_cache: Dictionary = {}
+var local_roster_cache: Array = []
+var local_auction_cache: Array = []
+var local_mailbox_cache: Array = []
 var local_zone_id: String = "mmo_o_than_thanh"
 var current_port: int = DEFAULT_PORT
 var custom_db_dir: String = ""
@@ -53,6 +63,7 @@ var server_dash_dirs: Dictionary = {}      # peer_id -> Vector2
 var server_chat_cds: Dictionary = {}       # peer_id -> float
 var server_portal_cds: Dictionary = {}     # peer_id -> float
 var combat_sim: ZoneCombatSim = null
+var economy_svc: MmoEconomyPartyService = null
 
 var _snapshot_accum: float = 0.0
 var _autosave_accum: float = 0.0
@@ -61,6 +72,7 @@ var _signals_bound: bool = false
 
 func _ready() -> void:
 	combat_sim = ZoneCombatSim.new(self)
+	economy_svc = MmoEconomyPartyService.new(self)
 	_bind_multiplayer_signals()
 
 
@@ -166,6 +178,10 @@ func stop_network() -> void:
 	is_connected_client = false
 	local_peer_id = 0
 	local_profile_cache.clear()
+	local_party_cache.clear()
+	local_roster_cache.clear()
+	local_auction_cache.clear()
+	local_mailbox_cache.clear()
 	server_players.clear()
 	server_inputs.clear()
 	server_dash_timers.clear()
@@ -175,6 +191,8 @@ func stop_network() -> void:
 	server_portal_cds.clear()
 	if combat_sim != null:
 		combat_sim.clear_all()
+	if economy_svc != null:
+		economy_svc.clear_all()
 	_snapshot_accum = 0.0
 	_autosave_accum = 0.0
 
@@ -203,6 +221,8 @@ func _physics_process(delta: float) -> void:
 	_server_simulate_step(delta)
 	if combat_sim != null:
 		combat_sim.tick(delta)
+	if economy_svc != null:
+		economy_svc.tick(delta)
 	_snapshot_accum += delta
 	if _snapshot_accum >= SERVER_TICK_INTERVAL:
 		_snapshot_accum -= SERVER_TICK_INTERVAL
@@ -280,11 +300,13 @@ func _server_check_portals(prof: PlayerProfile) -> void:
 func _is_remote_peer_connected(peer_id: int) -> bool:
 	if peer_id <= 1 or multiplayer.multiplayer_peer == null:
 		return false
+	if not multiplayer.get_peers().has(peer_id):
+		return false
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 		var enet: ENetMultiplayerPeer = multiplayer.multiplayer_peer as ENetMultiplayerPeer
 		var pkt_peer: ENetPacketPeer = enet.get_peer(peer_id)
 		return pkt_peer != null and pkt_peer.get_state() == ENetPacketPeer.STATE_CONNECTED
-	return multiplayer.get_peers().has(peer_id)
+	return true
 
 
 func _server_broadcast_zone_snapshots() -> void:
@@ -338,6 +360,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	if not is_running_server or not server_players.has(peer_id):
 		return
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
+	if economy_svc != null:
+		economy_svc.on_player_disconnected(peer_id)
 	persist_player_now(prof)
 	var old_zone: String = prof.zone_id
 	var pname: String = prof.display_name
@@ -512,6 +536,170 @@ func request_dialogue_choice(npc_id: String, action_id: String) -> void:
 		rpc_server_dialogue_choice.rpc_id(1, npc_id, action_id)
 
 
+# --- Sprint 3 APIs: Luyện Đan [L], Dị Hỏa [H], Tổ Đội [P], Giao Dịch 1-1 & Đấu Giá/Thư [U] ---
+
+func request_craft_alchemy(recipe_id: String, heat_score: float) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_craft_alchemy(1, recipe_id, heat_score)
+	else:
+		rpc_server_craft_alchemy.rpc_id(1, recipe_id, heat_score)
+
+
+func request_equip_flame(flame_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_equip_flame(1, flame_id)
+	else:
+		rpc_server_equip_flame.rpc_id(1, flame_id)
+
+
+func request_refine_flame(flame_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_refine_flame(1, flame_id)
+	else:
+		rpc_server_refine_flame.rpc_id(1, flame_id)
+
+
+func request_party_invite(target_pid: int) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_party_invite(1, target_pid)
+	else:
+		rpc_server_party_invite.rpc_id(1, target_pid)
+
+
+func request_party_respond(accept: bool) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_party_respond(1, accept)
+	else:
+		rpc_server_party_respond.rpc_id(1, accept)
+
+
+func request_party_leave() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_party_leave(1)
+	else:
+		rpc_server_party_leave.rpc_id(1)
+
+
+func request_party_kick(target_pid: int) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_party_kick(1, target_pid)
+	else:
+		rpc_server_party_kick.rpc_id(1, target_pid)
+
+
+func request_trade_request(target_pid: int) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_trade_request(1, target_pid)
+	else:
+		rpc_server_trade_request.rpc_id(1, target_pid)
+
+
+func request_trade_respond(from_pid: int, accept: bool) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_trade_respond(1, from_pid, accept)
+	else:
+		rpc_server_trade_respond.rpc_id(1, from_pid, accept)
+
+
+func request_trade_update_offer(gold_amt: int, items_dict: Dictionary, gear_uids: Array) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_trade_update_offer(1, gold_amt, items_dict, gear_uids)
+	else:
+		rpc_server_trade_update_offer.rpc_id(1, gold_amt, items_dict, gear_uids)
+
+
+func request_trade_set_lock(locked: bool) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_trade_set_lock(1, locked)
+	else:
+		rpc_server_trade_set_lock.rpc_id(1, locked)
+
+
+func request_trade_confirm() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_trade_confirm(1)
+	else:
+		rpc_server_trade_confirm.rpc_id(1)
+
+
+func request_trade_cancel() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_trade_cancel(1)
+	else:
+		rpc_server_trade_cancel.rpc_id(1)
+
+
+func request_auction_list(kind: String, item_or_uid: String, count: int, price: int) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_auction_list(1, kind, item_or_uid, count, price)
+	else:
+		rpc_server_auction_list.rpc_id(1, kind, item_or_uid, count, price)
+
+
+func request_auction_buy(listing_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_auction_buy(1, listing_id)
+	else:
+		rpc_server_auction_buy.rpc_id(1, listing_id)
+
+
+func request_auction_cancel(listing_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_auction_cancel(1, listing_id)
+	else:
+		rpc_server_auction_cancel.rpc_id(1, listing_id)
+
+
+func request_mail_claim(mail_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.handle_mail_claim(1, mail_id)
+	else:
+		rpc_server_mail_claim.rpc_id(1, mail_id)
+
+
+func request_market_refresh() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		economy_svc.send_market_and_mail_sync(1)
+	else:
+		rpc_server_market_refresh.rpc_id(1)
+
+
 func send_chat_message(channel: String, raw_text: String) -> void:
 	if not is_connected_client:
 		return
@@ -635,6 +823,150 @@ func rpc_server_dialogue_choice(npc_id: String, action_id: String) -> void:
 
 
 @rpc("any_peer", "reliable")
+func rpc_server_craft_alchemy(recipe_id: String, heat_score: float) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_craft_alchemy(sid, recipe_id, heat_score)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_equip_flame(flame_id: String) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_equip_flame(sid, flame_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_refine_flame(flame_id: String) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_refine_flame(sid, flame_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_party_invite(target_pid: int) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_party_invite(sid, target_pid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_party_respond(accept: bool) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_party_respond(sid, accept)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_party_leave() -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_party_leave(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_party_kick(target_pid: int) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_party_kick(sid, target_pid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_trade_request(target_pid: int) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_trade_request(sid, target_pid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_trade_respond(from_pid: int, accept: bool) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_trade_respond(sid, from_pid, accept)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_trade_update_offer(gold_amt: int, items_dict: Dictionary, gear_uids: Array) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_trade_update_offer(sid, gold_amt, items_dict, gear_uids)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_trade_set_lock(locked: bool) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_trade_set_lock(sid, locked)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_trade_confirm() -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_trade_confirm(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_trade_cancel() -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_trade_cancel(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_auction_list(kind: String, item_or_uid: String, count: int, price: int) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_auction_list(sid, kind, item_or_uid, count, price)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_auction_buy(listing_id: String) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_auction_buy(sid, listing_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_auction_cancel(listing_id: String) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_auction_cancel(sid, listing_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_mail_claim(mail_id: String) -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.handle_mail_claim(sid, mail_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_market_refresh() -> void:
+	if is_running_server and economy_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			economy_svc.send_market_and_mail_sync(sid)
+
+
+@rpc("any_peer", "reliable")
 func rpc_server_send_chat(channel: String, raw_text: String) -> void:
 	if is_running_server:
 		var sender_id: int = multiplayer.get_remote_sender_id()
@@ -674,7 +1006,7 @@ func _server_handle_auth(peer_id: int, payload: Dictionary) -> void:
 		prof = PlayerProfile.from_dict(res.get("character", {}) as Dictionary)
 		prof.peer_id = peer_id
 		prof.account_name = clean_u
-		if prof.zone_id.begins_with("mem_") or not MmoDatabase.has_zone(prof.zone_id):
+		if prof.zone_id.begins_with("mem_") or prof.zone_id.begins_with("story_") or not MmoDatabase.has_zone(prof.zone_id):
 			prof.zone_id = MmoDatabase.default_zone_id
 			prof.pos = MmoDatabase.get_zone_spawn(prof.zone_id)
 		if prof.is_dead:
@@ -760,6 +1092,8 @@ func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
 			_send_player_entered_zone(other_id, prof_dict)
 
 	_server_broadcast_roster()
+	if economy_svc != null:
+		economy_svc.send_market_and_mail_sync(peer_id)
 	_server_broadcast_system_chat("world", "", "%s (%s) đã giáng lâm %s!" % [
 		prof.display_name, prof.get_realm_label(), MmoDatabase.get_zone_display_name(prof.zone_id)
 	])
@@ -851,7 +1185,7 @@ func _server_handle_chat(peer_id: int, channel: String, raw_text: String) -> voi
 
 	server_chat_cds[peer_id] = CHAT_COOLDOWN_SEC
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
-	var chan: String = "world" if channel == "world" else "zone"
+	var chan: String = channel if channel in ["zone", "world", "party"] else "zone"
 	var el_def: Dictionary = PlayerProfile.get_element_def(prof.element_id)
 	var payload: Dictionary = {
 		"channel": chan,
@@ -865,6 +1199,15 @@ func _server_handle_chat(peer_id: int, channel: String, raw_text: String) -> voi
 	}
 	print("[CHAT/%s] %s: %s" % [chan.to_upper(), prof.display_name, msg])
 
+	if chan == "party":
+		var members: Array = economy_svc.get_party_members(peer_id) if economy_svc != null else []
+		if members.is_empty():
+			_server_send_notice(peer_id, "Bạn chưa tham gia Tổ Đội nào (bấm [P] để lập/mời Tổ Đội).")
+			return
+		for m_pid in members:
+			_send_chat(int(m_pid), payload)
+		return
+
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
 		var r_prof: PlayerProfile = server_players[r_pid] as PlayerProfile
@@ -873,6 +1216,21 @@ func _server_handle_chat(peer_id: int, channel: String, raw_text: String) -> voi
 		if chan == "zone" and r_prof.zone_id != prof.zone_id:
 			continue
 		_send_chat(r_pid, payload)
+
+
+func _server_send_notice(peer_id: int, text: String) -> void:
+	if peer_id <= 0:
+		return
+	_send_chat(peer_id, {
+		"channel": "zone",
+		"zone_id": "",
+		"zone_name": "Hệ Thống",
+		"sender_id": 0,
+		"sender_name": "Thông Báo",
+		"sender_color": "#FFD166",
+		"text": text,
+		"is_system": true
+	})
 
 
 func _server_broadcast_system_chat(channel: String, target_zone_id: String, text: String) -> void:
@@ -921,6 +1279,7 @@ func _server_broadcast_roster() -> void:
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
 		if r_pid == 1 and not is_dedicated_server:
+			local_roster_cache = roster.duplicate(true)
 			online_roster_updated.emit(roster)
 		elif _is_remote_peer_connected(r_pid):
 			rpc_client_roster_updated.rpc_id(r_pid, roster)
@@ -980,6 +1339,51 @@ func _send_npc_dialogue(peer_id: int, payload: Dictionary) -> void:
 		npc_dialogue_opened.emit(payload)
 	elif _is_remote_peer_connected(peer_id):
 		rpc_client_npc_dialogue.rpc_id(peer_id, payload)
+
+
+func _send_alchemy_result(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		alchemy_result_received.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_alchemy_result.rpc_id(peer_id, payload)
+
+
+func _send_party_invite(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		party_invite_received.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_party_invite.rpc_id(peer_id, payload)
+
+
+func _send_party_state(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_party_cache = payload.duplicate(true)
+		party_state_updated.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_party_state.rpc_id(peer_id, payload)
+
+
+func _send_trade_request(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		trade_request_received.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_trade_request.rpc_id(peer_id, payload)
+
+
+func _send_trade_state(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		trade_state_updated.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_trade_state.rpc_id(peer_id, payload)
+
+
+func _send_market_sync(peer_id: int, listings: Array, mailbox: Array) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_auction_cache = listings.duplicate(true)
+		local_mailbox_cache = mailbox.duplicate(true)
+		market_mail_updated.emit(listings, mailbox)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_market_mail.rpc_id(peer_id, listings, mailbox)
 
 
 func _broadcast_combat_vfx(zone_id: String, payload: Dictionary) -> void:
@@ -1069,6 +1473,39 @@ func rpc_client_npc_dialogue(payload: Dictionary) -> void:
 
 
 @rpc("authority", "reliable")
+func rpc_client_alchemy_result(payload: Dictionary) -> void:
+	alchemy_result_received.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_party_invite(payload: Dictionary) -> void:
+	party_invite_received.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_party_state(payload: Dictionary) -> void:
+	local_party_cache = payload.duplicate(true)
+	party_state_updated.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_trade_request(payload: Dictionary) -> void:
+	trade_request_received.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_trade_state(payload: Dictionary) -> void:
+	trade_state_updated.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_market_mail(listings: Array, mailbox: Array) -> void:
+	local_auction_cache = listings.duplicate(true)
+	local_mailbox_cache = mailbox.duplicate(true)
+	market_mail_updated.emit(listings, mailbox)
+
+
+@rpc("authority", "reliable")
 func rpc_client_zone_entered(zone_id: String, players_in_zone: Array, enemies_in_zone: Array) -> void:
 	local_zone_id = zone_id
 	zone_entered.emit(zone_id, players_in_zone, enemies_in_zone)
@@ -1106,4 +1543,5 @@ func rpc_client_chat_received(payload: Dictionary) -> void:
 
 @rpc("authority", "reliable")
 func rpc_client_roster_updated(roster: Array) -> void:
+	local_roster_cache = roster.duplicate(true)
 	online_roster_updated.emit(roster)

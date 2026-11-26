@@ -9,10 +9,12 @@ var soul_realms_list: Array = []
 var suppression_rules: Dictionary = {}
 
 var flames_by_id: Dictionary = {}
+var flames_ordered: Array = []
 var skills_by_id: Dictionary = {}
 var skills_ordered: Array = []
 var items_by_id: Dictionary = {}
 var recipes_list: Array = []
+var recipes_by_id: Dictionary = {}
 var equipment_slots: Array = []
 var equipment_rarities: Dictionary = {}
 var equipment_affix_pool: Array = []
@@ -63,6 +65,10 @@ func _setup_input_map() -> void:
 	_bind_key("toggle_quests", KEY_J)
 	_bind_key("toggle_gear", KEY_I)
 	_bind_key("toggle_skills", KEY_K)
+	_bind_key("toggle_alchemy", KEY_L)
+	_bind_key("toggle_flames", KEY_H)
+	_bind_key("toggle_party", KEY_P)
+	_bind_key("toggle_market", KEY_U)
 	_bind_key("quick_heal", KEY_1)
 	_bind_key("quick_qi", KEY_2)
 
@@ -109,8 +115,10 @@ func _load_shared_databases() -> void:
 
 	var f_data: Dictionary = _load_json_dict("res://data/flames.json")
 	flames_by_id.clear()
+	flames_ordered = []
 	for entry in f_data.get("flames", []):
 		if entry is Dictionary:
+			flames_ordered.append(entry)
 			flames_by_id[str(entry.get("id", ""))] = entry
 
 	var s_data: Dictionary = _load_json_dict("res://data/skills.json")
@@ -132,6 +140,10 @@ func _load_shared_databases() -> void:
 	var a_data: Dictionary = _load_json_dict("res://data/alchemy_items.json")
 	items_by_id = a_data.get("items", {})
 	recipes_list = a_data.get("recipes", [])
+	recipes_by_id.clear()
+	for rec in recipes_list:
+		if rec is Dictionary:
+			recipes_by_id[str(rec.get("id", ""))] = rec
 
 	var eq_data: Dictionary = _load_json_dict("res://data/equipment.json")
 	equipment_slots = eq_data.get("slots", [])
@@ -435,6 +447,36 @@ func get_equipment_template(template_id: String) -> Dictionary:
 
 func get_item_def(item_id: String) -> Dictionary:
 	return items_by_id.get(item_id, {}) as Dictionary
+
+
+func get_flame_def(flame_id: String) -> Dictionary:
+	return flames_by_id.get(flame_id, {}) as Dictionary
+
+
+func get_recipe_def(recipe_id: String) -> Dictionary:
+	return recipes_by_id.get(recipe_id, {}) as Dictionary
+
+
+func get_alchemist_rank_label(soul_val: float) -> String:
+	if soul_val >= 3000.0:
+		return "Đế Phẩm Luyện Đan Tông Sư"
+	if soul_val >= 1600.0:
+		return "Cửu Phẩm Luyện Đan Sư"
+	if soul_val >= 900.0:
+		return "Bát Phẩm Luyện Đan Sư"
+	if soul_val >= 300.0:
+		return "Thất Phẩm Luyện Đan Sư"
+	if soul_val >= 120.0:
+		return "Lục Phẩm Luyện Đan Sư"
+	if soul_val >= 55.0:
+		return "Ngũ Phẩm Luyện Đan Sư"
+	if soul_val >= 28.0:
+		return "Tứ Phẩm Luyện Đan Sư"
+	if soul_val >= 18.0:
+		return "Tam Phẩm Luyện Đan Sư"
+	if soul_val >= 10.0:
+		return "Nhị Phẩm Luyện Đan Sư"
+	return "Nhất Phẩm Luyện Đan Sư"
 
 
 func get_boss_signature_color(enemy_id: String) -> Color:

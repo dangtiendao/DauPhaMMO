@@ -23,6 +23,8 @@ var qi_val_lbl: Label
 var exp_bar: ProgressBar
 var exp_val_lbl: Label
 var buff_strip_hb: HBoxContainer
+var party_hud_panel: PanelContainer
+var party_hud_vb: VBoxContainer
 
 var _target_hp: float = 360.0
 var _target_max_hp: float = 360.0
@@ -91,6 +93,8 @@ var route_a_rtl: RichTextLabel
 var route_b_list_vb: VBoxContainer
 var route_b_preview_rtl: RichTextLabel
 var gear_skills_modal: MmoGearSkillsModal
+var alchemy_flames_modal: MmoAlchemyFlamesModal
+var social_market_modal: MmoSocialMarketModal
 var _current_profile: Dictionary = {}
 
 
@@ -104,6 +108,10 @@ func _ready() -> void:
 	NetworkManager.skill_cooldown_started.connect(_on_skill_cooldown_started)
 	NetworkManager.combat_vfx_received.connect(_on_combat_vfx_received)
 	NetworkManager.npc_dialogue_opened.connect(_on_npc_dialogue_opened)
+	NetworkManager.party_state_updated.connect(_on_party_state_updated)
+	NetworkManager.party_invite_received.connect(_on_social_badge_ping)
+	NetworkManager.trade_request_received.connect(_on_social_badge_ping)
+	NetworkManager.market_mail_updated.connect(_on_market_mail_updated)
 	if not NetworkManager.local_profile_cache.is_empty():
 		_on_profile_updated(NetworkManager.local_profile_cache)
 
@@ -182,43 +190,76 @@ func _unhandled_input(event: InputEvent) -> void:
 			if chat_input != null and chat_input.has_focus():
 				chat_input.release_focus()
 				get_viewport().set_input_as_handled()
-			elif quest_modal != null and quest_modal.visible:
-				quest_modal.visible = false
-				get_viewport().set_input_as_handled()
-			elif gear_skills_modal != null and gear_skills_modal.visible:
-				gear_skills_modal.visible = false
+			elif _close_all_modals():
 				get_viewport().set_input_as_handled()
 		elif event.physical_keycode == KEY_SPACE:
-			if (chat_input == null or not chat_input.has_focus()) and float(skill_cds["SPC"]) <= 0.05:
-				skill_cds["SPC"] = NetworkManager.PLAYER_DASH_COOLDOWN
-				skill_cd_totals["SPC"] = NetworkManager.PLAYER_DASH_COOLDOWN
+			if (chat_input == null or not chat_input.has_focus()):
+				if alchemy_flames_modal != null and alchemy_flames_modal.visible and alchemy_flames_modal._mg_active:
+					alchemy_flames_modal._push_heat()
+					get_viewport().set_input_as_handled()
+				elif float(skill_cds["SPC"]) <= 0.05:
+					skill_cds["SPC"] = NetworkManager.PLAYER_DASH_COOLDOWN
+					skill_cd_totals["SPC"] = NetworkManager.PLAYER_DASH_COOLDOWN
 		elif event.physical_keycode == KEY_J:
 			if chat_input == null or not chat_input.has_focus():
-				if gear_skills_modal != null:
-					gear_skills_modal.visible = false
-				if quest_modal.visible:
-					quest_modal.visible = false
-				else:
+				var was_open: bool = quest_modal != null and quest_modal.visible
+				_close_all_modals()
+				if not was_open:
 					open_memory_modal(0)
 				get_viewport().set_input_as_handled()
 		elif event.physical_keycode == KEY_I:
 			if chat_input == null or not chat_input.has_focus():
-				if quest_modal != null:
-					quest_modal.visible = false
-				if gear_skills_modal.visible and gear_skills_modal.tabs.current_tab == 0:
-					gear_skills_modal.visible = false
-				else:
+				var was_open: bool = gear_skills_modal != null and gear_skills_modal.visible and gear_skills_modal.tabs.current_tab == 0
+				_close_all_modals()
+				if not was_open:
 					gear_skills_modal.open_tab(0, _current_profile)
 				get_viewport().set_input_as_handled()
 		elif event.physical_keycode == KEY_K:
 			if chat_input == null or not chat_input.has_focus():
-				if quest_modal != null:
-					quest_modal.visible = false
-				if gear_skills_modal.visible and gear_skills_modal.tabs.current_tab == 1:
-					gear_skills_modal.visible = false
-				else:
+				var was_open: bool = gear_skills_modal != null and gear_skills_modal.visible and gear_skills_modal.tabs.current_tab == 1
+				_close_all_modals()
+				if not was_open:
 					gear_skills_modal.open_tab(1, _current_profile)
 				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_L:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = alchemy_flames_modal != null and alchemy_flames_modal.visible and alchemy_flames_modal.tabs.current_tab == 0
+				_close_all_modals()
+				if not was_open:
+					alchemy_flames_modal.open_tab(0, _current_profile)
+				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_H:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = alchemy_flames_modal != null and alchemy_flames_modal.visible and alchemy_flames_modal.tabs.current_tab == 1
+				_close_all_modals()
+				if not was_open:
+					alchemy_flames_modal.open_tab(1, _current_profile)
+				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_P:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = social_market_modal != null and social_market_modal.visible and social_market_modal.tabs.current_tab == 0
+				_close_all_modals()
+				if not was_open:
+					if sys_slots_ui.has("P"):
+						(sys_slots_ui["P"] as MmoSlotButton).set_notify_badge(false)
+					social_market_modal.open_tab(0, _current_profile)
+				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_U:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = social_market_modal != null and social_market_modal.visible and social_market_modal.tabs.current_tab == 2
+				_close_all_modals()
+				if not was_open:
+					social_market_modal.open_tab(2, _current_profile)
+				get_viewport().set_input_as_handled()
+
+
+func _close_all_modals() -> bool:
+	var any_closed: bool = false
+	for m in [quest_modal, gear_skills_modal, alchemy_flames_modal, social_market_modal]:
+		if m != null and m.visible:
+			m.visible = false
+			any_closed = true
+	return any_closed
 
 
 func open_memory_modal(tab_idx: int = 0) -> void:
@@ -233,10 +274,7 @@ func open_memory_modal(tab_idx: int = 0) -> void:
 
 
 func _on_npc_dialogue_opened(payload: Dictionary) -> void:
-	if quest_modal != null:
-		quest_modal.visible = false
-	if gear_skills_modal != null:
-		gear_skills_modal.visible = false
+	_close_all_modals()
 	if dialogue_overlay != null:
 		dialogue_overlay.open_dialogue(payload)
 
@@ -260,6 +298,12 @@ func _build_hud() -> void:
 
 	gear_skills_modal = MmoGearSkillsModal.new()
 	root.add_child(gear_skills_modal)
+
+	alchemy_flames_modal = MmoAlchemyFlamesModal.new()
+	root.add_child(alchemy_flames_modal)
+
+	social_market_modal = MmoSocialMarketModal.new()
+	root.add_child(social_market_modal)
 
 
 func _build_hero_unit_frame(root: Control) -> void:
@@ -397,6 +441,17 @@ func _build_hero_unit_frame(root: Control) -> void:
 	buff_strip_hb.add_theme_constant_override("separation", 5)
 	buff_strip_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(buff_strip_hb)
+
+	# Khung Tổ Đội Real-Time (hiện tự động khi đang ở trong Tổ Đội 2-4 người)
+	party_hud_panel = PanelContainer.new()
+	party_hud_panel.visible = false
+	party_hud_panel.position = Vector2(12, 146)
+	party_hud_panel.custom_minimum_size = Vector2(226, 0)
+	party_hud_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 8, 6))
+	root.add_child(party_hud_panel)
+	party_hud_vb = VBoxContainer.new()
+	party_hud_vb.add_theme_constant_override("separation", 4)
+	party_hud_panel.add_child(party_hud_vb)
 
 
 func _build_top_center_zone_and_boss(root: Control) -> void:
@@ -575,22 +630,22 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 
 func _build_bottom_center_moba_dock(root: Control) -> void:
 	var dock := PanelContainer.new()
-	dock.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	dock.offset_left = -296
-	dock.offset_top = -84
-	dock.offset_right = 296
+	dock.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	dock.offset_left = -766
+	dock.offset_top = -82
+	dock.offset_right = -12
 	dock.offset_bottom = -10
-	dock.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 10, 7))
+	dock.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 8, 6))
 	root.add_child(dock)
 
 	var hb := HBoxContainer.new()
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	hb.add_theme_constant_override("separation", 6)
+	hb.add_theme_constant_override("separation", 4)
 	dock.add_child(hb)
 
 	# [LMB] Đánh Thường Combo 3 Nhịp
 	slot_lmb = MmoSlotButton.new()
-	slot_lmb.configure_slot("LMB", 48, Color("#FFE599"))
+	slot_lmb.configure_slot("LMB", 44, Color("#FFE599"))
 	slot_lmb.set_slot_visual(MmoUiStyle.get_tex("res://assets/sprites/icons/skill_unarmed.png"), "ĐÁNH", false, false, false, Color("#FFE599"))
 	slot_lmb.set_tooltip_info("Đánh Thường Combo 3 Nhịp [LMB]", "Cơ bản · Không tốn Đấu Khí", "Chém liên hoàn 3 nhịp (Nhịp 3 gây 138% sát thương, tầm rộng & phá thế mạnh hơn!). Khi bật Nhị/Tam Biến sẽ phát Kiếm Khí tầm xa.", Color("#FFE599"))
 	slot_lmb.pressed.connect(func() -> void: NetworkManager.submit_basic_attack(Vector2.RIGHT))
@@ -606,7 +661,7 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 	}
 	for sk_k in ["Q", "E", "R", "F"]:
 		var btn := MmoSlotButton.new()
-		btn.configure_slot(sk_k, 56, sk_accents[sk_k] as Color)
+		btn.configure_slot(sk_k, 52, sk_accents[sk_k] as Color)
 		var cap_k: String = sk_k
 		btn.pressed.connect(func() -> void: NetworkManager.submit_skill_cast(cap_k, Vector2.RIGHT))
 		_bind_slot_tooltip(btn)
@@ -615,9 +670,9 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 
 	hb.add_child(VSeparator.new())
 
-	# [SPC] Lướt Thân Pháp
+	# [SPC] Lướt Thân Pháp + [1] Đan HP + [2] Đan QI
 	slot_dash = MmoSlotButton.new()
-	slot_dash.configure_slot("SPC", 46, Color("#72EFDD"))
+	slot_dash.configure_slot("SPC", 42, Color("#72EFDD"))
 	slot_dash.set_slot_visual(MmoUiStyle.get_tex("res://assets/sprites/icons/skill_dash.png"), "LƯỚT", false, false, false, Color("#72EFDD"))
 	slot_dash.set_tooltip_info("Thân Pháp Lướt [Space]", "Hồi chiêu: 0.85s", "Lao vút né đòn theo hướng phím di chuyển WASD.", Color("#72EFDD"))
 	slot_dash.pressed.connect(func() -> void:
@@ -627,9 +682,8 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 	_bind_slot_tooltip(slot_dash)
 	hb.add_child(slot_dash)
 
-	# [1] Đan HP & [2] Đan Đấu Khí
 	slot_pill_hp = MmoSlotButton.new()
-	slot_pill_hp.configure_slot("1", 46, Color("#EF476F"))
+	slot_pill_hp.configure_slot("1", 42, Color("#EF476F"))
 	slot_pill_hp.set_slot_visual(MmoUiStyle.get_tex("res://assets/sprites/icons/pill_hp_red.png"), "x0", false, false, false, Color("#FFAFCC"))
 	slot_pill_hp.set_tooltip_info("Ngưng Huyết Tán [1]", "Đan Dược Hồi Sinh Lực", "Uống hồi phục tức thì Sinh Lực (tối thiểu +35% HP tối đa).", Color("#EF476F"))
 	slot_pill_hp.pressed.connect(func() -> void: NetworkManager.request_use_item("pill_ngung_huyet_tan"))
@@ -637,7 +691,7 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 	hb.add_child(slot_pill_hp)
 
 	slot_pill_qi = MmoSlotButton.new()
-	slot_pill_qi.configure_slot("2", 46, Color("#4CC9F0"))
+	slot_pill_qi.configure_slot("2", 42, Color("#4CC9F0"))
 	slot_pill_qi.set_slot_visual(MmoUiStyle.get_tex("res://assets/sprites/icons/pill_qi_blue.png"), "x0", false, false, false, Color("#90E0EF"))
 	slot_pill_qi.set_tooltip_info("Hồi Khí Đan [2]", "Đan Dược Hồi Đấu Khí", "Uống hồi phục tức thì Đấu Khí (+45% QI tối đa).", Color("#4CC9F0"))
 	slot_pill_qi.pressed.connect(func() -> void: NetworkManager.request_use_item("pill_hoi_khi_dan"))
@@ -646,16 +700,20 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 
 	hb.add_child(VSeparator.new())
 
-	# Nút Hệ Thống: [I] Đồ, [K] Kỹ, [J] Nhiệm Vụ
+	# 7 Nút Hệ Thống: [I] Đồ, [K] Kỹ, [J] NV, [L] Đan, [H] Hỏa, [P] Đội, [U] Đấu Giá
 	var sys_defs: Array = [
-		{ "k": "I", "lbl": "ĐỒ", "ic": "res://assets/sprites/icons/icon_armor.png", "title": "Trang Bị 10 Ô & Nạp Giới [I]", "desc": "Mặc/tháo 10 ô trang bị đồng bộ ngoại hình toàn Server, Cường hóa +0→+15, Khảm 3 Ma Hạch & dùng Đan." },
-		{ "k": "K", "lbl": "KỸ", "ic": "res://assets/sprites/icons/skill_toai_thach.png", "title": "Kho 37 Đấu Kỹ [K]", "desc": "Xem toàn bộ 37 Đấu Kỹ (hiện dùng chung 6 Hệ) và gắn tùy ý vào 4 phím Q / E / R / F." },
-		{ "k": "J", "lbl": "NV", "ic": "res://assets/sprites/icons/icon_pendant.png", "title": "Nhiệm Vụ & Kính Hồi Ức [J]", "desc": "Theo dõi Nhiệm Vụ và tiến vào Phó Bản Hồi Ức 11 Chương nguyên tác." }
+		{ "k": "I", "lbl": "ĐỒ", "ic": "res://assets/sprites/icons/icon_armor.png", "title": "Trang Bị 10 Ô & Nạp Giới [I]", "desc": "Mặc/tháo 10 ô trang bị đồng bộ ngoại hình live, Cường hóa +0→+15 & Khảm 3 Ma Hạch." },
+		{ "k": "K", "lbl": "KỸ", "ic": "res://assets/sprites/icons/skill_toai_thach.png", "title": "Kho 37 Đấu Kỹ [K]", "desc": "Xem toàn bộ 37 Đấu Kỹ và gắn tùy ý vào 4 phím Q / E / R / F." },
+		{ "k": "J", "lbl": "NV", "ic": "res://assets/sprites/icons/icon_pendant.png", "title": "Nhiệm Vụ Chính 96 Mốc & Ủy Thác [J]", "desc": "Theo dõi Mạch Cốt Truyện 11 Chương, Ủy Thác lặp lại & Tái đấu 11 Boss." },
+		{ "k": "L", "lbl": "ĐAN", "ic": "res://assets/sprites/icons/icon_cauldron.png", "title": "Lò Luyện Đan Sư [L]", "desc": "Mini-game Khống Hỏa chế 37 Đan Phẩm 1–10 trên Server & tăng SOUL Luyện Đan Sư vĩnh viễn!" },
+		{ "k": "H", "lbl": "HỎA", "ic": "res://assets/sprites/icons/skill_hoa_lien.png", "title": "Thú Hỏa & 23 Bản Nguyên Dị Hỏa [H]", "desc": "Tinh luyện Thú Hỏa từ Ma Hạch hoặc trang bị Dị Hỏa săn từ Boss tăng ATK, Luyện Đan & đổi màu chiêu!" },
+		{ "k": "P", "lbl": "ĐỘI", "ic": "res://assets/sprites/icons/icon_wings.png", "title": "Tổ Đội 2-4 Người & Giao Dịch 1-1 [P]", "desc": "Mời đồng đội (+15% EXP & chia sẻ săn quái cùng Zone) và Giao Dịch 1-1 khóa 2 chiều an toàn." },
+		{ "k": "U", "lbl": "CHỢ", "ic": "res://assets/sprites/icons/icon_ring.png", "title": "Phòng Đấu Giá Online & Hộp Thư [U]", "desc": "Đăng bán/Mua Đứt Đan Dược, Ma Hạch, Trang Bị (Thuế 6%) & nhận tiền qua Hộp Thư kể cả khi offline." }
 	]
 	for sd in sys_defs:
 		var sb := MmoSlotButton.new()
 		var sk: String = str(sd["k"])
-		sb.configure_slot(sk, 44, Color("#FFD166"))
+		sb.configure_slot(sk, 38, Color("#FFD166"))
 		sb.set_slot_visual(MmoUiStyle.get_tex(str(sd["ic"])), str(sd["lbl"]), false, false, false, Color("#FFD166"))
 		sb.set_tooltip_info(str(sd["title"]), "Bảng Hệ Thống", str(sd["desc"]), Color("#FFD166"))
 		sb.pressed.connect(func() -> void: _on_system_slot_pressed(sk))
@@ -665,15 +723,23 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 
 
 func _on_system_slot_pressed(k: String) -> void:
+	_close_all_modals()
 	if k == "I":
-		quest_modal.visible = false
 		gear_skills_modal.open_tab(0, _current_profile)
 	elif k == "K":
-		quest_modal.visible = false
 		gear_skills_modal.open_tab(1, _current_profile)
 	elif k == "J":
-		gear_skills_modal.visible = false
 		open_memory_modal(0)
+	elif k == "L":
+		alchemy_flames_modal.open_tab(0, _current_profile)
+	elif k == "H":
+		alchemy_flames_modal.open_tab(1, _current_profile)
+	elif k == "P":
+		if sys_slots_ui.has("P"):
+			(sys_slots_ui["P"] as MmoSlotButton).set_notify_badge(false)
+		social_market_modal.open_tab(0, _current_profile)
+	elif k == "U":
+		social_market_modal.open_tab(2, _current_profile)
 
 
 func _build_bottom_left_chat(root: Control) -> void:
@@ -1329,6 +1395,60 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		_refresh_quest_modal()
 	if gear_skills_modal != null and gear_skills_modal.visible:
 		gear_skills_modal.refresh_content(_current_profile)
+	if alchemy_flames_modal != null and alchemy_flames_modal.visible:
+		alchemy_flames_modal.refresh_content(_current_profile)
+	if social_market_modal != null and social_market_modal.visible:
+		social_market_modal.refresh_content(_current_profile)
+
+
+func _on_party_state_updated(pty: Dictionary) -> void:
+	if party_hud_panel == null or party_hud_vb == null:
+		return
+	var members: Array = pty.get("members", []) as Array
+	if members.is_empty():
+		party_hud_panel.visible = false
+		return
+	party_hud_panel.visible = true
+	for ch in party_hud_vb.get_children():
+		party_hud_vb.remove_child(ch)
+		ch.queue_free()
+	var hdr := Label.new()
+	hdr.text = "👥 TỔ ĐỘI (%d/4 · +15%% EXP)" % members.size()
+	hdr.add_theme_font_size_override("font_size", 10)
+	hdr.add_theme_color_override("font_color", Color("#80ED99"))
+	party_hud_vb.add_child(hdr)
+	for m_v in members:
+		var m: Dictionary = m_v as Dictionary
+		var m_lbl := Label.new()
+		m_lbl.text = "%s%s (%s)" % [
+			"👑 " if bool(m.get("is_leader", false)) else "• ",
+			str(m.get("display_name", "")), str(m.get("zone_name", "")).split(" —")[0]
+		]
+		m_lbl.add_theme_font_size_override("font_size", 10)
+		m_lbl.add_theme_color_override("font_color", Color("#FFE599") if int(m.get("peer_id", 0)) == NetworkManager.local_peer_id else Color("#F1F5F9"))
+		party_hud_vb.add_child(m_lbl)
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(0, 7)
+		bar.show_percentage = false
+		bar.max_value = maxf(1.0, float(m.get("max_hp", 1.0)))
+		bar.value = float(m.get("hp", 0.0))
+		MmoUiStyle.style_progress_bar(bar, Color("#52B788"), Color(0.05, 0.06, 0.09, 0.92), Color("#2D6A4F"))
+		party_hud_vb.add_child(bar)
+
+
+func _on_social_badge_ping(_d: Dictionary) -> void:
+	if sys_slots_ui.has("P"):
+		(sys_slots_ui["P"] as MmoSlotButton).set_notify_badge(true)
+
+
+func _on_market_mail_updated(_listings: Array, mailbox: Array) -> void:
+	var has_unclaimed: bool = false
+	for m_v in mailbox:
+		if m_v is Dictionary and not bool((m_v as Dictionary).get("claimed", false)):
+			has_unclaimed = true
+			break
+	if sys_slots_ui.has("U"):
+		(sys_slots_ui["U"] as MmoSlotButton).set_notify_badge(has_unclaimed)
 
 
 func _sync_vitals_bars() -> void:
@@ -1415,8 +1535,15 @@ func _on_skill_cooldown_started(slot_key: String, duration: float) -> void:
 
 
 func _on_toggle_chat_channel() -> void:
-	chat_channel = "world" if chat_channel == "zone" else "zone"
-	chat_channel_btn.text = "[TG]" if chat_channel == "world" else "[Khu]"
+	if chat_channel == "zone":
+		chat_channel = "party"
+		chat_channel_btn.text = "[Đội]"
+	elif chat_channel == "party":
+		chat_channel = "world"
+		chat_channel_btn.text = "[TG]"
+	else:
+		chat_channel = "zone"
+		chat_channel_btn.text = "[Khu]"
 
 
 func _on_chat_submitted(text: String) -> void:
@@ -1432,7 +1559,7 @@ func _on_chat_received(payload: Dictionary) -> void:
 	if chat_log_rtl == null:
 		return
 	var chan: String = str(payload.get("channel", "zone"))
-	var tag: String = "[color=#FFD166][TG][/color]" if chan == "world" else "[color=#70D6FF][Khu][/color]"
+	var tag: String = "[color=#FFD166][TG][/color]" if chan == "world" else ("[color=#80ED99][Đội][/color]" if chan == "party" else "[color=#70D6FF][Khu][/color]")
 	var sender_name: String = str(payload.get("sender_name", "Hệ Thống"))
 	var sender_col: String = str(payload.get("sender_color", "#FFE599"))
 	var txt: String = str(payload.get("text", "")).replace("[", "(").replace("]", ")")

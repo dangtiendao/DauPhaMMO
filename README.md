@@ -1,7 +1,12 @@
 # Đấu Phá Thương Khung Online — `DauPhaMMO` (Godot 4.7 Dedicated Server + Client)
 
-Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.4.5` — hoàn thành Sprint 2.5 Skill/UI & Sprint 2.6 Mạch Cốt Truyện 96 Mốc), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.5` — hoàn thành Sprint 3 Nghề Luyện Đan `[L]`, 28 Dị Hỏa `[H]`, Tổ Đội 2–4 `[P]`, Giao Dịch 1-1 & Phòng Đấu Giá / Hộp Thư Offline `[U]`), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
 
+* **Nghề Luyện Đan `[L]`, 28 Hỏa Chủng `[H]`, Tổ Đội `[P]` & Kinh Tế Online `[U]` (`v0.5`)**:
+  * **Lò Luyện Đan Authoritative (`[L]`)**: Mini-game Khống Hỏa chế **36 Đan Phương Phẩm 1–10**, đạt **Đan Văn Hoàn Mỹ** (`+1` sản lượng), tăng vĩnh viễn `SOUL` Luyện Đan Sư (*Nhất Phẩm → Đế Phẩm*).
+  * **28 Dị Hỏa / Thú Hỏa (`[H]`)**: Tinh luyện Thú Hỏa từ Ma Hạch hoặc thu phục Bản Nguyên Dị Hỏa từ Boss, cộng ATK/Luyện Đan/EXP & nhuộm màu hiệu ứng Đấu Kỹ toàn Zone.
+  * **Tổ Đội 2–4 Người (`[P]`)**: Mời/chấp nhận/rời/đá, thanh HP đồng đội real-time trên HUD, chia sẻ **+15% EXP**, Vàng & tiến độ săn quái cùng Zone, kênh chat **`[Đội]`**.
+  * **Giao Dịch 1-1 & Phòng Đấu Giá Mễ Đặc Nhĩ (`[U]`)**: Giao dịch trực tiếp khóa 2 chiều nguyên tử chống tráo đồ/dupe (`trade_audit.log`); Phòng Đấu Giá ký gửi vật phẩm/trang bị (thuế sàn **6%** xả vàng) & **Hộp Thư Offline** nhận tiền bán hàng ngay cả khi đã thoát game.
 * **Nhiệm Vụ Chính Xuyên Suốt Mạch Cốt Truyện 11 Chương (96 Mốc Nguyên Tác)**: Mỗi tài khoản có tiến trình cốt truyện riêng lưu vĩnh viễn trên Server (`main_quest_index`, `story_flags`), tương tác `[V]` với **13 NPC nguyên tác** có dấu **`!` / `?`** trên bản đồ & Minimap (Tiêu Chiến, Huân Nhi, Nạp Lan Yên Nhiên, Dược Lão, Nhã Phi, Nhược Lâm, Tiểu Y Tiên, Vân Chi, Hải Ba Đông, Mỹ Đỗ Toa, Tô Thiên, Huyền Không Tử, Trưởng Lão Ủy Thác), mở **Hộp Thoại Nguyên Tác** & khiêu chiến trực tiếp **Phó Bản Boss Cốt Truyện (`story_<quest_id>`)**, song song **Bảng Ủy Thác lặp lại** cày Vàng & Đá Cường Hóa!
 * **Đấu Kỹ & Giao Diện Chuẩn MOBA**: Đánh thường `[LMB]` **Combo 3 nhịp** + toàn bộ **37 cơ chế Đấu Kỹ Authoritative** (hiện 6 Hệ dùng chung, sẵn sàng tách chung/riêng từng Hệ), HUD Tiên Hiệp có Chân Dung, thanh HP Delayed Trail + Hộ Thuẫn, Dải Buff đếm ngược, Tiểu Bản Đồ Real-Time, Thanh Chiêu Thức icon thật + Tooltip nổi, bảng `[I]` 10 ô trang bị đồng bộ ngoại hình live (Vũ Khí/Cánh/Giáp/Đỉnh Lô) & bảng `[K]` lọc kỹ năng.
 
@@ -16,8 +21,12 @@ Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.4.5` — hoàn thàn
    * `I`: Mở bảng **Túi Đồ & Trang Bị 10 Ô** (mặc/tháo 10 ô, cường hóa `+0→+15`, khảm **3 Ma Hạch** vào Vũ Khí, phân rã đồ lấy Đá Cường Hóa, uống đan dược) — Vũ Khí, Cánh, Giáp, Áo Choàng, Đỉnh Lô đồng bộ ngoại hình tức thì tới mọi người chơi cùng khu vực!
    * `K`: Mở bảng **Đấu Kỹ (37 chiêu)** để chọn & gán vào 4 phím `Q / E / R / F`
    * `1 / 2`: Phím nhanh uống **Hồi Khí Đan** (HP) / **Tụ Khí Tán** (Đấu Khí)
-   * `J` (hoặc `V` gần Ma Thạch Bi ở Ô Thản Thành): Mở bảng **Nhiệm Vụ 2 Tuyến (Thế Giới Mở & Kính Hồi Ức 11 Chương)**
-   * `Enter`: Mở / gửi Chat (`[Khu Vực]` hoặc `[Thế Giới]`, có bong bóng chat trên đầu)
+   * `J` (hoặc `V` gần NPC có dấu `!`/`?`): Mở bảng **Nhiệm Vụ Chính 96 Mốc · Ủy Thác · Tái Đấu Boss** hoặc trò chuyện trực tiếp với NPC nguyên tác
+   * `L`: Mở **Lò Luyện Đan Sư** (Mini-game Khống Hỏa — nhấn `Space` đẩy nhiệt giữ trong vùng xanh chế 36 Đan Phương Phẩm 1–10)
+   * `H`: Mở bảng **28 Dị Hỏa / Thú Hỏa** (tinh luyện Thú Hỏa từ Ma Hạch, chuyển đổi Hỏa Chủng tăng chỉ số & màu chiêu thức)
+   * `P`: Mở bảng **Tổ Đội (2–4 người)** & **Giao Dịch 1-1** (mời Đấu Giả online, khóa đồ 2 chiều chống dupe)
+   * `U`: Mở **Phòng Đấu Giá Mễ Đặc Nhĩ** (thuế 6%) & **Hộp Thư Offline** (nhận vàng bán hàng kể cả khi đã thoát game)
+   * `Enter`: Mở / gửi Chat (`[Khu]`, `[Đội]` hoặc `[TG]`, có bong bóng chat trên đầu)
 
 ## 2. Kiểm Thử Tự Động
 Chạy **`tests\run_mmo_smoke_test.bat`** để kiểm thử headless toàn bộ dữ liệu Hybrid A+B, Persistence/Auth, Trang bị 10 ô + Cường hóa + Khảm Ma Hạch + Đồng bộ ngoại hình Vũ Khí/Cánh, Combat Authoritative, Boss Phase/Poise, PK 3 vùng và Bí Cảnh Hồi Ức.

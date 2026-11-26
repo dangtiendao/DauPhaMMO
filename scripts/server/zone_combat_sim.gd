@@ -724,7 +724,7 @@ func handle_player_attack(peer_id: int, aim_dir: Vector2) -> void:
 	var dir: Vector2 = aim_dir.normalized() if aim_dir.length() > 0.01 else (Vector2.LEFT if prof.facing_left else Vector2.RIGHT)
 	prof.facing_left = dir.x < 0.0
 	var hit_center: Vector2 = prof.pos + dir * reach_off
-	var el_col: String = str(PlayerProfile.get_element_def(prof.element_id).get("color", "#FFE599"))
+	var el_col: String = _resolve_player_vfx_color(prof)
 	var eff_atk: float = prof.atk * get_player_atk_mult(peer_id) * combo_mult
 
 	net._broadcast_combat_vfx(prof.zone_id, {
@@ -789,7 +789,7 @@ func handle_player_skill(peer_id: int, slot_key: String, aim_dir: Vector2) -> vo
 	var kb: float = float(sdef.get("knockback", 240.0))
 	var realm_pen: float = float(sdef.get("realm_pen", 0.15))
 	var buff_dur: float = float(sdef.get("buff_duration", 10.0))
-	var el_col: String = str(PlayerProfile.get_element_def(prof.element_id).get("color", "#FF9F1C"))
+	var el_col: String = _resolve_player_vfx_color(prof)
 	var bounds: Rect2 = MmoDatabase.get_zone_bounds(prof.zone_id)
 
 	var vfx_type: String = "toai_thach"
@@ -1121,6 +1121,15 @@ func handle_player_skill(peer_id: int, slot_key: String, aim_dir: Vector2) -> vo
 	net._send_profile_sync(peer_id, prof)
 
 
+func _resolve_player_vfx_color(prof: PlayerProfile) -> String:
+	if prof != null and prof.active_flame_id != "" and prof.active_flame_id != "pham_hoa":
+		var fdef: Dictionary = MmoDatabase.get_flame_def(prof.active_flame_id)
+		var mhex: String = str(fdef.get("mid_hex", ""))
+		if mhex != "":
+			return mhex
+	return str(PlayerProfile.get_element_def(prof.element_id).get("color", "#FF9F1C"))
+
+
 func _spawn_summon_zone(
 	prof: PlayerProfile,
 	center: Vector2,
@@ -1372,20 +1381,46 @@ func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> vo
 			})
 			_apply_player_aoe_damage(p_owner, en_pos, 150.0, p_owner.atk * 1.4, 24.0, 0.0, Vector2.ZERO, false, { "allow_poison_chain": false })
 
-	var contributors: Array = (en["aggro"] as Dictionary).keys()
-	for pid_v in contributors:
+	# Mở rộng danh sách nhận thưởng tới toàn bộ đồng đội Tổ Đội đang ở cùng Zone (+15% EXP & chia sẻ săn quái!)
+	var reward_pids: Dictionary = {}
+	for pid_v in (en["aggro"] as Dictionary).keys():
+		var c_pid: int = int(pid_v)
+		reward_pids[c_pid] = true
+		if net.economy_svc != null:
+			for m_v in net.economy_svc.get_party_members(c_pid):
+				reward_pids[int(m_v)] = true
+
+	for pid_v in reward_pids.keys():
 		var prof: PlayerProfile = net.server_players.get(int(pid_v)) as PlayerProfile
 		if prof == null or prof.zone_id != zid:
 			continue
+
+		# Tính thưởng EXP (Tổ Đội +15% khi có >= 2 thành viên cùng Zone + thưởng Dị Hỏa)
+		var party_same_zone: int = 0
+		if net.economy_svc != null and prof.party_id != "":
+			for m_v2 in net.economy_svc.get_party_members(prof.peer_id):
+				var mp: PlayerProfile = net.server_players.get(int(m_v2)) as PlayerProfile
+				if mp != null and mp.zone_id == zid:
+					party_same_zone += 1
+		var fdef: Dictionary = MmoDatabase.get_flame_def(prof.active_flame_id)
+		var exp_mult: float = 1.0 + float(fdef.get("exp_bonus_pct", 0.0)) * 0.01
+		var party_tag: String = ""
+		if party_same_zone >= 2:
+			exp_mult += MmoEconomyPartyService.PARTY_EXP_BONUS
+			party_tag = " [Tổ Đội +15%]"
+		var final_exp: int = int(round(float(exp_rew) * exp_mult))
+
 		prof.gold += gold_rew
 		prof.enhance_stones += stone_rew
-		var leveled: bool = prof.grant_exp(exp_rew)
-		net._broadcast_floating_text(zid, prof.pos + Vector2(0, -82), "+%d EXP · +%d Vàng" % [exp_rew, gold_rew], "#80ED99")
+		var leveled: bool = prof.grant_exp(final_exp)
+		net._broadcast_floating_text(zid, prof.pos + Vector2(0, -82), "+%d EXP%s · +%d Vàng" % [final_exp, party_tag, gold_rew], "#80ED99")
 		if leveled:
 			net._broadcast_floating_text(zid, prof.pos + Vector2(0, -108), "ĐỘT PHÁ: %s!" % prof.get_realm_label(), "#FFD166")
 			net._server_broadcast_system_chat("world", "", "Chúc mừng %s đã đột phá lên cảnh giới [%s]!" % [prof.display_name, prof.get_realm_label()])
 
 		_roll_personal_loot(prof, eid_str, is_boss, zid)
+		if is_boss and net.economy_svc != null:
+			net.economy_svc.on_boss_killed_flame_drop(prof, eid_str)
 		_advance_open_quest(prof, "kill_enemy", eid_str)
 		_advance_bounty_kill(prof, eid_str)
 		_advance_main_story_on_kill(prof, eid_str, bool(en.get("is_story_boss", false)), str(en.get("story_quest_id", "")))

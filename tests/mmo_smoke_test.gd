@@ -23,6 +23,11 @@ var _live_my_pos_after_move: Vector2 = Vector2.ZERO
 var _live_initial_pos: Vector2 = Vector2.ZERO
 var _live_last_hp: float = 9999.0
 var _live_accepted_profile: Dictionary = {}
+var _live_other_peer_id: int = 0
+var _live_party_joined: bool = false
+var _live_got_party_chat: bool = false
+var _live_bought_auction: bool = false
+var _live_alchemy_ok: bool = false
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -76,7 +81,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v0.4.5 — SPRINT 2.6 96-QUEST STORY, SKILL & UI SUITE")
+	print("  DAUPHAMMO v0.5 — SPRINT 3 ALCHEMY, FLAMES, PARTY, TRADE & AUCTION")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B
@@ -397,14 +402,148 @@ func _run_offline_and_unit_suites() -> void:
 	var reload_prof := PlayerProfile.from_dict(reload_auth.get("character", {}) as Dictionary)
 	_assert(reload_prof.main_quest_index == 5 and reload_prof.story_flags.has("tu_hon_done") and reload_prof.bounties_completed_count == 1, "Tiến trình Nhiệm Vụ Chính (mốc 5), story_flags và Ủy Thác phải lưu vĩnh viễn trên Server DB")
 
+	# Suite 7: Sprint 3 — Lò Luyện Đan [L], 28 Dị Hỏa [H], Tổ Đội 2–4 [P], Giao Dịch 1-1 & Đấu Giá / Hộp Thư Offline [U]
+	print("[Suite 7] Sprint 3 Alchemy [L], 28 Flames [H], Party 2-4, 1-1 Trade & Auction/Offline Mail...")
+	_assert(MmoDatabase.recipes_list.size() == 36, "Phải nạp đủ 36 công thức Luyện Đan Phẩm 1-10 (%d)" % MmoDatabase.recipes_list.size())
+	_assert(MmoDatabase.flames_ordered.size() == 28, "Phải nạp đủ 28 Hỏa Chủng (Thú Hỏa + 23 Bản Nguyên Dị Hỏa) (%d)" % MmoDatabase.flames_ordered.size())
+
+	# 7.1 Lò Luyện Đan Authoritative + Đan Văn Hoàn Mỹ + Tăng SOUL Luyện Đan Sư vĩnh viễn
+	host.inventory["herb_ngung_huyet_thao"] = 4
+	var pills_before: int = int(host.inventory.get("pill_ngung_huyet_tan", 0))
+	var soul_before_craft: float = host.soul
+	var craft_res: Dictionary = NetworkManager.economy_svc.handle_craft_alchemy(1, "recipe_ngung_huyet_tan", 0.96)
+	_assert(bool(craft_res.get("ok", false)) and bool(craft_res.get("perfect", false)), "Khống Hỏa 0.96 phải luyện thành công đạt Đan Văn Hoàn Mỹ")
+	_assert(int(host.inventory.get("herb_ngung_huyet_thao", 0)) == 2, "Luyện đan phải trừ đúng 2 Ngưng Huyết Thảo")
+	_assert(int(host.inventory.get("pill_ngung_huyet_tan", 0)) == pills_before + 3, "Đan Văn Hoàn Mỹ phải tạo 2+1 = 3 Ngưng Huyết Tán")
+	_assert(host.pills_crafted_count >= 1 and host.alchemist_soul_bonus > 0.0 and host.soul > soul_before_craft, "Luyện đan thành công phải tăng SOUL Luyện Đan Sư vĩnh viễn")
+
+	# 7.2 Dị Hỏa / Thú Hỏa [H]: Tinh luyện Xích Lang Thú Hỏa, tăng ATK, rớt Hỏa từ Boss & chuyển đổi trang bị
+	host.gold = 500
+	host.inventory["core_hoa_1"] = 4
+	var atk_before_flame: float = host.atk
+	_assert(NetworkManager.economy_svc.handle_refine_flame(1, "xich_lang_thu_hoa"), "Tinh luyện Xích Lang Thú Hỏa phải thành công")
+	_assert(host.owned_flames.has("xich_lang_thu_hoa") and host.active_flame_id == "xich_lang_thu_hoa", "Tinh luyện xong phải mở khóa & trang bị Xích Lang Thú Hỏa")
+	_assert(host.atk > atk_before_flame, "Trang bị Thú Hỏa phải tăng ATK thực sự trên Server")
+	NetworkManager.economy_svc.on_boss_killed_flame_drop(host, "tieu_tu_tinh_su_boss")
+	_assert(host.owned_flames.has("tu_tinh_thu_hoa") and host.active_flame_id == "tu_tinh_thu_hoa", "Hạ Boss Sư Vương phải thu phục Tử Tinh Thú Hỏa")
+	_assert(NetworkManager.economy_svc.handle_equip_flame(1, "xich_lang_thu_hoa") and host.active_flame_id == "xich_lang_thu_hoa", "Đổi qua lại Hỏa Chủng đã sở hữu phải hoạt động")
+
+	# 7.3 Tổ Đội 2-4 Người + Chia sẻ EXP (+15% Bonus) & Tiến độ Ủy Thác cùng Zone
+	var mate_prof := PlayerProfile.new()
+	mate_prof.peer_id = 2
+	mate_prof.display_name = "DongDoiSprint3"
+	mate_prof.element_id = "loi"
+	mate_prof.grant_starter_kit()
+	mate_prof.gold = 300
+	mate_prof.inventory["herb_tu_diep_lan"] = 5
+	var reg_mate: Dictionary = NetworkManager.persistence.register_account("party_mate_s3", "pass1234", mate_prof)
+	_assert(bool(reg_mate.get("ok", false)), "Đăng ký tài khoản đồng đội test Sprint 3 phải thành công")
+	mate_prof.account_name = "party_mate_s3"
+	mate_prof.zone_id = "mmo_ma_thu_son_mach"
+	mate_prof.active_bounty_id = "bounty_son_lang"
+	mate_prof.bounty_progress = 0
+	NetworkManager.server_players[2] = mate_prof
+
+	NetworkManager.request_zone_change("mmo_ma_thu_son_mach")
+	await get_tree().process_frame
+	_assert(NetworkManager.economy_svc.handle_party_invite(1, 2), "Mời peer 2 vào Tổ Đội phải thành công")
+	_assert(NetworkManager.economy_svc.handle_party_respond(2, true), "Peer 2 chấp nhận Tổ Đội phải thành công")
+	_assert(host.party_id != "" and host.party_id == mate_prof.party_id and NetworkManager.economy_svc.get_party_members(1).size() == 2, "Cả 2 người phải ở chung 1 Tổ Đội")
+
+	var mate_exp_before: int = mate_prof.exp
+	var mt_list: Array = NetworkManager.combat_sim.zone_enemies.get("mmo_ma_thu_son_mach", [])
+	var wolf_en: Dictionary = {}
+	for e_v in mt_list:
+		if str((e_v as Dictionary).get("enemy_id", "")) == "hoang_da_son_lang":
+			wolf_en = e_v as Dictionary
+			break
+	if not wolf_en.is_empty():
+		wolf_en["alive"] = true
+		wolf_en["hp"] = 1.0
+		wolf_en["aggro_table"] = {}
+		host.pos = (wolf_en["pos"] as Vector2) + Vector2(-42.0, 0.0)
+		NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+		NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(mate_prof.exp > mate_exp_before, "Hạ quái trong Tổ Đội cùng Zone phải chia EXP (+15% bonus) cho đồng đội")
+	_assert(mate_prof.bounty_progress >= 1, "Hạ Sơn Lang trong Tổ Đội phải cộng tiến độ Ủy Thác cho đồng đội")
+
+	# 7.4 Giao Dịch 1-1 Nguyên Tử (Khóa 2 chiều -> Chống tráo đồ -> Xác nhận chống Dupe + Audit Log)
+	host.gold = 500
+	mate_prof.gold = 300
+	var trade_gear: Dictionary = EquipmentSystem.roll_equipment_instance("ring_nap_gioi_so_cap", "linh")
+	var trade_uid: String = str(trade_gear.get("uid", ""))
+	_assert(trade_uid != "", "Roll trang bị test Giao Dịch 1-1 phải tạo được uid duy nhất")
+	host.gear_bag.append(trade_gear)
+	var host_lan_before: int = int(host.inventory.get("herb_tu_diep_lan", 0))
+	_assert(NetworkManager.economy_svc.handle_trade_request(1, 2), "Gửi lời mời Giao Dịch 1-1 phải thành công")
+	_assert(NetworkManager.economy_svc.handle_trade_respond(2, 1, true), "Chấp nhận Giao Dịch 1-1 phải mở phiên giao dịch")
+	_assert(NetworkManager.economy_svc.handle_trade_update_offer(1, 100, {}, [trade_uid]), "Peer 1 đặt 100 Vàng + Nhẫn lên bàn giao dịch")
+	_assert(NetworkManager.economy_svc.handle_trade_update_offer(2, 50, {"herb_tu_diep_lan": 2}, []), "Peer 2 đặt 50 Vàng + 2 Tử Diệp Lan lên bàn")
+	_assert(NetworkManager.economy_svc.handle_trade_set_lock(1, true) and NetworkManager.economy_svc.handle_trade_set_lock(2, true), "Cả hai bên khóa đồ thành công")
+	# Chống lừa tráo đồ: sửa đề nghị khi đang khóa -> phải mở khóa cả 2 và từ chối Confirm
+	NetworkManager.economy_svc.handle_trade_update_offer(1, 100, {}, [trade_uid])
+	_assert(not NetworkManager.economy_svc.handle_trade_confirm(1), "Không được cho Xác Nhận sau khi sửa đồ chưa Khóa lại")
+	NetworkManager.economy_svc.handle_trade_set_lock(1, true)
+	NetworkManager.economy_svc.handle_trade_set_lock(2, true)
+	_assert(NetworkManager.economy_svc.handle_trade_confirm(1), "Peer 1 xác nhận giao dịch")
+	_assert(NetworkManager.economy_svc.handle_trade_confirm(2), "Peer 2 xác nhận -> thực thi giao dịch nguyên tử")
+	_assert(host.gold == 450 and mate_prof.gold == 350, "Số dư Vàng sau giao dịch 1-1 phải chính xác (host=%d, mate=%d)" % [host.gold, mate_prof.gold])
+	_assert(int(host.inventory.get("herb_tu_diep_lan", 0)) == host_lan_before + 2 and int(mate_prof.inventory.get("herb_tu_diep_lan", 0)) == 3, "Vật phẩm xếp chồng phải chuyển chính xác không dupe")
+	var host_still_has_uid: bool = false
+	for hg in host.gear_bag:
+		if str((hg as Dictionary).get("uid", "")) == trade_uid:
+			host_still_has_uid = true
+	var mate_got_uid: bool = false
+	for mg in mate_prof.gear_bag:
+		if str((mg as Dictionary).get("uid", "")) == trade_uid:
+			mate_got_uid = true
+	_assert(not host_still_has_uid and mate_got_uid, "Trang bị uid duy nhất phải rời túi người gửi sang túi người nhận (0% dupe)")
+	var abs_tmp: String = ProjectSettings.globalize_path(tmp_db)
+	_assert(FileAccess.file_exists(abs_tmp.path_join("trade_audit.log")), "Giao dịch 1-1 phải ghi nhật ký chống dupe trade_audit.log")
+
+	# 7.5 Phòng Đấu Giá Online (Thuế 6% xả vàng) & Hộp Thư Offline (người bán thoát vẫn nhận tiền)
+	var list_res: Dictionary = NetworkManager.economy_svc.handle_auction_list(2, "gear", trade_uid, 1, 200)
+	_assert(bool(list_res.get("ok", false)), "Ký gửi trang bị lên Phòng Đấu Giá phải thành công")
+	var auc_id: String = str(list_res.get("listing_id", ""))
+	# Giả lập người bán (peer 2) ĐÃ OFFLINE trước khi có người mua!
+	NetworkManager.economy_svc.on_player_disconnected(2)
+	NetworkManager.server_players.erase(2)
+	var buy_res: Dictionary = NetworkManager.economy_svc.handle_auction_buy(1, auc_id)
+	_assert(bool(buy_res.get("ok", false)) and int(buy_res.get("tax", 0)) == 12 and int(buy_res.get("net_gold", 0)) == 188, "Mua Đấu Giá 200 Vàng phải khấu trừ đúng 6% thuế (12 Vàng), thực nhận 188 Vàng")
+	_assert(host.gold == 250, "Người mua phải bị trừ đúng 200 Vàng (450 -> 250, hiện %d)" % host.gold)
+
+	# Tải lại PersistenceStore mới từ đĩa để xác minh market.json & Hộp Thư Offline sống sót qua restart!
+	var store_mkt := PersistenceStore.new(tmp_db)
+	var offline_mails: Array = store_mkt.get_mailbox("party_mate_s3")
+	_assert(store_mkt.auction_listings.is_empty() and offline_mails.size() == 1 and int((offline_mails[0] as Dictionary).get("gold", 0)) == 188, "Hộp Thư Offline của người bán phải lưu bền vững +188 Vàng trên market.json")
+	# Đưa người bán online lại & nhận thư (không được nhận đúp lần 2)
+	NetworkManager.server_players[2] = mate_prof
+	var mail_id: String = str((offline_mails[0] as Dictionary).get("id", "")) if not offline_mails.is_empty() else ""
+	_assert(mail_id != "" and NetworkManager.economy_svc.handle_mail_claim(2, mail_id), "Người bán quay lại nhận Thư Đấu Giá phải thành công")
+	_assert(mate_prof.gold == 538, "Người bán phải nhận đủ +188 Vàng (350 -> 538, hiện %d)" % mate_prof.gold)
+	_assert(mail_id != "" and not NetworkManager.economy_svc.handle_mail_claim(2, mail_id), "Không được phép nhận đúp cùng một bức thư lần 2")
+	NetworkManager.server_players.erase(2)
+
+	# 7.6 Kiểm chứng giao diện Sprint 3 ([L] Luyện Đan, [H] Dị Hỏa, [P] Tổ Đội/Giao Dịch, [U] Đấu Giá/Thư)
+	_assert(hud_inst.alchemy_flames_modal != null and hud_inst.social_market_modal != null, "HUD phải khởi tạo đủ 2 cửa sổ Sprint 3")
+	hud_inst.alchemy_flames_modal.open_tab(0, host.to_dict())
+	hud_inst.alchemy_flames_modal.open_tab(1, host.to_dict())
+	_assert(hud_inst.alchemy_flames_modal.recipes_vb.get_child_count() == 36, "Tab [L] phải hiển thị đủ 36 Đan Phương (%d)" % hud_inst.alchemy_flames_modal.recipes_vb.get_child_count())
+	_assert(hud_inst.alchemy_flames_modal.flames_vb.get_child_count() >= 28, "Tab [H] phải hiển thị đủ 28 Hỏa Chủng (%d)" % hud_inst.alchemy_flames_modal.flames_vb.get_child_count())
+	for sm_tab in range(4):
+		hud_inst.social_market_modal.open_tab(sm_tab, host.to_dict())
+	_assert(hud_inst.social_market_modal.tabs.get_tab_count() == 4, "Cửa sổ [P]/[U] phải có đủ 4 Tab (Tổ Đội / Giao Dịch / Đấu Giá / Hộp Thư)")
+
 	NetworkManager.stop_network()
 	world_inst.queue_free()
 	hud_inst.queue_free()
 
 	# Dọn thư mục DB test tạm
-	var abs_tmp: String = ProjectSettings.globalize_path(tmp_db)
 	DirAccess.remove_absolute(abs_tmp.path_join("accounts.json"))
 	DirAccess.remove_absolute(abs_tmp.path_join("accounts.json.bak"))
+	DirAccess.remove_absolute(abs_tmp.path_join("market.json"))
+	DirAccess.remove_absolute(abs_tmp.path_join("market.json.bak"))
+	DirAccess.remove_absolute(abs_tmp.path_join("trade_audit.log"))
 	DirAccess.remove_absolute(abs_tmp)
 
 	print("============================================================")
@@ -441,10 +580,34 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 				_live_last_hp = float(pd.get("hp", 360.0))
 			elif pid != NetworkManager.local_peer_id:
 				_live_peer_seen_other = true
+				_live_other_peer_id = pid
 	)
 	NetworkManager.player_entered_zone.connect(func(pd: Dictionary) -> void:
-		if int(pd.get("peer_id", 0)) != NetworkManager.local_peer_id:
+		var ep_id: int = int(pd.get("peer_id", 0))
+		if ep_id != NetworkManager.local_peer_id:
 			_live_peer_seen_other = true
+			_live_other_peer_id = ep_id
+	)
+	NetworkManager.alchemy_result_received.connect(func(payload: Dictionary) -> void:
+		if bool(payload.get("ok", false)):
+			_live_alchemy_ok = true
+	)
+	NetworkManager.party_invite_received.connect(func(_payload: Dictionary) -> void:
+		if role == "B":
+			NetworkManager.request_party_respond(true)
+	)
+	NetworkManager.party_state_updated.connect(func(payload: Dictionary) -> void:
+		if (payload.get("members", []) as Array).size() >= 2:
+			_live_party_joined = true
+	)
+	NetworkManager.market_mail_updated.connect(func(listings: Array, _mailbox: Array) -> void:
+		if role == "B" and not _live_bought_auction:
+			for lst_v in listings:
+				var lst: Dictionary = lst_v as Dictionary
+				if str(lst.get("item_id", "")) == "herb_tu_diep_lan" and int(lst.get("price", 0)) == 100:
+					_live_bought_auction = true
+					NetworkManager.request_auction_buy(str(lst.get("id", "")))
+					break
 	)
 	NetworkManager.zone_snapshot_received.connect(func(zid: String, p_snaps: Dictionary, e_snaps: Array) -> void:
 		if not e_snaps.is_empty():
@@ -466,6 +629,8 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		var t: String = str(payload.get("text", ""))
 		if expect_other_chat != "" and t.find(expect_other_chat) != -1:
 			_live_got_chat = true
+		if str(payload.get("channel", "")) == "party" and t.find("ToDoiS3OK") != -1:
+			_live_got_party_chat = true
 	)
 
 	var err: Error = NetworkManager.connect_to_server("127.0.0.1", port, {
@@ -488,34 +653,68 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 
 	# Chế độ kiểm chứng đăng nhập lại sau khi thoát (role=A_RELOGIN)
 	if role == "A_RELOGIN":
+		for _mw in range(30):
+			if not NetworkManager.local_mailbox_cache.is_empty():
+				break
+			await get_tree().create_timer(0.05).timeout
 		var wpn_d: Dictionary = (_live_accepted_profile.get("equipped_gear", {}) as Dictionary).get("weapon", {}) as Dictionary
 		_assert(int(wpn_d.get("enhance", 0)) >= 1, "Đăng nhập lại phải còn nguyên Vũ Khí đã cường hóa +1 trên Server DB")
 		_assert(str((_live_accepted_profile.get("weapon_core_sockets", [""]) as Array)[0]) == "core_hoa_1", "Đăng nhập lại phải còn nguyên Hỏa Ma Hạch đã khảm")
+		_assert(int(_live_accepted_profile.get("pills_crafted_count", 0)) >= 1, "Đăng nhập lại phải lưu số lần Luyện Đan thành công")
+		_assert((_live_accepted_profile.get("owned_flames", []) as Array).has("xich_lang_thu_hoa"), "Đăng nhập lại phải còn nguyên Xích Lang Thú Hỏa đã tinh luyện")
+		var auction_mail_id: String = ""
+		for m_v in NetworkManager.local_mailbox_cache:
+			var md: Dictionary = m_v as Dictionary
+			if not bool(md.get("claimed", false)) and int(md.get("gold", 0)) == 94:
+				auction_mail_id = str(md.get("id", ""))
+				break
+		_assert(auction_mail_id != "", "Đăng nhập lại phải thấy Thư Offline +94 Vàng bán Đấu Giá (100 - 6% thuế)")
+		if auction_mail_id != "":
+			var gold_before_mail: int = int(NetworkManager.local_profile_cache.get("gold", 0))
+			NetworkManager.request_mail_claim(auction_mail_id)
+			for _mc in range(30):
+				if int(NetworkManager.local_profile_cache.get("gold", 0)) >= gold_before_mail + 94:
+					break
+				await get_tree().create_timer(0.05).timeout
+			_assert(int(NetworkManager.local_profile_cache.get("gold", 0)) == gold_before_mail + 94, "Nhận Thư Offline qua ENet phải cộng đúng +94 Vàng")
 		NetworkManager.stop_network()
 		print("[LiveClient:%s] DONE: %d PASSED | %d FAILED" % [cname, passed, failed])
 		get_tree().quit(0 if failed == 0 else 1)
 		return
 
-	# Pha 1: Tại Ô Thản Thành — A cường hóa Vũ Khí +1 & khảm Ma Hạch -> B phải nhận sự kiện đồng bộ ngoại hình live!
+	# Pha 1: Tại Ô Thản Thành — A cường hóa, khảm Ma Hạch, Luyện Đan [L], Tinh Luyện Thú Hỏa [H], Mời Tổ Đội [P] & Ký Gửi Đấu Giá [U]!
 	NetworkManager.submit_local_input(Vector2(1.0, 0.0), false)
-	for tick in range(42):
+	for tick in range(52):
 		if tick == 14:
 			NetworkManager.send_chat_message("zone", say_msg)
 			NetworkManager.submit_skill_cast("Q", Vector2.RIGHT)
 		if tick == 20 and role == "A":
 			NetworkManager.request_enhance_slot("weapon")
 			NetworkManager.request_socket_core(0, "core_hoa_1")
+			NetworkManager.request_craft_alchemy("recipe_ngung_huyet_tan", 0.96)
+			NetworkManager.request_refine_flame("xich_lang_thu_hoa")
+			NetworkManager.request_auction_list("item", "herb_tu_diep_lan", 1, 100)
+			if _live_other_peer_id > 0:
+				NetworkManager.request_party_invite(_live_other_peer_id)
 		if tick == 26:
 			NetworkManager.submit_local_input(Vector2.ZERO, false)
+		if tick == 36 and role == "B":
+			NetworkManager.send_chat_message("party", "ToDoiS3OK")
 		await get_tree().create_timer(0.06).timeout
 
 	_assert(_live_peer_seen_other, "Client %s thấy Đấu Giả kia trong Zone" % cname)
 	_assert(_live_got_snapshot and _live_got_enemies, "Client %s nhận Snapshot 20Hz của cả Người Chơi & Quái" % cname)
 	_assert(_live_got_vfx, "Client %s nhận được VFX Đấu Kỹ từ Server" % cname)
+	_assert(_live_party_joined, "Client %s phải lập Tổ Đội 2 người thành công qua ENet" % cname)
 	if expect_other_chat != "":
 		_assert(_live_got_chat, "Client %s nhận Chat '%s'" % [cname, expect_other_chat])
+	if role == "A":
+		_assert(_live_alchemy_ok, "Client A phải nhận kết quả Luyện Đan thành công qua ENet")
+		_assert(_live_got_party_chat, "Client A phải nhận tin nhắn kênh [Đội] từ Client B")
+		NetworkManager.request_party_leave()
 	if role == "B":
-		_assert(_live_got_appearance_sync, "Client B phải nhận đồng bộ ngoại hình Vũ Khí/Ma Hạch real-time từ Client A")
+		_assert(_live_got_appearance_sync, "Client B phải nhận đồng bộ ngoại hình Vũ Khí/Ma Hạch/Hỏa Chủng real-time từ Client A")
+		_assert(_live_bought_auction, "Client B phải thấy & mua được vật phẩm Đấu Giá của Client A qua ENet")
 
 	# Pha 2: Sang Hắc Giác Vực (free_pk) kiểm chứng PvP & Hồi Ức Ch.01
 	NetworkManager.request_zone_change("mmo_hac_giac_vuc")

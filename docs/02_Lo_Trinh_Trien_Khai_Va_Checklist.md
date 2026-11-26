@@ -72,27 +72,27 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 
 ---
 
-### Sprint 3 — Nghề Luyện Đan, Dị Hỏa, Tổ Đội & Kinh Tế Online (`v0.5`)
+### ✅ Sprint 3 — Nghề Luyện Đan, Dị Hỏa, Tổ Đội & Kinh Tế Online (`v0.5`)
 **Mục tiêu**: Hình thành vòng lặp kinh tế người chơi ↔ người chơi và chơi nhóm đúng chất MMORPG.
 
 1. **Lò Luyện Đan Authoritative (`[L]`) & Dị Hỏa (`[H]`)**
-   - [ ] Port Mini-game Khống Hỏa `[L]` (Server kiểm tra nguyên liệu, tính tỷ lệ thành công theo `SOUL` + Dược Đỉnh + Dị Hỏa, tạo Đan Dược Phẩm 1–10).
-   - [ ] Tạo sự nghiệp **Luyện Đan Sư** (tăng `SOUL` qua luyện đan để chế Đan Đột Phá hiếm bán lấy Vàng).
-   - [ ] Xây dựng Panel Dị Hỏa `[H]`: tách **Thú Hỏa / Phân Hỏa** (săn quái/Boss sở hữu vĩnh viễn) và **Bản Nguyên Dị Hỏa** (World Boss sự kiện tuần).
+   - [x] Port Mini-game Khống Hỏa `[L]` (`MmoAlchemyFlamesModal` + `MmoEconomyPartyService`: Server kiểm tra nguyên liệu & `SOUL`, tính tỷ lệ thành công theo `SOUL` + Dược Đỉnh + Hỏa Chủng + điểm Khống Hỏa, chế tạo đủ **36 Đan Phương Phẩm 1–10** kèm **Đan Văn Hoàn Mỹ** `+1` sản lượng).
+   - [x] Tạo sự nghiệp **Luyện Đan Sư** (tăng vĩnh viễn `alchemist_soul_bonus` & danh hiệu *Nhất Phẩm → Đế Phẩm* qua luyện đan, tự động hoàn tất mốc cốt truyện luyện đan `q03`/`q42`).
+   - [x] Xây dựng Panel Dị Hỏa `[H]`: tách biệt **Phàm Hỏa / Thú Hỏa / Phân Hỏa** (tinh luyện từ Ma Hạch hoặc rớt từ Boss *Sư Vương*) và **23 Bản Nguyên Dị Hỏa** (`#23 → #1`, rớt từ World Boss / Boss cốt truyện), trang bị tăng ATK, tỷ lệ Luyện Đan, bonus EXP & nhuộm màu VFX chiêu thức toàn Zone.
 
-2. **Hệ Thống Tổ Đội (Party 2–4 Người)**
-   - [ ] RPC mời/chấp nhận/rời/đá khỏi Tổ Đội; hiển thị danh sách & thanh HP đồng đội trên HUD.
-   - [ ] Chia sẻ EXP (+15% bonus tổ đội) và tính chung tiến độ Nhiệm Vụ Tuyến A khi đánh quái trong cùng Zone.
-   - [ ] Thêm kênh chat **`[Tổ Đội]`**.
+2. **Hệ Thống Tổ Đội (Party 2–4 Người — `[P]`)**
+   - [x] RPC mời/chấp nhận/rời/đá khỏi Tổ Đội (`handle_party_invite/respond/leave/kick`); hiển thị **Party HUD Panel** real-time (2 Hz đồng bộ thanh HP & khu vực đồng đội) ngay trên màn hình chiến đấu.
+   - [x] Chia sẻ EXP (**+15% bonus tổ đội**) + Vàng và tính chung tiến độ Ủy Thác / Nhiệm Vụ Tuyến A khi săn quái trong cùng Zone.
+   - [x] Thêm kênh chat **`[Đội]`** (chuyển vòng `[Khu]` → `[Đội]` → `[TG]`).
 
-3. **Giao Dịch 1-1 & Phòng Đấu Giá Liên Server**
-   - [ ] Giao dịch trực tiếp giữa 2 Đấu Giả (khóa đồ 2 chiều → xác nhận → thực thi nguyên tử trên Server, ghi log chống dupe).
-   - [ ] **Phòng Đấu Giá Mễ Đặc Nhĩ / Hắc Ấn Thành Online**: đăng bán Đan Dược, Ma Hạch, Trang Bị (`item_uid`), đặt giá hoặc Mua Đứt, thu thuế **5–8%** (van xả vàng chống lạm phát).
-   - [ ] **Hộp Thư (Mail)**: nhận Vàng/Vật phẩm bán đấu giá thành công kể cả khi người chơi đang offline.
+3. **Giao Dịch 1-1 & Phòng Đấu Giá Online (`[U]`)**
+   - [x] Giao dịch trực tiếp giữa 2 Đấu Giả (**khóa đồ 2 chiều** → tự động mở khóa cả 2 nếu một bên sửa đề nghị chống lừa tráo đồ → xác nhận → thực thi nguyên tử trên Server, ghi nhật ký `trade_audit.log` chống dupe).
+   - [x] **Phòng Đấu Giá Mễ Đặc Nhĩ Online (`market.json` nguyên tử)**: ký gửi Đan Dược, Thảo Dược, Ma Hạch, Trang Bị (`item_uid`), Mua Đứt, khấu trừ thuế sàn **6%** (van xả vàng chống lạm phát).
+   - [x] **Hộp Thư Offline (`Mailbox`)**: nhận Vàng bán đấu giá thành công (sau thuế 6%) và vật phẩm hoàn trả khi gỡ bán ngay cả khi người bán đã thoát game, chống nhận đúp.
 
 ---
 
-### Sprint 4 — Phó Bản Co-op, Hội Thoại Hồi Ức Sâu & PvP Lôi Đài (`v0.5`)
+### Sprint 4 — Phó Bản Co-op, Hội Thoại Hồi Ức Sâu & PvP Lôi Đài (`v0.6`)
 **Mục tiêu**: Đẩy chiều sâu Endgame Co-op và PvP cạnh tranh.
 
 1. **Phó Bản Tổ Đội Tách Phòng (Instanced Dungeons)**

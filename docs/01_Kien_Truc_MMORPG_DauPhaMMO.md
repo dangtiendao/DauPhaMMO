@@ -1,4 +1,4 @@
-# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.4.5` — Sprint 2.6 Cốt Truyện 96 Mốc, 37 Đấu Kỹ & MOBA UI)
+# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.5` — Sprint 3 Luyện Đan, 28 Dị Hỏa, Tổ Đội 2–4 & Kinh Tế Online)
 
 > Tài liệu chuẩn hóa kiến trúc Client–Server cho dự án MMORPG độc lập `e:\Project\DauPhaMMO` (tách từ bản Offline `DauPhaThuongKhung` tag `v1.4.0`).
 
@@ -10,19 +10,21 @@
 +-----------------------------------+       ENet UDP (20 Hz)        +----------------------------------------+
 |       Godot 4.7 Client (GUI)      | <---------------------------> |     Godot 4.7 Dedicated Server         |
 |  - LobbyScreen (Đăng Nhập/Đăng Ký)|   Client -> Server:           |     (--headless --server --port=24560) |
-|  - MmoZoneWorld (60-144 FPS View) |     Auth, Input, Attack,      |  - PersistenceStore (Atomic JSON DB)   |
-|  - NetworkPlayer (10-Slot + Aura) |     Skill, Gear/Core/Pill,    |  - NetworkManager (ENet Auth & Router) |
-|  - NetworkEnemy (4x2 AI + Poise)  |     Chat, Zone/Story Request  |  - ZoneCombatSim (20 Hz Authoritative) |
-|  - SkillVfxBurst (37 Đấu Kỹ 60FPS)|   Server -> Client:           |     • 37 Skill Behaviors + 3-Hit Combo |
-|  - MmoHud (MOBA Dock, Minimap,    |     Zone Snapshot (P + E),    |     • Buffs/Shield/DoT/Summon Zones    |
-|    Buff Strip, BossBar, Tooltip)  |     Appearance Sync, VFX,     |     • Multi-player Aggro Boss AI       |
-|  - MmoGearSkillsModal ([I] & [K]) |     FloatingText, Profile,Chat|     • Personal Loot + Zone PK Rules    |
+|  - MmoZoneWorld (60-144 FPS View) |     Auth, Input, Attack,      |  - PersistenceStore (accounts.json,    |
+|  - NetworkPlayer (10-Slot + Aura) |     Skill, Gear/Core/Pill,    |    market.json, trade_audit.log)       |
+|  - NetworkEnemy (4x2 AI + Poise)  |     Alchemy, Flame, Party,    |  - NetworkManager (ENet Auth & Router) |
+|  - SkillVfxBurst (37 Đấu Kỹ 60FPS)|     Trade 1-1, Auction, Mail, |  - ZoneCombatSim (20 Hz Authoritative) |
+|  - MmoHud (MOBA Dock, Minimap,    |     Chat [Khu/Đội/TG], Story  |     • 37 Skill Behaviors + 3-Hit Combo |
+|    Party Panel, Buff Strip, Boss) |   Server -> Client:           |     • Party +15% EXP & Flame VFX Tint  |
+|  - Modals: [I][K] [J] [L][H] [P][U]|    Zone Snapshot (P + E),    |  - MmoEconomyPartyService (Sprint 3)   |
+|  - MmoDialogueOverlay (NPC [V])   |     Appearance, Party, Trade, |     • 36 Alchemy Recipes & 28 Flames   |
+|                                   |     Market/Mail, VFX, Chat    |     • Party 2-4, Trade 1-1, Auction 6% |
 +-----------------+-----------------+                               +-------------------+--------------------+
                   |                                                                     |
                   +---------------------------> data/ (Shared JSON) <-------------------+
-                    • Shared Data: realms, flames, skills (37 chiêu, có element_scope),
-                      equipment (64 mẫu, 10 ô, 11 Set), alchemy_items, enemies*, mmo_zones,
-                      mmo_open_quests, world_maps/ (67 map)
+                    • Shared Data: realms, flames (28 Hỏa), skills (37 chiêu, có element_scope),
+                      equipment (64 mẫu, 10 ô, 11 Set), alchemy_items (36 công thức), enemies*,
+                      mmo_zones (13 NPC), mmo_open_quests, world_maps/ (67 map)
                     • Mạch Cốt Truyện Chính (11 Chương · 96 mốc): data/memory_campaign/
 ```
 
@@ -54,8 +56,13 @@
 | `rpc_server_basic_attack(aim_dir)` | Reliable | Đánh thường **Combo 3 nhịp** hướng chuột (`LMB`) |
 | `rpc_server_cast_skill(slot_key, aim_dir)` | Reliable | Thi triển 1 trong 4 Đấu Kỹ (`Q/E/R/F`) theo đủ 37 `behavior` |
 | `rpc_server_equip_gear` / `unequip` / `enhance` / `salvage` / `socket_core` / `use_item` / `set_skill_slot` | Reliable | Toàn bộ thao tác Trang Bị 10 Ô, Cường Hóa, Ma Hạch, Đan Dược, Đổi Kỹ Năng |
-| `rpc_server_request_zone_change(zone_id)` | Reliable | Chuyển khu vực mở hoặc vào Phó Bản Chương (`mem_chXX`) |
-| `rpc_server_send_chat(channel, raw_text)` | Reliable | Gửi Chat `[Khu Vực]` hoặc `[Thế Giới]` (rate-limit 0.35s) |
+| `rpc_server_request_zone_change(zone_id)` | Reliable | Chuyển khu vực mở, Phó Bản Boss Cốt Truyện (`story_*`) hoặc Hồi Ức (`mem_chXX`) |
+| `rpc_server_interact_npc` / `dialogue_choice` | Reliable | Tương tác 13 NPC Thế Giới Mở (`[V]`) & lựa chọn Nhiệm Vụ Chính / Ủy Thác |
+| `rpc_server_craft_alchemy` / `equip_flame` / `refine_flame` | Reliable | Luyện Đan Khống Hỏa (`[L]`), Trang bị & Tinh luyện 28 Hỏa Chủng (`[H]`) |
+| `rpc_server_party_invite` / `respond` / `leave` / `kick` | Reliable | Quản lý Tổ Đội 2–4 người (`[P]`) |
+| `rpc_server_trade_request` / `respond` / `update_offer` / `set_lock` / `confirm` / `cancel` | Reliable | Giao Dịch 1-1 khóa 2 chiều nguyên tử chống dupe + `trade_audit.log` |
+| `rpc_server_auction_list` / `buy` / `cancel` / `mail_claim` / `market_refresh` | Reliable | Phòng Đấu Giá Online (`[U]`, thuế 6%) & Hộp Thư Offline |
+| `rpc_server_send_chat(channel, raw_text)` | Reliable | Gửi Chat `[Khu Vực]`, `[Tổ Đội]` hoặc `[Thế Giới]` (rate-limit 0.35s) |
 
 ### Server → Client RPCs & Gói Tin Snapshot (20 Hz, Cô Lập Theo Zone)
 * `rpc_client_zone_snapshot(zone_id, player_snaps, enemy_snaps)` (`unreliable_ordered`):
