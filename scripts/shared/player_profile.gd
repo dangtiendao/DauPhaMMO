@@ -22,6 +22,15 @@ const DEFAULT_SKILL_SLOTS: Array[String] = [
 	"diem_phan_phe_lang_xich"
 ]
 
+const ELEMENT_STARTER_SLOTS: Dictionary = {
+	"hoa": ["toai_thach_chuong", "hap_xuy_chuong", "su_tu_ngam", "diem_phan_phe_lang_xich"],
+	"bang": ["toai_thach_chuong", "hap_xuy_chuong", "su_tu_ngam", "huyen_bang_toai"],
+	"loi": ["toai_thach_chuong", "hap_xuy_chuong", "su_tu_ngam", "loi_ho_bao_liet"],
+	"phong": ["toai_thach_chuong", "hap_xuy_chuong", "su_tu_ngam", "thanh_phong_kiem_khi"],
+	"doc": ["toai_thach_chuong", "hap_xuy_chuong", "su_tu_ngam", "bich_luc_doc_cham"],
+	"moc": ["toai_thach_chuong", "hap_xuy_chuong", "su_tu_ngam", "thanh_dang_trien_nhieu"]
+}
+
 const OUTFITS: Array[Dictionary] = [
 	{
 		"id": "tieu_viem_default",
@@ -211,6 +220,14 @@ static func get_element_def(eid: String) -> Dictionary:
 	return ELEMENTS["hoa"]
 
 
+static func get_starter_skill_slots(eid: String) -> Array[String]:
+	var raw: Array = ELEMENT_STARTER_SLOTS.get(eid, DEFAULT_SKILL_SLOTS) as Array
+	var out: Array[String] = []
+	for s in raw:
+		out.append(str(s))
+	return out
+
+
 func grant_starter_kit() -> void:
 	# Cấp bộ hành trang khởi đầu cho Đấu Giả mới đăng ký (Vũ khí đeo lưng + Nhẫn + Đan + 1 Ma Hạch Cấp 1)
 	if equipped_gear.is_empty():
@@ -233,15 +250,30 @@ func grant_starter_kit() -> void:
 		owned_flames = ["pham_hoa"]
 	if active_flame_id == "":
 		active_flame_id = "pham_hoa"
+	skill_slots = get_starter_skill_slots(element_id)
 	sync_unlocked_skills_for_realm()
 	recalc_stats(true)
 
 
 func sync_unlocked_skills_for_realm() -> void:
-	for s in DEFAULT_SKILL_SLOTS:
+	var starters: Array[String] = get_starter_skill_slots(element_id)
+	# Di trú dữ liệu cũ: lọc bỏ các Đấu Kỹ nay đã tách sang Hệ khác!
+	var cleaned: Array = []
+	for old_s_v in unlocked_skills:
+		var old_s: String = str(old_s_v)
+		var odef: Dictionary = MmoDatabase.get_skill_def(old_s)
+		if odef.is_empty():
+			continue
+		var osc: String = str(odef.get("element_scope", "shared"))
+		if (osc == "shared" or osc == "" or osc == element_id) and not cleaned.has(old_s):
+			cleaned.append(old_s)
+	unlocked_skills = cleaned
+
+	for s in starters:
 		if not unlocked_skills.has(s):
 			unlocked_skills.append(s)
-	# Mở khóa dần Đấu Kỹ phù hợp với Hệ hiện tại (hiện tất cả dùng element_scope = "shared", sẵn sàng tách riêng về sau)
+
+	# Mở khóa dần Đấu Kỹ Dùng Chung + Đấu Kỹ Riêng của Hệ hiện tại theo Đại Cảnh Giới
 	var avail: Array = MmoDatabase.get_skills_for_element(element_id, "all")
 	for sk_v in avail:
 		var sk: Dictionary = sk_v as Dictionary
@@ -249,6 +281,17 @@ func sync_unlocked_skills_for_realm() -> void:
 		var sid: String = str(sk.get("id", ""))
 		if sid != "" and realm_index >= req_r and not unlocked_skills.has(sid):
 			unlocked_skills.append(sid)
+
+	# Chuẩn hóa 4 ô [Q/E/R/F]: thay thế mọi ô chứa chiêu trái Hệ hoặc chưa mở khóa
+	while skill_slots.size() < 4:
+		skill_slots.append(starters[mini(skill_slots.size(), starters.size() - 1)])
+	for i in range(4):
+		var cur_sid: String = str(skill_slots[i])
+		var cdef: Dictionary = MmoDatabase.get_skill_def(cur_sid)
+		var csc: String = str(cdef.get("element_scope", "shared"))
+		var valid_slot: bool = (not cdef.is_empty()) and (csc == "shared" or csc == "" or csc == element_id) and unlocked_skills.has(cur_sid)
+		if not valid_slot:
+			skill_slots[i] = starters[i]
 
 
 func recalc_stats(refill_vitals: bool = false) -> void:
@@ -534,13 +577,14 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.guild_id = str(d.get("guild_id", ""))
 	p.guild_name = str(d.get("guild_name", ""))
 	p.guild_role = str(d.get("guild_role", ""))
-	p.sync_unlocked_skills_for_realm()
-
-	var sl_raw: Variant = d.get("skill_slots", DEFAULT_SKILL_SLOTS)
+	var sl_raw: Variant = d.get("skill_slots", get_starter_skill_slots(p.element_id))
 	if sl_raw is Array and (sl_raw as Array).size() >= 4:
 		p.skill_slots.clear()
 		for i in range(4):
 			p.skill_slots.append(str(sl_raw[i]))
+	else:
+		p.skill_slots = get_starter_skill_slots(p.element_id)
+	p.sync_unlocked_skills_for_realm()
 
 	p.recalc_stats(true)
 	if d.has("hp"):

@@ -93,13 +93,13 @@ func _build_ui() -> void:
 	header_hb.add_child(title_vb)
 
 	var title_lbl := Label.new()
-	title_lbl.text = "ĐẤU PHÁ THƯƠNG KHUNG ONLINE — DAUPHAMMO v0.3"
+	title_lbl.text = "ĐẤU PHÁ THƯƠNG KHUNG ONLINE — DAUPHAMMO v1.1"
 	title_lbl.add_theme_font_size_override("font_size", 21)
 	title_lbl.add_theme_color_override("font_color", Color("#FFD166"))
 	title_vb.add_child(title_lbl)
 
 	var sub_lbl := Label.new()
-	sub_lbl.text = "Tài Khoản & Lưu Vĩnh Viễn · Trang Bị 10 Ô Đồng Bộ Ngoại Hình · Thế Giới Mở + Kính Hồi Ức 11 Chương"
+	sub_lbl.text = "6 Hệ Đấu Khí (5 Chiêu Riêng/Hệ + 27 Chiêu Dùng Chung) · 15 Vùng Quyển I · Tông Môn · Lôi Đài ELO"
 	sub_lbl.add_theme_font_size_override("font_size", 11)
 	sub_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 	title_vb.add_child(sub_lbl)
@@ -207,6 +207,7 @@ func _build_ui() -> void:
 	el_row.add_child(element_opt)
 
 	element_desc_lbl = Label.new()
+	element_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	element_desc_lbl.add_theme_font_size_override("font_size", 11)
 	create_box.add_child(element_desc_lbl)
 
@@ -361,7 +362,12 @@ func _collect_auth_payload() -> Dictionary:
 func _on_element_selected(idx: int) -> void:
 	var ek: String = _element_keys[clampi(idx, 0, _element_keys.size() - 1)]
 	var ed: Dictionary = PlayerProfile.get_element_def(ek)
-	element_desc_lbl.text = "▸ %s: %s" % [str(ed.get("name", "")), str(ed.get("desc", ""))]
+	var el_skills: Array = MmoDatabase.get_skills_for_element(ek, "element")
+	var sk_names: PackedStringArray = PackedStringArray()
+	for sk_v in el_skills:
+		sk_names.append(str((sk_v as Dictionary).get("name", "")).split(" —")[0])
+	var sk_line: String = ("\n   ★ 5 Đấu Kỹ Riêng: " + " · ".join(sk_names)) if not sk_names.is_empty() else ""
+	element_desc_lbl.text = "▸ %s: %s%s" % [str(ed.get("name", "")), str(ed.get("desc", "")), sk_line]
 	element_desc_lbl.add_theme_color_override("font_color", Color(str(ed.get("color", "#FF9F1C"))))
 
 

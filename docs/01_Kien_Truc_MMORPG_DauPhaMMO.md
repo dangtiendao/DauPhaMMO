@@ -1,4 +1,4 @@
-# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Phiên Bản `v1.0` — Hoàn Thành Sprint 1 → Sprint 6 Production Ready)
+# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Phiên Bản `v1.1` — Sprint 1 → Sprint 6 + Tách Đấu Kỹ 6 Hệ)
 
 > Tài liệu chuẩn hóa kiến trúc Client–Server cho dự án MMORPG độc lập `e:\Project\DauPhaMMO` (tách từ bản Offline `DauPhaThuongKhung` tag `v1.4.0`).
 
@@ -39,9 +39,16 @@
    * Client chỉ gửi *ý định* (`rpc_server_auth`, `rpc_server_submit_input`, `rpc_server_basic_attack`, `rpc_server_cast_skill`, `rpc_server_equip_gear`, `rpc_server_enhance_slot`, `rpc_server_socket_core`, `rpc_server_use_item`, `rpc_server_set_skill_slot`, `rpc_server_request_zone_change`, `rpc_server_send_chat`).
    * Server tự kiểm tra sống/chết, cooldown, QI, di chuyển lướt/dịch chuyển của chiêu thức, khiên/buff/DoT, phạm vi đánh, luật PK của Zone, RNG rớt đồ rồi ghi bền vững qua `PersistenceStore`.
 3. **Không bao giờ dùng thời gian toàn cục**: Cấm `Engine.time_scale` hitstop toàn cục và cấm `get_tree().paused = true` trong gameplay online.
-4. **Kiến Trúc Đấu Kỹ (Dùng Chung Hiện Tại → Tách Chung/Riêng Theo Hệ Về Sau)**:
-   * Hiện tại cả 6 Hệ (*Hỏa / Băng / Lôi / Phong / Độc / Mộc*) đều dùng chung kho 37 Đấu Kỹ (`element_scope = "shared"`).
-   * Mọi dữ liệu & bộ lọc (`MmoDatabase.get_skills_for_element(element_id, scope_filter)`) đã thiết kế sẵn trường `element_scope` để về sau chỉ cần thêm kỹ năng mang `element_scope = "hoa" / "bang" / "loi" / ...` mà không cần sửa kiến trúc Combat hay UI `[K]`.
+4. **Kiến Trúc Đấu Kỹ 6 Hệ (`v1.1` — Tổng 57 Đấu Kỹ)**:
+   * **27 Đấu Kỹ Dùng Chung (`element_scope = "shared"`)**: Bao gồm Thể Thuật nhập môn, Âm Ba, Cổ Tộc Đế Ấn Quyết, Quyền Năng Không Gian, Linh Hồn Kỹ, Bí Pháp Phần Viêm Cốc và **trọn bộ Tuyệt Kỹ Đế Giai & 23 Dị Hỏa (Chương 10–11)**.
+   * **30 Đấu Kỹ Riêng 6 Hệ (đồng đều đúng 5 chiêu / Hệ · mở ở Cảnh Giới 1/2/4/6/8)**:
+     - **Hỏa (`hoa`)**: Sóng Lửa, Hỏa Thuẫn 360°, Phật Nộ Hỏa Liên, Hỏa Liên Phân Thân, Lưu Ly Liên Tâm Ấn.
+     - **Băng (`bang`)**: Huyền Băng Toái, Băng Chi Giáp, Huyền Băng Toàn Long Thứ, Băng Phong Vạn Lý (Vỡ Băng ×1.45), Thiên Sương Băng Hà Trận.
+     - **Lôi (`loi`)**: Lôi Hồ Bạo Liệt (Sét nhảy chuỗi 4 mục tiêu), Tam Thiên Lôi Động, Lôi Đình Cuồng Kích (+35% Bạo Kích), Tam Thiên Lôi Huyễn Thân, Thập Tuyệt Kim Khôi Trận.
+     - **Phong (`phong`)**: Thanh Phong Kiếm Khí, Tử Vân Dực Kích, Thanh Phong Độn (+35% SPD & -30% CD), Phong Quyển Tàn Vân, Phong Cực Lạc Nhật.
+     - **Độc (`doc`)**: Bích Lục Độc Châm (chồng tầng Độc 1–5), Lạc Độc Ám Chưởng, Mạn Thiên Độc Vụ, Ách Nan Độc Bộc (kích nổ tầng Độc sát thương chuẩn), Ách Nan Độc Thể.
+     - **Mộc (`moc`)**: Thanh Đằng Triền Nhiễu (Trói chân), Xuân Phong Hóa Vũ (Hồi máu Tổ Đội + HoT), Cổ Mộc Hộ Thân (Khiên Tổ Đội + Phản 30%), Kinh Cức Sinh Cơ Trận, Vạn Mộc Trường Sinh Quyết.
+   * Server kiểm tra `element_scope` 2 lớp (`handle_set_skill_slot` + `handle_player_skill`) và tự động di trú các tài khoản lưu cũ trong `PlayerProfile.sync_unlocked_skills_for_realm()`.
 5. **Hệ Thống Nhiệm Vụ Chính (Chạy Xuyên Suốt Mạch Cốt Truyện Chính — `v0.4.5`)**:
    * **Nhiệm Vụ Chính** luôn chạy xuyên suốt **11 Chương · 96 mốc nguyên tác** (`StoryQuestDirector` + `main_quest_index` + `story_flags` lưu riêng từng nhân vật trên Server), tương tác trực tiếp với **13 NPC** trên 3 vùng Thế Giới Mở qua `[V]` mở **Hộp Thoại Nguyên Tác (`MmoDialogueOverlay`)** và tự động mở **Phó Bản Boss Cốt Truyện động (`story_<quest_id>`)**.
    * **Nhiệm Vụ Phụ / Ủy Thác Lặp Lại** (`BOUNTY_CONTRACTS` + `mmo_open_quests.json`) chạy song song để cày tài nguyên MMO & tái đấu 11 Boss Chương Co-op.

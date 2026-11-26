@@ -130,3 +130,11 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 - [x] **Bảo mật & Chống phá hoại**: Rate-limit RPC (`45/s`), kiểm tra hợp lệ gói tin vector (`NaN`/`Inf`/biên độ), ghi nhật ký `gm_audit.log` và tự động lưu + ngắt kết nối client vi phạm đạt ngưỡng cảnh cáo.
 - [x] **Công cụ GM & Giám Sát**: Lệnh `/stats`, `/announce`, `/spawn_boss`, `/tp`, `/kick`, `/ban`, `/unban` (lưu bền vững `admin.json` + `.bak` + `gm_audit.log`, hỗ trợ cờ `--gm=<username>`), khung **Giám Sát Máy Chủ Real-Time** (`CCU / TPS / RAM MB / Uptime / Kênh 1-3 / AOI`) ngay trong bảng Hệ Thống và Audit Log cho giao dịch (`trade_audit.log`).
 - [x] **Đóng gói & Phát hành**: Tích hợp sẵn `export_presets.cfg` (**Windows Client `.exe`** + **Linux Dedicated Server Headless**), **Auto-Reconnect** 5 lần tự động nâng cấp phiên khi rớt mạng trên `main.gd`, cùng hướng dẫn đóng gói & triển khai VPS `systemd` chi tiết tại `docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md`.
+
+---
+
+### ✅ Bản Cập Nhật `v1.1` — Tách Hệ Thống Đấu Kỹ Riêng Theo 6 Hệ (57 Đấu Kỹ)
+- [x] **Phân tách đồng đều 6 Hệ (`data/skills.json`)**: **27 Đấu Kỹ Dùng Chung** (gồm toàn bộ Tuyệt Kỹ Đế Giai & 23 Dị Hỏa Chương 10–11) + **đúng 5 Đấu Kỹ Riêng cho mỗi Hệ** (`Hỏa · Băng · Lôi · Phong · Độc · Mộc`, tổng `30` chiêu riêng, mở ở Cảnh Giới `1 / 2 / 4 / 6 / 8`).
+- [x] **20 Icon Pixel-Art 56×56 PNG mới**: Tạo mới toàn bộ 20 icon riêng cho các chiêu Băng (5), Lôi (2), Phong (4), Độc (4), Mộc (5) đúng phong cách cổ phong viền đậm nền trong suốt.
+- [x] **Cơ chế chiến đấu đặc thù từng Hệ trên Dedicated Server (`ZoneCombatSim` + `SkillVfxBurst`)**: Vỡ Băng ×1.45 & Băng Giáp phản làm chậm (*Băng*), Sét Nhảy Chuỗi 4 mục tiêu & +35% Bạo Kích (*Lôi*), +35% Tốc Độ / -30% CD & Lốc Xoáy (*Phong*), Chồng 5 tầng Độc & Kích nổ Sát Thương Chuẩn (*Độc*), Trói Chân / Hồi Máu & Khiên Tổ Đội / Phản 30% (*Mộc*).
+- [x] **Bảo vệ 2 lớp & Di trú Save cũ**: Chặn gắn + chặn thi triển chiêu trái Hệ trên Server, bộ 4 chiêu khởi đầu riêng cho từng Hệ, tự động dọn chiêu trái Hệ với save cũ, cập nhật Lobby xem trước 5 chiêu riêng & bộ đếm tab `[K]`.

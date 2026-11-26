@@ -140,7 +140,10 @@ func _load_shared_databases() -> void:
 			if not sk.has("element_scope") or str(sk.get("element_scope", "")) == "":
 				sk["element_scope"] = "shared"
 			sk["category"] = _infer_skill_category(str(sk.get("behavior", "melee_burst")))
-			sk["unlock_realm"] = 1 if idx_sk < 6 else clampi(1 + int(ceil(float(idx_sk - 5) / 3.0)), 1, 12)
+			if sk.has("unlock_realm"):
+				sk["unlock_realm"] = clampi(int(sk.get("unlock_realm", 1)), 1, 12)
+			else:
+				sk["unlock_realm"] = 1 if idx_sk < 6 else clampi(1 + int(ceil(float(idx_sk - 5) / 3.0)), 1, 12)
 			skills_ordered.append(sk)
 			skills_by_id[str(sk.get("id", ""))] = sk
 
@@ -553,17 +556,17 @@ func get_skill_def(skill_id: String) -> Dictionary:
 
 func _infer_skill_category(behavior: String) -> String:
 	match behavior:
-		"flame_dash", "thunder_blink", "wing_cyclone":
+		"flame_dash", "thunder_blink", "wing_cyclone", "wind_haste_buff":
 			return "mobility"
-		"pull_pulse", "sonic_stun", "golden_roar", "space_lock", "spatial_giant_palm", "yellow_springs_wrath":
+		"pull_pulse", "sonic_stun", "golden_roar", "space_lock", "spatial_giant_palm", "yellow_springs_wrath", "ice_shards", "ice_dragon_lance", "frost_shatter_nova", "wood_vine_root":
 			return "control"
-		"flame_shield", "flame_buff", "flame_buff_tier2", "flame_buff_tier3", "xiao_clan_crest", "emperor_soul_avatar":
+		"flame_shield", "flame_buff", "flame_buff_tier2", "flame_buff_tier3", "xiao_clan_crest", "emperor_soul_avatar", "ice_shield", "thunder_overdrive", "wood_party_heal", "wood_bark_shield":
 			return "buff_shield"
-		"poison_palm", "glazed_lotus_vortex", "yellow_springs_palm":
+		"poison_palm", "glazed_lotus_vortex", "yellow_springs_palm", "poison_needles", "poison_detonate":
 			return "dot_debuff"
-		"flame_clone", "thunder_clone", "ten_golden_puppets", "purifying_lotus_array", "flame_plaza_seal":
+		"flame_clone", "thunder_clone", "ten_golden_puppets", "purifying_lotus_array", "flame_plaza_seal", "glacier_domain", "wind_cyclone_zone", "poison_fog_zone", "wood_thorn_domain":
 			return "summon_zone"
-		"fire_lotus_ult", "reincarnation_fire_disc", "myriad_flames_meteor", "eternal_ruler_cleave", "genesis_fire_lotus":
+		"fire_lotus_ult", "reincarnation_fire_disc", "myriad_flames_meteor", "eternal_ruler_cleave", "genesis_fire_lotus", "wind_sword_storm", "woeful_poison_body", "wood_genesis_bloom":
 			return "ultimate"
 		_:
 			return "burst"

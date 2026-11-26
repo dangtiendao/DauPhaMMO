@@ -204,7 +204,7 @@ func _build_tab_skills() -> void:
 	scope_note_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	scope_note_lbl.add_theme_font_size_override("font_size", 10)
 	scope_note_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
-	scope_note_lbl.text = "✦ Hiện 6 Hệ dùng chung toàn bộ 37 Đấu Kỹ (sẵn sàng tách kỹ năng chung/riêng từng Hệ)"
+	scope_note_lbl.text = "✦ 5 Đấu Kỹ Riêng từng Hệ + 27 Đấu Kỹ Dùng Chung (gồm Đế Giai & 23 Dị Hỏa)"
 	filter_row.add_child(scope_note_lbl)
 
 	# Thanh Lọc Nhóm Chiêu Thức
@@ -570,18 +570,28 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		s_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		vb.add_child(s_lbl)
 
-	# 2. Thanh Lọc Phạm Vi (Tất Cả / Dùng Chung / Riêng Hệ)
+	# 2. Thanh Lọc Phạm Vi (Tất Cả / Dùng Chung / Riêng Hệ kèm bộ đếm thực tế)
 	_clear_children(scope_filter_hb)
-	var el_name: String = str(PlayerProfile.get_element_def(prof.element_id).get("name", "Hệ"))
+	var el_def_sk: Dictionary = PlayerProfile.get_element_def(prof.element_id)
+	var el_name: String = str(el_def_sk.get("name", "Hệ"))
+	var el_col_sk: Color = Color(str(el_def_sk.get("color", "#FFD166")))
+	var cnt_all: int = MmoDatabase.get_skills_for_element(prof.element_id, "all").size()
+	var cnt_shared: int = MmoDatabase.get_skills_for_element(prof.element_id, "shared").size()
+	var cnt_el: int = MmoDatabase.get_skills_for_element(prof.element_id, "element").size()
+	if scope_note_lbl != null:
+		scope_note_lbl.text = "✦ %s: %d Đấu Kỹ Riêng + %d Dùng Chung (gồm Đế Giai & 23 Dị Hỏa)" % [el_name, cnt_el, cnt_shared]
+		scope_note_lbl.add_theme_color_override("font_color", el_col_sk)
 	for sc_def in [
-		{ "id": "all", "lbl": "Tất Cả" },
-		{ "id": "shared", "lbl": "Dùng Chung (6 Hệ)" },
-		{ "id": "element", "lbl": "Riêng %s" % el_name }
+		{ "id": "all", "lbl": "Tất Cả (%d)" % cnt_all },
+		{ "id": "element", "lbl": "★ Riêng %s (%d)" % [el_name, cnt_el] },
+		{ "id": "shared", "lbl": "Dùng Chung (%d)" % cnt_shared }
 	]:
 		var b := Button.new()
 		var sc_id: String = str(sc_def["id"])
 		b.text = str(sc_def["lbl"])
 		b.add_theme_font_size_override("font_size", 10)
+		if sc_id == "element":
+			b.add_theme_color_override("font_color", el_col_sk)
 		b.disabled = (_skill_scope_filter == sc_id)
 		b.pressed.connect(func() -> void:
 			_skill_scope_filter = sc_id
@@ -629,11 +639,12 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			if prof.skill_slots[ki] == sid:
 				bound_key = keys[ki]
 
+		var is_el_excl: bool = (str(sdef.get("element_scope", "shared")) == prof.element_id)
 		var card := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.08, 0.11, 0.17, 0.96) if bound_key != "" else (Color(0.05, 0.08, 0.13, 0.92) if is_unlocked else Color(0.04, 0.05, 0.08, 0.72))
-		sb.border_color = Color("#FFD166") if bound_key != "" else (Color("#2EC4B6") if is_unlocked else Color("#334155"))
-		sb.set_border_width_all(2 if bound_key != "" else 1)
+		sb.bg_color = Color(0.08, 0.11, 0.17, 0.96) if bound_key != "" else (Color(0.06, 0.09, 0.15, 0.94) if (is_unlocked and is_el_excl) else (Color(0.05, 0.08, 0.13, 0.92) if is_unlocked else Color(0.04, 0.05, 0.08, 0.72)))
+		sb.border_color = Color("#FFD166") if bound_key != "" else (el_col_sk if (is_unlocked and is_el_excl) else (Color("#2EC4B6") if is_unlocked else Color("#334155")))
+		sb.set_border_width_all(2 if (bound_key != "" or is_el_excl) else 1)
 		sb.set_corner_radius_all(5)
 		sb.set_content_margin_all(7)
 		card.add_theme_stylebox_override("panel", sb)
@@ -643,7 +654,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		row.add_theme_constant_override("separation", 9)
 		card.add_child(row)
 
-		var ic_box := _make_icon_box(MmoUiStyle.get_skill_icon_tex(sid), Color("#FFD166") if bound_key != "" else Color("#4CC9F0"), 44)
+		var ic_box := _make_icon_box(MmoUiStyle.get_skill_icon_tex(sid), Color("#FFD166") if bound_key != "" else (el_col_sk if is_el_excl else Color("#4CC9F0")), 44)
 		if not is_unlocked:
 			ic_box.modulate = Color(0.4, 0.42, 0.48, 0.7)
 		row.add_child(ic_box)

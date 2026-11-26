@@ -1,6 +1,10 @@
-# Đấu Phá Thương Khung Online — `DauPhaMMO` (v1.0 — Godot 4.7 Dedicated Server + Client)
+# Đấu Phá Thương Khung Online — `DauPhaMMO` (v1.1 — Godot 4.7 Dedicated Server + Client)
 
-Dự án **MMORPG Thế Giới Mở** độc lập hoàn chỉnh (**`mmo-v1.0`** — hoàn tất trọn bộ Sprint 1 → Sprint 6), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+Dự án **MMORPG Thế Giới Mở** độc lập hoàn chỉnh (**`mmo-v1.1`** — trọn bộ Sprint 1 → Sprint 6 + **Tách Đấu Kỹ Riêng 6 Hệ**), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+
+* **Hệ Thống 57 Đấu Kỹ Phân Tách 6 Hệ (`v1.1`)**:
+  * **27 Đấu Kỹ Dùng Chung (`shared`)**: Thể Thuật, Âm Ba, Cổ Tộc Đế Ấn Quyết, Quyền Năng Không Gian, Linh Hồn Kỹ, Bí Pháp Phần Viêm Cốc & trọn bộ **Tuyệt Kỹ Đế Giai / 23 Dị Hỏa (Chương 10–11)**.
+  * **Đúng 5 Đấu Kỹ Riêng / Hệ (`6 × 5 = 30` chiêu, kèm 20 icon pixel-art mới & VFX riêng)**: *Hỏa* (Hỏa Liên/Phân Thân/Hỏa Thuẫn), *Băng* (Làm Chậm/Băng Giáp/Vỡ Băng ×1.45/Băng Hà Trận), *Lôi* (Sét Nhảy Chuỗi/Lóe Biến/+35% Bạo/Kim Khôi Trận), *Phong* (Kiếm Khí/+35% SPD -30% CD/Đại Lốc Xoáy/Phong Cực Lạc Nhật), *Độc* (Chồng 5 tầng Độc/Độc Vụ/Kích Nổ Sát Thương Chuẩn/Ách Nan Độc Thể), *Mộc* (Trói Chân/Hồi Máu & Khiên Tổ Đội/Phản 30%/Trường Sinh Quyết).
 
 * **Tối Ưu Tải, Phân Kênh, Bảo Mật, Công Cụ GM & Phát Hành Production (`v1.0` — Sprint 6)**:
   * **AOI Spatial Hash Grid (`512×512 px`)**: Server chỉ gửi Snapshot 20 Hz cho người chơi/quái trong phạm vi `5×5` ô quanh tầm nhìn (luôn giữ bản thân & World Boss).

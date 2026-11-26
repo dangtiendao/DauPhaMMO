@@ -94,7 +94,7 @@ func configure(
 				"sz": randf_range(12.0, 24.0),
 				"cidx": i
 			})
-	elif vfx_mode == "thunder_blink":
+	elif vfx_mode == "thunder_blink" or vfx_mode == "chain_lightning":
 		_bolt_jitters.clear()
 		for i in range(11):
 			var sgn: float = 1.0 if (i % 2 == 0) else -1.0
@@ -257,6 +257,22 @@ func _draw() -> void:
 			_draw_ground_crater(t)
 		"dan_lei_pillar":
 			_draw_dan_lei_pillar(t)
+		"ice_shards", "ice_dragon_lance":
+			_draw_ice_burst(t, vfx_mode == "ice_dragon_lance")
+		"ice_shield", "frost_shatter_nova", "glacier_domain":
+			_draw_ice_domain(t, vfx_mode == "frost_shatter_nova")
+		"chain_lightning":
+			_draw_thunder_blink(t)
+		"thunder_overdrive":
+			_draw_thunder_overdrive(t)
+		"wind_blade_wave", "wind_sword_storm":
+			_draw_wind_blades(t, vfx_mode == "wind_sword_storm")
+		"wind_haste_buff", "wind_cyclone_zone":
+			_draw_wing_cyclone(t)
+		"poison_needles", "poison_fog_zone", "poison_detonate", "woeful_poison_body":
+			_draw_poison_burst(t, vfx_mode == "poison_detonate" or vfx_mode == "woeful_poison_body")
+		"wood_vine_root", "wood_party_heal", "wood_bark_shield", "wood_thorn_domain", "wood_genesis_bloom":
+			_draw_wood_nature(t, vfx_mode)
 		_:
 			_draw_generic_ring(t)
 
@@ -1720,3 +1736,105 @@ func _draw_generic_ring(t: float) -> void:
 	var r: float = radius_px * (0.25 + 0.82 * ease_t)
 	draw_circle(Vector2.ZERO, r * 0.8, Color(mid_color.r, mid_color.g, mid_color.b, 0.20 * fade))
 	draw_arc(Vector2.ZERO, r, 0.0, TAU, 44, Color(core_color.r, core_color.g, core_color.b, 0.92 * fade), 5.5 * fade)
+
+
+func _draw_ice_burst(t: float, is_lance: bool) -> void:
+	var ease_t: float = _ease_out_expo(t)
+	var fade: float = clampf(1.0 - pow(t, 1.5), 0.0, 1.0)
+	var f_dir := Vector2(cos(aim_angle), sin(aim_angle))
+	var perp := Vector2(-f_dir.y, f_dir.x)
+	var cnt: int = 3 if is_lance else 7
+	for i in range(cnt):
+		var spread: float = (float(i) - float(cnt - 1) * 0.5) * (0.14 if is_lance else 0.24)
+		var d := Vector2(cos(aim_angle + spread), sin(aim_angle + spread))
+		var p := Vector2(-d.y, d.x)
+		var len_s: float = radius_px * (1.85 if is_lance else 1.05) * (0.35 + 0.72 * ease_t)
+		var w_s: float = (18.0 if is_lance else 11.0) * fade
+		var poly := PackedVector2Array([
+			d * (len_s * 0.12),
+			d * (len_s * 0.65) + p * w_s,
+			d * len_s,
+			d * (len_s * 0.65) - p * w_s
+		])
+		draw_colored_polygon(poly, Color(0.44, 0.84, 1.0, 0.62 * fade))
+		draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(0.92, 0.99, 1.0, 0.95 * fade), 2.4 * fade)
+	if is_lance:
+		draw_line(Vector2.ZERO, f_dir * (radius_px * 1.9 * ease_t), Color(0.92, 0.99, 1.0, 0.96 * fade), 6.0 * fade)
+		draw_arc(f_dir * (radius_px * 0.9 * ease_t), 34.0 * fade, 0.0, TAU, 18, Color(0.44, 0.84, 1.0, 0.75 * fade), 3.0 * fade)
+
+
+func _draw_ice_domain(t: float, is_shatter: bool) -> void:
+	var ease_t: float = _ease_out_expo(t)
+	var fade: float = clampf(1.0 - pow(t, 1.45), 0.0, 1.0)
+	var r: float = radius_px * (0.28 + 0.82 * ease_t)
+	draw_circle(Vector2.ZERO, r * 0.9, Color(0.44, 0.84, 1.0, 0.22 * fade))
+	for i in range(6):
+		var a: float = float(i) * (TAU / 6.0) + elapsed * (2.6 if is_shatter else 1.2)
+		var d := Vector2(cos(a), sin(a))
+		var p := Vector2(-d.y, d.x)
+		draw_line(Vector2.ZERO, d * r, Color(0.88, 0.98, 1.0, 0.90 * fade), 3.6 * fade)
+		draw_line(d * (r * 0.65), d * (r * 0.85) + p * (r * 0.14), Color(0.44, 0.84, 1.0, 0.85 * fade), 2.5 * fade)
+		draw_line(d * (r * 0.65), d * (r * 0.85) - p * (r * 0.14), Color(0.44, 0.84, 1.0, 0.85 * fade), 2.5 * fade)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 36, Color(0.90, 0.99, 1.0, 0.95 * fade), (7.0 if is_shatter else 4.2) * fade)
+
+
+func _draw_thunder_overdrive(t: float) -> void:
+	var ease_t: float = _ease_out_expo(t)
+	var fade: float = clampf(1.0 - pow(t, 1.5), 0.0, 1.0)
+	var r: float = radius_px * (0.25 + 0.82 * ease_t)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(0.78, 0.49, 1.0, 0.90 * fade), 5.5 * fade)
+	draw_arc(Vector2.ZERO, r * 0.65, 0.0, TAU, 24, Color(1.0, 0.84, 0.40, 0.85 * fade), 3.2 * fade)
+	for i in range(8):
+		var a: float = float(i) * (TAU / 8.0) + elapsed * 4.5
+		var d := Vector2(cos(a), sin(a))
+		var p := Vector2(-d.y, d.x)
+		var pts := PackedVector2Array([Vector2.ZERO, d * (r * 0.45) + p * 14.0, d * (r * 0.72) - p * 12.0, d * (r * 1.05)])
+		draw_polyline(pts, Color(0.95, 0.90, 1.0, 0.95 * fade), 3.0 * fade)
+
+
+func _draw_wind_blades(t: float, is_storm: bool) -> void:
+	var ease_t: float = _ease_out_cubic(t)
+	var fade: float = clampf(1.0 - pow(t, 1.45), 0.0, 1.0)
+	var cnt: int = 8 if is_storm else 3
+	for i in range(cnt):
+		var a: float = (float(i) * (TAU / float(cnt)) + elapsed * 3.0) if is_storm else (aim_angle + (float(i) - 1.0) * 0.22)
+		var r_i: float = radius_px * (0.35 + 0.78 * ease_t) * (0.8 + 0.25 * float(i % 3))
+		var off: Vector2 = Vector2(cos(a), sin(a)) * (r_i * (0.45 if is_storm else 1.2))
+		_draw_tapered_arc_ribbon(off, r_i * 0.48, (18.0 if is_storm else 14.0) * fade, a - 0.95, a + 0.95, Color(0.32, 0.72, 0.53, 0.82 * fade), 14)
+		_draw_tapered_arc_ribbon(off, r_i * 0.50, 6.0 * fade, a - 0.85, a + 0.85, Color(0.90, 1.0, 0.94, 0.96 * fade), 12)
+
+
+func _draw_poison_burst(t: float, is_heavy: bool) -> void:
+	var ease_t: float = _ease_out_expo(t)
+	var fade: float = clampf(1.0 - pow(t, 1.4), 0.0, 1.0)
+	var r: float = radius_px * (0.25 + 0.85 * ease_t)
+	draw_circle(Vector2.ZERO, r * 0.88, Color(0.24, 0.04, 0.42, 0.36 * fade))
+	draw_circle(Vector2.ZERO, r * 0.58, Color(0.62, 0.94, 0.10, 0.30 * fade))
+	var cnt: int = 12 if is_heavy else 7
+	for i in range(cnt):
+		var a: float = float(i) * (TAU / float(cnt)) + elapsed * 1.8
+		var p: Vector2 = Vector2(cos(a), sin(a)) * (r * (0.38 + 0.55 * ease_t))
+		draw_circle(p, (13.0 if is_heavy else 8.0) * fade, Color(0.62, 0.94, 0.10, 0.82 * fade))
+		draw_arc(p, (16.0 if is_heavy else 10.0) * fade, 0.0, TAU, 12, Color(0.86, 1.0, 0.48, 0.92 * fade), 2.0 * fade)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(0.62, 0.94, 0.10, 0.94 * fade), (7.5 if is_heavy else 4.5) * fade)
+
+
+func _draw_wood_nature(t: float, mode: String) -> void:
+	var ease_t: float = _ease_out_expo(t)
+	var fade: float = clampf(1.0 - pow(t, 1.4), 0.0, 1.0)
+	var r: float = radius_px * (0.25 + 0.85 * ease_t)
+	var is_heal: bool = (mode == "wood_party_heal" or mode == "wood_genesis_bloom")
+	draw_circle(Vector2.ZERO, r * 0.82, Color(0.22, 0.69, 0.0, (0.26 if is_heal else 0.18) * fade))
+	for i in range(8):
+		var a: float = float(i) * (TAU / 8.0) + elapsed * (2.2 if is_heal else 1.3)
+		var d := Vector2(cos(a), sin(a))
+		var p := Vector2(-d.y, d.x)
+		var pts := PackedVector2Array([
+			Vector2.ZERO,
+			d * (r * 0.42) + p * (r * 0.14),
+			d * (r * 0.78) - p * (r * 0.10),
+			d * (r * 1.02)
+		])
+		draw_polyline(pts, Color(0.50, 0.93, 0.60, 0.90 * fade), 4.0 * fade)
+		draw_circle(d * (r * 0.75), 6.5 * fade, Color(1.0, 0.88, 0.45, 0.88 * fade) if is_heal else Color(0.22, 0.69, 0.0, 0.92 * fade))
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 44, Color(0.50, 0.93, 0.60, 0.94 * fade), (6.5 if mode == "wood_genesis_bloom" else 4.2) * fade)
