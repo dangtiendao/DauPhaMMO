@@ -115,9 +115,18 @@ func _load_shared_databases() -> void:
 
 	var s_data: Dictionary = _load_json_dict("res://data/skills.json")
 	skills_by_id.clear()
-	skills_ordered = s_data.get("skills", [])
-	for sk in skills_ordered:
-		if sk is Dictionary:
+	skills_ordered = []
+	var raw_skills: Array = s_data.get("skills", [])
+	for idx_sk in range(raw_skills.size()):
+		var sk_v: Variant = raw_skills[idx_sk]
+		if sk_v is Dictionary:
+			var sk: Dictionary = (sk_v as Dictionary).duplicate(true)
+			# Kiến trúc sẵn sàng tách Kỹ Năng Chung vs Kỹ Năng Riêng Từng Hệ (hiện tại tất cả dùng "shared")
+			if not sk.has("element_scope") or str(sk.get("element_scope", "")) == "":
+				sk["element_scope"] = "shared"
+			sk["category"] = _infer_skill_category(str(sk.get("behavior", "melee_burst")))
+			sk["unlock_realm"] = 1 if idx_sk < 6 else clampi(1 + int(ceil(float(idx_sk - 5) / 3.0)), 1, 12)
+			skills_ordered.append(sk)
 			skills_by_id[str(sk.get("id", ""))] = sk
 
 	var a_data: Dictionary = _load_json_dict("res://data/alchemy_items.json")
@@ -324,6 +333,100 @@ func get_enemy_def(enemy_id: String) -> Dictionary:
 
 func get_skill_def(skill_id: String) -> Dictionary:
 	return skills_by_id.get(skill_id, {}) as Dictionary
+
+
+func _infer_skill_category(behavior: String) -> String:
+	match behavior:
+		"flame_dash", "thunder_blink", "wing_cyclone":
+			return "mobility"
+		"pull_pulse", "sonic_stun", "golden_roar", "space_lock", "spatial_giant_palm", "yellow_springs_wrath":
+			return "control"
+		"flame_shield", "flame_buff", "flame_buff_tier2", "flame_buff_tier3", "xiao_clan_crest", "emperor_soul_avatar":
+			return "buff_shield"
+		"poison_palm", "glazed_lotus_vortex", "yellow_springs_palm":
+			return "dot_debuff"
+		"flame_clone", "thunder_clone", "ten_golden_puppets", "purifying_lotus_array", "flame_plaza_seal":
+			return "summon_zone"
+		"fire_lotus_ult", "reincarnation_fire_disc", "myriad_flames_meteor", "eternal_ruler_cleave", "genesis_fire_lotus":
+			return "ultimate"
+		_:
+			return "burst"
+
+
+func get_skills_for_element(element_id: String, scope_filter: String = "all") -> Array:
+	var out: Array = []
+	for sk_v in skills_ordered:
+		if not (sk_v is Dictionary):
+			continue
+		var sk: Dictionary = sk_v as Dictionary
+		var sc: String = str(sk.get("element_scope", "shared"))
+		if scope_filter == "shared":
+			if sc == "shared":
+				out.append(sk)
+		elif scope_filter == "element":
+			if sc == element_id:
+				out.append(sk)
+		else:
+			if sc == "shared" or sc == element_id:
+				out.append(sk)
+	return out
+
+
+func get_skill_scope_label(sdef: Dictionary) -> String:
+	var sc: String = str(sdef.get("element_scope", "shared"))
+	if sc == "shared" or sc == "":
+		return "Dùng Chung (6 Hệ)"
+	return "Riêng %s" % str(PlayerProfile.get_element_def(sc).get("name", sc))
+
+
+func get_skill_category_label(cat: String) -> String:
+	match cat:
+		"mobility":
+			return "Thân Pháp"
+		"control":
+			return "Khống Chế"
+		"buff_shield":
+			return "Thuẫn / Tăng Ích"
+		"dot_debuff":
+			return "Độc / Thiêu Đốt"
+		"summon_zone":
+			return "Phân Thân / Trận"
+		"ultimate":
+			return "Tuyệt Kỹ"
+		_:
+			return "Bạo Phát"
+
+
+func get_equipment_icon_path(template_id: String, slot_id: String = "") -> String:
+	var tdef: Dictionary = get_equipment_template(template_id)
+	for key_c in ["icon", "visual_sprite", "sprite"]:
+		var p: String = str(tdef.get(key_c, ""))
+		if p != "" and ResourceLoader.exists(p):
+			return p
+	var sid: String = slot_id if slot_id != "" else str(tdef.get("slot", ""))
+	for s_def in equipment_slots:
+		if s_def is Dictionary and str(s_def.get("id", "")) == sid:
+			var dp: String = str(s_def.get("default_icon", ""))
+			if dp != "" and ResourceLoader.exists(dp):
+				return dp
+	return "res://assets/sprites/icons/icon_armor.png"
+
+
+func get_item_icon_path(item_id: String) -> String:
+	var idef: Dictionary = get_item_def(item_id)
+	var custom_ic: String = str(idef.get("icon", ""))
+	if custom_ic != "" and ResourceLoader.exists(custom_ic):
+		return custom_ic
+	var itype: String = str(idef.get("type", ""))
+	if itype == "consumable_hp" or item_id in ["pill_ngung_huyet_tan", "pill_bang_tam_dan"]:
+		return "res://assets/sprites/icons/pill_hp_red.png"
+	if itype == "consumable_qi" or item_id in ["pill_hoi_khi_dan", "pill_thanh_lien_tu"]:
+		return "res://assets/sprites/icons/pill_qi_blue.png"
+	if itype == "consumable_exp" or itype == "breakthrough" or item_id.begins_with("pill_"):
+		return "res://assets/sprites/icons/pill_exp_jade.png"
+	if itype == "monster_core" or item_id.begins_with("core_"):
+		return "res://assets/sprites/icons/icon_stone.png"
+	return "res://assets/sprites/icons/icon_cauldron.png"
 
 
 func get_equipment_template(template_id: String) -> Dictionary:

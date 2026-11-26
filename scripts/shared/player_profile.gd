@@ -114,6 +114,10 @@ var lifesteal: float = 0.0
 var cooldown_red: float = 0.0
 var is_dead: bool = false
 var respawn_timer: float = 0.0
+var shield_hp: float = 0.0
+var max_shield_hp: float = 0.0
+var active_buffs: Array = []   # [{id, label, time, max_time, color}]
+var combo_step: int = 0
 
 # Trang bị 10 Ô, Túi Nạp Giới, 3 Rãnh Ma Hạch & Vật phẩm xếp chồng (Đan/Ma Hạch/Thảo Dược)
 var equipped_gear: Dictionary = {}
@@ -198,12 +202,13 @@ func sync_unlocked_skills_for_realm() -> void:
 	for s in DEFAULT_SKILL_SLOTS:
 		if not unlocked_skills.has(s):
 			unlocked_skills.append(s)
-	# Mở khóa dần kho 37 Đấu Kỹ theo Đại Cảnh Giới (không cần story_flags!)
-	var max_unlock_count: int = clampi(6 + (realm_index - 1) * 3, 6, MmoDatabase.skills_ordered.size())
-	for i in range(mini(max_unlock_count, MmoDatabase.skills_ordered.size())):
-		var sk: Dictionary = MmoDatabase.skills_ordered[i] as Dictionary
+	# Mở khóa dần Đấu Kỹ phù hợp với Hệ hiện tại (hiện tất cả dùng element_scope = "shared", sẵn sàng tách riêng về sau)
+	var avail: Array = MmoDatabase.get_skills_for_element(element_id, "all")
+	for sk_v in avail:
+		var sk: Dictionary = sk_v as Dictionary
+		var req_r: int = int(sk.get("unlock_realm", 1))
 		var sid: String = str(sk.get("id", ""))
-		if sid != "" and not unlocked_skills.has(sid):
+		if sid != "" and realm_index >= req_r and not unlocked_skills.has(sid):
 			unlocked_skills.append(sid)
 
 
@@ -367,6 +372,9 @@ func to_dict() -> Dictionary:
 		"cooldown_red": cooldown_red,
 		"is_dead": is_dead,
 		"respawn_timer": respawn_timer,
+		"shield_hp": shield_hp,
+		"max_shield_hp": max_shield_hp,
+		"active_buffs": active_buffs.duplicate(true),
 		"equipped_gear": equipped_gear.duplicate(true),
 		"gear_bag": gear_bag.duplicate(true),
 		"weapon_core_sockets": weapon_core_sockets.duplicate(),
@@ -429,6 +437,10 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 		p.qi = clampf(float(d.get("qi", p.max_qi)), 0.0, p.max_qi)
 	p.is_dead = bool(d.get("is_dead", false))
 	p.respawn_timer = float(d.get("respawn_timer", 0.0))
+	p.shield_hp = maxf(0.0, float(d.get("shield_hp", 0.0)))
+	p.max_shield_hp = maxf(0.0, float(d.get("max_shield_hp", 0.0)))
+	if d.get("active_buffs") is Array:
+		p.active_buffs = (d["active_buffs"] as Array).duplicate(true)
 
 	p.zone_id = str(d.get("zone_id", "mmo_o_than_thanh"))
 	p.channel_id = maxi(1, int(d.get("channel_id", 1)))

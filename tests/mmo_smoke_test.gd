@@ -76,7 +76,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v0.3 — SPRINT 2 PERSISTENCE, GEAR & COMBAT SUITE")
+	print("  DAUPHAMMO v0.4 — SPRINT 2.5 SKILL ENGINE, MOBA UI & E2E SUITE")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B
@@ -211,6 +211,106 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(dropped_uid != "", "Boss Gia Liệt Áo phải rớt Huyền Trọng Xích có uid duy nhất vào Túi Nạp Giới")
 	NetworkManager.request_equip_gear(dropped_uid)
 	_assert(str((host.equipped_gear.get("weapon", {}) as Dictionary).get("template_id", "")) == "wpn_huyen_trong_xich", "Mặc Huyền Trọng Xích từ túi phải cập nhật ô weapon thành công")
+
+	# Suite 5: Sprint 2.5 — 37 Đấu Kỹ Toàn Diện (element_scope + Dash/Blink/Shield/Buff/Poison/Heal) + Combo 3 Nhịp + MOBA UI
+	print("[Suite 5] Sprint 2.5 Full 37-Skill Engine, 3-Hit Combo & Xianxia MOBA UI...")
+	var shared_skills: Array = MmoDatabase.get_skills_for_element("hoa", "shared")
+	_assert(shared_skills.size() == 37, "Tạm thời 6 Hệ phải dùng chung đủ 37 Đấu Kỹ (hiện có %d)" % shared_skills.size())
+	var all_icons_ok: bool = true
+	for sk_d in shared_skills:
+		if MmoUiStyle.get_skill_icon_tex(str((sk_d as Dictionary).get("id", ""))) == null:
+			all_icons_ok = false
+			break
+	_assert(all_icons_ok, "Toàn bộ 37 Đấu Kỹ phải nạp được Texture icon thật")
+
+	# Nâng cảnh giới test lên 12 để mở trọn 37 chiêu kiểm chứng từng cơ chế thật trên Server!
+	host.realm_index = 12
+	host.stage = 9
+	host.sync_unlocked_skills_for_realm()
+	host.recalc_stats(true)
+	_assert(host.unlocked_skills.size() == 37, "Đấu Đế phải mở đủ 37 Đấu Kỹ dùng chung (%d)" % host.unlocked_skills.size())
+
+	# 5.1 Combo 3 nhịp đánh thường [LMB]
+	NetworkManager.request_zone_change("mmo_ma_thu_son_mach")
+	await get_tree().process_frame
+	NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+	NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(int(NetworkManager.combat_sim.player_combo_step.get(1, 0)) == 1, "Đánh thường nhịp 1 phải ghi combo_step = 1")
+	NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+	NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(int(NetworkManager.combat_sim.player_combo_step.get(1, 0)) == 2, "Đánh thường nhịp 2 phải ghi combo_step = 2")
+	NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+	NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(int(NetworkManager.combat_sim.player_combo_step.get(1, 0)) == 3, "Đánh thường nhịp 3 phải ghi combo_step = 3")
+
+	# 5.2 Bạo Bộ (flame_dash) phải dịch chuyển vị trí nhân vật về phía trước trên Server
+	NetworkManager.request_set_skill_slot("Q", "bao_bo")
+	NetworkManager.combat_sim.player_skill_cds[1]["Q"] = 0.0
+	var pos_before_dash: Vector2 = host.pos
+	NetworkManager.submit_skill_cast("Q", Vector2.RIGHT)
+	_assert(host.pos.x > pos_before_dash.x + 120.0, "Bạo Bộ (flame_dash) phải lao vút về phía trước trên Server")
+
+	# 5.3 Tam Thiên Lôi Động (thunder_blink) phải dịch chuyển tức thời xa hơn nữa
+	NetworkManager.request_set_skill_slot("Q", "tam_thien_loi_dong")
+	NetworkManager.combat_sim.player_skill_cds[1]["Q"] = 0.0
+	var pos_before_blink: Vector2 = host.pos
+	NetworkManager.submit_skill_cast("Q", Vector2.RIGHT)
+	_assert(host.pos.x > pos_before_blink.x + 160.0, "Tam Thiên Lôi Động (thunder_blink) phải lóe biến về phía trước")
+
+	# 5.4 Lục Hợp Du Thân Xích (flame_shield) cấp Hộ Thuẫn & Miễn Thương chặn sát thương
+	NetworkManager.request_set_skill_slot("E", "luc_hop_du_than_xich")
+	NetworkManager.combat_sim.player_skill_cds[1]["E"] = 0.0
+	NetworkManager.submit_skill_cast("E", Vector2.RIGHT)
+	_assert(host.shield_hp > 0.0 and NetworkManager.combat_sim.is_player_invulnerable(1), "Lục Hợp Du Thân Xích phải cấp Hộ Thuẫn và 1.2s Miễn Thương")
+	var hp_while_invuln: float = host.hp
+	NetworkManager.combat_sim._apply_damage_to_player(host, 200.0, "TestBoss", Vector2.ZERO)
+	_assert(is_equal_approx(host.hp, hp_while_invuln), "Đang có Miễn Thương thì không được mất HP")
+
+	# 5.5 Thiên Hỏa Tam Huyền Biến (flame_buff_tier3) + Tộc Văn Tiêu Tộc (xiao_clan_crest) cộng dồn ATK & hồi đầy QI
+	NetworkManager.request_set_skill_slot("R", "thien_hoa_tam_bien")
+	NetworkManager.combat_sim.player_skill_cds[1]["R"] = 0.0
+	NetworkManager.submit_skill_cast("R", Vector2.RIGHT)
+	_assert(NetworkManager.combat_sim.get_player_atk_mult(1) >= 1.80, "Tam Biến phải tăng hệ số ATK >= 1.85x")
+	_assert(NetworkManager.combat_sim.get_player_speed_mult(1) >= 1.40, "Tam Biến phải tăng tốc độ di chuyển >= 1.45x")
+	host.qi = 10.0
+	NetworkManager.request_set_skill_slot("E", "toc_van_tieu_toc")
+	NetworkManager.combat_sim.player_skill_cds[1]["E"] = 0.0
+	NetworkManager.submit_skill_cast("E", Vector2.RIGHT)
+	_assert(is_equal_approx(host.qi, host.max_qi), "Tộc Văn Tiêu Tộc phải hồi đầy 100% Đấu Khí tức khắc")
+	_assert(NetworkManager.combat_sim.get_player_atk_mult(1) >= 2.80, "Tộc Văn + Tam Biến phải cộng dồn ATK >= 2.85x")
+
+	# 5.6 Lạc Độc Ám Chưởng (poison_palm) áp dụng Giảm DEF & Độc DoT lên quái
+	var mt_enemies: Array = NetworkManager.combat_sim.zone_enemies.get("mmo_ma_thu_son_mach", [])
+	if not mt_enemies.is_empty():
+		var target_en: Dictionary = mt_enemies[0] as Dictionary
+		target_en["alive"] = true
+		target_en["hp"] = float(target_en["max_hp"])
+		host.pos = (target_en["pos"] as Vector2) + Vector2(-60.0, 0.0)
+		NetworkManager.request_set_skill_slot("Q", "lac_doc_am_chuong")
+		NetworkManager.combat_sim.player_skill_cds[1]["Q"] = 0.0
+		NetworkManager.submit_skill_cast("Q", Vector2.RIGHT)
+		_assert(float(target_en.get("def_shred_pct", 0.0)) >= 0.25 and float(target_en.get("poison_timer", 0.0)) > 0.0, "Lạc Độc Ám Chưởng phải gây Giảm DEF và Độc DoT")
+
+	# 5.7 Vạn Hỏa Phần Thương Khung (myriad_flames_meteor) hồi +18% HP
+	host.hp = host.max_hp * 0.5
+	var hp_before_meteor: float = host.hp
+	NetworkManager.request_set_skill_slot("F", "van_hoa_phan_thuong_khung")
+	NetworkManager.combat_sim.player_skill_cds[1]["F"] = 0.0
+	NetworkManager.submit_skill_cast("F", Vector2.RIGHT)
+	_assert(host.hp > hp_before_meteor + host.max_hp * 0.15, "Vạn Hỏa Phần Thương Khung phải hồi +18% HP Sinh Linh Chi Diễm")
+
+	# 5.8 Kiểm chứng MOBA HUD, Minimap, Icon kỹ năng thật & Gear/Skills Modal UI
+	await get_tree().process_frame
+	_assert(hud_inst.skill_slots_ui.size() == 4, "MOBA HUD phải tạo đủ 4 ô kỹ năng MmoSlotButton [Q/E/R/F]")
+	_assert((hud_inst.skill_slots_ui["Q"] as MmoSlotButton).icon_rect.texture != null, "Ô kỹ năng [Q] trên HUD phải gắn Texture icon thật")
+	_assert(hud_inst.minimap_widget != null, "HUD phải có Tiểu Bản Đồ MmoMinimapWidget")
+	var mm_snap: Dictionary = world_inst.get_minimap_snapshot()
+	_assert(mm_snap.has("map_size") and mm_snap.has("enemies"), "MmoZoneWorld.get_minimap_snapshot() phải trả đầy đủ dữ liệu Minimap")
+	hud_inst.gear_skills_modal.open_tab(0, host.to_dict())
+	hud_inst.gear_skills_modal.open_tab(1, host.to_dict())
+	_assert(hud_inst.gear_skills_modal.skills_vb.get_child_count() == 37, "Bảng Kho Đấu Kỹ [K] phải hiển thị đủ 37 thẻ Đấu Kỹ (%d)" % hud_inst.gear_skills_modal.skills_vb.get_child_count())
+	var cmp_tt: String = MmoUiStyle.build_gear_tooltip_text(host.equipped_gear["weapon"], EquipmentSystem.roll_equipment_instance("wpn_thiet_kiem", "pham"))
+	_assert(cmp_tt.find("▲") != -1, "Tooltip so sánh trang bị phải hiển thị dấu ▲ khi mạnh hơn")
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()

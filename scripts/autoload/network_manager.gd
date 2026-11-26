@@ -235,13 +235,14 @@ func _server_simulate_step(delta: float) -> void:
 			inp = inp.normalized()
 
 		var dash_rem: float = float(server_dash_timers.get(pid, 0.0))
+		var spd_mult: float = combat_sim.get_player_speed_mult(pid) if combat_sim != null else 1.0
 		var vel: Vector2 = Vector2.ZERO
 		if dash_rem > 0.0:
 			dash_rem = maxf(0.0, dash_rem - delta)
 			server_dash_timers[pid] = dash_rem
-			vel = (server_dash_dirs.get(pid, Vector2.RIGHT) as Vector2) * PLAYER_DASH_SPEED
+			vel = (server_dash_dirs.get(pid, Vector2.RIGHT) as Vector2) * (PLAYER_DASH_SPEED * maxf(1.0, spd_mult * 0.92))
 		else:
-			vel = inp * PLAYER_MOVE_SPEED
+			vel = inp * (PLAYER_MOVE_SPEED * spd_mult)
 
 		prof.velocity = vel
 		if absf(vel.x) > 8.0:
@@ -298,6 +299,7 @@ func _server_broadcast_zone_snapshots() -> void:
 		if not zone_buckets.has(zid):
 			zone_buckets[zid] = {}
 			zone_peers[zid] = []
+		var b_flags: int = combat_sim.get_player_buff_flags(pid) if combat_sim != null else 0
 		(zone_buckets[zid] as Dictionary)[pid] = [
 			snappedf(prof.pos.x, 0.5),
 			snappedf(prof.pos.y, 0.5),
@@ -308,7 +310,9 @@ func _server_broadcast_zone_snapshots() -> void:
 			snappedf(prof.max_hp, 1.0),
 			snappedf(prof.qi, 1.0),
 			snappedf(prof.max_qi, 1.0),
-			1 if prof.is_dead else 0
+			1 if prof.is_dead else 0,
+			snappedf(prof.shield_hp, 1.0),
+			b_flags
 		]
 		(zone_peers[zid] as Array).append(pid)
 

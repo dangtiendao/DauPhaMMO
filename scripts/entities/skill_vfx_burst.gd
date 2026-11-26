@@ -171,6 +171,8 @@ func _draw() -> void:
 			_draw_sonic_stun(t)
 		"flame_shield":
 			_draw_flame_shield(t)
+		"flame_wave":
+			_draw_flame_wave(t)
 		"wing_cyclone":
 			_draw_wing_cyclone(t)
 		"flame_buff":
@@ -1692,6 +1694,24 @@ func _draw_chuc_khon_assist(t: float) -> void:
 		draw_line(off - f_dir * (r * 0.55), off + f_dir * (r * 1.05), Color(0.75, 0.35, 0.98, 0.82 * fade), 14.0 * fade)
 		draw_line(off - f_dir * (r * 0.55), off + f_dir * (r * 1.05), Color(1.0, 0.86, 0.35, 0.96 * fade), 5.0 * fade)
 	draw_arc(Vector2.ZERO, r * 0.92, 0.0, TAU, 48, Color(0.84, 0.56, 1.0, 0.86 * fade), 5.2 * fade)
+
+
+func _draw_flame_wave(t: float) -> void:
+	# DIỄM PHÂN PHỆ LÃNG XÍCH: Sóng lửa lưỡi liềm khổng lồ lao mạnh theo hướng chém xuyên thấu!
+	var ease_t: float = _ease_out_cubic(t)
+	var fade: float = clampf(1.0 - pow(t, 1.45), 0.0, 1.0)
+	var f_dir := Vector2(cos(aim_angle), sin(aim_angle))
+	var perp := Vector2(-f_dir.y, f_dir.x)
+	var travel: Vector2 = f_dir * (radius_px * (1.55 * ease_t - 0.35))
+	var wave_r: float = radius_px * (0.58 + 0.52 * ease_t)
+	draw_line(-f_dir * (radius_px * 0.45), travel, Color(outer_color.r, outer_color.g, outer_color.b, 0.48 * fade), wave_r * 0.48 * fade)
+	draw_line(-f_dir * (radius_px * 0.30), travel, Color(mid_color.r, mid_color.g, mid_color.b, 0.72 * fade), wave_r * 0.24 * fade)
+	draw_arc(travel, wave_r, aim_angle - 1.15, aim_angle + 1.15, 28, Color(outer_color.r, outer_color.g, outer_color.b, 0.85 * fade), 18.0 * fade)
+	draw_arc(travel, wave_r * 0.94, aim_angle - 1.05, aim_angle + 1.05, 28, Color(mid_color.r, mid_color.g, mid_color.b, 0.95 * fade), 10.5 * fade)
+	draw_arc(travel, wave_r * 0.89, aim_angle - 0.92, aim_angle + 0.92, 24, Color(core_color.r, core_color.g, core_color.b, 0.98 * fade), 4.6 * fade)
+	for side_s in [-1.0, 1.0]:
+		var spark_p: Vector2 = travel + perp * (wave_r * 0.68 * side_s) - f_dir * (24.0 * ease_t)
+		draw_circle(spark_p, 7.5 * fade, Color(core_color.r, core_color.g, core_color.b, 0.88 * fade))
 
 
 func _draw_generic_ring(t: float) -> void:

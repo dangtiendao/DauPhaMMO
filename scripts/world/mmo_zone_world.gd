@@ -28,6 +28,7 @@ var _anim_time: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("mmo_world_stage")
 	NetworkManager.player_entered_zone.connect(_on_player_entered_zone)
 	NetworkManager.player_left_zone.connect(_on_player_left_zone)
 	NetworkManager.player_appearance_updated.connect(_on_player_appearance_updated)
@@ -36,6 +37,53 @@ func _ready() -> void:
 	NetworkManager.floating_text_received.connect(_on_floating_text_received)
 	NetworkManager.local_profile_updated.connect(_on_local_profile_updated)
 	NetworkManager.chat_received.connect(_on_chat_received)
+
+
+func get_minimap_snapshot() -> Dictionary:
+	var zdef: Dictionary = MmoDatabase.get_zone_def(current_zone_id)
+	var remotes: Array = []
+	var lpos: Vector2 = map_size * 0.5
+	var lfacing: Vector2 = Vector2.RIGHT
+	for pid_v in player_nodes.keys():
+		var pid: int = int(pid_v)
+		var pnd: Node2D = player_nodes[pid_v] as Node2D
+		if pnd == null or not is_instance_valid(pnd):
+			continue
+		if pid == NetworkManager.local_peer_id:
+			lpos = pnd.global_position
+			var vel_v: Vector2 = pnd.get("target_server_vel") as Vector2
+			if vel_v.length() > 12.0:
+				lfacing = vel_v.normalized()
+			else:
+				var ad: Vector2 = pnd.get("attack_aim_dir") as Vector2
+				if ad.length() > 0.1:
+					lfacing = ad.normalized()
+		else:
+			remotes.append({ "pos": pnd.global_position })
+
+	var en_arr: Array = []
+	for euid in enemy_nodes.keys():
+		var end_nd: Node2D = enemy_nodes[euid] as Node2D
+		if end_nd == null or not is_instance_valid(end_nd) or not end_nd.visible:
+			continue
+		en_arr.append({
+			"pos": end_nd.global_position,
+			"is_boss": bool(end_nd.get("is_boss"))
+		})
+
+	return {
+		"map_size": map_size,
+		"zone_type": str(zdef.get("zone_type", "safe")),
+		"is_memory": bool(zdef.get("is_memory_instance", false)),
+		"sub_zones": sub_zone_specs,
+		"portals": portal_specs,
+		"has_stele": has_stele,
+		"stele_pos": stele_pos,
+		"enemies": en_arr,
+		"remote_players": remotes,
+		"local_pos": lpos,
+		"local_facing": lfacing
+	}
 
 
 func _process(delta: float) -> void:
@@ -315,20 +363,44 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 		return
 
 	var actor_pid: int = int(payload.get("peer_id", 0))
+	var actor_nd: Node2D = null
+	var combo_idx: int = int(payload.get("combo_idx", 1))
 	if actor_pid > 0 and player_nodes.has(actor_pid) and is_instance_valid(player_nodes[actor_pid]):
-		player_nodes[actor_pid].trigger_attack_pose(dir)
+		actor_nd = player_nodes[actor_pid] as Node2D
+		actor_nd.trigger_attack_pose(dir, combo_idx)
 
 	var burst := SkillVfxBurst.new()
 	entities_root.add_child(burst)
+	var c_core: Color = col.lightened(0.62)
+	var c_mid: Color = col
+	var c_outer: Color = col.darkened(0.42)
+
 	if kind == "slash":
-		burst.configure("toai_thach", pos + Vector2(0, -18), dir, 66.0, 0.24, Color.WHITE, col, col.darkened(0.38))
+		var slash_r: float = float(payload.get("radius", 96.0)) * (1.12 if combo_idx == 3 else 0.86)
+		burst.configure("melee_slash", pos + Vector2(0, -18), dir, slash_r, 0.24 if combo_idx < 3 else 0.30, c_core, c_mid, c_outer, {
+			"combo_idx": combo_idx,
+			"flip_dir": float(payload.get("flip_dir", 1.0))
+		})
 	else:
 		var vtype: String = str(payload.get("vfx_type", "toai_thach"))
 		var rad: float = float(payload.get("radius", 120.0))
-		burst.configure(vtype, pos + Vector2(0, -18), dir, rad, 0.44, Color.WHITE, col, col.darkened(0.42))
+		var opts_vfx: Dictionary = {}
+		if payload.has("end_x") and payload.has("end_y"):
+			opts_vfx["end_world_pos"] = Vector2(float(payload["end_x"]), float(payload["end_y"])) + Vector2(0, -18)
+		if bool(payload.get("follow_actor", false)) and actor_nd != null:
+			opts_vfx["follow_target"] = actor_nd
+			opts_vfx["follow_offset"] = Vector2(0, -22)
+		var is_grand: bool = vtype in [
+			"lotus_detonate", "emperor_five_seals", "creation_heaven_palm",
+			"yellow_springs_wrath", "reincarnation_fire_disc", "purifying_lotus_array",
+			"emperor_soul_avatar", "myriad_flames_meteor", "flame_plaza_seal",
+			"eternal_ruler_cleave", "genesis_fire_lotus"
+		]
+		var dur_v: float = 0.66 if is_grand else 0.48
+		burst.configure(vtype, pos + Vector2(0, -18), dir, rad, dur_v, c_core, c_mid, c_outer, opts_vfx)
 		var sname: String = str(payload.get("skill_name", ""))
 		if sname != "":
-			_spawn_floating_label(pos + Vector2(0, -64), sname.to_upper() + "!", col)
+			_spawn_floating_label(pos + Vector2(0, -68), sname.to_upper() + "!", col)
 
 
 func _on_floating_text_received(zone_id: String, pos: Vector2, text: String, color_hex: String) -> void:

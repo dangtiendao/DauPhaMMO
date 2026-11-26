@@ -1,12 +1,15 @@
 class_name ZoneCombatSim
 extends RefCounted
-## Bộ Mô Phỏng Chiến Đấu, AI Quái/Boss & Nhiệm Vụ 2 Tuyến (A + B) Chạy Authoritative Trên Dedicated Server (20 Hz):
-## - Quái & World Boss có Bảng Thù Hận (Aggro Table) nhiều người chơi, Poise/Stagger, Phase 2 và chiêu BossHazardZone.
-## - Xử lý đánh thường [LMB], 4 Đấu Kỹ [Q/E/R/F] từ skills.json, Luật PK theo Zone (Safe cấm PK / Free PK Hắc Giác Vực).
-## - Xử lý Nhiệm Vụ Tuyến A (Thế Giới Mở) & Phó Bản Hồi Ức Viêm Đế Tuyến B (11 Chương) riêng từng người chơi.
+## Bộ Mô Phỏng Chiến Đấu Authoritative Trên Dedicated Server (20 Hz — Sprint 2.5):
+## - Đánh thường [LMB] Combo 3 nhịp + Toàn bộ 37 cơ chế Đấu Kỹ (Dash, Blink, Shield/Invuln, Buff cộng dồn,
+##   Độc Ấn giảm DEF + nổ lan, Cộng hưởng Khai Sơn -> Phiên Hải, Phân Thân & Trận Pháp gây sát thương định kỳ,
+##   Hồn Kỹ xuyên giáp, Hút máu / Hồi máu đồng đội, Tuyệt Kỹ Hỏa Liên).
+## - Quái & World Boss AI (Aggro đa người chơi, Poise/Stagger, Phase 2, BossHazardZone, Personal Loot).
+## - Trang bị 10 ô, Cường hóa, Khảm 3 Ma Hạch, Đan Dược, Luật PK theo Zone & Nhiệm vụ 2 tuyến.
 
-const BASIC_ATK_CD: float = 0.34
+const BASIC_ATK_CD: float = 0.30
 const BASIC_ATK_RANGE: float = 112.0
+const COMBO_WINDOW_SEC: float = 1.15
 const PVP_DMG_MULT: float = 0.35
 const RESPAWN_DELAY_SEC: float = 4.0
 
@@ -14,10 +17,14 @@ var net: Node = null
 var _next_enemy_uid: int = 1000
 var _next_hazard_uid: int = 1
 
-var zone_enemies: Dictionary = {}        # zone_id -> Array[Dictionary]
-var zone_hazards: Dictionary = {}        # zone_id -> Array[Dictionary]
-var player_atk_cds: Dictionary = {}      # peer_id -> float
-var player_skill_cds: Dictionary = {}    # peer_id -> Dictionary("Q"/"E"/"R"/"F" -> float)
+var zone_enemies: Dictionary = {}          # zone_id -> Array[Dictionary]
+var zone_hazards: Dictionary = {}          # zone_id -> Array[Dictionary]
+var player_atk_cds: Dictionary = {}        # peer_id -> float
+var player_skill_cds: Dictionary = {}      # peer_id -> Dictionary("Q"/"E"/"R"/"F" -> float)
+var player_combo_step: Dictionary = {}     # peer_id -> int (0..3)
+var player_combo_timer: Dictionary = {}    # peer_id -> float
+var player_buffs: Dictionary = {}          # peer_id -> Dictionary(buff_id -> {time, max_time, label, color, ...})
+var player_summon_zones: Array = []        # Array[Dictionary] (Phân Thân / Trận Pháp đang hoạt động trên Server)
 
 
 func _init(network_mgr: Node) -> void:
@@ -29,6 +36,10 @@ func clear_all() -> void:
 	zone_hazards.clear()
 	player_atk_cds.clear()
 	player_skill_cds.clear()
+	player_combo_step.clear()
+	player_combo_timer.clear()
+	player_buffs.clear()
+	player_summon_zones.clear()
 	_next_enemy_uid = 1000
 	_next_hazard_uid = 1
 
@@ -36,15 +47,124 @@ func clear_all() -> void:
 func init_player(peer_id: int) -> void:
 	player_atk_cds[peer_id] = 0.0
 	player_skill_cds[peer_id] = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0 }
+	player_combo_step[peer_id] = 0
+	player_combo_timer[peer_id] = 0.0
+	player_buffs[peer_id] = {}
 
 
 func remove_player(peer_id: int) -> void:
 	player_atk_cds.erase(peer_id)
 	player_skill_cds.erase(peer_id)
+	player_combo_step.erase(peer_id)
+	player_combo_timer.erase(peer_id)
+	player_buffs.erase(peer_id)
 	for zid in zone_enemies.keys():
 		for en in zone_enemies[zid]:
 			(en["aggro"] as Dictionary).erase(peer_id)
 
+
+# ==============================================================================
+# BUFF & COMBAT MODIFIER HELPERS (SERVER AUTHORITATIVE)
+# ==============================================================================
+
+func get_player_speed_mult(peer_id: int) -> float:
+	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
+	var best: float = 1.0
+	if buffs.has("flame_buff_tier3"):
+		best = maxf(best, 1.45)
+	elif buffs.has("flame_buff_tier2"):
+		best = maxf(best, 1.30)
+	elif buffs.has("flame_buff"):
+		best = maxf(best, 1.20)
+	return best
+
+
+func get_player_atk_mult(peer_id: int) -> float:
+	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
+	var bonus: float = 0.0
+	if buffs.has("flame_buff_tier3"):
+		bonus += 0.85
+	elif buffs.has("flame_buff_tier2"):
+		bonus += 0.65
+	elif buffs.has("flame_buff"):
+		bonus += 0.45
+	if buffs.has("xiao_clan_crest"):
+		bonus += 1.00
+	return 1.0 + bonus
+
+
+func get_player_cd_mult(peer_id: int) -> float:
+	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
+	return 0.70 if buffs.has("flame_buff_tier3") else 1.0
+
+
+func get_player_dmg_taken_mult(peer_id: int) -> float:
+	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
+	return 0.50 if buffs.has("ten_golden_puppets") else 1.0
+
+
+func is_player_invulnerable(peer_id: int) -> bool:
+	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
+	return buffs.has("invuln")
+
+
+func has_ranged_basic_wave(peer_id: int) -> bool:
+	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
+	return buffs.has("flame_buff_tier2") or buffs.has("flame_buff_tier3")
+
+
+func get_player_buff_flags(peer_id: int) -> int:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
+	var flags: int = 0
+	if (prof != null and prof.shield_hp > 0.5) or buffs.has("invuln"):
+		flags |= 1
+	if buffs.has("flame_buff") or buffs.has("flame_buff_tier2") or buffs.has("flame_buff_tier3"):
+		flags |= 2
+	if buffs.has("xiao_clan_crest"):
+		flags |= 4
+	if buffs.has("ten_golden_puppets"):
+		flags |= 8
+	if buffs.has("emperor_soul_avatar"):
+		flags |= 16
+	return flags
+
+
+func _grant_player_buff(prof: PlayerProfile, buff_id: String, duration: float, label: String, color_hex: String, shield_add: float = 0.0) -> void:
+	if not player_buffs.has(prof.peer_id):
+		player_buffs[prof.peer_id] = {}
+	var bmap: Dictionary = player_buffs[prof.peer_id] as Dictionary
+	bmap[buff_id] = {
+		"id": buff_id,
+		"label": label,
+		"time": duration,
+		"max_time": duration,
+		"color": color_hex
+	}
+	if shield_add > 0.0:
+		prof.max_shield_hp = maxf(prof.max_shield_hp, shield_add)
+		prof.shield_hp = minf(prof.max_shield_hp, maxf(prof.shield_hp, shield_add))
+	_sync_profile_buffs(prof)
+
+
+func _sync_profile_buffs(prof: PlayerProfile) -> void:
+	var arr: Array = []
+	var bmap: Dictionary = player_buffs.get(prof.peer_id, {}) as Dictionary
+	for bk in bmap.keys():
+		var bd: Dictionary = bmap[bk] as Dictionary
+		arr.append({
+			"id": str(bd.get("id", bk)),
+			"label": str(bd.get("label", bk)),
+			"time": snappedf(float(bd.get("time", 0.0)), 0.1),
+			"max_time": snappedf(float(bd.get("max_time", 1.0)), 0.1),
+			"color": str(bd.get("color", "#FFD166"))
+		})
+	prof.active_buffs = arr
+
+
+# ==============================================================================
+# ZONE POPULATION & ENEMY SNAPSHOTS
+# ==============================================================================
 
 func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) -> void:
 	if force_reset_memory and zone_id.begins_with("mem_"):
@@ -109,7 +229,22 @@ func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) ->
 			"respawn_sec": float(sp.get("respawn_sec", 12.0)),
 			"respawn_timer": 0.0,
 			"state_phase": "idle",
-			"aggro": {}
+			"aggro": {},
+			# Debuffs (Sprint 2.5)
+			"def_shred_timer": 0.0,
+			"def_shred_pct": 0.0,
+			"poison_timer": 0.0,
+			"poison_dps": 0.0,
+			"poison_owner_pid": 0,
+			"poison_explode": false,
+			"burn_timer": 0.0,
+			"burn_dps": 0.0,
+			"burn_owner_pid": 0,
+			"dot_accum": 0.0,
+			"vuln_timer": 0.0,
+			"vuln_mult": 1.0,
+			"seal_mark_timer": 0.0,
+			"slow_timer": 0.0
 		})
 	zone_enemies[zone_id] = list
 	zone_hazards[zone_id] = []
@@ -150,6 +285,7 @@ func collect_zone_enemy_snapshots(zone_id: String) -> Array:
 
 func tick(delta: float) -> void:
 	_tick_players(delta)
+	_tick_summon_zones(delta)
 	_tick_enemies(delta)
 	_tick_hazards(delta)
 
@@ -163,11 +299,36 @@ func _tick_players(delta: float) -> void:
 
 		if float(player_atk_cds.get(pid, 0.0)) > 0.0:
 			player_atk_cds[pid] = maxf(0.0, float(player_atk_cds[pid]) - delta)
+		if float(player_combo_timer.get(pid, 0.0)) > 0.0:
+			player_combo_timer[pid] = maxf(0.0, float(player_combo_timer[pid]) - delta)
+			if float(player_combo_timer[pid]) <= 0.0:
+				player_combo_step[pid] = 0
+				prof.combo_step = 0
 		if player_skill_cds.has(pid):
 			var cds: Dictionary = player_skill_cds[pid]
 			for sk in cds.keys():
 				if float(cds[sk]) > 0.0:
 					cds[sk] = maxf(0.0, float(cds[sk]) - delta)
+
+		# Đếm ngược Active Buffs & Shield
+		if player_buffs.has(pid):
+			var bmap: Dictionary = player_buffs[pid] as Dictionary
+			var expired_any: bool = false
+			var to_erase: Array = []
+			for bk in bmap.keys():
+				var bd: Dictionary = bmap[bk] as Dictionary
+				bd["time"] = float(bd.get("time", 0.0)) - delta
+				if float(bd["time"]) <= 0.0:
+					to_erase.append(bk)
+					expired_any = true
+			for ek in to_erase:
+				bmap.erase(ek)
+			if expired_any:
+				if not bmap.has("flame_shield") and not bmap.has("ten_golden_puppets") and not bmap.has("emperor_soul_avatar"):
+					prof.shield_hp = 0.0
+					prof.max_shield_hp = 0.0
+				_sync_profile_buffs(prof)
+				net._send_profile_sync(pid, prof)
 
 		if prof.is_dead:
 			prof.respawn_timer -= delta
@@ -176,11 +337,14 @@ func _tick_players(delta: float) -> void:
 				prof.respawn_timer = 0.0
 				prof.hp = prof.max_hp
 				prof.qi = prof.max_qi
+				prof.shield_hp = 0.0
+				prof.max_shield_hp = 0.0
+				player_buffs[pid] = {}
+				_sync_profile_buffs(prof)
 				net._server_move_player_to_zone(pid, MmoDatabase.default_zone_id, Vector2.ZERO)
 				net._send_profile_sync(pid, prof)
 				net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -70), "HỒI SINH!", "#80ED99")
 		else:
-			# Hồi Đấu Khí tự nhiên + hồi nhẹ HP khi ở Khu An Toàn
 			if prof.qi < prof.max_qi:
 				prof.qi = minf(prof.max_qi, prof.qi + (10.0 + prof.max_qi * 0.03) * delta)
 			var zdef: Dictionary = MmoDatabase.get_zone_def(prof.zone_id)
@@ -188,8 +352,67 @@ func _tick_players(delta: float) -> void:
 				prof.hp = minf(prof.max_hp, prof.hp + prof.max_hp * 0.06 * delta)
 
 
+func _tick_summon_zones(delta: float) -> void:
+	if player_summon_zones.is_empty():
+		return
+	var remain: Array = []
+	for sz_v in player_summon_zones:
+		var sz: Dictionary = sz_v as Dictionary
+		var owner_pid: int = int(sz.get("owner_pid", 0))
+		var prof: PlayerProfile = net.server_players.get(owner_pid) as PlayerProfile
+		if prof == null or prof.is_dead or prof.zone_id != str(sz.get("zone_id", "")):
+			continue
+		sz["time_left"] = float(sz["time_left"]) - delta
+		sz["tick_accum"] = float(sz["tick_accum"]) + delta
+		var center: Vector2 = prof.pos if bool(sz.get("follow_owner", false)) else (sz["pos"] as Vector2)
+		sz["pos"] = center
+		var rad: float = float(sz.get("radius", 170.0))
+
+		if float(sz["tick_accum"]) >= float(sz.get("tick_interval", 1.1)):
+			sz["tick_accum"] = 0.0
+			var pulse_dmg: float = float(sz.get("dmg", 40.0))
+			var opts: Dictionary = {
+				"def_shred_pct": float(sz.get("def_shred", 0.0)),
+				"def_shred_dur": 3.0,
+				"burn_dps": float(sz.get("burn_dps", 0.0)),
+				"burn_dur": 3.0,
+				"realm_pen": 0.45
+			}
+			_apply_player_aoe_damage(prof, center, rad, pulse_dmg, 16.0, 0.0, Vector2.ZERO, false, opts)
+			net._broadcast_combat_vfx(prof.zone_id, {
+				"kind": "skill",
+				"peer_id": owner_pid,
+				"vfx_type": str(sz.get("vfx_type", "flame_clone")),
+				"skill_name": "",
+				"x": center.x,
+				"y": center.y,
+				"dx": 1.0,
+				"dy": 0.0,
+				"radius": rad * 0.85,
+				"color_hex": str(sz.get("color_hex", "#FF9F1C"))
+			})
+
+		if float(sz["time_left"]) > 0.0:
+			remain.append(sz)
+		elif bool(sz.get("final_burst", false)):
+			var burst_dmg: float = float(sz.get("dmg", 50.0)) * 2.1
+			_apply_player_aoe_damage(prof, center, rad * 1.15, burst_dmg, 40.0, 1.0, Vector2.ZERO, false, { "realm_pen": 0.5 })
+			net._broadcast_combat_vfx(prof.zone_id, {
+				"kind": "skill",
+				"peer_id": owner_pid,
+				"vfx_type": str(sz.get("final_vfx", "lotus_detonate")),
+				"skill_name": "PHÂN THÂN BỘC PHÁT",
+				"x": center.x,
+				"y": center.y,
+				"dx": 1.0,
+				"dy": 0.0,
+				"radius": rad * 1.15,
+				"color_hex": str(sz.get("color_hex", "#FF9F1C"))
+			})
+	player_summon_zones = remain
+
+
 func _tick_enemies(delta: float) -> void:
-	# Xác định các Zone đang có người chơi để chỉ mô phỏng Zone có người (tiết kiệm CPU)
 	var active_zones: Dictionary = {}
 	for pid_v in net.server_players.keys():
 		var prof: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
@@ -217,7 +440,21 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 			en["phase"] = 1
 			en["pos"] = en["spawn_pos"] as Vector2
 			en["state_phase"] = "idle"
+			en["def_shred_timer"] = 0.0
+			en["def_shred_pct"] = 0.0
+			en["poison_timer"] = 0.0
+			en["poison_explode"] = false
+			en["burn_timer"] = 0.0
+			en["vuln_timer"] = 0.0
+			en["vuln_mult"] = 1.0
+			en["seal_mark_timer"] = 0.0
+			en["slow_timer"] = 0.0
 			(en["aggro"] as Dictionary).clear()
+		return
+
+	# Cập nhật Debuff timers & DoT (Độc Ấn / Thiêu Đốt)
+	_tick_enemy_debuffs(en, delta)
+	if not bool(en["alive"]):
 		return
 
 	if str(en["ai_type"]) == "dummy":
@@ -242,12 +479,12 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 	var en_pos: Vector2 = en["pos"] as Vector2
 	var spawn_pos: Vector2 = en["spawn_pos"] as Vector2
 	var target: PlayerProfile = _pick_aggro_target(en, zone_profs)
+	var slow_mult: float = 0.65 if float(en.get("slow_timer", 0.0)) > 0.0 else 1.0
 
 	if target == null:
-		# Không có mục tiêu -> quay về vị trí gốc và hồi máu
 		if en_pos.distance_to(spawn_pos) > 18.0:
 			var dir_back: Vector2 = (spawn_pos - en_pos).normalized()
-			en_pos += dir_back * float(en["move_speed"]) * delta
+			en_pos += dir_back * float(en["move_speed"]) * slow_mult * delta
 			en["pos"] = en_pos
 			en["facing_left"] = dir_back.x < 0.0
 			en["state_phase"] = "move"
@@ -262,7 +499,6 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 	var dir_t: Vector2 = to_target.normalized() if dist > 0.01 else Vector2.RIGHT
 	en["facing_left"] = dir_t.x < 0.0
 
-	# Boss tung chiêu đặc trưng BossHazardZone (Cột năng lượng / Vũng độc / Lốc xoáy)
 	if bool(en["is_boss"]) and float(en["special_cd"]) <= 0.0 and dist <= 480.0:
 		_trigger_boss_hazard_skill(en, target, zone_profs)
 		return
@@ -278,9 +514,8 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 		else:
 			en["state_phase"] = "windup" if float(en["attack_cd"]) < 0.35 else "idle"
 	else:
-		var spd: float = float(en["move_speed"]) * (1.22 if int(en["phase"]) >= 2 else 1.0)
+		var spd: float = float(en["move_speed"]) * (1.22 if int(en["phase"]) >= 2 else 1.0) * slow_mult
 		var next_p: Vector2 = en_pos + dir_t * spd * delta
-		# Leash không kéo quái quá xa ổ
 		if next_p.distance_to(spawn_pos) <= (720.0 if bool(en["is_boss"]) else 520.0):
 			next_p.x = clampf(next_p.x, bounds.position.x, bounds.end.x)
 			next_p.y = clampf(next_p.y, bounds.position.y, bounds.end.y)
@@ -289,6 +524,57 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 		else:
 			(en["aggro"] as Dictionary).clear()
 			en["state_phase"] = "idle"
+
+
+func _tick_enemy_debuffs(en: Dictionary, delta: float) -> void:
+	if float(en.get("def_shred_timer", 0.0)) > 0.0:
+		en["def_shred_timer"] = maxf(0.0, float(en["def_shred_timer"]) - delta)
+		if float(en["def_shred_timer"]) <= 0.0:
+			en["def_shred_pct"] = 0.0
+	if float(en.get("vuln_timer", 0.0)) > 0.0:
+		en["vuln_timer"] = maxf(0.0, float(en["vuln_timer"]) - delta)
+		if float(en["vuln_timer"]) <= 0.0:
+			en["vuln_mult"] = 1.0
+	if float(en.get("seal_mark_timer", 0.0)) > 0.0:
+		en["seal_mark_timer"] = maxf(0.0, float(en["seal_mark_timer"]) - delta)
+	if float(en.get("slow_timer", 0.0)) > 0.0:
+		en["slow_timer"] = maxf(0.0, float(en["slow_timer"]) - delta)
+
+	var has_poison: bool = float(en.get("poison_timer", 0.0)) > 0.0
+	var has_burn: bool = float(en.get("burn_timer", 0.0)) > 0.0
+	if has_poison:
+		en["poison_timer"] = maxf(0.0, float(en["poison_timer"]) - delta)
+	if has_burn:
+		en["burn_timer"] = maxf(0.0, float(en["burn_timer"]) - delta)
+
+	if has_poison or has_burn:
+		en["dot_accum"] = float(en.get("dot_accum", 0.0)) + delta
+		if float(en["dot_accum"]) >= 1.0:
+			en["dot_accum"] = 0.0
+			var zid: String = str(en["zone_id"])
+			var en_pos: Vector2 = en["pos"] as Vector2
+			if has_poison and float(en.get("poison_dps", 0.0)) > 0.0 and bool(en["alive"]):
+				var pdmg: float = roundf(maxf(4.0, float(en["poison_dps"])))
+				en["hp"] = maxf(0.0, float(en["hp"]) - pdmg)
+				var owner_p: int = int(en.get("poison_owner_pid", 0))
+				if owner_p > 0:
+					var agg: Dictionary = en["aggro"] as Dictionary
+					agg[owner_p] = float(agg.get(owner_p, 0.0)) + pdmg
+				net._broadcast_floating_text(zid, en_pos + Vector2(-12, -56), "-%d ĐỘC" % int(pdmg), "#9EF01A")
+				if float(en["hp"]) <= 0.0:
+					_handle_enemy_killed(en)
+					return
+			if has_burn and float(en.get("burn_dps", 0.0)) > 0.0 and bool(en["alive"]):
+				var bdmg: float = roundf(maxf(5.0, float(en["burn_dps"])))
+				en["hp"] = maxf(0.0, float(en["hp"]) - bdmg)
+				var owner_b: int = int(en.get("burn_owner_pid", 0))
+				if owner_b > 0:
+					var agg2: Dictionary = en["aggro"] as Dictionary
+					agg2[owner_b] = float(agg2.get(owner_b, 0.0)) + bdmg
+				net._broadcast_floating_text(zid, en_pos + Vector2(12, -56), "-%d THIÊU" % int(bdmg), "#FF9F1C")
+				if float(en["hp"]) <= 0.0:
+					_handle_enemy_killed(en)
+					return
 
 
 func _pick_aggro_target(en: Dictionary, zone_profs: Array) -> PlayerProfile:
@@ -406,7 +692,7 @@ func _damage_players_in_radius(zone_id: String, center: Vector2, rad: float, dmg
 
 
 # ==============================================================================
-# PLAYER ATTACKS & 4 SKILLS (AUTHORITATIVE)
+# PLAYER 3-HIT BASIC COMBO & FULL 37-BEHAVIOR SKILL ENGINE (AUTHORITATIVE)
 # ==============================================================================
 
 func handle_player_attack(peer_id: int, aim_dir: Vector2) -> void:
@@ -415,25 +701,47 @@ func handle_player_attack(peer_id: int, aim_dir: Vector2) -> void:
 		return
 	if float(player_atk_cds.get(peer_id, 0.0)) > 0.0:
 		return
-	player_atk_cds[peer_id] = BASIC_ATK_CD
+
+	var spd_m: float = get_player_speed_mult(peer_id)
+	player_atk_cds[peer_id] = maxf(0.18, BASIC_ATK_CD / spd_m)
+
+	# Combo 3 nhịp [1 -> 2 -> 3 -> 1]
+	var step: int = (int(player_combo_step.get(peer_id, 0)) % 3) + 1
+	player_combo_step[peer_id] = step
+	player_combo_timer[peer_id] = COMBO_WINDOW_SEC
+	prof.combo_step = step
+
+	var combo_mult: float = 1.0 if step == 1 else (1.12 if step == 2 else 1.38)
+	var atk_range: float = BASIC_ATK_RANGE + (20.0 if step == 3 else 0.0)
+	var reach_off: float = 54.0
+	var ranged_wave: bool = has_ranged_basic_wave(peer_id)
+	if ranged_wave:
+		atk_range += 48.0
+		reach_off += 34.0
 
 	var dir: Vector2 = aim_dir.normalized() if aim_dir.length() > 0.01 else (Vector2.LEFT if prof.facing_left else Vector2.RIGHT)
 	prof.facing_left = dir.x < 0.0
-	var hit_center: Vector2 = prof.pos + dir * 52.0
+	var hit_center: Vector2 = prof.pos + dir * reach_off
 	var el_col: String = str(PlayerProfile.get_element_def(prof.element_id).get("color", "#FFE599"))
+	var eff_atk: float = prof.atk * get_player_atk_mult(peer_id) * combo_mult
 
 	net._broadcast_combat_vfx(prof.zone_id, {
 		"kind": "slash",
 		"peer_id": peer_id,
+		"vfx_type": "melee_slash",
+		"combo_idx": step,
+		"flip_dir": -1.0 if step == 2 else 1.0,
 		"x": hit_center.x,
 		"y": hit_center.y,
 		"dx": dir.x,
 		"dy": dir.y,
-		"radius": BASIC_ATK_RANGE,
+		"radius": atk_range,
 		"color_hex": el_col
 	})
 
-	_apply_player_aoe_damage(prof, hit_center, BASIC_ATK_RANGE, prof.atk, 14.0, 0.0, dir * 180.0, false)
+	var poise_v: float = 14.0 if step < 3 else 24.0
+	var kb_v: float = 170.0 if step < 3 else 270.0
+	_apply_player_aoe_damage(prof, hit_center, atk_range, eff_atk, poise_v, 0.0, dir * kb_v, false, {})
 
 
 func handle_player_skill(peer_id: int, slot_key: String, aim_dir: Vector2) -> void:
@@ -463,55 +771,402 @@ func handle_player_skill(peer_id: int, slot_key: String, aim_dir: Vector2) -> vo
 		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -68), "Không đủ Đấu Khí!", "#4CC9F0")
 		return
 
-	prof.qi -= qi_cost
-	var cd_val: float = maxf(1.2, float(sdef.get("cooldown", 4.0)) * (1.0 - prof.cooldown_red))
+	prof.qi = maxf(0.0, prof.qi - qi_cost)
+	var cd_val: float = maxf(1.0, float(sdef.get("cooldown", 4.0)) * (1.0 - prof.cooldown_red) * get_player_cd_mult(peer_id))
 	cds[slot_key] = cd_val
 	net._send_skill_cooldown(peer_id, slot_key, cd_val)
 
 	var dir: Vector2 = aim_dir.normalized() if aim_dir.length() > 0.01 else (Vector2.LEFT if prof.facing_left else Vector2.RIGHT)
 	prof.facing_left = dir.x < 0.0
+
 	var behavior: String = str(sdef.get("behavior", "melee_burst"))
 	var rad: float = float(sdef.get("radius_px", 120.0))
-	var dmg: float = prof.atk * float(sdef.get("atk_ratio", 1.6)) + prof.soul * float(sdef.get("soul_ratio", 0.25))
+	var eff_atk: float = prof.atk * get_player_atk_mult(peer_id)
+	var dmg: float = eff_atk * float(sdef.get("atk_ratio", 1.6)) + prof.soul * float(sdef.get("soul_ratio", 0.25))
 	var stun_s: float = float(sdef.get("stun_sec", 0.0))
 	var kb: float = float(sdef.get("knockback", 240.0))
+	var realm_pen: float = float(sdef.get("realm_pen", 0.15))
+	var buff_dur: float = float(sdef.get("buff_duration", 10.0))
 	var el_col: String = str(PlayerProfile.get_element_def(prof.element_id).get("color", "#FF9F1C"))
+	var bounds: Rect2 = MmoDatabase.get_zone_bounds(prof.zone_id)
 
 	var vfx_type: String = "toai_thach"
-	var center: Vector2 = prof.pos + dir * 60.0
+	var center: Vector2 = prof.pos + dir * 64.0
+	var start_pos: Vector2 = prof.pos
+	var end_pos: Vector2 = center
+	var has_trail: bool = false
+	var follow_actor: bool = false
 	var pull_in: bool = false
 	var poise_val: float = 34.0
+	var hit_centers: Array[Vector2] = []
+	var opts: Dictionary = { "realm_pen": realm_pen }
 
-	if behavior == "pull_pulse":
-		vfx_type = "pull_pulse"
-		center = prof.pos + dir * 72.0
-		pull_in = true
-		poise_val = 26.0
-	elif behavior == "sonic_stun":
-		vfx_type = "sonic_stun"
-		center = prof.pos
-		stun_s = maxf(stun_s, 1.8)
-		poise_val = 42.0
-	elif behavior == "flame_wave":
-		vfx_type = "flame_wave"
-		center = prof.pos + dir * 155.0
-		rad = maxf(rad, 150.0)
-		poise_val = 54.0
+	match behavior:
+		"melee_burst":
+			if skill_id == "bat_cuc_bang":
+				vfx_type = "bat_cuc_bang"
+				var step_p: Vector2 = (prof.pos + dir * 92.0).clamp(bounds.position, bounds.end)
+				prof.pos = step_p
+				center = prof.pos + dir * 48.0
+				poise_val = 48.0
+			else:
+				vfx_type = "toai_thach"
+				center = prof.pos + dir * 58.0
+				poise_val = 34.0
+		"flame_dash":
+			vfx_type = "flame_dash"
+			has_trail = true
+			start_pos = prof.pos
+			end_pos = (prof.pos + dir * 225.0).clamp(bounds.position, bounds.end)
+			prof.pos = end_pos
+			center = start_pos.lerp(end_pos, 0.5)
+			hit_centers = [start_pos.lerp(end_pos, 0.35), end_pos]
+			poise_val = 36.0
+		"pull_pulse":
+			vfx_type = "pull_pulse"
+			center = prof.pos + dir * 72.0
+			pull_in = true
+			poise_val = 28.0
+		"sonic_stun":
+			vfx_type = "sonic_stun"
+			center = prof.pos
+			stun_s = maxf(stun_s, 1.8)
+			poise_val = 44.0
+		"flame_shield":
+			vfx_type = "flame_shield"
+			center = prof.pos
+			follow_actor = true
+			poise_val = 46.0
+			var shield_amt: float = roundf(prof.max_hp * 0.35)
+			_grant_player_buff(prof, "flame_shield", 6.0, "🛡 Hỏa Thuẫn", "#FF9F1C", shield_amt)
+			_grant_player_buff(prof, "invuln", 1.2, "✦ Miễn Thương", "#72EFDD", 0.0)
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -88), "HỎA THUẪN +%d!" % int(shield_amt), "#72EFDD")
+		"flame_wave":
+			vfx_type = "flame_wave"
+			center = prof.pos + dir * 95.0
+			var p2: Vector2 = prof.pos + dir * 200.0
+			var p3: Vector2 = prof.pos + dir * 305.0
+			hit_centers = [center, p2, p3]
+			rad = maxf(rad, 96.0)
+			poise_val = 54.0
+		"wing_cyclone":
+			vfx_type = "wing_cyclone"
+			var lunge_p: Vector2 = (prof.pos + dir * 175.0).clamp(bounds.position, bounds.end)
+			prof.pos = lunge_p
+			center = prof.pos
+			el_col = "#C77DFF"
+			poise_val = 46.0
+		"flame_buff":
+			vfx_type = "flame_buff"
+			center = prof.pos
+			follow_actor = true
+			_grant_player_buff(prof, "flame_buff", buff_dur, "🔥 Tam Huyền +45%", "#FF9F1C")
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -90), "THIÊN HỎA TAM HUYỀN BIẾN!", "#FF9F1C")
+		"poison_palm":
+			vfx_type = "poison_palm"
+			center = prof.pos + dir * 88.0
+			el_col = "#9EF01A"
+			opts["def_shred_pct"] = 0.30
+			opts["def_shred_dur"] = 10.0
+			opts["poison_dps"] = maxf(12.0, prof.soul * 0.85 + eff_atk * 0.25)
+			opts["poison_dur"] = 6.0
+			opts["poison_explode"] = true
+			poise_val = 36.0
+		"fire_lotus_ult":
+			vfx_type = "lotus_detonate"
+			center = (prof.pos + dir * 175.0).clamp(bounds.position, bounds.end)
+			rad = maxf(rad, 210.0)
+			poise_val = 76.0
+		"thunder_blink":
+			vfx_type = "thunder_blink"
+			has_trail = true
+			start_pos = prof.pos
+			end_pos = (prof.pos + dir * 280.0).clamp(bounds.position, bounds.end)
+			prof.pos = end_pos
+			center = start_pos.lerp(end_pos, 0.5)
+			hit_centers = [start_pos.lerp(end_pos, 0.35), end_pos]
+			el_col = "#C77DFF"
+			poise_val = 42.0
+		"golden_roar":
+			vfx_type = "golden_roar"
+			center = prof.pos
+			stun_s = maxf(stun_s, 2.4)
+			el_col = "#FFD166"
+			poise_val = 62.0
+		"mountain_seal":
+			vfx_type = "mountain_seal"
+			center = prof.pos + dir * 115.0
+			stun_s = maxf(stun_s, 1.8)
+			opts["apply_seal_mark"] = true
+			el_col = "#FFD166"
+			poise_val = 68.0
+		"flame_clone":
+			vfx_type = "flame_clone"
+			center = (prof.pos + dir * 110.0).clamp(bounds.position, bounds.end)
+			_spawn_summon_zone(prof, center, rad, buff_dur, 1.15, dmg * 0.52, "flame_clone", el_col, false, 0.0, 0.0, true, "lotus_detonate")
+			_grant_player_buff(prof, "flame_clone", buff_dur, "🔥 Phân Thân", "#FF9F1C")
+			poise_val = 32.0
+		"tyrant_claw":
+			vfx_type = "tyrant_claw"
+			center = prof.pos + dir * 105.0
+			stun_s = maxf(stun_s, 2.0)
+			el_col = "#FFD166"
+			poise_val = 74.0
+		"glazed_lotus_vortex":
+			vfx_type = "glazed_lotus_vortex"
+			center = prof.pos + dir * 125.0
+			pull_in = true
+			stun_s = maxf(stun_s, 1.6)
+			el_col = "#72EFDD"
+			opts["burn_dps"] = maxf(18.0, prof.soul * 1.1 + eff_atk * 0.35)
+			opts["burn_dur"] = 5.0
+			poise_val = 64.0
+		"ocean_seal":
+			vfx_type = "ocean_seal"
+			center = prof.pos + dir * 125.0
+			stun_s = maxf(stun_s, 2.0)
+			el_col = "#4CC9F0"
+			opts["consume_seal_mult"] = 1.80
+			poise_val = 72.0
+		"flame_buff_tier2":
+			vfx_type = "flame_buff_tier2"
+			center = prof.pos
+			follow_actor = true
+			el_col = "#72EFDD"
+			_grant_player_buff(prof, "flame_buff_tier2", buff_dur, "🔥 Nhị Biến +65%", "#72EFDD")
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -90), "TAM HUYỀN — NHỊ BIẾN!", "#72EFDD")
+		"space_lock":
+			vfx_type = "space_lock"
+			center = prof.pos + dir * 130.0
+			stun_s = maxf(stun_s, 2.6)
+			el_col = "#A8DADC"
+			opts["vuln_mult"] = 1.25
+			opts["vuln_dur"] = 6.0
+			poise_val = 68.0
+		"emperor_five_seals":
+			vfx_type = "emperor_five_seals"
+			center = prof.pos + dir * 130.0
+			stun_s = maxf(stun_s, 2.5)
+			el_col = "#FFD700"
+			opts["stun_bonus_mult"] = 1.50
+			poise_val = 84.0
+		"flame_buff_tier3":
+			vfx_type = "flame_buff_tier3"
+			center = prof.pos
+			follow_actor = true
+			el_col = "#FF6B35"
+			_grant_player_buff(prof, "flame_buff_tier3", buff_dur, "🔥 Tam Biến +85%", "#FF6B35")
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -90), "TAM HUYỀN — TAM BIẾN!", "#FF6B35")
+		"soul_shock_palm":
+			vfx_type = "soul_shock_palm"
+			center = prof.pos + dir * 115.0
+			stun_s = maxf(stun_s, 2.0)
+			el_col = "#C77DFF"
+			opts["ignore_def"] = true
+			poise_val = 64.0
+		"thunder_clone":
+			vfx_type = "thunder_clone"
+			center = (prof.pos + dir * 120.0).clamp(bounds.position, bounds.end)
+			el_col = "#C77DFF"
+			_spawn_summon_zone(prof, center, rad, buff_dur, 1.3, dmg * 0.60, "thunder_clone", el_col, false, 0.0, 0.0, true, "thunder_clone")
+			_grant_player_buff(prof, "thunder_clone", buff_dur, "⚡ Lôi Phân Thân", "#C77DFF")
+			poise_val = 54.0
+		"spatial_giant_palm":
+			vfx_type = "spatial_giant_palm"
+			center = prof.pos + dir * 140.0
+			pull_in = true
+			stun_s = maxf(stun_s, 2.2)
+			el_col = "#E0FBFC"
+			opts["def_shred_pct"] = 0.30
+			opts["def_shred_dur"] = 8.0
+			poise_val = 80.0
+		"creation_heaven_palm":
+			vfx_type = "creation_heaven_palm"
+			center = prof.pos + dir * 150.0
+			stun_s = maxf(stun_s, 2.8)
+			el_col = "#FFD166"
+			poise_val = 92.0
+		"ten_golden_puppets":
+			vfx_type = "ten_golden_puppets"
+			center = prof.pos
+			follow_actor = true
+			el_col = "#FFD166"
+			var p_shield: float = roundf(prof.max_hp * 0.40)
+			_grant_player_buff(prof, "ten_golden_puppets", buff_dur, "⚡ Kim Khôi -50%", "#FFD166", p_shield)
+			_spawn_summon_zone(prof, prof.pos, rad, buff_dur, 1.4, dmg * 0.45, "ten_golden_puppets", el_col, true, 0.0, 0.0, false, "")
+			poise_val = 58.0
+		"xiao_clan_crest":
+			vfx_type = "xiao_clan_crest"
+			center = prof.pos
+			follow_actor = true
+			el_col = "#72EFDD"
+			prof.qi = prof.max_qi
+			_grant_player_buff(prof, "xiao_clan_crest", buff_dur, "✦ Tộc Văn +100%", "#72EFDD")
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -96), "TỘC VĂN TIÊU TỘC! (FULL QI)", "#72EFDD")
+			poise_val = 66.0
+		"yellow_springs_palm":
+			vfx_type = "yellow_springs_palm"
+			center = prof.pos + dir * 140.0
+			stun_s = maxf(stun_s, 2.4)
+			el_col = "#F4A261"
+			opts["slow_dur"] = 3.0
+			opts["lifesteal_pct"] = 0.06
+			var self_heal: float = roundf(prof.max_hp * 0.06)
+			prof.hp = minf(prof.max_hp, prof.hp + self_heal)
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -76), "+%d HP" % int(self_heal), "#52B788")
+			poise_val = 78.0
+		"yellow_springs_wrath":
+			vfx_type = "yellow_springs_wrath"
+			center = prof.pos
+			stun_s = maxf(stun_s, 4.0)
+			el_col = "#E9C46A"
+			opts["ignore_def"] = true
+			opts["boss_stun_ok"] = true
+			poise_val = 96.0
+		"reincarnation_fire_disc":
+			vfx_type = "reincarnation_fire_disc"
+			center = prof.pos + dir * 165.0
+			pull_in = true
+			stun_s = maxf(stun_s, 3.0)
+			el_col = "#F8F9FA"
+			poise_val = 96.0
+		"purifying_lotus_array":
+			vfx_type = "purifying_lotus_array"
+			center = prof.pos
+			stun_s = maxf(stun_s, 2.5)
+			el_col = "#FFAFCC"
+			opts["def_shred_pct"] = 0.50
+			opts["def_shred_dur"] = 10.0
+			opts["burn_dps"] = maxf(30.0, prof.soul * 1.4 + eff_atk * 0.5)
+			opts["burn_dur"] = 8.0
+			_spawn_summon_zone(prof, center, rad, buff_dur, 1.5, dmg * 0.35, "purifying_lotus_array", el_col, false, 0.50, opts["burn_dps"], false, "")
+			_grant_player_buff(prof, "purifying_lotus_array", buff_dur, "✿ Tịnh Liên Trận", "#FFAFCC")
+			poise_val = 84.0
+		"emperor_soul_avatar":
+			vfx_type = "emperor_soul_avatar"
+			center = prof.pos
+			follow_actor = true
+			stun_s = maxf(stun_s, 3.5)
+			el_col = "#FFD700"
+			var e_shield: float = roundf(prof.max_hp * 0.45)
+			_grant_player_buff(prof, "emperor_soul_avatar", buff_dur, "☯ Đế Hồn Pháp Tướng", "#FFD700", e_shield)
+			opts["ignore_def"] = true
+			poise_val = 94.0
+		"myriad_flames_meteor":
+			vfx_type = "myriad_flames_meteor"
+			center = prof.pos + dir * 145.0
+			stun_s = maxf(stun_s, 2.8)
+			el_col = "#FF6B35"
+			opts["burn_dps"] = maxf(35.0, prof.soul * 1.5)
+			opts["burn_dur"] = 6.0
+			_heal_caster_and_allies(prof, 0.18, rad)
+			poise_val = 98.0
+		"flame_plaza_seal":
+			vfx_type = "flame_plaza_seal"
+			center = prof.pos
+			stun_s = maxf(stun_s, 4.5)
+			el_col = "#FF4D6D"
+			opts["def_shred_pct"] = 0.60
+			opts["def_shred_dur"] = 10.0
+			opts["boss_stun_ok"] = true
+			_spawn_summon_zone(prof, center, rad, buff_dur, 1.6, dmg * 0.35, "flame_plaza_seal", el_col, false, 0.60, prof.soul * 1.2, false, "")
+			_grant_player_buff(prof, "flame_plaza_seal", buff_dur, "🔥 Quảng Trường Phong Thiên", "#FF4D6D")
+			poise_val = 110.0
+		"eternal_ruler_cleave":
+			vfx_type = "eternal_ruler_cleave"
+			center = prof.pos + dir * 165.0
+			stun_s = maxf(stun_s, 3.0)
+			el_col = "#FFD700"
+			opts["ignore_def"] = true
+			opts["lifesteal_pct"] = 0.10
+			poise_val = 115.0
+		"genesis_fire_lotus":
+			vfx_type = "genesis_fire_lotus"
+			center = prof.pos + dir * 175.0
+			stun_s = maxf(stun_s, 5.0)
+			el_col = "#FFD700"
+			opts["ignore_def"] = true
+			opts["boss_stun_ok"] = true
+			poise_val = 140.0
+		_:
+			vfx_type = "toai_thach"
 
-	net._broadcast_combat_vfx(prof.zone_id, {
+	var vfx_payload: Dictionary = {
 		"kind": "skill",
 		"peer_id": peer_id,
 		"vfx_type": vfx_type,
-		"skill_name": str(sdef.get("name", "Đấu Kỹ")),
-		"x": center.x,
-		"y": center.y,
+		"skill_name": str(sdef.get("name", "Đấu Kỹ")).split(" (")[0],
+		"x": start_pos.x if has_trail else center.x,
+		"y": start_pos.y if has_trail else center.y,
 		"dx": dir.x,
 		"dy": dir.y,
 		"radius": rad,
-		"color_hex": el_col
+		"color_hex": el_col,
+		"follow_actor": follow_actor
+	}
+	if has_trail:
+		vfx_payload["end_x"] = end_pos.x
+		vfx_payload["end_y"] = end_pos.y
+	net._broadcast_combat_vfx(prof.zone_id, vfx_payload)
+
+	if hit_centers.is_empty():
+		_apply_player_aoe_damage(prof, center, rad, dmg, poise_val, stun_s, dir * kb, pull_in, opts)
+	else:
+		var hit_uids: Dictionary = {}
+		for hc in hit_centers:
+			_apply_player_aoe_damage(prof, hc, rad, dmg, poise_val, stun_s, dir * kb, pull_in, opts, hit_uids)
+
+	net._send_profile_sync(peer_id, prof)
+
+
+func _spawn_summon_zone(
+	prof: PlayerProfile,
+	center: Vector2,
+	rad: float,
+	dur: float,
+	tick_int: float,
+	tick_dmg: float,
+	vfx_t: String,
+	col_hex: String,
+	follow_owner: bool,
+	def_shred: float,
+	burn_dps: float,
+	final_burst: bool,
+	final_vfx: String
+) -> void:
+	player_summon_zones.append({
+		"zone_id": prof.zone_id,
+		"owner_pid": prof.peer_id,
+		"pos": center,
+		"radius": rad,
+		"time_left": dur,
+		"tick_accum": 0.0,
+		"tick_interval": tick_int,
+		"dmg": tick_dmg,
+		"vfx_type": vfx_t,
+		"color_hex": col_hex,
+		"follow_owner": follow_owner,
+		"def_shred": def_shred,
+		"burn_dps": burn_dps,
+		"final_burst": final_burst,
+		"final_vfx": final_vfx
 	})
 
-	_apply_player_aoe_damage(prof, center, rad, dmg, poise_val, stun_s, dir * kb, pull_in)
+
+func _heal_caster_and_allies(caster: PlayerProfile, pct: float, rad: float) -> void:
+	var zdef: Dictionary = MmoDatabase.get_zone_def(caster.zone_id)
+	var is_free_pk: bool = (str(zdef.get("zone_type", "safe")) == "free_pk")
+	for pid_v in net.server_players.keys():
+		var ally: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
+		if ally == null or ally.is_dead or ally.zone_id != caster.zone_id:
+			continue
+		if is_free_pk and ally.peer_id != caster.peer_id:
+			continue
+		if ally.peer_id == caster.peer_id or ally.pos.distance_to(caster.pos) <= rad + 120.0:
+			var h_amt: float = roundf(ally.max_hp * pct)
+			ally.hp = minf(ally.max_hp, ally.hp + h_amt)
+			net._broadcast_floating_text(ally.zone_id, ally.pos + Vector2(0, -84), "+%d HP (Sinh Linh)" % int(h_amt), "#52B788")
+			net._send_profile_sync(ally.peer_id, ally)
 
 
 func _apply_player_aoe_damage(
@@ -522,30 +1177,82 @@ func _apply_player_aoe_damage(
 	poise_dmg: float,
 	stun_sec: float,
 	kb_vec: Vector2,
-	pull_to_center: bool
+	pull_to_center: bool,
+	opts: Dictionary = {},
+	already_hit_uids: Dictionary = {}
 ) -> void:
 	var zid: String = attacker.zone_id
 	ensure_zone_populated(zid)
+
+	var ignore_def: bool = bool(opts.get("ignore_def", false))
+	var realm_pen: float = clampf(float(opts.get("realm_pen", 0.0)), 0.0, 1.0)
+	var boss_stun_ok: bool = bool(opts.get("boss_stun_ok", false))
+	var consume_seal_mult: float = float(opts.get("consume_seal_mult", 1.0))
+	var stun_bonus_mult: float = float(opts.get("stun_bonus_mult", 1.0))
+	var extra_ls: float = float(opts.get("lifesteal_pct", 0.0))
+	var bmap: Dictionary = player_buffs.get(attacker.peer_id, {}) as Dictionary
+	var soul_true_bonus: float = attacker.soul if bmap.has("emperor_soul_avatar") else 0.0
 
 	# 1. Đánh trúng Quái & World Boss / Boss Hồi Ức trong Zone
 	for en in zone_enemies[zid]:
 		if not bool(en["alive"]):
 			continue
+		var e_uid: int = int(en["uid"])
+		if already_hit_uids.has(e_uid):
+			continue
 		var en_pos: Vector2 = en["pos"] as Vector2
 		if en_pos.distance_to(center) <= radius + (28.0 if bool(en["is_boss"]) else 18.0):
+			already_hit_uids[e_uid] = true
 			var is_crit: bool = randf() < attacker.crit_chance
-			var final_dmg: float = maxf(4.0, (base_dmg - float(en["def"]) * 0.45) * randf_range(0.92, 1.08))
+			var shred_p: float = float(en.get("def_shred_pct", 0.0))
+			var eff_def: float = 0.0 if ignore_def else float(en["def"]) * (1.0 - shred_p) * (1.0 - realm_pen * 0.75) * 0.45
+			var final_dmg: float = maxf(4.0, (base_dmg - eff_def) * randf_range(0.92, 1.08)) + soul_true_bonus
+
+			var resonance_tag: String = ""
 			if float(en["stagger_timer"]) > 0.0:
 				final_dmg *= 1.35
+			if float(en.get("vuln_timer", 0.0)) > 0.0:
+				final_dmg *= float(en.get("vuln_mult", 1.0))
+			if consume_seal_mult > 1.01 and (float(en.get("seal_mark_timer", 0.0)) > 0.0 or shred_p > 0.0):
+				final_dmg *= consume_seal_mult
+				en["seal_mark_timer"] = 0.0
+				resonance_tag = " CỘNG HƯỞNG!"
+			elif stun_bonus_mult > 1.01 and (float(en["stun_timer"]) > 0.0 or float(en["stagger_timer"]) > 0.0):
+				final_dmg *= stun_bonus_mult
+				resonance_tag = " PHÁ TRẬN!"
 			if is_crit:
 				final_dmg *= 1.55
 			final_dmg = roundf(final_dmg)
+
 			en["hp"] = maxf(0.0, float(en["hp"]) - final_dmg)
-			if attacker.lifesteal > 0.0 and not attacker.is_dead:
-				attacker.hp = minf(attacker.max_hp, attacker.hp + final_dmg * attacker.lifesteal)
+			var total_ls: float = attacker.lifesteal + extra_ls
+			if total_ls > 0.0 and not attacker.is_dead:
+				attacker.hp = minf(attacker.max_hp, attacker.hp + final_dmg * total_ls)
 
 			var aggro: Dictionary = en["aggro"] as Dictionary
 			aggro[attacker.peer_id] = float(aggro.get(attacker.peer_id, 0.0)) + final_dmg
+
+			# Áp dụng Debuffs từ Đấu Kỹ
+			if float(opts.get("def_shred_pct", 0.0)) > 0.0:
+				en["def_shred_pct"] = maxf(float(en.get("def_shred_pct", 0.0)), float(opts["def_shred_pct"]))
+				en["def_shred_timer"] = maxf(float(en.get("def_shred_timer", 0.0)), float(opts.get("def_shred_dur", 8.0)))
+			if float(opts.get("poison_dps", 0.0)) > 0.0:
+				en["poison_dps"] = float(opts["poison_dps"])
+				en["poison_timer"] = maxf(float(en.get("poison_timer", 0.0)), float(opts.get("poison_dur", 6.0)))
+				en["poison_owner_pid"] = attacker.peer_id
+				if bool(opts.get("poison_explode", false)):
+					en["poison_explode"] = true
+			if float(opts.get("burn_dps", 0.0)) > 0.0:
+				en["burn_dps"] = float(opts["burn_dps"])
+				en["burn_timer"] = maxf(float(en.get("burn_timer", 0.0)), float(opts.get("burn_dur", 5.0)))
+				en["burn_owner_pid"] = attacker.peer_id
+			if float(opts.get("vuln_dur", 0.0)) > 0.0:
+				en["vuln_mult"] = maxf(float(en.get("vuln_mult", 1.0)), float(opts.get("vuln_mult", 1.25)))
+				en["vuln_timer"] = maxf(float(en.get("vuln_timer", 0.0)), float(opts["vuln_dur"]))
+			if bool(opts.get("apply_seal_mark", false)):
+				en["seal_mark_timer"] = 8.0
+			if float(opts.get("slow_dur", 0.0)) > 0.0:
+				en["slow_timer"] = maxf(float(en.get("slow_timer", 0.0)), float(opts["slow_dur"]))
 
 			# Đẩy lùi / Hút gom & Choáng / Phá Thế
 			if str(en["ai_type"]) != "dummy":
@@ -555,8 +1262,8 @@ func _apply_player_aoe_damage(
 					clampf(en_pos.x + disp.x, bounds.position.x, bounds.end.x),
 					clampf(en_pos.y + disp.y, bounds.position.y, bounds.end.y)
 				)
-				if stun_sec > 0.0 and not bool(en["is_boss"]):
-					en["stun_timer"] = maxf(float(en["stun_timer"]), stun_sec)
+				if stun_sec > 0.0 and (not bool(en["is_boss"]) or boss_stun_ok):
+					en["stun_timer"] = maxf(float(en["stun_timer"]), stun_sec * (0.55 if bool(en["is_boss"]) else 1.0))
 				if float(en["stagger_timer"]) <= 0.0:
 					en["poise"] = minf(float(en["max_poise"]), float(en["poise"]) + poise_dmg)
 					if float(en["poise"]) >= float(en["max_poise"]):
@@ -564,21 +1271,21 @@ func _apply_player_aoe_damage(
 						en["state_phase"] = "stagger"
 						net._broadcast_floating_text(zid, (en["pos"] as Vector2) + Vector2(0, -86), "PHÁ THẾ! (+35% DMG)", "#FFD166")
 
+			var dmg_txt: String = ("%d!%s" % [int(final_dmg), resonance_tag]) if (is_crit or resonance_tag != "") else str(int(final_dmg))
 			net._broadcast_floating_text(
 				zid,
 				(en["pos"] as Vector2) + Vector2(randf_range(-16, 16), -64),
-				("%d!" % int(final_dmg)) if is_crit else str(int(final_dmg)),
-				"#FFD166" if is_crit else "#FFFFFF"
+				dmg_txt,
+				"#FFD166" if (is_crit or resonance_tag != "") else "#FFFFFF"
 			)
 
-			# Kiểm tra Boss chuyển Phase 2 ở <= 55% HP
 			if bool(en["is_boss"]) and int(en["phase"]) == 1 and float(en["hp"]) > 0.0 and float(en["hp"]) <= float(en["max_hp"]) * 0.55:
 				en["phase"] = 2
 				net._broadcast_floating_text(zid, (en["pos"] as Vector2) + Vector2(0, -104), "GIAI ĐOẠN II — CUỒNG NỘ!", "#FF4D6D")
 				net._server_broadcast_system_chat("zone", zid, "[%s] bộc phát Đấu Khí bước vào Giai Đoạn II!" % str(en["name"]))
 
 			if float(en["hp"]) <= 0.0:
-				_handle_enemy_killed(en)
+				_handle_enemy_killed(en, bool(opts.get("allow_poison_chain", true)))
 
 	# 2. Luật PK theo Zone: CHỈ gây sát thương lên Đấu Giả khác tại Khu Tự Do PK (free_pk — Hắc Giác Vực)!
 	var zdef: Dictionary = MmoDatabase.get_zone_def(zid)
@@ -587,30 +1294,55 @@ func _apply_player_aoe_damage(
 			var victim: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
 			if victim == null or victim.peer_id == attacker.peer_id or victim.is_dead or victim.zone_id != zid:
 				continue
+			var pvp_key: int = -victim.peer_id
+			if already_hit_uids.has(pvp_key):
+				continue
 			if victim.pos.distance_to(center) <= radius + 16.0:
-				var pvp_dmg: float = maxf(5.0, (base_dmg - victim.def * 0.4) * PVP_DMG_MULT)
+				already_hit_uids[pvp_key] = true
+				var eff_vdef: float = 0.0 if ignore_def else victim.def * 0.4
+				var pvp_dmg: float = maxf(5.0, (base_dmg - eff_vdef) * PVP_DMG_MULT)
 				_apply_damage_to_player(victim, pvp_dmg, attacker.display_name, Vector2.ZERO)
 
 
 func _apply_damage_to_player(victim: PlayerProfile, raw_dmg: float, source_name: String, _kb: Vector2) -> void:
 	if victim.is_dead:
 		return
-	var final_dmg: float = roundf(maxf(3.0, raw_dmg - victim.def * 0.35))
-	victim.hp = maxf(0.0, victim.hp - final_dmg)
-	net._broadcast_floating_text(victim.zone_id, victim.pos + Vector2(0, -64), "-%d" % int(final_dmg), "#FF4D6D")
+	if is_player_invulnerable(victim.peer_id):
+		net._broadcast_floating_text(victim.zone_id, victim.pos + Vector2(0, -72), "MIỄN THƯƠNG!", "#72EFDD")
+		return
+
+	var dmg_mult: float = get_player_dmg_taken_mult(victim.peer_id)
+	var final_dmg: float = roundf(maxf(3.0, (raw_dmg - victim.def * 0.35) * dmg_mult))
+
+	# Hộ Thuẫn hấp thu sát thương trước khi trừ Sinh Lực!
+	if victim.shield_hp > 0.0:
+		var absorbed: float = minf(victim.shield_hp, final_dmg)
+		victim.shield_hp = maxf(0.0, victim.shield_hp - absorbed)
+		final_dmg -= absorbed
+		if absorbed >= 1.0:
+			net._broadcast_floating_text(victim.zone_id, victim.pos + Vector2(0, -76), "🛡 -%d" % int(absorbed), "#70D6FF")
+
+	if final_dmg > 0.0:
+		victim.hp = maxf(0.0, victim.hp - final_dmg)
+		net._broadcast_floating_text(victim.zone_id, victim.pos + Vector2(0, -64), "-%d" % int(final_dmg), "#FF4D6D")
 	if victim.hp <= 0.0:
 		victim.is_dead = true
 		victim.respawn_timer = RESPAWN_DELAY_SEC
+		victim.shield_hp = 0.0
+		victim.max_shield_hp = 0.0
+		player_buffs[victim.peer_id] = {}
+		_sync_profile_buffs(victim)
 		net._broadcast_floating_text(victim.zone_id, victim.pos + Vector2(0, -84), "TRỌNG THƯƠNG!", "#FF4D6D")
 		net._server_broadcast_system_chat("zone", victim.zone_id, "%s đã trọng thương trước [%s] (hồi sinh sau 4s tại Ô Thản Thành)." % [victim.display_name, source_name])
 	net._send_profile_sync(victim.peer_id, victim)
 
 
-func _handle_enemy_killed(en: Dictionary) -> void:
+func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> void:
 	en["alive"] = false
 	en["respawn_timer"] = float(en["respawn_sec"])
 	en["state_phase"] = "idle"
 	var zid: String = str(en["zone_id"])
+	var en_pos: Vector2 = en["pos"] as Vector2
 	var eid_str: String = str(en["enemy_id"])
 	var is_boss: bool = bool(en["is_boss"])
 	var is_mem_boss: bool = bool(en["is_memory_boss"])
@@ -618,6 +1350,25 @@ func _handle_enemy_killed(en: Dictionary) -> void:
 	var exp_rew: int = int(en["exp_reward"]) * (4 if is_boss else 1)
 	var gold_rew: int = int(en["gold_reward"]) * (4 if is_boss else 1)
 	var stone_rew: int = 4 if is_boss else 0
+
+	# Độc Nổ Lan từ Lạc Độc Ám Chưởng khi hạ địch bị trúng độc!
+	if allow_poison_chain and bool(en.get("poison_explode", false)) and float(en.get("poison_timer", 0.0)) > 0.0:
+		en["poison_explode"] = false
+		var p_owner: PlayerProfile = net.server_players.get(int(en.get("poison_owner_pid", 0))) as PlayerProfile
+		if p_owner != null and p_owner.zone_id == zid:
+			net._broadcast_combat_vfx(zid, {
+				"kind": "skill",
+				"peer_id": p_owner.peer_id,
+				"vfx_type": "poison_palm",
+				"skill_name": "LẠC ĐỘC NỔ LAN",
+				"x": en_pos.x,
+				"y": en_pos.y,
+				"dx": 1.0,
+				"dy": 0.0,
+				"radius": 150.0,
+				"color_hex": "#9EF01A"
+			})
+			_apply_player_aoe_damage(p_owner, en_pos, 150.0, p_owner.atk * 1.4, 24.0, 0.0, Vector2.ZERO, false, { "allow_poison_chain": false })
 
 	var contributors: Array = (en["aggro"] as Dictionary).keys()
 	for pid_v in contributors:
@@ -632,13 +1383,8 @@ func _handle_enemy_killed(en: Dictionary) -> void:
 			net._broadcast_floating_text(zid, prof.pos + Vector2(0, -108), "ĐỘT PHÁ: %s!" % prof.get_realm_label(), "#FFD166")
 			net._server_broadcast_system_chat("world", "", "Chúc mừng %s đã đột phá lên cảnh giới [%s]!" % [prof.display_name, prof.get_realm_label()])
 
-		# Roll Personal Loot (Trang Bị có uid duy nhất + Thảo Dược / Ma Hạch) từ dữ liệu quái/Boss!
 		_roll_personal_loot(prof, eid_str, is_boss, zid)
-
-		# Cập nhật Nhiệm Vụ Tuyến A (Thế Giới Mở)
 		_advance_open_quest(prof, "kill_enemy", eid_str)
-
-		# Nếu là Boss Bí Cảnh Hồi Ức Viêm Đế (Tuyến B) -> trao thưởng Chương & Danh Hiệu!
 		if is_mem_boss and mem_ch_id != "":
 			_grant_memory_chapter_clear(prof, mem_ch_id)
 
@@ -656,7 +1402,6 @@ func _roll_personal_loot(prof: PlayerProfile, enemy_id: String, is_boss: bool, z
 	var edef: Dictionary = MmoDatabase.get_enemy_def(enemy_id)
 	if edef.is_empty():
 		return
-	# 1. Rớt vật phẩm tiêu hao / thảo dược / ma hạch
 	for d_entry in edef.get("drops", []):
 		if d_entry is Dictionary:
 			var ch: float = float(d_entry.get("chance", 0.35))
@@ -665,12 +1410,10 @@ func _roll_personal_loot(prof: PlayerProfile, enemy_id: String, is_boss: bool, z
 				if iid != "":
 					prof.add_inventory_item(iid, 1)
 
-	# 2. Rớt Trang Bị cá nhân (có uid duy nhất)
 	var g_pool: Array = edef.get("gear_pool", [])
 	var allowed_r: Array = edef.get("allowed_rarities", [])
 	var drop_chance: float = 1.0 if is_boss else float(edef.get("gear_drop_chance", 0.25))
 
-	# Phần thưởng đặc trưng nổi bật giúp người chơi sớm thấy Cánh / Vũ Khí / Đỉnh trực tiếp trên người!
 	var signature_boss_gear: Dictionary = {
 		"tieu_tu_tinh_su_boss": "wing_tu_van_duc",
 		"gia_liet_ao_boss": "wpn_huyen_trong_xich",
@@ -827,12 +1570,12 @@ func handle_use_item(peer_id: int, item_id: String) -> bool:
 		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "+%d HP" % int(heal_v), "#52B788")
 		used = true
 	elif itype == "consumable_qi" or item_id == "pill_hoi_khi_dan":
-		var qi_v: float = maxf(float(idef.get("heal_qi", 60.0)), prof.max_qi * 0.45)
+		var qi_v: float = maxf(float(idef.get("restore_qi", idef.get("heal_qi", 60.0))), prof.max_qi * 0.45)
 		prof.qi = minf(prof.max_qi, prof.qi + qi_v)
 		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "+%d QI" % int(qi_v), "#4CC9F0")
 		used = true
 	elif itype == "consumable_exp":
-		var exp_v: int = maxi(120, int(idef.get("exp_gain", 200)))
+		var exp_v: int = maxi(120, int(idef.get("grant_exp", idef.get("exp_gain", 200))))
 		prof.grant_exp(exp_v)
 		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "+%d EXP" % exp_v, "#FFD166")
 		used = true
@@ -853,7 +1596,11 @@ func handle_set_skill_slot(peer_id: int, slot_key: String, skill_id: String) -> 
 	var slot_map: Dictionary = { "Q": 0, "E": 1, "R": 2, "F": 3 }
 	if not slot_map.has(slot_key):
 		return false
-	if not prof.unlocked_skills.has(skill_id) or MmoDatabase.get_skill_def(skill_id).is_empty():
+	var sdef: Dictionary = MmoDatabase.get_skill_def(skill_id)
+	if sdef.is_empty() or not prof.unlocked_skills.has(skill_id):
+		return false
+	var sc: String = str(sdef.get("element_scope", "shared"))
+	if sc != "shared" and sc != "" and sc != prof.element_id:
 		return false
 	var idx: int = int(slot_map[slot_key])
 	while prof.skill_slots.size() < 4:
@@ -865,7 +1612,7 @@ func handle_set_skill_slot(peer_id: int, slot_key: String, skill_id: String) -> 
 
 
 # ==============================================================================
-# HYBRID A + B QUEST PROGRESSION (PER-PLAYER ON SERVER)
+# QUEST PROGRESSION (PER-PLAYER ON SERVER)
 # ==============================================================================
 
 func on_player_entered_zone(prof: PlayerProfile, zone_id: String) -> void:
@@ -891,11 +1638,10 @@ func _advance_open_quest(prof: PlayerProfile, ev_type: String, target_id: String
 		prof.gold += r_gold
 		prof.enhance_stones += r_stones
 		prof.grant_exp(r_exp)
-		net._server_broadcast_system_chat("zone", prof.zone_id, "[Nhiệm Vụ Thế Giới Mở] %s hoàn tất '%s' (+%d EXP, +%d Vàng, +%d Đá)!" % [
+		net._server_broadcast_system_chat("zone", prof.zone_id, "[Nhiệm Vụ] %s hoàn tất '%s' (+%d EXP, +%d Vàng, +%d Đá)!" % [
 			prof.display_name, str(qdef.get("title", "")), r_exp, r_gold, r_stones
 		])
 
-		# Tự chuyển sang nhiệm vụ kế tiếp trong Tuyến A
 		var next_qid: String = ""
 		for qi in MmoDatabase.open_quests_list:
 			var cand_id: String = str(qi.get("id", ""))

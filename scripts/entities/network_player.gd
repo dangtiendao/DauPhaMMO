@@ -18,6 +18,8 @@ var cur_hp: float = 360.0
 var cur_max_hp: float = 360.0
 var cur_qi: float = 140.0
 var cur_max_qi: float = 140.0
+var cur_shield_hp: float = 0.0
+var buff_flags: int = 0
 var is_dead: bool = false
 
 var idle_tex: Texture2D = null
@@ -31,6 +33,7 @@ var anim_timer: float = 0.0
 var attack_pose_timer: float = 0.0
 var attack_pose_duration: float = 0.28
 var attack_aim_dir: Vector2 = Vector2.RIGHT
+var attack_combo_step: int = 1
 var hit_flash_timer: float = 0.0
 
 var gear_nodes: Dictionary = {}
@@ -278,11 +281,15 @@ func apply_server_snapshot(snap: Array) -> void:
 		is_dead = (int(snap[9]) == 1)
 		if cur_hp < prev_hp - 0.5:
 			hit_flash_timer = 0.16
+	if snap.size() >= 12:
+		cur_shield_hp = maxf(0.0, float(snap[10]))
+		buff_flags = int(snap[11])
 	queue_redraw()
 
 
-func trigger_attack_pose(aim_dir: Vector2) -> void:
+func trigger_attack_pose(aim_dir: Vector2, combo_step: int = 1) -> void:
 	attack_pose_timer = attack_pose_duration
+	attack_combo_step = clampi(combo_step, 1, 3)
 	attack_aim_dir = aim_dir.normalized() if aim_dir.length() > 0.01 else Vector2.RIGHT
 	if body_sprite != null and absf(attack_aim_dir.x) > 0.05:
 		body_sprite.flip_h = attack_aim_dir.x < 0.0
@@ -435,20 +442,36 @@ func _update_animation_and_gear(delta: float) -> void:
 		back_weapon_sprite.rotation = 0.72 if flip else -0.72
 
 	var atk_prog: float = 1.0 - clampf(attack_pose_timer / maxf(0.05, attack_pose_duration), 0.0, 1.0)
-	PlayerAppearanceManager.update_held_weapon(gear_nodes, gear_visual_state, is_atk, attack_aim_dir, atk_prog, 1, flip, body_sprite.frame)
+	PlayerAppearanceManager.update_held_weapon(gear_nodes, gear_visual_state, is_atk, attack_aim_dir, atk_prog, attack_combo_step, flip, body_sprite.frame)
 	PlayerAppearanceManager.update_wings(wing_left_sprite, wing_right_sprite, null, gear_visual_state, profile, false, t_sec)
 	PlayerAppearanceManager.update_overlays(gear_nodes, gear_visual_state, flip, moving, false, t_sec, true, true, anim_state, body_sprite.frame)
 	queue_redraw()
 
 
 func _draw() -> void:
+	var t_sec: float = float(Time.get_ticks_msec()) * 0.001
 	draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.44))
 	var ring_col := Color(_element_color.r, _element_color.g, _element_color.b, 0.65 if is_local else 0.40)
 	draw_arc(Vector2.ZERO, 24.0 if is_local else 20.0, 0.0, TAU, 28, ring_col, 2.2)
+	# Hào quang Buff chiến đấu (Tam Huyền Biến / Tộc Văn / Kim Khôi / Đế Hồn) đồng bộ cho cả người chơi khác!
+	if (buff_flags & 2) != 0:
+		var pulse_b: float = 30.0 + sin(t_sec * 8.0) * 3.0
+		draw_arc(Vector2.ZERO, pulse_b, t_sec * 2.5, t_sec * 2.5 + TAU * 0.8, 28, Color(1.0, 0.56, 0.14, 0.85), 3.2)
+	if (buff_flags & 4) != 0:
+		draw_arc(Vector2.ZERO, 35.0, -t_sec * 3.0, -t_sec * 3.0 + TAU * 0.72, 28, Color(0.45, 0.94, 0.87, 0.88), 2.8)
+	if (buff_flags & 8) != 0:
+		draw_arc(Vector2.ZERO, 39.0, t_sec * 4.2, t_sec * 4.2 + TAU * 0.85, 28, Color(1.0, 0.84, 0.35, 0.82), 2.6)
+	if (buff_flags & 16) != 0:
+		draw_arc(Vector2.ZERO, 43.0, -t_sec * 2.2, -t_sec * 2.2 + TAU, 32, Color(0.84, 0.48, 1.0, 0.86), 3.4)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+	# Màn chắn Hộ Thuẫn / Miễn Thương quanh thân
+	if cur_shield_hp > 0.5 or (buff_flags & 1) != 0:
+		var sh_p: float = 36.0 + sin(t_sec * 6.5) * 2.0
+		draw_circle(Vector2(0.0, -28.0), sh_p, Color(0.32, 0.82, 1.0, 0.11))
+		draw_arc(Vector2(0.0, -28.0), sh_p, 0.0, TAU, 32, Color(0.45, 0.92, 1.0, 0.78), 2.2)
+
 	# Hào quang cường hóa vũ khí +5/+10/+15, 3 viên Ma Hạch, trận pháp Dược Đỉnh, Nạp Giới, Giày Phong Hành!
-	var t_sec: float = float(Time.get_ticks_msec()) * 0.001
 	var flip: bool = body_sprite.flip_h if body_sprite != null else false
 	var is_mov: bool = anim_state == "run"
 	var is_atk: bool = attack_pose_timer > 0.0
@@ -461,10 +484,13 @@ func _draw() -> void:
 		gear_nodes.get("necklace", null) as Sprite2D
 	)
 
-	# Thanh HP nhỏ gọn trên đầu Đấu Giả
-	var bw: float = 48.0
+	# Thanh HP + Lớp Hộ Thuẫn nhỏ gọn trên đầu Đấu Giả
+	var bw: float = 50.0
 	var bh: float = 5.0
 	var top_y: float = -76.0
 	var hp_r: float = clampf(cur_hp / maxf(1.0, cur_max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bw * 0.5 - 1.0, top_y - 1.0, bw + 2.0, bh + 2.0), Color(0.03, 0.04, 0.07, 0.85))
 	draw_rect(Rect2(-bw * 0.5, top_y, bw * hp_r, bh), Color("#52B788") if is_local else Color("#4CC9F0"))
+	if cur_shield_hp > 0.5:
+		var sh_r: float = clampf(cur_shield_hp / maxf(1.0, cur_max_hp), 0.0, 1.0)
+		draw_rect(Rect2(-bw * 0.5, top_y - 3.0, bw * sh_r, 2.5), Color("#72EFDD"))

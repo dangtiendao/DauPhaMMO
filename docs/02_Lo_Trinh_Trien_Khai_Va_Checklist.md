@@ -40,12 +40,39 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
    - [x] Dựng Panel `[I]` (`MmoGearSkillsModal`: 10 ô trang bị + Cường Hóa `+0→+15` + 3 rãnh Ma Hạch + Túi Đồ + Dùng Đan `[1]/[2]`).
 
 3. **Kho 37 Đấu Kỹ (`[K]`)**
-   - [x] Đấu Kỹ tự mở khóa dần theo Đại Cảnh Giới (không cần `story_flags`) và gắn tự do vào 4 ô `[Q/E/R/F]` qua Panel `[K]`.
-   - [ ] *(Chuyển sang Sprint 3)* Cơ chế Đột Phá Đại Cảnh Giới thủ công `[B]` kết hợp Lò Luyện Đan `[L]` (hiện tại đang tự động đột phá khi đủ EXP để chơi mượt ở v0.3).
+   - [x] Đấu Kỹ tự mở khóa dần theo Đại Cảnh Giới và gắn tự do vào 4 ô `[Q/E/R/F]` qua Panel `[K]`.
 
 ---
 
-### Sprint 3 — Nghề Luyện Đan, Dị Hỏa, Tổ Đội & Kinh Tế Online (`v0.4`)
+### ✅ Sprint 2.5 — Hệ Thống 37 Đấu Kỹ Toàn Diện & Nâng Cấp UI/UX Chuẩn MOBA (`v0.4`)
+**Mục tiêu**: Lột xác toàn diện cảm giác chiến đấu và giao diện trước khi mở rộng kinh tế/tổ đội. Trước mắt **6 Hệ dùng chung kho 37 Đấu Kỹ**, thiết kế sẵn trường `element_scope` (`"shared"` / `"<element>"`) để sau này tách mượt Kỹ Năng Chung và Kỹ Năng Riêng từng Hệ.
+
+1. **Skill Engine Authoritative Đủ 37 Cơ Chế & Combo 3 Nhịp (`ZoneCombatSim` + `SkillVfxBurst`)**
+   - [x] Đánh thường `[LMB]` **Combo 3 nhịp** (nhịp 3 tăng sát thương, tầm chém, phá thế & góc vung vũ khí trên tay đồng bộ toàn Zone).
+   - [x] Triển khai trọn bộ **37 `behavior` thực sự trên Server**: Lao lướt (`flame_dash`), Dịch chuyển sấm sét (`thunder_blink`), Phi hành xoáy (`wing_cyclone`), Hộ thuẫn & miễn thương (`flame_shield`), Buff đa tầng cộng dồn (`flame_buff`, `flame_buff_tier2`, `flame_buff_tier3`, `xiao_clan_crest`), Độc Ấn giảm DEF + DoT + nổ lan (`poison_palm`), Khóa không gian & cộng hưởng Khai Sơn → Phiên Hải (`mountain_seal`, `ocean_seal`, `space_lock`, `emperor_five_seals`), Phân Thân / Trận Pháp gây sát thương theo chu kỳ (`flame_clone`, `thunder_clone`, `ten_golden_puppets`, `purifying_lotus_array`, `flame_plaza_seal`), Hồn Kỹ xuyên giáp & Hút máu / Hồi máu đồng đội (`soul_shock_palm`, `yellow_springs_palm`, `yellow_springs_wrath`, `myriad_flames_meteor`), Tuyệt Kỹ Hỏa Liên (`fire_lotus_ult`, `reincarnation_fire_disc`, `eternal_ruler_cleave`, `genesis_fire_lotus`).
+   - [x] Gắn nhãn kiến trúc `element_scope: "shared"` cho toàn bộ Đấu Kỹ hiện tại + hàm lọc `get_skills_for_element()` sẵn sàng tách kỹ năng riêng/chung từng Hệ về sau.
+   - [x] Đồng bộ trọn bộ hiệu ứng `SkillVfxBurst` 60 FPS (bao gồm vệt lướt `start→end`, vòng khiên, hào quang Buff & thanh Hộ Thuẫn trên `NetworkPlayer`).
+
+2. **Nâng Cấp Giao Diện UI/UX Tiên Hiệp Chuẩn MOBA (`v0.4`)**
+   - [x] Port bộ mỹ thuật 9-slice cổ phong Ngọc Bích – Hắc Kim (`MmoUiStyle`), nút kỹ năng MOBA (`MmoSlotButton` với icon ảnh thật, quét hồi chiêu dọc, Ready Flash & Tooltip nổi) và con trỏ Crosshair.
+   - [x] Dựng lại `MmoHud`: Khung Chân Dung Đấu Giả + Thanh HP/QI/EXP có **Delayed Damage Trail** + Thanh Hộ Thuẫn + **Dải Buff Đếm Ngược Real-Time**, Thanh Máu Boss khung `ui_panel_boss.png`, **Tiểu Bản Đồ (`MmoMinimapWidget`)** hiển thị bản thân, người chơi khác, Quái, World Boss & Cổng, Thanh Chiêu Thức MOBA đáy giữa (`[LMB] [Q] [E] [R] [F] [SPC] | [1] [2]`) và cụm nút hệ thống kèm chấm thông báo.
+   - [x] Nâng cấp Bảng `[I]` Trang Bị 10 Ô & `[K]` Kho 37 Đấu Kỹ: hiển thị đầy đủ icon thật + khung màu 6 phẩm chất, **Tooltip so sánh chỉ số** với đồ đang mặc, chọn Ma Hạch tùy ý khi khảm 3 rãnh, bộ lọc kỹ năng theo phạm vi (*Tất Cả / Chung / Riêng Hệ*) và nhóm vai trò chiêu thức.
+
+---
+
+### Sprint 2.6 — Nhiệm Vụ Chính Theo Mạch Cốt Truyện 11 Chương & NPC Thế Giới Mở (`v0.4.5`)
+**Mục tiêu**: **Nhiệm Vụ Chính luôn chạy xuyên suốt mạch cốt truyện chính Đấu Phá Thương Khung (11 Chương / 96 mốc nguyên tác)** trên nền MMO (tiến trình riêng từng tài khoản lưu trên Server), kết hợp Nhiệm Vụ Phụ / Ủy Thác Săn Quái Thế Giới Mở.
+
+1. **Hệ Thống Nhiệm Vụ Chính Theo Mạch Cốt Truyện (Per-Player Story Spine)**
+   - [ ] Đưa mạch cốt truyện 11 Chương (96 mốc từ `data/memory_campaign/quests_ch*.json` & `dialogues_ch*.json`) thành **Tuyến Nhiệm Vụ Chính** mặc định của mỗi Đấu Giả, lưu trạng thái chương/mốc hiện tại trong `PersistenceStore`.
+   - [ ] Hiển thị **NPC cốt truyện / giao trả nhiệm vụ** với dấu **`!` / `?`** trên bản đồ & Minimap, tương tác bằng `[V]` để mở **Hộp Thoại Nguyên Tác Tương Tác** (chân dung + lời thoại phân nhánh + thưởng EXP/Vàng/Trang Bị/Mở khóa Kỹ Năng & Đột Phá).
+   - [ ] Tự động điều phối các mốc đánh Boss Chương vào **Phó Bản Cốt Truyện (Solo hoặc kéo bạn Co-op)**, hoàn thành xong quay về Thế Giới Mở liền mạch.
+2. **Nhiệm Vụ Phụ & Ủy Thác Thế Giới Mở (Song Song)**
+   - [ ] Giữ chuỗi Nhiệm Vụ Thế Giới Mở & thêm **Bảng Ủy Thác / Truy Nã lặp lại** (săn Ma Thú, World Boss, PK Hắc Giác Vực) làm tuyến phụ cày tài nguyên bên cạnh Nhiệm Vụ Chính.
+
+---
+
+### Sprint 3 — Nghề Luyện Đan, Dị Hỏa, Tổ Đội & Kinh Tế Online (`v0.5`)
 **Mục tiêu**: Hình thành vòng lặp kinh tế người chơi ↔ người chơi và chơi nhóm đúng chất MMORPG.
 
 1. **Lò Luyện Đan Authoritative (`[L]`) & Dị Hỏa (`[H]`)**
