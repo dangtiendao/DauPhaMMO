@@ -71,7 +71,9 @@
       ],
       "spawns": [
         { "enemy_id": "moc_nhan", "pos": [1120, 660], "respawn_sec": 8.0 },
-        { "enemy_id": "moc_nhan", "pos": [1440, 660], "respawn_sec": 8.0 }
+        { "enemy_id": "moc_nhan", "pos": [1440, 660], "respawn_sec": 8.0 },
+        { "enemy_id": "gia_dinh_gia_liet", "pos": [1160, 320], "respawn_sec": 15.0, "is_city_guard": true, "name_override": "Thành Vệ Ô Thản Thành", "hp_override": 9000, "atk_override": 140 },
+        { "enemy_id": "gia_dinh_gia_liet", "pos": [1400, 320], "respawn_sec": 15.0, "is_city_guard": true, "name_override": "Thành Vệ Ô Thản Thành", "hp_override": 9000, "atk_override": 140 }
       ],
       "npcs": [
         { "id": "npc_tieu_chien", "name": "Tộc Trưởng Tiêu Chiến", "title": "Tiêu Gia · Chương 01", "sprite": "res://assets/sprites/npcs/npc_tieu_chien.png", "pos": [1130, 470], "default_role": "story_tieu_chien" },

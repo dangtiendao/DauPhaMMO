@@ -28,6 +28,8 @@ var _live_party_joined: bool = false
 var _live_got_party_chat: bool = false
 var _live_bought_auction: bool = false
 var _live_alchemy_ok: bool = false
+var _live_got_leaderboards: bool = false
+var _live_tower_entered: bool = false
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -81,7 +83,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v0.5 — SPRINT 3 ALCHEMY, FLAMES, PARTY, TRADE & AUCTION")
+	print("  DAUPHAMMO v0.6 — SPRINT 4 INSTANCED CO-OP, PK KARMA, 1v1 ELO & LEADERBOARD")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B
@@ -534,6 +536,134 @@ func _run_offline_and_unit_suites() -> void:
 		hud_inst.social_market_modal.open_tab(sm_tab, host.to_dict())
 	_assert(hud_inst.social_market_modal.tabs.get_tab_count() == 4, "Cửa sổ [P]/[U] phải có đủ 4 Tab (Tổ Đội / Giao Dịch / Đấu Giá / Hộp Thư)")
 
+	# Suite 8: Sprint 4 — Thiên Phần Tháp Co-op, Tâm Ma Boss Rush (C->SSS), Hồi Ức Tổ Đội, Cờ PK/Sát Khí + Thành Vệ, Lôi Đài 1v1 ELO & Cường Bảng
+	print("[Suite 8] Sprint 4 Instanced Tower, Boss Rush (C->SSS), PK/Karma Guards, 1v1 Arena ELO & Leaderboards...")
+	_assert(MmoDatabase.boss_pool_ordered.size() >= 60, "Kho Boss cho Tâm Ma Boss Rush phải nạp đủ >= 60 Boss (%d)" % MmoDatabase.boss_pool_ordered.size())
+	_assert(MmoDatabase.has_zone("tower_inst_1") and MmoDatabase.has_zone("bossrush_inst_1") and MmoDatabase.has_zone("arena_inst_1") and MmoDatabase.has_zone("mem_inst_party_1__ch01"), "MmoDatabase phải nhận diện đủ 4 loại Phó Bản tách phòng Sprint 4")
+
+	# 8.1 Thiên Phần Luyện Khí Tháp Co-op (Tổ Đội 2 người vào chung phòng riêng -> Dọn Tầng 1 -> Nhận Tinh Hỏa Năng + 3 Chúc Phúc -> Chọn Chúc Phúc sang Tầng 2 -> Đổi Shop)
+	NetworkManager.server_players[2] = mate_prof
+	NetworkManager.request_zone_change("mmo_o_than_thanh")
+	mate_prof.zone_id = "mmo_o_than_thanh"
+	mate_prof.is_dead = false
+	mate_prof.hp = mate_prof.max_hp
+	await get_tree().process_frame
+	NetworkManager.economy_svc.handle_party_invite(1, 2)
+	NetworkManager.economy_svc.handle_party_respond(2, true)
+	var tw_res: Dictionary = NetworkManager.endgame_svc.handle_start_tower(1)
+	var tw_zid: String = str(tw_res.get("zone_id", ""))
+	_assert(bool(tw_res.get("ok", false)) and tw_zid.begins_with("tower_inst_"), "Mở phòng riêng Thiên Phần Tháp Co-op phải thành công")
+	_assert(host.zone_id == tw_zid and mate_prof.zone_id == tw_zid, "Cả 2 đồng đội cùng Zone phải được đưa vào chung phòng riêng Thiên Phần Tháp")
+	var tw_mobs: Array = NetworkManager.combat_sim.zone_enemies.get(tw_zid, [])
+	_assert(not tw_mobs.is_empty(), "Tầng 1 Thiên Phần Tháp phải triệu hồi Hỏa Thú")
+	for e_t in tw_mobs:
+		var en_t: Dictionary = e_t as Dictionary
+		en_t["hp"] = 1.0
+		host.pos = (en_t["pos"] as Vector2) + Vector2(-42.0, 0.0)
+		NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+		NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	var tw_inst: Dictionary = NetworkManager.endgame_svc.tower_instances.get(tw_zid, {}) as Dictionary
+	_assert(str(tw_inst.get("state", "")) == "blessing" and (tw_inst.get("blessing_choices", []) as Array).size() == 3, "Quét sạch Tầng 1 phải mở đúng 3 thẻ Chúc Phúc cuối tầng")
+	_assert(host.tower_best_floor >= 1 and host.tinh_hoa_nang >= 23 and mate_prof.tower_best_floor >= 1, "Cả 2 đồng đội phải ghi kỷ lục Tầng 1 & nhận Tinh Hỏa Năng")
+	var first_bl_id: String = str(((tw_inst.get("blessing_choices", []) as Array)[0] as Dictionary).get("id", ""))
+	_assert(NetworkManager.endgame_svc.handle_tower_pick_blessing(1, first_bl_id), "Chọn Chúc Phúc cuối tầng phải thành công")
+	_assert(int(tw_inst.get("floor", 1)) == 2 and str(tw_inst.get("state", "")) == "fighting", "Chọn Chúc Phúc xong phải tự động tiến lên Tầng 2")
+	var stones_before_th: int = host.enhance_stones
+	host.tinh_hoa_nang = 100
+	_assert(NetworkManager.endgame_svc.handle_exchange_tinh_hoa(1, "th_stones") and host.tinh_hoa_nang == 60 and host.enhance_stones == stones_before_th + 5, "Đổi Tinh Hỏa Năng lấy 5 Đá Cường Hóa phải trừ đúng 40 Tinh Hỏa Năng")
+
+	# 8.2 Tâm Ma Boss Rush Co-op (3 độ khó -> Hạ 3 Boss liên hoàn -> Chấm Hạng C..SSS)
+	var br_res: Dictionary = NetworkManager.endgame_svc.handle_start_boss_rush(1, "normal")
+	var br_zid: String = str(br_res.get("zone_id", ""))
+	_assert(bool(br_res.get("ok", false)) and br_zid.begins_with("bossrush_inst_") and int(br_res.get("total_waves", 0)) == 3, "Mở Tâm Ma Boss Rush độ khó Thường (3 Boss) phải thành công")
+	for _w_i in range(3):
+		var br_list: Array = NetworkManager.combat_sim.zone_enemies.get(br_zid, [])
+		if not br_list.is_empty():
+			var b_en: Dictionary = br_list[0] as Dictionary
+			b_en["hp"] = 1.0
+			host.pos = (b_en["pos"] as Vector2) + Vector2(-44.0, 0.0)
+			NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+			NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	var br_inst: Dictionary = NetworkManager.endgame_svc.boss_rush_instances.get(br_zid, {}) as Dictionary
+	_assert(str(br_inst.get("state", "")) == "completed" and str(br_inst.get("rank", "")) in ["S", "SS", "SSS"], "Hoàn tất nhanh 3 Boss không ngã phải đạt hạng S/SS/SSS (%s)" % str(br_inst.get("rank", "")))
+	_assert(host.boss_rush_clears == 1 and host.boss_rush_best_rank != "", "Hoàn tất Boss Rush phải lưu số lượt & hạng cao nhất vào PlayerProfile")
+
+	# 8.3 Tách Phòng Riêng Kính Hồi Ức theo Tổ Đội (mem_inst_<party>__ch01) + Mở Đối Thoại Đầu Chương
+	NetworkManager.request_zone_change("mmo_o_than_thanh")
+	mate_prof.zone_id = "mmo_o_than_thanh"
+	var mem_p_res: Dictionary = NetworkManager.endgame_svc.handle_enter_memory_party_instance(1, "ch01")
+	var mem_p_zid: String = str(mem_p_res.get("zone_id", ""))
+	_assert(bool(mem_p_res.get("ok", false)) and mem_p_zid.begins_with("mem_inst_") and host.zone_id == mem_p_zid and mate_prof.zone_id == mem_p_zid, "Kính Hồi Ức Tổ Đội phải tách phòng riêng mem_inst_<party>__ch01 cho cả 2 đồng đội")
+	_assert(hud_inst.dialogue_overlay != null and hud_inst.dialogue_overlay.visible, "Vào Kính Hồi Ức Tổ Đội phải tự mở Hộp Thoại nguyên tác đầu chương")
+	hud_inst.dialogue_overlay.visible = false
+
+	# 8.4 Luật PK Hoàn Chỉnh (contest Ma Thú: Bật/Tắt Cờ PK, Hạ dân thường -> Tăng Sát Khí Tên Đỏ -> Thành Vệ truy kích -> Rửa Sát Khí)
+	NetworkManager.economy_svc.handle_party_leave(1)
+	NetworkManager.request_zone_change("mmo_ma_thu_son_mach")
+	mate_prof.zone_id = "mmo_ma_thu_son_mach"
+	mate_prof.is_dead = false
+	mate_prof.hp = mate_prof.max_hp
+	host.pk_flag_enabled = false
+	host.pk_karma = 0
+	mate_prof.pk_flag_enabled = false
+	mate_prof.pk_karma = 0
+	_assert(not NetworkManager.endgame_svc.can_player_attack_player(host, mate_prof, "contest"), "Tại Ma Thú Sơn Mạch khi tắt cờ PK thì KHÔNG được tấn công người khác")
+	_assert(NetworkManager.endgame_svc.handle_toggle_pk_flag(1) and host.pk_flag_enabled, "Bật cờ PK phải cập nhật pk_flag_enabled=true")
+	_assert(NetworkManager.endgame_svc.can_player_attack_player(host, mate_prof, "contest"), "Khi bật cờ PK tại Ma Thú phải đánh được PvP")
+	mate_prof.hp = 4.0
+	host.pos = mate_prof.pos + Vector2(-40.0, 0.0)
+	NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+	NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(mate_prof.is_dead and host.pk_karma == 1, "Hạ gục Đấu Giả KHÔNG bật cờ PK tại Ma Thú phải tăng Sát Khí (pk_karma=1 — Tên Đỏ)")
+
+	# Thành Vệ Ô Thản Thành chỉ truy kích người Tên Đỏ (host.pk_karma=1), bỏ qua dân thường (mate_prof.pk_karma=0)!
+	NetworkManager.request_zone_change("mmo_o_than_thanh")
+	mate_prof.zone_id = "mmo_o_than_thanh"
+	mate_prof.is_dead = false
+	mate_prof.hp = mate_prof.max_hp
+	mate_prof.pos = Vector2(1170.0, 325.0)
+	host.pos = Vector2(1180.0, 330.0)
+	var city_enemies: Array = NetworkManager.combat_sim.zone_enemies.get("mmo_o_than_thanh", [])
+	var guard_en: Dictionary = {}
+	for ce in city_enemies:
+		if bool((ce as Dictionary).get("is_city_guard", false)):
+			guard_en = ce as Dictionary
+			break
+	_assert(not guard_en.is_empty(), "Ô Thản Thành phải có Thành Vệ canh cổng")
+	var guard_tgt_red: PlayerProfile = NetworkManager.combat_sim._pick_aggro_target(guard_en, [mate_prof, host])
+	var guard_tgt_clean: PlayerProfile = NetworkManager.combat_sim._pick_aggro_target(guard_en, [mate_prof])
+	_assert(guard_tgt_red == host and guard_tgt_clean == null, "Thành Vệ Ô Thản Thành phải CHỈ truy sát người Tên Đỏ (pk_karma>0) và bỏ qua dân thường")
+	host.gold = 300
+	_assert(NetworkManager.endgame_svc.handle_cleanse_karma(1) and host.pk_karma == 0 and host.gold == 150, "Rửa Sát Khí (150 Vàng) phải xóa Tên Đỏ về pk_karma=0")
+
+	# 8.5 Lôi Đài 1v1 (arena_inst_*) + Cân Bằng Cảnh Giới (Equalized Stats) + Tính Điểm ELO (K=32)
+	_assert(NetworkManager.endgame_svc.handle_arena_challenge(1, 2, true), "Gửi chiến thư Lôi Đài 1v1 Cân Bằng phải thành công")
+	var ar_res: Dictionary = NetworkManager.endgame_svc.handle_arena_respond(2, 1, true)
+	var ar_zid: String = str(ar_res.get("zone_id", ""))
+	_assert(bool(ar_res.get("ok", false)) and ar_zid.begins_with("arena_inst_"), "Chấp nhận Lôi Đài 1v1 phải tạo phòng arena_inst_*")
+	_assert(is_equal_approx(host.max_hp, MmoEndgamePvpService.ARENA_EQUALIZED_HP) and is_equal_approx(mate_prof.max_hp, MmoEndgamePvpService.ARENA_EQUALIZED_HP), "Chế độ Cân Bằng Cảnh Giới phải chuẩn hóa HP 2 Đấu Giả bằng nhau (1200 HP)")
+	mate_prof.hp = 4.0
+	host.pos = mate_prof.pos + Vector2(-40.0, 0.0)
+	NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+	NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(host.arena_elo == 1016 and host.arena_wins == 1 and mate_prof.arena_elo == 984 and mate_prof.arena_losses == 1, "Thắng Lôi Đài 1v1 phải cập nhật ELO chuẩn K=32 (1016 vs 984) & số trận thắng/thua")
+	_assert(host.zone_id == "mmo_o_than_thanh" and mate_prof.zone_id == "mmo_o_than_thanh" and host.max_hp > MmoEndgamePvpService.ARENA_EQUALIZED_HP, "Kết thúc Lôi Đài phải đưa 2 người về Thành & khôi phục chỉ số Cảnh Giới thật")
+
+	# 8.6 Cường Bảng Toàn Server (4 Bảng Xếp Hạng), Lưu Đĩa & Cửa Sổ [T] (4 Tab)
+	var boards: Dictionary = NetworkManager.endgame_svc.compute_leaderboards()
+	_assert((boards.get("realm", []) as Array).size() >= 2 and (boards.get("tower", []) as Array).size() >= 2 and (boards.get("power", []) as Array).size() >= 2 and (boards.get("elo", []) as Array).size() >= 2, "Cường Bảng Toàn Server phải trả đủ 4 bảng (Cảnh Giới, Tháp, Chiến Lực, ELO)")
+	_assert(str(((boards["elo"] as Array)[0] as Dictionary).get("display_name", "")) == host.display_name, "Người thắng Lôi Đài (ELO 1016) phải đứng Top 1 Bảng Xếp Hạng ELO")
+	var store_s4 := PersistenceStore.new(tmp_db)
+	var s4_prof := PlayerProfile.from_dict((store_s4.authenticate_account("host_sprint2", "password123").get("character", {}) as Dictionary))
+	_assert(s4_prof.tower_best_floor >= 1 and s4_prof.boss_rush_clears == 1 and s4_prof.arena_elo == 1016 and s4_prof.arena_wins == 1, "Kỷ lục Thiên Phần Tháp, Boss Rush & ELO Lôi Đài phải lưu vĩnh viễn trên Server DB")
+	NetworkManager.server_players.erase(2)
+
+	_assert(hud_inst.endgame_arena_modal != null, "HUD phải khởi tạo cửa sổ Sprint 4 MmoEndgameArenaModal [T]")
+	NetworkManager.request_leaderboards()
+	for eg_tab in range(4):
+		hud_inst.endgame_arena_modal.open_tab(eg_tab, host.to_dict())
+	_assert(hud_inst.endgame_arena_modal.tabs.get_tab_count() == 4 and hud_inst.endgame_arena_modal.lb_rows_vb.get_child_count() >= 2, "Cửa sổ [T] phải có đủ 4 Tab và hiển thị các dòng Cường Bảng Toàn Server")
+
 	NetworkManager.stop_network()
 	world_inst.queue_free()
 	hud_inst.queue_free()
@@ -609,6 +739,14 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 					NetworkManager.request_auction_buy(str(lst.get("id", "")))
 					break
 	)
+	NetworkManager.leaderboards_updated.connect(func(boards: Dictionary) -> void:
+		if not (boards.get("elo", []) as Array).is_empty() and not (boards.get("realm", []) as Array).is_empty():
+			_live_got_leaderboards = true
+	)
+	NetworkManager.instance_state_updated.connect(func(st: Dictionary) -> void:
+		if str(st.get("kind", "")) == "tower":
+			_live_tower_entered = true
+	)
 	NetworkManager.zone_snapshot_received.connect(func(zid: String, p_snaps: Dictionary, e_snaps: Array) -> void:
 		if not e_snaps.is_empty():
 			_live_got_enemies = true
@@ -662,6 +800,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		_assert(str((_live_accepted_profile.get("weapon_core_sockets", [""]) as Array)[0]) == "core_hoa_1", "Đăng nhập lại phải còn nguyên Hỏa Ma Hạch đã khảm")
 		_assert(int(_live_accepted_profile.get("pills_crafted_count", 0)) >= 1, "Đăng nhập lại phải lưu số lần Luyện Đan thành công")
 		_assert((_live_accepted_profile.get("owned_flames", []) as Array).has("xich_lang_thu_hoa"), "Đăng nhập lại phải còn nguyên Xích Lang Thú Hỏa đã tinh luyện")
+		_assert(bool(_live_accepted_profile.get("pk_flag_enabled", false)), "Đăng nhập lại phải lưu trạng thái Cờ PK đã bật")
 		var auction_mail_id: String = ""
 		for m_v in NetworkManager.local_mailbox_cache:
 			var md: Dictionary = m_v as Dictionary
@@ -694,6 +833,8 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 			NetworkManager.request_craft_alchemy("recipe_ngung_huyet_tan", 0.96)
 			NetworkManager.request_refine_flame("xich_lang_thu_hoa")
 			NetworkManager.request_auction_list("item", "herb_tu_diep_lan", 1, 100)
+			NetworkManager.request_toggle_pk_flag()
+			NetworkManager.request_leaderboards()
 			if _live_other_peer_id > 0:
 				NetworkManager.request_party_invite(_live_other_peer_id)
 		if tick == 26:
@@ -711,6 +852,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 	if role == "A":
 		_assert(_live_alchemy_ok, "Client A phải nhận kết quả Luyện Đan thành công qua ENet")
 		_assert(_live_got_party_chat, "Client A phải nhận tin nhắn kênh [Đội] từ Client B")
+		_assert(_live_got_leaderboards, "Client A phải nhận Cường Bảng Toàn Server qua ENet")
 		NetworkManager.request_party_leave()
 	if role == "B":
 		_assert(_live_got_appearance_sync, "Client B phải nhận đồng bộ ngoại hình Vũ Khí/Ma Hạch/Hỏa Chủng real-time từ Client A")
@@ -738,6 +880,12 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 				break
 			await get_tree().create_timer(0.05).timeout
 		_assert(_live_memory_boss_seen, "Client A vào Hồi Ức Ch.01 thấy Boss Gia Liệt Áo")
+		NetworkManager.request_start_tower()
+		for _tw in range(40):
+			if _live_tower_entered:
+				break
+			await get_tree().create_timer(0.05).timeout
+		_assert(_live_tower_entered, "Client A vào Phó Bản Thiên Phần Tháp qua ENet phải nhận instance_state_updated")
 
 	NetworkManager.stop_network()
 	print("[LiveClient:%s] DONE: %d PASSED | %d FAILED" % [cname, passed, failed])

@@ -14,6 +14,7 @@ var hero_portrait_rect: TextureRect
 var hero_name_lbl: Label
 var hero_realm_lbl: Label
 var hero_currency_lbl: Label
+var pk_flag_btn: Button
 var hp_trail_bar: ProgressBar
 var hp_bar: ProgressBar
 var shield_bar: ProgressBar
@@ -34,9 +35,12 @@ var _target_shield: float = 0.0
 var _active_buffs_local: Array = []
 var _buff_rebuild_accum: float = 0.0
 
-# 2. Giữa Trên: Biển Zone & Thanh Máu Boss
+# 2. Giữa Trên: Biển Zone, Thanh Phó Bản Co-op & Thanh Máu Boss
 var zone_title_lbl: Label
 var zone_rule_lbl: Label
+var instance_banner_panel: PanelContainer
+var instance_banner_lbl: Label
+var instance_banner_btn: Button
 var boss_panel: PanelContainer
 var boss_name_lbl: Label
 var boss_phase_lbl: Label
@@ -95,6 +99,7 @@ var route_b_preview_rtl: RichTextLabel
 var gear_skills_modal: MmoGearSkillsModal
 var alchemy_flames_modal: MmoAlchemyFlamesModal
 var social_market_modal: MmoSocialMarketModal
+var endgame_arena_modal: MmoEndgameArenaModal
 var _current_profile: Dictionary = {}
 
 
@@ -112,6 +117,8 @@ func _ready() -> void:
 	NetworkManager.party_invite_received.connect(_on_social_badge_ping)
 	NetworkManager.trade_request_received.connect(_on_social_badge_ping)
 	NetworkManager.market_mail_updated.connect(_on_market_mail_updated)
+	NetworkManager.instance_state_updated.connect(_on_instance_state_updated)
+	NetworkManager.arena_invite_received.connect(_on_arena_invite_ping)
 	if not NetworkManager.local_profile_cache.is_empty():
 		_on_profile_updated(NetworkManager.local_profile_cache)
 
@@ -251,11 +258,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not was_open:
 					social_market_modal.open_tab(2, _current_profile)
 				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_T:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = endgame_arena_modal != null and endgame_arena_modal.visible
+				_close_all_modals()
+				if not was_open:
+					if sys_slots_ui.has("T"):
+						(sys_slots_ui["T"] as MmoSlotButton).set_notify_badge(false)
+					endgame_arena_modal.open_tab(0, _current_profile)
+				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_B:
+			if chat_input == null or not chat_input.has_focus():
+				NetworkManager.request_toggle_pk_flag()
+				get_viewport().set_input_as_handled()
 
 
 func _close_all_modals() -> bool:
 	var any_closed: bool = false
-	for m in [quest_modal, gear_skills_modal, alchemy_flames_modal, social_market_modal]:
+	for m in [quest_modal, gear_skills_modal, alchemy_flames_modal, social_market_modal, endgame_arena_modal]:
 		if m != null and m.visible:
 			m.visible = false
 			any_closed = true
@@ -305,6 +325,9 @@ func _build_hud() -> void:
 	social_market_modal = MmoSocialMarketModal.new()
 	root.add_child(social_market_modal)
 
+	endgame_arena_modal = MmoEndgameArenaModal.new()
+	root.add_child(endgame_arena_modal)
+
 
 func _build_hero_unit_frame(root: Control) -> void:
 	var hero_panel := PanelContainer.new()
@@ -349,11 +372,22 @@ func _build_hero_unit_frame(root: Control) -> void:
 	hero_currency_lbl.add_theme_color_override("font_color", Color("#FFE599"))
 	top_row.add_child(hero_currency_lbl)
 
+	var sub_row := HBoxContainer.new()
+	sub_row.add_theme_constant_override("separation", 4)
+	info_vb.add_child(sub_row)
+
 	hero_realm_lbl = Label.new()
 	hero_realm_lbl.text = "Hỏa Hệ · Đấu Chi Khí 3 Đoạn"
+	hero_realm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hero_realm_lbl.add_theme_font_size_override("font_size", 10)
 	hero_realm_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
-	info_vb.add_child(hero_realm_lbl)
+	sub_row.add_child(hero_realm_lbl)
+
+	pk_flag_btn = Button.new()
+	pk_flag_btn.text = "🛡 Hòa Bình"
+	pk_flag_btn.add_theme_font_size_override("font_size", 9)
+	pk_flag_btn.pressed.connect(func() -> void: NetworkManager.request_toggle_pk_flag())
+	sub_row.add_child(pk_flag_btn)
 
 	# Thanh Sinh Lực (HP) + Delayed Trail + Hộ Thuẫn Overlay
 	var hp_wrap := Control.new()
@@ -543,6 +577,30 @@ func _build_top_center_zone_and_boss(root: Control) -> void:
 	MmoUiStyle.style_progress_bar(boss_poise_bar, Color("#FFD166"), Color(0.07, 0.06, 0.05, 0.90), Color("#7F5539"))
 	b_vb.add_child(boss_poise_bar)
 
+	# Thanh Trạng Thái Phó Bản Co-op (Thiên Phần Tháp / Boss Rush / Lôi Đài 1v1)
+	instance_banner_panel = PanelContainer.new()
+	instance_banner_panel.visible = false
+	instance_banner_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	instance_banner_panel.offset_left = -245
+	instance_banner_panel.offset_top = 140
+	instance_banner_panel.offset_right = 245
+	instance_banner_panel.offset_bottom = 176
+	instance_banner_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.09, 0.07, 0.14, 0.92), Color("#FFD166"), 1, 5, 6))
+	root.add_child(instance_banner_panel)
+	var ib_hb := HBoxContainer.new()
+	ib_hb.add_theme_constant_override("separation", 8)
+	instance_banner_panel.add_child(ib_hb)
+	instance_banner_lbl = Label.new()
+	instance_banner_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	instance_banner_lbl.add_theme_font_size_override("font_size", 11)
+	instance_banner_lbl.add_theme_color_override("font_color", Color("#FFE599"))
+	ib_hb.add_child(instance_banner_lbl)
+	instance_banner_btn = Button.new()
+	instance_banner_btn.text = "Mở Bảng [T]"
+	instance_banner_btn.add_theme_font_size_override("font_size", 10)
+	instance_banner_btn.pressed.connect(_on_instance_banner_action)
+	ib_hb.add_child(instance_banner_btn)
+
 
 func _build_top_right_minimap_and_roster(root: Control) -> void:
 	var tr_panel := PanelContainer.new()
@@ -631,7 +689,7 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 func _build_bottom_center_moba_dock(root: Control) -> void:
 	var dock := PanelContainer.new()
 	dock.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	dock.offset_left = -766
+	dock.offset_left = -808
 	dock.offset_top = -82
 	dock.offset_right = -12
 	dock.offset_bottom = -10
@@ -700,15 +758,16 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 
 	hb.add_child(VSeparator.new())
 
-	# 7 Nút Hệ Thống: [I] Đồ, [K] Kỹ, [J] NV, [L] Đan, [H] Hỏa, [P] Đội, [U] Đấu Giá
+	# 8 Nút Hệ Thống: [I] Đồ, [K] Kỹ, [J] NV, [L] Đan, [H] Hỏa, [P] Đội, [U] Đấu Giá, [T] Tháp & Lôi Đài
 	var sys_defs: Array = [
 		{ "k": "I", "lbl": "ĐỒ", "ic": "res://assets/sprites/icons/icon_armor.png", "title": "Trang Bị 10 Ô & Nạp Giới [I]", "desc": "Mặc/tháo 10 ô trang bị đồng bộ ngoại hình live, Cường hóa +0→+15 & Khảm 3 Ma Hạch." },
 		{ "k": "K", "lbl": "KỸ", "ic": "res://assets/sprites/icons/skill_toai_thach.png", "title": "Kho 37 Đấu Kỹ [K]", "desc": "Xem toàn bộ 37 Đấu Kỹ và gắn tùy ý vào 4 phím Q / E / R / F." },
 		{ "k": "J", "lbl": "NV", "ic": "res://assets/sprites/icons/icon_pendant.png", "title": "Nhiệm Vụ Chính 96 Mốc & Ủy Thác [J]", "desc": "Theo dõi Mạch Cốt Truyện 11 Chương, Ủy Thác lặp lại & Tái đấu 11 Boss." },
-		{ "k": "L", "lbl": "ĐAN", "ic": "res://assets/sprites/icons/icon_cauldron.png", "title": "Lò Luyện Đan Sư [L]", "desc": "Mini-game Khống Hỏa chế 37 Đan Phẩm 1–10 trên Server & tăng SOUL Luyện Đan Sư vĩnh viễn!" },
+		{ "k": "L", "lbl": "ĐAN", "ic": "res://assets/sprites/icons/icon_cauldron.png", "title": "Lò Luyện Đan Sư [L]", "desc": "Mini-game Khống Hỏa chế 36 Đan Phẩm 1–10 trên Server & tăng SOUL Luyện Đan Sư vĩnh viễn!" },
 		{ "k": "H", "lbl": "HỎA", "ic": "res://assets/sprites/icons/skill_hoa_lien.png", "title": "Thú Hỏa & 23 Bản Nguyên Dị Hỏa [H]", "desc": "Tinh luyện Thú Hỏa từ Ma Hạch hoặc trang bị Dị Hỏa săn từ Boss tăng ATK, Luyện Đan & đổi màu chiêu!" },
 		{ "k": "P", "lbl": "ĐỘI", "ic": "res://assets/sprites/icons/icon_wings.png", "title": "Tổ Đội 2-4 Người & Giao Dịch 1-1 [P]", "desc": "Mời đồng đội (+15% EXP & chia sẻ săn quái cùng Zone) và Giao Dịch 1-1 khóa 2 chiều an toàn." },
-		{ "k": "U", "lbl": "CHỢ", "ic": "res://assets/sprites/icons/icon_ring.png", "title": "Phòng Đấu Giá Online & Hộp Thư [U]", "desc": "Đăng bán/Mua Đứt Đan Dược, Ma Hạch, Trang Bị (Thuế 6%) & nhận tiền qua Hộp Thư kể cả khi offline." }
+		{ "k": "U", "lbl": "CHỢ", "ic": "res://assets/sprites/icons/icon_ring.png", "title": "Phòng Đấu Giá Online & Hộp Thư [U]", "desc": "Đăng bán/Mua Đứt Đan Dược, Ma Hạch, Trang Bị (Thuế 6%) & nhận tiền qua Hộp Thư kể cả khi offline." },
+		{ "k": "T", "lbl": "THÁP", "ic": "res://assets/sprites/icons/skill_tam_bien.png", "title": "Thiên Phần Tháp, Boss Rush, Lôi Đài 1v1 & Cường Bảng [T]", "desc": "Phó bản Co-op tách phòng, chấm hạng C→SSS, Thách đấu 1v1 ELO cân bằng & Bảng Xếp Hạng Toàn Server!" }
 	]
 	for sd in sys_defs:
 		var sb := MmoSlotButton.new()
@@ -740,6 +799,10 @@ func _on_system_slot_pressed(k: String) -> void:
 		social_market_modal.open_tab(0, _current_profile)
 	elif k == "U":
 		social_market_modal.open_tab(2, _current_profile)
+	elif k == "T":
+		if sys_slots_ui.has("T"):
+			(sys_slots_ui["T"] as MmoSlotButton).set_notify_badge(false)
+		endgame_arena_modal.open_tab(0, _current_profile)
 
 
 func _build_bottom_left_chat(root: Control) -> void:
@@ -1231,11 +1294,11 @@ func _refresh_quest_modal() -> void:
 			row.add_child(preview_btn)
 
 			var enter_btn := Button.new()
-			enter_btn.text = "⚔ Co-op"
-			enter_btn.custom_minimum_size = Vector2(76, 0)
+			enter_btn.text = "⚔ Phòng Riêng"
+			enter_btn.custom_minimum_size = Vector2(92, 0)
 			enter_btn.pressed.connect(func() -> void:
 				quest_modal.visible = false
-				NetworkManager.request_enter_memory_chapter(cid)
+				NetworkManager.request_enter_memory_party_instance(cid)
 			)
 			row.add_child(enter_btn)
 
@@ -1268,7 +1331,7 @@ func set_zone_info(zone_id: String) -> void:
 		var c: Color = Color("#80ED99")
 		if ztype == "contest":
 			c = Color("#FFD166")
-		elif ztype == "free_pk":
+		elif ztype == "free_pk" or ztype == "arena_pvp":
 			c = Color("#FF6B6B")
 		zone_rule_lbl.add_theme_color_override("font_color", c)
 
@@ -1288,6 +1351,16 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		var el_def: Dictionary = PlayerProfile.get_element_def(prof.element_id)
 		hero_realm_lbl.text = "%s · %s · ATK %d" % [str(el_def.get("name", "")), prof.get_realm_label(), int(prof.atk)]
 		hero_realm_lbl.add_theme_color_override("font_color", Color(str(el_def.get("color", "#72EFDD"))))
+	if pk_flag_btn != null:
+		if prof.pk_karma > 0:
+			pk_flag_btn.text = "☠ SÁT KHÍ x%d" % prof.pk_karma
+			pk_flag_btn.add_theme_color_override("font_color", Color("#FF3355"))
+		elif prof.pk_flag_enabled:
+			pk_flag_btn.text = "⚔ PK BẬT"
+			pk_flag_btn.add_theme_color_override("font_color", Color("#FF9F1C"))
+		else:
+			pk_flag_btn.text = "🛡 Hòa Bình"
+			pk_flag_btn.add_theme_color_override("font_color", Color("#80ED99"))
 
 	_target_max_hp = maxf(1.0, prof.max_hp)
 	_target_hp = prof.hp
@@ -1399,6 +1472,60 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		alchemy_flames_modal.refresh_content(_current_profile)
 	if social_market_modal != null and social_market_modal.visible:
 		social_market_modal.refresh_content(_current_profile)
+	if endgame_arena_modal != null and endgame_arena_modal.visible:
+		endgame_arena_modal.update_profile(_current_profile)
+
+
+func _on_arena_invite_ping(_inv: Dictionary) -> void:
+	if sys_slots_ui.has("T"):
+		(sys_slots_ui["T"] as MmoSlotButton).set_notify_badge(true)
+
+
+func _on_instance_state_updated(state: Dictionary) -> void:
+	if instance_banner_panel == null:
+		return
+	var kind: String = str(state.get("kind", ""))
+	if kind == "tower":
+		instance_banner_panel.visible = true
+		var fl: int = int(state.get("floor", 1))
+		if str(state.get("state", "")) == "blessing":
+			instance_banner_lbl.text = "🗼 Thiên Phần Tháp Tầng %d — HOÀN TẤT! Chọn 1/3 Chúc Phúc để lên Tầng %d!" % [fl, fl + 1]
+			instance_banner_btn.text = "★ Chọn Chúc Phúc"
+			if sys_slots_ui.has("T"):
+				(sys_slots_ui["T"] as MmoSlotButton).set_notify_badge(true)
+		else:
+			instance_banner_lbl.text = "🗼 Thiên Phần Tháp — Tầng %d · Tinh Hỏa Năng: +%d" % [fl, int(state.get("tinh_hoa_earned", 0))]
+			instance_banner_btn.text = "Xem Tháp [T]"
+	elif kind == "boss_rush":
+		instance_banner_panel.visible = true
+		if str(state.get("state", "")) == "completed":
+			instance_banner_lbl.text = "💀 Boss Rush HOÀN TẤT — HẠNG [%s] (%.1fs)!" % [str(state.get("rank", "A")), float(state.get("elapsed_sec", 0.0))]
+			instance_banner_btn.text = "Rời Về Thành"
+		else:
+			instance_banner_lbl.text = "💀 Tâm Ma Boss Rush [%s] — Ải %d/%d · Ngã: %d" % [
+				str(state.get("difficulty_name", "")), int(state.get("wave_idx", 0)) + 1, int(state.get("total_waves", 3)), int(state.get("deaths", 0))
+			]
+			instance_banner_btn.text = "Xem [T]"
+	elif kind == "arena":
+		instance_banner_panel.visible = true
+		instance_banner_lbl.text = "⚔ LÔI ĐÀI 1v1: %s vs %s (%s)" % [
+			str(state.get("name_a", "")), str(state.get("name_b", "")),
+			"Cân Bằng" if bool(state.get("equalized", true)) else "Thực Chiến"
+		]
+		instance_banner_btn.text = "🏳 Đầu Hàng"
+	else:
+		instance_banner_panel.visible = false
+
+
+func _on_instance_banner_action() -> void:
+	var kind: String = str(NetworkManager.local_instance_cache.get("kind", ""))
+	if kind == "arena":
+		NetworkManager.request_arena_forfeit()
+	elif kind == "boss_rush" and str(NetworkManager.local_instance_cache.get("state", "")) == "completed":
+		NetworkManager.request_zone_change(MmoDatabase.default_zone_id)
+	elif endgame_arena_modal != null:
+		_close_all_modals()
+		endgame_arena_modal.open_tab(1 if kind == "boss_rush" else 0, _current_profile)
 
 
 func _on_party_state_updated(pty: Dictionary) -> void:

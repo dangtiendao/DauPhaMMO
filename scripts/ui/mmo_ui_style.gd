@@ -140,6 +140,16 @@ static func get_hero_portrait_tex(prof: PlayerProfile) -> Texture2D:
 	return get_tex(PORTRAIT_YOUTH)
 
 
+static func make_flat_panel_style(bg: Color, border: Color, border_w: int = 1, radius: int = 5, margin: int = 8) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(margin)
+	return sb
+
+
 static func get_skill_icon_tex(skill_id: String) -> Texture2D:
 	var sdef: Dictionary = MmoDatabase.get_skill_def(skill_id)
 	var p: String = str(sdef.get("icon", ""))

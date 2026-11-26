@@ -36,6 +36,9 @@ signal party_state_updated(party_dict: Dictionary)
 signal trade_request_received(req: Dictionary)
 signal trade_state_updated(trade_dict: Dictionary)
 signal market_mail_updated(listings: Array, mailbox: Array)
+signal instance_state_updated(state: Dictionary)
+signal arena_invite_received(invite: Dictionary)
+signal leaderboards_updated(boards: Dictionary)
 signal chat_received(payload: Dictionary)
 signal online_roster_updated(roster: Array)
 
@@ -49,6 +52,8 @@ var local_party_cache: Dictionary = {}
 var local_roster_cache: Array = []
 var local_auction_cache: Array = []
 var local_mailbox_cache: Array = []
+var local_instance_cache: Dictionary = {}
+var local_leaderboards_cache: Dictionary = {}
 var local_zone_id: String = "mmo_o_than_thanh"
 var current_port: int = DEFAULT_PORT
 var custom_db_dir: String = ""
@@ -64,6 +69,7 @@ var server_chat_cds: Dictionary = {}       # peer_id -> float
 var server_portal_cds: Dictionary = {}     # peer_id -> float
 var combat_sim: ZoneCombatSim = null
 var economy_svc: MmoEconomyPartyService = null
+var endgame_svc: MmoEndgamePvpService = null
 
 var _snapshot_accum: float = 0.0
 var _autosave_accum: float = 0.0
@@ -73,6 +79,7 @@ var _signals_bound: bool = false
 func _ready() -> void:
 	combat_sim = ZoneCombatSim.new(self)
 	economy_svc = MmoEconomyPartyService.new(self)
+	endgame_svc = MmoEndgamePvpService.new(self)
 	_bind_multiplayer_signals()
 
 
@@ -182,6 +189,8 @@ func stop_network() -> void:
 	local_roster_cache.clear()
 	local_auction_cache.clear()
 	local_mailbox_cache.clear()
+	local_instance_cache.clear()
+	local_leaderboards_cache.clear()
 	server_players.clear()
 	server_inputs.clear()
 	server_dash_timers.clear()
@@ -193,6 +202,8 @@ func stop_network() -> void:
 		combat_sim.clear_all()
 	if economy_svc != null:
 		economy_svc.clear_all()
+	if endgame_svc != null:
+		endgame_svc.clear_all()
 	_snapshot_accum = 0.0
 	_autosave_accum = 0.0
 
@@ -223,6 +234,8 @@ func _physics_process(delta: float) -> void:
 		combat_sim.tick(delta)
 	if economy_svc != null:
 		economy_svc.tick(delta)
+	if endgame_svc != null:
+		endgame_svc.tick(delta)
 	_snapshot_accum += delta
 	if _snapshot_accum >= SERVER_TICK_INTERVAL:
 		_snapshot_accum -= SERVER_TICK_INTERVAL
@@ -362,6 +375,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
 	if economy_svc != null:
 		economy_svc.on_player_disconnected(peer_id)
+	if endgame_svc != null:
+		endgame_svc.on_player_disconnected(peer_id)
 	persist_player_now(prof)
 	var old_zone: String = prof.zone_id
 	var pname: String = prof.display_name
@@ -700,6 +715,107 @@ func request_market_refresh() -> void:
 		rpc_server_market_refresh.rpc_id(1)
 
 
+# --- Sprint 4 APIs: Thiên Phần Tháp Co-op, Boss Rush, Hồi Ức Tổ Đội, Cờ PK/Sát Khí, Lôi Đài 1v1 ELO & Cường Bảng ---
+
+func request_start_tower() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_start_tower(1)
+	else:
+		rpc_server_start_tower.rpc_id(1)
+
+
+func request_tower_pick_blessing(blessing_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_tower_pick_blessing(1, blessing_id)
+	else:
+		rpc_server_tower_pick_blessing.rpc_id(1, blessing_id)
+
+
+func request_exchange_tinh_hoa(reward_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_exchange_tinh_hoa(1, reward_id)
+	else:
+		rpc_server_exchange_tinh_hoa.rpc_id(1, reward_id)
+
+
+func request_start_boss_rush(difficulty: String = "normal") -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_start_boss_rush(1, difficulty)
+	else:
+		rpc_server_start_boss_rush.rpc_id(1, difficulty)
+
+
+func request_enter_memory_party_instance(chapter_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_enter_memory_party_instance(1, chapter_id)
+	else:
+		rpc_server_enter_memory_party.rpc_id(1, chapter_id)
+
+
+func request_toggle_pk_flag() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_toggle_pk_flag(1)
+	else:
+		rpc_server_toggle_pk_flag.rpc_id(1)
+
+
+func request_cleanse_karma() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_cleanse_karma(1)
+	else:
+		rpc_server_cleanse_karma.rpc_id(1)
+
+
+func request_arena_challenge(target_pid: int, equalized: bool = true) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_arena_challenge(1, target_pid, equalized)
+	else:
+		rpc_server_arena_challenge.rpc_id(1, target_pid, equalized)
+
+
+func request_arena_respond(from_pid: int, accept: bool) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_arena_respond(1, from_pid, accept)
+	else:
+		rpc_server_arena_respond.rpc_id(1, from_pid, accept)
+
+
+func request_arena_forfeit() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.handle_arena_forfeit(1)
+	else:
+		rpc_server_arena_forfeit.rpc_id(1)
+
+
+func request_leaderboards() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		endgame_svc.send_leaderboards(1)
+	else:
+		rpc_server_get_leaderboards.rpc_id(1)
+
+
 func send_chat_message(channel: String, raw_text: String) -> void:
 	if not is_connected_client:
 		return
@@ -967,6 +1083,94 @@ func rpc_server_market_refresh() -> void:
 
 
 @rpc("any_peer", "reliable")
+func rpc_server_start_tower() -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_start_tower(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_tower_pick_blessing(blessing_id: String) -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_tower_pick_blessing(sid, blessing_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_exchange_tinh_hoa(reward_id: String) -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_exchange_tinh_hoa(sid, reward_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_start_boss_rush(difficulty: String) -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_start_boss_rush(sid, difficulty)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_enter_memory_party(chapter_id: String) -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_enter_memory_party_instance(sid, chapter_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_toggle_pk_flag() -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_toggle_pk_flag(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_cleanse_karma() -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_cleanse_karma(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_arena_challenge(target_pid: int, equalized: bool) -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_arena_challenge(sid, target_pid, equalized)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_arena_respond(from_pid: int, accept: bool) -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_arena_respond(sid, from_pid, accept)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_arena_forfeit() -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.handle_arena_forfeit(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_get_leaderboards() -> void:
+	if is_running_server and endgame_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			endgame_svc.send_leaderboards(sid)
+
+
+@rpc("any_peer", "reliable")
 func rpc_server_send_chat(channel: String, raw_text: String) -> void:
 	if is_running_server:
 		var sender_id: int = multiplayer.get_remote_sender_id()
@@ -1006,7 +1210,7 @@ func _server_handle_auth(peer_id: int, payload: Dictionary) -> void:
 		prof = PlayerProfile.from_dict(res.get("character", {}) as Dictionary)
 		prof.peer_id = peer_id
 		prof.account_name = clean_u
-		if prof.zone_id.begins_with("mem_") or prof.zone_id.begins_with("story_") or not MmoDatabase.has_zone(prof.zone_id):
+		if prof.zone_id.begins_with("mem_") or prof.zone_id.begins_with("story_") or prof.zone_id.begins_with("tower_inst_") or prof.zone_id.begins_with("bossrush_inst_") or prof.zone_id.begins_with("arena_inst_") or not MmoDatabase.has_zone(prof.zone_id):
 			prof.zone_id = MmoDatabase.default_zone_id
 			prof.pos = MmoDatabase.get_zone_spawn(prof.zone_id)
 		if prof.is_dead:
@@ -1140,6 +1344,8 @@ func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_sp
 			_send_player_left_zone(other_id, peer_id)
 
 	prof.zone_id = target_zone_id
+	if endgame_svc != null:
+		endgame_svc.on_player_left_zone(peer_id, old_zone)
 	var sp: Vector2 = custom_spawn if custom_spawn != Vector2.ZERO else MmoDatabase.get_zone_spawn(target_zone_id)
 	var bounds: Rect2 = MmoDatabase.get_zone_bounds(target_zone_id)
 	prof.pos = Vector2(
@@ -1274,7 +1480,10 @@ func _server_broadcast_roster() -> void:
 				"element_id": prof.element_id,
 				"realm_label": prof.get_realm_label(),
 				"zone_id": prof.zone_id,
-				"zone_name": MmoDatabase.get_zone_display_name(prof.zone_id)
+				"zone_name": MmoDatabase.get_zone_display_name(prof.zone_id),
+				"arena_elo": prof.arena_elo,
+				"pk_karma": prof.pk_karma,
+				"pk_flag_enabled": prof.pk_flag_enabled
 			})
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
@@ -1384,6 +1593,29 @@ func _send_market_sync(peer_id: int, listings: Array, mailbox: Array) -> void:
 		market_mail_updated.emit(listings, mailbox)
 	elif _is_remote_peer_connected(peer_id):
 		rpc_client_market_mail.rpc_id(peer_id, listings, mailbox)
+
+
+func _send_instance_state(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_instance_cache = payload.duplicate(true)
+		instance_state_updated.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_instance_state.rpc_id(peer_id, payload)
+
+
+func _send_arena_invite(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		arena_invite_received.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_arena_invite.rpc_id(peer_id, payload)
+
+
+func _send_leaderboards(peer_id: int, boards: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_leaderboards_cache = boards.duplicate(true)
+		leaderboards_updated.emit(boards)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_leaderboards.rpc_id(peer_id, boards)
 
 
 func _broadcast_combat_vfx(zone_id: String, payload: Dictionary) -> void:
@@ -1503,6 +1735,23 @@ func rpc_client_market_mail(listings: Array, mailbox: Array) -> void:
 	local_auction_cache = listings.duplicate(true)
 	local_mailbox_cache = mailbox.duplicate(true)
 	market_mail_updated.emit(listings, mailbox)
+
+
+@rpc("authority", "reliable")
+func rpc_client_instance_state(payload: Dictionary) -> void:
+	local_instance_cache = payload.duplicate(true)
+	instance_state_updated.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_arena_invite(payload: Dictionary) -> void:
+	arena_invite_received.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_leaderboards(boards: Dictionary) -> void:
+	local_leaderboards_cache = boards.duplicate(true)
+	leaderboards_updated.emit(boards)
 
 
 @rpc("authority", "reliable")

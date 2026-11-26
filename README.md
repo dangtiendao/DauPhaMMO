@@ -1,6 +1,13 @@
 # Đấu Phá Thương Khung Online — `DauPhaMMO` (Godot 4.7 Dedicated Server + Client)
 
-Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.5` — hoàn thành Sprint 3 Nghề Luyện Đan `[L]`, 28 Dị Hỏa `[H]`, Tổ Đội 2–4 `[P]`, Giao Dịch 1-1 & Phòng Đấu Giá / Hộp Thư Offline `[U]`), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.6` — hoàn thành Sprint 4 Phó Bản Co-op Tách Phòng, Cờ PK/Sát Khí, Lôi Đài 1v1 ELO & Cường Bảng Toàn Server), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+
+* **Phó Bản Co-op Tách Phòng, Cờ PK/Sát Khí, Lôi Đài 1v1 ELO & Cường Bảng (`[T]` / `[B]` — `v0.6`)**:
+  * **Thiên Phần Luyện Khí Tháp Co-op (`tower_inst_*`)**: Solo hoặc Tổ đội 2–4 người leo tầng vô tận trong phòng riêng, chọn 1 trong 3 **Chúc Phúc cuối tầng** (từ 8 Chúc Phúc cộng dồn), săn **Tinh Hỏa Năng** đổi Đá Cường Hóa / Đan / Bảo Hộp Địa Phẩm.
+  * **Tâm Ma Boss Rush Co-op (`bossrush_inst_*`)**: Tái đấu liên hoàn từ kho **64 Boss** ở 3 độ khó (*Thường / Ác Mộng / Đấu Tông*), chấm hạng **`C → SSS`** theo tốc độ, số lần ngã & HP còn lại.
+  * **Kính Hồi Ức Tách Phòng Tổ Đội (`mem_inst_*`)**: Mỗi Tổ Đội mở phòng riêng kèm Hộp Thoại nguyên tác đầu chương.
+  * **Cờ PK (`[B]`), Sát Khí (Tên Đỏ) & Thành Vệ**: Tại Ma Thú Sơn Mạch bật cờ PK để PvP; hạ người không bật PK sẽ hóa **Tên Đỏ (`☠[SÁT KHÍ xN]`)** và bị **Thành Vệ Ô Thản Thành** truy sát (có thể rửa Sát Khí).
+  * **Lôi Đài 1v1 (`arena_inst_*`) & Cường Bảng Toàn Server**: Thách đấu 1v1 hỗ trợ **Cân Bằng Cảnh Giới (Equalized Stats)**, tính **ELO (`K=32`)**, kèm **Cường Bảng 4 hạng mục** (*Cảnh Giới · Thiên Phần Tháp · Chiến Lực · Lôi Đài ELO*) tổng hợp toàn bộ người chơi online & offline trên Server DB!
 
 * **Nghề Luyện Đan `[L]`, 28 Hỏa Chủng `[H]`, Tổ Đội `[P]` & Kinh Tế Online `[U]` (`v0.5`)**:
   * **Lò Luyện Đan Authoritative (`[L]`)**: Mini-game Khống Hỏa chế **36 Đan Phương Phẩm 1–10**, đạt **Đan Văn Hoàn Mỹ** (`+1` sản lượng), tăng vĩnh viễn `SOUL` Luyện Đan Sư (*Nhất Phẩm → Đế Phẩm*).
@@ -26,6 +33,8 @@ Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.5` — hoàn thành 
    * `H`: Mở bảng **28 Dị Hỏa / Thú Hỏa** (tinh luyện Thú Hỏa từ Ma Hạch, chuyển đổi Hỏa Chủng tăng chỉ số & màu chiêu thức)
    * `P`: Mở bảng **Tổ Đội (2–4 người)** & **Giao Dịch 1-1** (mời Đấu Giả online, khóa đồ 2 chiều chống dupe)
    * `U`: Mở **Phòng Đấu Giá Mễ Đặc Nhĩ** (thuế 6%) & **Hộp Thư Offline** (nhận vàng bán hàng kể cả khi đã thoát game)
+   * `T`: Mở bảng **Thiên Phần Tháp Co-op · Tâm Ma Boss Rush (C→SSS) · Lôi Đài 1v1 ELO · Cường Bảng Toàn Server**
+   * `B`: Bật/tắt nhanh **Cờ PK** tại Ma Thú Sơn Mạch (hạ người không bật PK sẽ tăng Sát Khí / Tên Đỏ)
    * `Enter`: Mở / gửi Chat (`[Khu]`, `[Đội]` hoặc `[TG]`, có bong bóng chat trên đầu)
 
 ## 2. Kiểm Thử Tự Động

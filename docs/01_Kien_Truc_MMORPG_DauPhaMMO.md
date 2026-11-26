@@ -1,4 +1,4 @@
-# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.5` — Sprint 3 Luyện Đan, 28 Dị Hỏa, Tổ Đội 2–4 & Kinh Tế Online)
+# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.6` — Sprint 4 Phó Bản Co-op Tách Phòng, PK/Sát Khí, Lôi Đài 1v1 ELO & Cường Bảng)
 
 > Tài liệu chuẩn hóa kiến trúc Client–Server cho dự án MMORPG độc lập `e:\Project\DauPhaMMO` (tách từ bản Offline `DauPhaThuongKhung` tag `v1.4.0`).
 
@@ -11,20 +11,21 @@
 |       Godot 4.7 Client (GUI)      | <---------------------------> |     Godot 4.7 Dedicated Server         |
 |  - LobbyScreen (Đăng Nhập/Đăng Ký)|   Client -> Server:           |     (--headless --server --port=24560) |
 |  - MmoZoneWorld (60-144 FPS View) |     Auth, Input, Attack,      |  - PersistenceStore (accounts.json,    |
-|  - NetworkPlayer (10-Slot + Aura) |     Skill, Gear/Core/Pill,    |    market.json, trade_audit.log)       |
-|  - NetworkEnemy (4x2 AI + Poise)  |     Alchemy, Flame, Party,    |  - NetworkManager (ENet Auth & Router) |
+|  - NetworkPlayer (10-Slot + PK/Đỏ)|     Skill, Gear/Core/Pill,    |    market.json, trade_audit.log)       |
+|  - NetworkEnemy (4x2 AI + Guard)  |     Alchemy, Flame, Party,    |  - NetworkManager (ENet Auth & Router) |
 |  - SkillVfxBurst (37 Đấu Kỹ 60FPS)|     Trade 1-1, Auction, Mail, |  - ZoneCombatSim (20 Hz Authoritative) |
-|  - MmoHud (MOBA Dock, Minimap,    |     Chat [Khu/Đội/TG], Story  |     • 37 Skill Behaviors + 3-Hit Combo |
-|    Party Panel, Buff Strip, Boss) |   Server -> Client:           |     • Party +15% EXP & Flame VFX Tint  |
-|  - Modals: [I][K] [J] [L][H] [P][U]|    Zone Snapshot (P + E),    |  - MmoEconomyPartyService (Sprint 3)   |
-|  - MmoDialogueOverlay (NPC [V])   |     Appearance, Party, Trade, |     • 36 Alchemy Recipes & 28 Flames   |
-|                                   |     Market/Mail, VFX, Chat    |     • Party 2-4, Trade 1-1, Auction 6% |
+|  - MmoHud (MOBA Dock 8 nút, PK[B],|     Tower, BossRush, Arena,   |     • 37 Skill Behaviors + 3-Hit Combo |
+|    Party Panel, Instance Banner)  |     PK Flag, Leaderboards     |     • City Guards aggro Red Names only |
+|  - Modals: [I][K][J][L][H][P][U][T]|  Server -> Client:           |  - MmoEconomyPartyService (Sprint 3)   |
+|  - MmoDialogueOverlay (NPC [V])   |     Zone Snapshot (P + E),    |  - MmoEndgamePvpService (Sprint 4)     |
+|                                   |     Appearance, Instance,     |     • tower_inst_*, bossrush_inst_*,   |
+|                                   |     Arena, Leaderboards, Chat |       mem_inst_*, arena_inst_* (ELO)   |
 +-----------------+-----------------+                               +-------------------+--------------------+
                   |                                                                     |
                   +---------------------------> data/ (Shared JSON) <-------------------+
                     • Shared Data: realms, flames (28 Hỏa), skills (37 chiêu, có element_scope),
-                      equipment (64 mẫu, 10 ô, 11 Set), alchemy_items (36 công thức), enemies*,
-                      mmo_zones (13 NPC), mmo_open_quests, world_maps/ (67 map)
+                      equipment (64 mẫu, 10 ô, 11 Set), alchemy_items (36 công thức), enemies* (64 Boss),
+                      mmo_zones (13 NPC + Thành Vệ), mmo_open_quests, world_maps/ (67 map)
                     • Mạch Cốt Truyện Chính (11 Chương · 96 mốc): data/memory_campaign/
 ```
 
@@ -62,6 +63,10 @@
 | `rpc_server_party_invite` / `respond` / `leave` / `kick` | Reliable | Quản lý Tổ Đội 2–4 người (`[P]`) |
 | `rpc_server_trade_request` / `respond` / `update_offer` / `set_lock` / `confirm` / `cancel` | Reliable | Giao Dịch 1-1 khóa 2 chiều nguyên tử chống dupe + `trade_audit.log` |
 | `rpc_server_auction_list` / `buy` / `cancel` / `mail_claim` / `market_refresh` | Reliable | Phòng Đấu Giá Online (`[U]`, thuế 6%) & Hộp Thư Offline |
+| `rpc_server_start_tower` / `tower_pick_blessing` / `exchange_tinh_hoa` | Reliable | Thiên Phần Tháp Co-op (`tower_inst_*`), chọn 1/3 Chúc Phúc & Shop Tinh Hỏa Năng |
+| `rpc_server_start_boss_rush` / `enter_memory_party` | Reliable | Tâm Ma Boss Rush (`bossrush_inst_*`, C→SSS) & Kính Hồi Ức riêng Tổ Đội (`mem_inst_*`) |
+| `rpc_server_toggle_pk_flag` / `cleanse_karma` | Reliable | Bật/tắt Cờ PK (`[B]`) tại `contest` & rửa Sát Khí (Tên Đỏ) |
+| `rpc_server_arena_challenge` / `respond` / `forfeit` / `get_leaderboards` | Reliable | Lôi Đài 1v1 (`arena_inst_*`, Equalized Stats + ELO) & Cường Bảng Toàn Server |
 | `rpc_server_send_chat(channel, raw_text)` | Reliable | Gửi Chat `[Khu Vực]`, `[Tổ Đội]` hoặc `[Thế Giới]` (rate-limit 0.35s) |
 
 ### Server → Client RPCs & Gói Tin Snapshot (20 Hz, Cô Lập Theo Zone)
@@ -76,10 +81,11 @@
 
 ---
 
-## 4. Quy Tắc 3 Loại Khu Vực (`zone_type`)
-* **`safe`** (*Ô Thản Thành, Thành Trì, Bí Cảnh Hồi Ức*): Cấm tuyệt đối PK; tự hồi 6% HP/s; tập trung giao dịch, luyện đan, lập tổ đội.
-* **`contest`** (*Ma Thú Sơn Mạch, bản đồ dã ngoại*): Khu săn quái & World Boss chung; dự kiến bật cờ PK sẽ tăng **Sát Khí (Tên Đỏ)**.
-* **`free_pk`** (*Hắc Giác Vực*): Tự do PK (đã bật ở `v0.2` với hệ số cân bằng PvP `0.35×` sát thương) không tăng Sát Khí, thưởng Boss/Ma Hạch cao hơn.
+## 4. Quy Tắc 4 Loại Khu Vực (`zone_type`)
+* **`safe`** (*Ô Thản Thành, Thành Trì, Phó Bản PvE*): Cấm tuyệt đối PK; tự hồi 6% HP/s; **Thành Vệ Ô Thản Thành** chỉ tấn công người chơi mang **Sát Khí (Tên Đỏ)** và bỏ qua dân thường.
+* **`contest`** (*Ma Thú Sơn Mạch, bản đồ dã ngoại*): Khu săn quái & World Boss chung; bấm `[B]` bật cờ PK để PvP — hạ người chơi **không bật cờ PK** sẽ tăng **Sát Khí (`pk_karma`, Tên Đỏ)**.
+* **`free_pk`** (*Hắc Giác Vực*): Tự do PK (`0.35×` sát thương PvP, không đánh đồng đội trong Tổ Đội), không tăng Sát Khí.
+* **`arena_pvp`** (*Lôi Đài Tỷ Thí 1v1 `arena_inst_*`*): Đấu trường tách phòng tính điểm **ELO (`K = 32`)**, hỗ trợ **Cân Bằng Cảnh Giới (Equalized Stats)**, không tăng Sát Khí.
 
 ---
 

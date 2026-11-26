@@ -21,6 +21,7 @@ var equipment_affix_pool: Array = []
 var equipment_sets: Dictionary = {}
 var equipment_templates: Dictionary = {}
 var enemies_by_id: Dictionary = {}
+var boss_pool_ordered: Array = []
 
 var mmo_zones_by_id: Dictionary = {}
 var mmo_zone_order: Array = []
@@ -69,6 +70,8 @@ func _setup_input_map() -> void:
 	_bind_key("toggle_flames", KEY_H)
 	_bind_key("toggle_party", KEY_P)
 	_bind_key("toggle_market", KEY_U)
+	_bind_key("toggle_endgame", KEY_T)
+	_bind_key("toggle_pk_flag", KEY_B)
 	_bind_key("quick_heal", KEY_1)
 	_bind_key("quick_qi", KEY_2)
 
@@ -168,6 +171,22 @@ func _load_shared_databases() -> void:
 		var emap: Dictionary = ed.get("enemies", {})
 		for ek in emap.keys():
 			enemies_by_id[str(ek)] = emap[ek]
+
+	boss_pool_ordered.clear()
+	for ek_v in enemies_by_id.keys():
+		var ek_s: String = str(ek_v)
+		var ed_b: Dictionary = enemies_by_id[ek_s] as Dictionary
+		if bool(ed_b.get("is_boss", false)) or ek_s.ends_with("_boss"):
+			var entry_b: Dictionary = ed_b.duplicate(true)
+			entry_b["id"] = ek_s
+			boss_pool_ordered.append(entry_b)
+	boss_pool_ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra: int = int(a.get("realm_index", 1))
+		var rb: int = int(b.get("realm_index", 1))
+		if ra != rb:
+			return ra < rb
+		return float(a.get("max_hp", 0.0)) < float(b.get("max_hp", 0.0))
+	)
 
 	var z_data: Dictionary = _load_json_dict("res://data/mmo_zones.json")
 	default_zone_id = str(z_data.get("default_zone", "mmo_o_than_thanh"))
@@ -492,15 +511,169 @@ func get_boss_signature_color(enemy_id: String) -> Color:
 
 
 func get_zone_def(zone_id: String) -> Dictionary:
+	if zone_id.begins_with("mem_inst_"):
+		var sep_i: int = zone_id.find("__")
+		var ch_id: String = zone_id.substr(sep_i + 2) if sep_i >= 0 else "ch01"
+		var zd: Dictionary = build_memory_instance_zone_def(ch_id)
+		zd["id"] = zone_id
+		zd["zone_badge"] = "Phó Bản Hồi Ức Riêng Tổ Đội (Cấm PK)"
+		return zd
 	if zone_id.begins_with("mem_"):
 		return build_memory_instance_zone_def(zone_id.substr(4))
 	if zone_id.begins_with("story_"):
 		return build_story_boss_zone_def(zone_id.substr(6))
+	if zone_id.begins_with("tower_inst_"):
+		return build_tower_instance_zone_def(zone_id)
+	if zone_id.begins_with("bossrush_inst_"):
+		return build_boss_rush_instance_zone_def(zone_id)
+	if zone_id.begins_with("arena_inst_"):
+		return build_arena_instance_zone_def(zone_id)
 	if mmo_zones_by_id.has(zone_id):
 		return mmo_zones_by_id[zone_id] as Dictionary
 	if world_maps_by_id.has(zone_id):
 		return world_maps_by_id[zone_id] as Dictionary
 	return mmo_zones_by_id.get(default_zone_id, {}) as Dictionary
+
+
+func build_tower_instance_zone_def(zone_id: String) -> Dictionary:
+	return {
+		"id": zone_id,
+		"is_instanced_dungeon": true,
+		"is_tower_instance": true,
+		"name": "Thiên Phần Luyện Khí Tháp (Phó Bản Co-op)",
+		"region": "Nội Viện Già Nam",
+		"zone_type": "safe",
+		"zone_badge": "Thiên Phần Tháp 1–4 Người · Chọn Chúc Phúc Cuối Tầng",
+		"max_players_per_channel": 4,
+		"size": [1440, 960],
+		"ambient_hex": "#e8b9a0",
+		"base_tile": "res://assets/sprites/tiles/thien_phan_magma.png",
+		"default_spawn": [340, 480],
+		"sub_zones": [
+			{
+				"rect": [200, 140, 1040, 680],
+				"tile": "res://assets/sprites/tiles/arena_violet.png",
+				"border_hex": "#FF6B35",
+				"arena_circle": true
+			}
+		],
+		"signs": [
+			{
+				"pos": [440, 78],
+				"text": "THIÊN PHẦN LUYỆN KHÍ THÁP — PHÒNG TỔ ĐỘI RIÊNG\n(Quét sạch Hỏa Thú mỗi tầng để nhận Tinh Hỏa Năng & Chọn Chúc Phúc!)",
+				"color": "#FFD166"
+			}
+		],
+		"props": [
+			{ "type": "lava_crystal", "pos": [180, 180] },
+			{ "type": "lava_crystal", "pos": [1260, 180] },
+			{ "type": "lava_crystal", "pos": [180, 780] },
+			{ "type": "lava_crystal", "pos": [1260, 780] },
+			{ "type": "forge_cauldron", "pos": [720, 160] }
+		],
+		"spawns": [],
+		"portals": [
+			{
+				"id": "portal_exit_tower",
+				"label": "Rời Thiên Phần Tháp Về Ô Thản Thành",
+				"pos": [140, 480],
+				"radius": 72,
+				"target_zone": "mmo_o_than_thanh",
+				"target_spawn": [1280, 860],
+				"color_hex": "#FF9F1C"
+			}
+		]
+	}
+
+
+func build_boss_rush_instance_zone_def(zone_id: String) -> Dictionary:
+	return {
+		"id": zone_id,
+		"is_instanced_dungeon": true,
+		"is_boss_rush_instance": true,
+		"name": "Tâm Ma Boss Rush (Phó Bản Co-op · Chấm Hạng C→SSS)",
+		"region": "Tâm Ma Huyễn Cảnh",
+		"zone_type": "safe",
+		"zone_badge": "Tâm Ma Boss Rush 1–4 Người · 3 Độ Khó",
+		"max_players_per_channel": 4,
+		"size": [1440, 960],
+		"ambient_hex": "#cab8e8",
+		"base_tile": "res://assets/sprites/tiles/yeu_hoa_lotus_sea.png",
+		"default_spawn": [340, 480],
+		"sub_zones": [
+			{
+				"rect": [200, 140, 1040, 680],
+				"tile": "res://assets/sprites/tiles/arena_violet.png",
+				"border_hex": "#C77DFF",
+				"arena_circle": true
+			}
+		],
+		"signs": [
+			{
+				"pos": [440, 78],
+				"text": "TÂM MA BOSS RUSH — ĐẤU TRƯỜNG CHẤM HẠNG C → SSS\n(Hạ liên hoàn toàn bộ Boss mà không trọng thương để đạt SSS!)",
+				"color": "#C77DFF"
+			}
+		],
+		"props": [
+			{ "type": "soul_tower", "pos": [190, 180] },
+			{ "type": "soul_tower", "pos": [1250, 180] },
+			{ "type": "soul_tower", "pos": [190, 780] },
+			{ "type": "soul_tower", "pos": [1250, 780] }
+		],
+		"spawns": [],
+		"portals": [
+			{
+				"id": "portal_exit_bossrush",
+				"label": "Rời Tâm Ma Boss Rush Về Ô Thản Thành",
+				"pos": [140, 480],
+				"radius": 72,
+				"target_zone": "mmo_o_than_thanh",
+				"target_spawn": [1280, 860],
+				"color_hex": "#C77DFF"
+			}
+		]
+	}
+
+
+func build_arena_instance_zone_def(zone_id: String) -> Dictionary:
+	return {
+		"id": zone_id,
+		"is_instanced_dungeon": true,
+		"is_arena_instance": true,
+		"name": "Lôi Đài Tỷ Thí 1v1 (Tính Điểm ELO)",
+		"region": "Đấu Trường Già Nam",
+		"zone_type": "arena_pvp",
+		"zone_badge": "⚔ LÔI ĐÀI 1v1 ELO · Không Tăng Sát Khí",
+		"max_players_per_channel": 2,
+		"size": [1440, 960],
+		"ambient_hex": "#d4e4f7",
+		"base_tile": "res://assets/sprites/tiles/yunlan_marble.png",
+		"default_spawn": [360, 480],
+		"sub_zones": [
+			{
+				"rect": [220, 160, 1000, 640],
+				"tile": "res://assets/sprites/tiles/arena_violet.png",
+				"border_hex": "#FFD166",
+				"arena_circle": true
+			}
+		],
+		"signs": [
+			{
+				"pos": [480, 82],
+				"text": "LÔI ĐÀI TỶ THÍ 1v1 — ĐẤU KHÍ PHÂN CAO THẤP\n(Thắng cộng điểm ELO & thưởng Vàng + Đá Cường Hóa!)",
+				"color": "#FFD166"
+			}
+		],
+		"props": [
+			{ "type": "lantern", "pos": [200, 160] },
+			{ "type": "lantern", "pos": [1240, 160] },
+			{ "type": "lantern", "pos": [200, 800] },
+			{ "type": "lantern", "pos": [1240, 800] }
+		],
+		"spawns": [],
+		"portals": []
+	}
 
 
 func get_npc_def_in_zone(zone_id: String, npc_id: String) -> Dictionary:
@@ -596,10 +769,15 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 
 
 func has_zone(zone_id: String) -> bool:
+	if zone_id.begins_with("mem_inst_"):
+		var sep_i: int = zone_id.find("__")
+		return sep_i >= 0 and not get_memory_chapter_def(zone_id.substr(sep_i + 2)).is_empty()
 	if zone_id.begins_with("mem_"):
 		return not get_memory_chapter_def(zone_id.substr(4)).is_empty()
 	if zone_id.begins_with("story_"):
 		return find_story_quest_index(zone_id.substr(6)) >= 0
+	if zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_"):
+		return true
 	return mmo_zones_by_id.has(zone_id) or world_maps_by_id.has(zone_id)
 
 

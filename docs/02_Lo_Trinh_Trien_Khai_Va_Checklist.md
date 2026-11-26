@@ -92,18 +92,18 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 
 ---
 
-### Sprint 4 — Phó Bản Co-op, Hội Thoại Hồi Ức Sâu & PvP Lôi Đài (`v0.6`)
+### ✅ Sprint 4 — Phó Bản Co-op, Hội Thoại Hồi Ức Sâu & PvP Lôi Đài (`v0.6`)
 **Mục tiêu**: Đẩy chiều sâu Endgame Co-op và PvP cạnh tranh.
 
-1. **Phó Bản Tổ Đội Tách Phòng (Instanced Dungeons)**
-   - [ ] **Thiên Phần Luyện Khí Tháp Co-op**: Tổ đội 1–4 người leo tầng vô tận trong phòng riêng (`tower_inst_<id>`), chọn Chúc Phúc cuối tầng, săn Tinh Hỏa Năng.
-   - [ ] **Tâm Ma Boss Rush Co-op**: Tái đấu 64 Boss ở 3 độ khó (*Thường / Ác Mộng / Đấu Tông*), chấm hạng `C → SSS`.
-   - [ ] Tách phòng riêng cho **Kính Hồi Ức Viêm Đế** theo từng Tổ Đội (`mem_inst_<party_id>_chXX`) thay vì dùng chung 1 phòng `mem_chXX` toàn server, kèm chạy đối thoại phân nhánh đầy đủ (`StoryDialogueRunner`) trên Server.
+1. **Phó Bản Tổ Đội Tách Phòng (Instanced Dungeons — `MmoEndgamePvpService`)**
+   - [x] **Thiên Phần Luyện Khí Tháp Co-op (`tower_inst_<id>`)**: Tổ đội 1–4 người leo tầng vô tận trong phòng riêng, chọn 1 trong 3 **Chúc Phúc cuối tầng** (từ 8 Chúc Phúc cộng dồn), săn **Tinh Hỏa Năng** đổi Đá Cường Hóa / Đan Dược / Bảo Hộp Địa Phẩm & lưu kỷ lục `tower_best_floor`.
+   - [x] **Tâm Ma Boss Rush Co-op (`bossrush_inst_<id>`)**: Tái đấu liên hoàn Boss từ kho **64 Boss** ở **3 độ khó** (*Thường 3 Boss / Ác Mộng 4 Boss / Đấu Tông 5 Boss*), chấm hạng **`C → SSS`** theo tốc độ, số lần ngã & HP còn lại.
+   - [x] Tách phòng riêng cho **Kính Hồi Ức Viêm Đế** theo từng Tổ Đội (`mem_inst_<group>__<chXX>`) thay vì dùng chung 1 phòng `mem_chXX` toàn server, kèm tự động mở **Hộp Thoại nguyên tác đầu chương** (`MmoDialogueOverlay`).
 
-2. **Luật PK Hoàn Chỉnh, Lôi Đài 1v1 & Cường Bảng**
-   - [ ] Tại vùng `contest` (*Ma Thú Sơn Mạch*): nút bật/tắt cờ PK; hạ người chơi không bật PK sẽ tăng **Sát Khí (Tên Đỏ)** và bị lính gác Thành đánh.
-   - [ ] **Lôi Đài Tỷ Thí 1v1 / 2v2**: Thách đấu với chế độ **Cân Bằng Cảnh Giới (Equalized Stats)**, tính điểm ELO.
-   - [ ] **Bảng Xếp Hạng Cường Bảng Toàn Server**: Top Cảnh Giới, Top Tầng Thiên Phần Tháp, Top Chiến Lực, Top Lôi Đài PvP.
+2. **Luật PK Hoàn Chỉnh, Lôi Đài 1v1 & Cường Bảng (`[T]` & `[B]`)**
+   - [x] Tại vùng `contest` (*Ma Thú Sơn Mạch*): nút bật/tắt cờ PK (`[B]` trên HUD & bảng `[T]`); hạ người chơi không bật PK sẽ tăng **Sát Khí (Tên Đỏ `☠[SÁT KHÍ xN]`)** đồng bộ ngoại hình toàn Zone, bị **Thành Vệ Ô Thản Thành** truy sát (dân thường an toàn) và có thể rửa Sát Khí (150 Vàng hoặc tự tiêu giảm).
+   - [x] **Lôi Đài Tỷ Thí 1v1 (`arena_inst_<id>`)**: Gửi chiến thư 1v1 với chế độ **Cân Bằng Cảnh Giới (Equalized Stats: 1200 HP / 115 ATK / 28 DEF)** hoặc Thực Chiến, tính điểm **ELO chuẩn (`K = 32`)**, khôi phục chỉ số & thưởng Vàng + Đá Cường Hóa.
+   - [x] **Bảng Xếp Hạng Cường Bảng Toàn Server (`[T]` Tab 4)**: Tổng hợp cả người chơi online & offline từ `PersistenceStore.accounts` theo 4 hạng mục (*Top Cảnh Giới · Top Tầng Thiên Phần Tháp · Top Chiến Lực · Top Lôi Đài ELO*).
 
 ---
 

@@ -76,6 +76,9 @@ func get_player_speed_mult(peer_id: int) -> float:
 		best = maxf(best, 1.30)
 	elif buffs.has("flame_buff"):
 		best = maxf(best, 1.20)
+	if net != null and net.endgame_svc != null:
+		var tb: Dictionary = net.endgame_svc.get_tower_bonuses(peer_id)
+		best += float(tb.get("speed_pct", 0.0))
 	return best
 
 
@@ -90,17 +93,28 @@ func get_player_atk_mult(peer_id: int) -> float:
 		bonus += 0.45
 	if buffs.has("xiao_clan_crest"):
 		bonus += 1.00
+	if net != null and net.endgame_svc != null:
+		var tb: Dictionary = net.endgame_svc.get_tower_bonuses(peer_id)
+		bonus += float(tb.get("atk_pct", 0.0))
 	return 1.0 + bonus
 
 
 func get_player_cd_mult(peer_id: int) -> float:
 	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
-	return 0.70 if buffs.has("flame_buff_tier3") else 1.0
+	var m: float = 0.70 if buffs.has("flame_buff_tier3") else 1.0
+	if net != null and net.endgame_svc != null:
+		var tb: Dictionary = net.endgame_svc.get_tower_bonuses(peer_id)
+		m *= maxf(0.45, 1.0 - float(tb.get("cd_red", 0.0)))
+	return m
 
 
 func get_player_dmg_taken_mult(peer_id: int) -> float:
 	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
-	return 0.50 if buffs.has("ten_golden_puppets") else 1.0
+	var m: float = 0.50 if buffs.has("ten_golden_puppets") else 1.0
+	if net != null and net.endgame_svc != null:
+		var tb: Dictionary = net.endgame_svc.get_tower_bonuses(peer_id)
+		m *= maxf(0.40, 1.0 - float(tb.get("dmg_red", 0.0)))
+	return m
 
 
 func is_player_invulnerable(peer_id: int) -> bool:
@@ -197,12 +211,14 @@ func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) ->
 		list.append({
 			"uid": uid,
 			"enemy_id": eid_str,
-			"name": str(edef.get("name", eid_str)),
+			"name": str(sp.get("name_override", edef.get("name", eid_str))),
 			"realm_index": int(edef.get("realm_index", 1)),
 			"realm_label": str(edef.get("realm_label", "Đấu Chi Khí")),
 			"ai_type": str(edef.get("ai_type", "chaser")),
 			"zone_id": zone_id,
 			"is_boss": is_boss,
+			"is_city_guard": bool(sp.get("is_city_guard", false)),
+			"is_instance_enemy": bool(sp.get("is_instance_enemy", false)),
 			"is_memory_boss": bool(sp.get("is_memory_boss", false)),
 			"memory_chapter_id": str(sp.get("memory_chapter_id", "")),
 			"is_story_boss": bool(sp.get("is_story_boss", false)),
@@ -250,6 +266,76 @@ func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) ->
 		})
 	zone_enemies[zone_id] = list
 	zone_hazards[zone_id] = []
+
+
+func spawn_custom_enemy(zone_id: String, enemy_id: String, pos_v: Vector2, opts: Dictionary = {}) -> Dictionary:
+	var edef: Dictionary = MmoDatabase.get_enemy_def(enemy_id)
+	if edef.is_empty():
+		edef = MmoDatabase.get_enemy_def("hoang_da_son_lang")
+	var is_boss: bool = bool(opts.get("is_boss", bool(edef.get("is_boss", false)) or enemy_id.ends_with("_boss")))
+	var mhp: float = float(opts.get("hp_override", edef.get("max_hp", 420.0)))
+	var atk_v: float = float(opts.get("atk_override", edef.get("atk", 20.0)))
+	var uid: int = _next_enemy_uid
+	_next_enemy_uid += 1
+	var en: Dictionary = {
+		"uid": uid,
+		"enemy_id": enemy_id,
+		"name": str(opts.get("name_override", edef.get("name", enemy_id))),
+		"realm_index": int(edef.get("realm_index", 1)),
+		"realm_label": str(edef.get("realm_label", "Đấu Chi Khí")),
+		"ai_type": str(edef.get("ai_type", "chaser")),
+		"zone_id": zone_id,
+		"is_boss": is_boss,
+		"is_city_guard": bool(opts.get("is_city_guard", false)),
+		"is_instance_enemy": bool(opts.get("is_instance_enemy", true)),
+		"is_memory_boss": false,
+		"memory_chapter_id": "",
+		"is_story_boss": false,
+		"story_quest_id": "",
+		"spawn_pos": pos_v,
+		"pos": pos_v,
+		"vel": Vector2.ZERO,
+		"facing_left": true,
+		"max_hp": mhp,
+		"hp": mhp,
+		"atk": atk_v,
+		"def": float(edef.get("def", 8.0)),
+		"move_speed": float(edef.get("move_speed", 125.0)),
+		"detect_range": maxf(540.0, float(edef.get("detect_range", 360.0))),
+		"attack_range": float(edef.get("attack_range", 62.0)),
+		"exp_reward": int(opts.get("exp_reward", edef.get("exp_reward", 55))),
+		"gold_reward": int(opts.get("gold_reward", edef.get("gold_reward", 25))),
+		"max_poise": 160.0 if is_boss else 60.0,
+		"poise": 0.0,
+		"stagger_timer": 0.0,
+		"stun_timer": 0.0,
+		"phase": 1,
+		"attack_cd": 0.8,
+		"special_cd": 3.5,
+		"alive": true,
+		"respawn_sec": float(opts.get("respawn_sec", 9999.0)),
+		"respawn_timer": 0.0,
+		"state_phase": "idle",
+		"aggro": {},
+		"def_shred_timer": 0.0,
+		"def_shred_pct": 0.0,
+		"poison_timer": 0.0,
+		"poison_dps": 0.0,
+		"poison_owner_pid": 0,
+		"poison_explode": false,
+		"burn_timer": 0.0,
+		"burn_dps": 0.0,
+		"burn_owner_pid": 0,
+		"dot_accum": 0.0,
+		"vuln_timer": 0.0,
+		"vuln_mult": 1.0,
+		"seal_mark_timer": 0.0,
+		"slow_timer": 0.0
+	}
+	if not zone_enemies.has(zone_id):
+		zone_enemies[zone_id] = []
+	(zone_enemies[zone_id] as Array).append(en)
+	return en
 
 
 func collect_zone_enemy_snapshots(zone_id: String) -> Array:
@@ -435,7 +521,7 @@ func _tick_enemies(delta: float) -> void:
 func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta: float) -> void:
 	if not bool(en["alive"]):
 		en["respawn_timer"] = float(en["respawn_timer"]) - delta
-		if float(en["respawn_timer"]) <= 0.0 and not bool(en["is_memory_boss"]) and not bool(en.get("is_story_boss", false)):
+		if float(en["respawn_timer"]) <= 0.0 and not bool(en["is_memory_boss"]) and not bool(en.get("is_story_boss", false)) and not bool(en.get("is_instance_enemy", false)):
 			en["alive"] = true
 			en["hp"] = float(en["max_hp"])
 			en["poise"] = 0.0
@@ -585,18 +671,21 @@ func _pick_aggro_target(en: Dictionary, zone_profs: Array) -> PlayerProfile:
 	var best_score: float = -1.0
 	var en_pos: Vector2 = en["pos"] as Vector2
 	var det_r: float = float(en["detect_range"])
+	var guard_only_red: bool = bool(en.get("is_city_guard", false))
 
 	for prof_v in zone_profs:
 		var prof: PlayerProfile = prof_v as PlayerProfile
 		if prof == null or prof.is_dead:
 			continue
+		if guard_only_red and prof.pk_karma <= 0:
+			continue
 		var d: float = en_pos.distance_to(prof.pos)
 		var dmg_aggro: float = float(aggro.get(prof.peer_id, 0.0))
-		if dmg_aggro <= 0.0 and d > det_r:
+		if dmg_aggro <= 0.0 and d > (560.0 if guard_only_red else det_r):
 			continue
 		if d > 820.0:
 			continue
-		var score: float = dmg_aggro * 1.5 + maxf(0.0, 500.0 - d)
+		var score: float = dmg_aggro * 1.5 + maxf(0.0, 500.0 - d) + (float(prof.pk_karma) * 200.0 if guard_only_red else 0.0)
 		if score > best_score:
 			best_score = score
 			best_prof = prof
@@ -1204,9 +1293,15 @@ func _apply_player_aoe_damage(
 	var bmap: Dictionary = player_buffs.get(attacker.peer_id, {}) as Dictionary
 	var soul_true_bonus: float = attacker.soul if bmap.has("emperor_soul_avatar") else 0.0
 
+	var tb_bonus: Dictionary = net.endgame_svc.get_tower_bonuses(attacker.peer_id) if net.endgame_svc != null else {}
+	var tower_ls: float = float(tb_bonus.get("lifesteal", 0.0))
+	var tower_crit: float = float(tb_bonus.get("crit_add", 0.0))
+
 	# 1. Đánh trúng Quái & World Boss / Boss Hồi Ức trong Zone
 	for en in zone_enemies[zid]:
 		if not bool(en["alive"]):
+			continue
+		if bool(en.get("is_city_guard", false)) and attacker.pk_karma <= 0:
 			continue
 		var e_uid: int = int(en["uid"])
 		if already_hit_uids.has(e_uid):
@@ -1214,7 +1309,7 @@ func _apply_player_aoe_damage(
 		var en_pos: Vector2 = en["pos"] as Vector2
 		if en_pos.distance_to(center) <= radius + (28.0 if bool(en["is_boss"]) else 18.0):
 			already_hit_uids[e_uid] = true
-			var is_crit: bool = randf() < attacker.crit_chance
+			var is_crit: bool = randf() < clampf(attacker.crit_chance + tower_crit, 0.0, 0.95)
 			var shred_p: float = float(en.get("def_shred_pct", 0.0))
 			var eff_def: float = 0.0 if ignore_def else float(en["def"]) * (1.0 - shred_p) * (1.0 - realm_pen * 0.75) * 0.45
 			var final_dmg: float = maxf(4.0, (base_dmg - eff_def) * randf_range(0.92, 1.08)) + soul_true_bonus
@@ -1236,7 +1331,7 @@ func _apply_player_aoe_damage(
 			final_dmg = roundf(final_dmg)
 
 			en["hp"] = maxf(0.0, float(en["hp"]) - final_dmg)
-			var total_ls: float = attacker.lifesteal + extra_ls
+			var total_ls: float = attacker.lifesteal + extra_ls + tower_ls
 			if total_ls > 0.0 and not attacker.is_dead:
 				attacker.hp = minf(attacker.max_hp, attacker.hp + final_dmg * total_ls)
 
@@ -1298,12 +1393,16 @@ func _apply_player_aoe_damage(
 			if float(en["hp"]) <= 0.0:
 				_handle_enemy_killed(en, bool(opts.get("allow_poison_chain", true)))
 
-	# 2. Luật PK theo Zone: CHỈ gây sát thương lên Đấu Giả khác tại Khu Tự Do PK (free_pk — Hắc Giác Vực)!
+	# 2. Luật PK Hoàn Chỉnh theo Zone (free_pk: Hắc Giác Vực | contest: Ma Thú bật Cờ PK / đánh Tên Đỏ | arena_pvp: Lôi Đài 1v1 ELO)
 	var zdef: Dictionary = MmoDatabase.get_zone_def(zid)
-	if str(zdef.get("zone_type", "safe")) == "free_pk":
+	var ztype: String = str(zdef.get("zone_type", "safe"))
+	if ztype in ["free_pk", "contest", "arena_pvp"]:
+		var pvp_scale: float = 0.55 if ztype == "arena_pvp" else PVP_DMG_MULT
 		for pid_v in net.server_players.keys():
 			var victim: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
 			if victim == null or victim.peer_id == attacker.peer_id or victim.is_dead or victim.zone_id != zid:
+				continue
+			if net.endgame_svc != null and not net.endgame_svc.can_player_attack_player(attacker, victim, ztype):
 				continue
 			var pvp_key: int = -victim.peer_id
 			if already_hit_uids.has(pvp_key):
@@ -1311,11 +1410,11 @@ func _apply_player_aoe_damage(
 			if victim.pos.distance_to(center) <= radius + 16.0:
 				already_hit_uids[pvp_key] = true
 				var eff_vdef: float = 0.0 if ignore_def else victim.def * 0.4
-				var pvp_dmg: float = maxf(5.0, (base_dmg - eff_vdef) * PVP_DMG_MULT)
-				_apply_damage_to_player(victim, pvp_dmg, attacker.display_name, Vector2.ZERO)
+				var pvp_dmg: float = maxf(5.0, (base_dmg - eff_vdef) * pvp_scale)
+				_apply_damage_to_player(victim, pvp_dmg, attacker.display_name, Vector2.ZERO, attacker)
 
 
-func _apply_damage_to_player(victim: PlayerProfile, raw_dmg: float, source_name: String, _kb: Vector2) -> void:
+func _apply_damage_to_player(victim: PlayerProfile, raw_dmg: float, source_name: String, _kb: Vector2, attacker_prof: PlayerProfile = null) -> void:
 	if victim.is_dead:
 		return
 	if is_player_invulnerable(victim.peer_id):
@@ -1337,6 +1436,15 @@ func _apply_damage_to_player(victim: PlayerProfile, raw_dmg: float, source_name:
 		victim.hp = maxf(0.0, victim.hp - final_dmg)
 		net._broadcast_floating_text(victim.zone_id, victim.pos + Vector2(0, -64), "-%d" % int(final_dmg), "#FF4D6D")
 	if victim.hp <= 0.0:
+		var vzdef: Dictionary = MmoDatabase.get_zone_def(victim.zone_id)
+		var vztype: String = str(vzdef.get("zone_type", "safe"))
+		if attacker_prof != null and net.endgame_svc != null:
+			# Nếu kết thúc Lôi Đài 1v1 -> trả true và kết thúc trận tức thì không chờ 4s respawn!
+			if net.endgame_svc.on_player_killed_by_player(attacker_prof, victim, vztype):
+				return
+		elif net.endgame_svc != null:
+			net.endgame_svc.on_player_died_in_dungeon(victim)
+
 		victim.is_dead = true
 		victim.respawn_timer = RESPAWN_DELAY_SEC
 		victim.shield_hp = 0.0
@@ -1433,9 +1541,11 @@ func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> vo
 		net._send_profile_sync(prof.peer_id, prof)
 		net.persist_player_now(prof)
 
-	if is_boss:
+	if is_boss and not bool(en.get("is_instance_enemy", false)):
 		net._server_broadcast_system_chat("world", "", "Boss [%s] tại %s đã bị các Đấu Giả đánh bại!" % [str(en["name"]), MmoDatabase.get_zone_display_name(zid)])
 	(en["aggro"] as Dictionary).clear()
+	if bool(en.get("is_instance_enemy", false)) and net.endgame_svc != null:
+		net.endgame_svc.on_instance_enemy_killed(zid)
 
 
 func _roll_personal_loot(prof: PlayerProfile, enemy_id: String, is_boss: bool, zid: String) -> void:

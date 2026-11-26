@@ -127,6 +127,17 @@ var active_flame_id: String = "pham_hoa"
 var party_id: String = ""
 var party_leader_id: int = 0
 
+# Phó Bản Endgame, Luật PK / Sát Khí & Lôi Đài ELO (Sprint 4)
+var tower_best_floor: int = 0
+var tinh_hoa_nang: int = 0
+var boss_rush_best_rank: String = ""
+var boss_rush_clears: int = 0
+var pk_flag_enabled: bool = false
+var pk_karma: int = 0
+var arena_elo: int = 1000
+var arena_wins: int = 0
+var arena_losses: int = 0
+
 # Trang bị 10 Ô, Túi Nạp Giới, 3 Rãnh Ma Hạch & Vật phẩm xếp chồng (Đan/Ma Hạch/Thảo Dược)
 var equipped_gear: Dictionary = {}
 var gear_bag: Array = []
@@ -360,7 +371,20 @@ func get_realm_label() -> String:
 	return "Đấu Chi Khí %d Đoạn" % stage
 
 
-## Gói dữ liệu ngoại hình công khai broadcast cho toàn bộ người chơi cùng Zone khi đổi trang bị/cánh/vũ khí!
+func compute_combat_power() -> int:
+	return maxi(100, int(round(
+		max_hp * 0.45
+		+ atk * 14.0
+		+ def * 10.0
+		+ soul * 8.0
+		+ max_qi * 0.60
+		+ crit_chance * 600.0
+		+ float(realm_index) * 320.0
+		+ float(stage) * 45.0
+	)))
+
+
+## Gói dữ liệu ngoại hình công khai broadcast cho toàn bộ người chơi cùng Zone khi đổi trang bị/cánh/vũ khí/cờ PK!
 func to_appearance_dict() -> Dictionary:
 	return {
 		"peer_id": peer_id,
@@ -371,6 +395,9 @@ func to_appearance_dict() -> Dictionary:
 		"stage": stage,
 		"active_title": active_title,
 		"active_flame_id": active_flame_id,
+		"pk_flag_enabled": pk_flag_enabled,
+		"pk_karma": pk_karma,
+		"arena_elo": arena_elo,
 		"equipped_gear": equipped_gear.duplicate(true),
 		"weapon_core_sockets": weapon_core_sockets.duplicate()
 	}
@@ -410,6 +437,16 @@ func to_dict() -> Dictionary:
 		"active_flame_id": active_flame_id,
 		"party_id": party_id,
 		"party_leader_id": party_leader_id,
+		"tower_best_floor": tower_best_floor,
+		"tinh_hoa_nang": tinh_hoa_nang,
+		"boss_rush_best_rank": boss_rush_best_rank,
+		"boss_rush_clears": boss_rush_clears,
+		"pk_flag_enabled": pk_flag_enabled,
+		"pk_karma": pk_karma,
+		"arena_elo": arena_elo,
+		"arena_wins": arena_wins,
+		"arena_losses": arena_losses,
+		"combat_power": compute_combat_power(),
 		"equipped_gear": equipped_gear.duplicate(true),
 		"gear_bag": gear_bag.duplicate(true),
 		"weapon_core_sockets": weapon_core_sockets.duplicate(),
@@ -475,6 +512,15 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 		p.active_flame_id = str(p.owned_flames[0])
 	p.party_id = str(d.get("party_id", ""))
 	p.party_leader_id = int(d.get("party_leader_id", 0))
+	p.tower_best_floor = maxi(0, int(d.get("tower_best_floor", 0)))
+	p.tinh_hoa_nang = maxi(0, int(d.get("tinh_hoa_nang", 0)))
+	p.boss_rush_best_rank = str(d.get("boss_rush_best_rank", ""))
+	p.boss_rush_clears = maxi(0, int(d.get("boss_rush_clears", 0)))
+	p.pk_flag_enabled = bool(d.get("pk_flag_enabled", false))
+	p.pk_karma = maxi(0, int(d.get("pk_karma", 0)))
+	p.arena_elo = clampi(int(d.get("arena_elo", 1000)), 100, 9999)
+	p.arena_wins = maxi(0, int(d.get("arena_wins", 0)))
+	p.arena_losses = maxi(0, int(d.get("arena_losses", 0)))
 	p.sync_unlocked_skills_for_realm()
 
 	var sl_raw: Variant = d.get("skill_slots", DEFAULT_SKILL_SLOTS)
