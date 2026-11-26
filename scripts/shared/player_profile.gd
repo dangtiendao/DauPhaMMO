@@ -1,8 +1,10 @@
 class_name PlayerProfile
 extends RefCounted
-## Hồ sơ Đấu Giả độc lập trên Server/Client cho DauPhaMMO (Phương Án Kết Hợp A + B):
-## - Không dùng Singleton toàn cục; mỗi kết nối peer_id sở hữu chỉ số chiến đấu, 4 Đấu Kỹ,
-##   tiến độ Tuyến A (Thế Giới Mở) & Tuyến B (Hồi Ức Viêm Đế 11 Chương) hoàn toàn tách biệt.
+## Hồ sơ Đấu Giả độc lập trên Server/Client cho DauPhaMMO (Sprint 2 — Persistence + 10-Slot Gear + Hybrid A+B):
+## - Không dùng Singleton toàn cục; hỗ trợ đầy đủ 10 ô trang bị (uid duy nhất), Túi Nạp Giới, 3 rãnh Ma Hạch,
+##   kho 37 Đấu Kỹ, Đan Dược, Tuyến A (Thế Giới Mở) & Tuyến B (Hồi Ức Viêm Đế 11 Chương).
+
+const MAX_GEAR_BAG: int = 48
 
 const ELEMENTS: Dictionary = {
 	"hoa": { "name": "Hỏa Hệ", "color": "#FF6B35", "atk_bonus": 1.10, "hp_bonus": 1.00, "desc": "+10% Công Kích · Bạo phát & Luyện Đan" },
@@ -87,6 +89,7 @@ const OUTFITS: Array[Dictionary] = [
 ]
 
 var peer_id: int = 0
+var account_name: String = ""
 var display_name: String = "Đấu Giả"
 var element_id: String = "hoa"
 var outfit_id: String = "tieu_viem_default"
@@ -96,8 +99,8 @@ var realm_index: int = 1
 var stage: int = 3
 var exp: int = 0
 var exp_required: int = 180
-var gold: int = 100
-var enhance_stones: int = 0
+var gold: int = 150
+var enhance_stones: int = 3
 
 var max_hp: float = 360.0
 var hp: float = 360.0
@@ -106,10 +109,22 @@ var qi: float = 140.0
 var atk: float = 42.0
 var def: float = 12.0
 var soul: float = 18.0
+var crit_chance: float = 0.18
+var lifesteal: float = 0.0
+var cooldown_red: float = 0.0
 var is_dead: bool = false
 var respawn_timer: float = 0.0
 
+# Trang bị 10 Ô, Túi Nạp Giới, 3 Rãnh Ma Hạch & Vật phẩm xếp chồng (Đan/Ma Hạch/Thảo Dược)
+var equipped_gear: Dictionary = {}
+var gear_bag: Array = []
+var weapon_core_sockets: Array = ["", "", ""]
+var inventory: Dictionary = {}
+var active_set_lines: Array = []
+
+# Đấu Kỹ (4 ô gắn nhanh + danh sách đã mở khóa từ 37 Đấu Kỹ)
 var skill_slots: Array[String] = DEFAULT_SKILL_SLOTS.duplicate()
+var unlocked_skills: Array = []
 
 # Vị trí & Trạng thái Zone
 var zone_id: String = "mmo_o_than_thanh"
@@ -160,12 +175,43 @@ static func get_element_def(eid: String) -> Dictionary:
 	return ELEMENTS["hoa"]
 
 
+func grant_starter_kit() -> void:
+	# Cấp bộ hành trang khởi đầu cho Đấu Giả mới đăng ký (Vũ khí đeo lưng + Nhẫn + Đan + 1 Ma Hạch Cấp 1)
+	if equipped_gear.is_empty():
+		var wpn: Dictionary = EquipmentSystem.roll_equipment_instance("wpn_thiet_kiem", "linh")
+		if not wpn.is_empty():
+			equipped_gear["weapon"] = wpn
+		var rng: Dictionary = EquipmentSystem.roll_equipment_instance("ring_nap_gioi_so_cap", "pham")
+		if not rng.is_empty():
+			equipped_gear["ring"] = rng
+	if inventory.is_empty():
+		inventory = {
+			"pill_ngung_huyet_tan": 4,
+			"pill_hoi_khi_dan": 4,
+			"core_hoa_1": 1
+		}
+	sync_unlocked_skills_for_realm()
+	recalc_stats(true)
+
+
+func sync_unlocked_skills_for_realm() -> void:
+	for s in DEFAULT_SKILL_SLOTS:
+		if not unlocked_skills.has(s):
+			unlocked_skills.append(s)
+	# Mở khóa dần kho 37 Đấu Kỹ theo Đại Cảnh Giới (không cần story_flags!)
+	var max_unlock_count: int = clampi(6 + (realm_index - 1) * 3, 6, MmoDatabase.skills_ordered.size())
+	for i in range(mini(max_unlock_count, MmoDatabase.skills_ordered.size())):
+		var sk: Dictionary = MmoDatabase.skills_ordered[i] as Dictionary
+		var sid: String = str(sk.get("id", ""))
+		if sid != "" and not unlocked_skills.has(sid):
+			unlocked_skills.append(sid)
+
+
 func recalc_stats(refill_vitals: bool = false) -> void:
 	var el_def: Dictionary = get_element_def(element_id)
 	var hp_mult: float = float(el_def.get("hp_bonus", 1.0))
 	var atk_mult: float = float(el_def.get("atk_bonus", 1.0))
 
-	# Tích lũy chỉ số MMO cân bằng từ realms.json (tránh tăng quá sốc khiến PvP/Co-op mất cân bằng)
 	var total_hp: float = 280.0
 	var total_qi: float = 110.0
 	var total_atk: float = 34.0
@@ -191,6 +237,18 @@ func recalc_stats(refill_vitals: bool = false) -> void:
 			var grow_e: float = float(r_dict.get("exp_growth", 1.22))
 			cur_req = maxi(100, int(round(base_e * pow(grow_e, float(maxi(0, stage - 1))))))
 
+	# Cộng chỉ số từ 10 ô Trang Bị, Cường Hóa, 3 Ma Hạch & Bộ Trang Bị
+	var gear_b: Dictionary = EquipmentSystem.compute_total_bonuses(equipped_gear, weapon_core_sockets)
+	total_hp += float(gear_b.get("hp", 0.0))
+	total_qi += float(gear_b.get("qi", 0.0))
+	total_atk += float(gear_b.get("atk", 0.0))
+	total_def += float(gear_b.get("def", 0.0))
+	total_soul += float(gear_b.get("soul", 0.0))
+	crit_chance = clampf(0.18 + float(gear_b.get("crit_chance", 0.0)) * 0.01, 0.05, 0.75)
+	lifesteal = clampf(float(gear_b.get("lifesteal", 0.0)) * 0.01, 0.0, 0.35)
+	cooldown_red = clampf(float(gear_b.get("cooldown_red", 0.0)) * 0.01, 0.0, 0.45)
+	active_set_lines = gear_b.get("_active_sets", []) as Array
+
 	max_hp = roundf(total_hp * hp_mult)
 	max_qi = roundf(total_qi)
 	atk = roundf(total_atk * atk_mult)
@@ -206,7 +264,6 @@ func recalc_stats(refill_vitals: bool = false) -> void:
 		qi = clampf(qi, 0.0, max_qi)
 
 
-## Cộng EXP và tự động nâng Tiểu Cảnh Giới / Đột Phá Đại Cảnh Giới (trả về true nếu vừa thăng cấp).
 func grant_exp(amount: int) -> bool:
 	if amount <= 0:
 		return false
@@ -224,8 +281,41 @@ func grant_exp(amount: int) -> bool:
 			stage = 1
 			realm_index = mini(12, realm_index + 1)
 		leveled = true
+		sync_unlocked_skills_for_realm()
 		recalc_stats(true)
 	return leveled
+
+
+func add_inventory_item(item_id: String, count: int = 1) -> void:
+	if item_id == "" or count <= 0:
+		return
+	inventory[item_id] = int(inventory.get(item_id, 0)) + count
+
+
+func add_gear_to_bag(gear_inst: Dictionary) -> bool:
+	if gear_inst.is_empty() or gear_bag.size() >= MAX_GEAR_BAG:
+		return false
+	gear_bag.append(gear_inst)
+	return true
+
+
+func get_core_socket_def(core_id: String) -> Dictionary:
+	if core_id == "":
+		return {}
+	var col: Color = Color("#FFD166")
+	if core_id.find("hoa") != -1 or core_id.find("viem") != -1:
+		col = Color("#FF6B35")
+	elif core_id.find("moc") != -1:
+		col = Color("#52B788")
+	elif core_id.find("bang") != -1 or core_id.find("thuy") != -1:
+		col = Color("#70D6FF")
+	elif core_id.find("loi") != -1 or core_id.find("tinh") != -1:
+		col = Color("#C77DFF")
+	elif core_id.find("huyet") != -1:
+		col = Color("#FF4D6D")
+	elif core_id.find("phong") != -1:
+		col = Color("#72EFDD")
+	return { "id": core_id, "color": col }
 
 
 func get_realm_label() -> String:
@@ -237,9 +327,25 @@ func get_realm_label() -> String:
 	return "Đấu Chi Khí %d Đoạn" % stage
 
 
+## Gói dữ liệu ngoại hình công khai broadcast cho toàn bộ người chơi cùng Zone khi đổi trang bị/cánh/vũ khí!
+func to_appearance_dict() -> Dictionary:
+	return {
+		"peer_id": peer_id,
+		"display_name": display_name,
+		"element_id": element_id,
+		"outfit_id": outfit_id,
+		"realm_index": realm_index,
+		"stage": stage,
+		"active_title": active_title,
+		"equipped_gear": equipped_gear.duplicate(true),
+		"weapon_core_sockets": weapon_core_sockets.duplicate()
+	}
+
+
 func to_dict() -> Dictionary:
 	return {
 		"peer_id": peer_id,
+		"account_name": account_name,
 		"display_name": display_name,
 		"element_id": element_id,
 		"outfit_id": outfit_id,
@@ -256,9 +362,17 @@ func to_dict() -> Dictionary:
 		"atk": atk,
 		"def": def,
 		"soul": soul,
+		"crit_chance": crit_chance,
+		"lifesteal": lifesteal,
+		"cooldown_red": cooldown_red,
 		"is_dead": is_dead,
 		"respawn_timer": respawn_timer,
+		"equipped_gear": equipped_gear.duplicate(true),
+		"gear_bag": gear_bag.duplicate(true),
+		"weapon_core_sockets": weapon_core_sockets.duplicate(),
+		"inventory": inventory.duplicate(true),
 		"skill_slots": skill_slots.duplicate(),
+		"unlocked_skills": unlocked_skills.duplicate(),
 		"zone_id": zone_id,
 		"channel_id": channel_id,
 		"pos_x": pos.x,
@@ -278,6 +392,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> PlayerProfile:
 	var p := PlayerProfile.new()
 	p.peer_id = int(d.get("peer_id", 0))
+	p.account_name = str(d.get("account_name", ""))
 	p.display_name = sanitize_name(str(d.get("display_name", "")), p.peer_id)
 	p.element_id = sanitize_element(str(d.get("element_id", "hoa")))
 	p.outfit_id = sanitize_outfit(str(d.get("outfit_id", "tieu_viem_default")))
@@ -285,24 +400,36 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.stage = clampi(int(d.get("stage", 3)), 1, 9)
 	p.exp = maxi(0, int(d.get("exp", 0)))
 	p.exp_required = maxi(100, int(d.get("exp_required", 180)))
-	p.gold = maxi(0, int(d.get("gold", 100)))
-	p.enhance_stones = maxi(0, int(d.get("enhance_stones", 0)))
+	p.gold = maxi(0, int(d.get("gold", 150)))
+	p.enhance_stones = maxi(0, int(d.get("enhance_stones", 3)))
+
+	if d.get("equipped_gear") is Dictionary:
+		p.equipped_gear = (d["equipped_gear"] as Dictionary).duplicate(true)
+	if d.get("gear_bag") is Array:
+		p.gear_bag = (d["gear_bag"] as Array).duplicate(true)
+	var sock_raw: Variant = d.get("weapon_core_sockets", ["", "", ""])
+	if sock_raw is Array and (sock_raw as Array).size() == 3:
+		p.weapon_core_sockets = [str(sock_raw[0]), str(sock_raw[1]), str(sock_raw[2])]
+	if d.get("inventory") is Dictionary:
+		p.inventory = (d["inventory"] as Dictionary).duplicate(true)
+	if d.get("unlocked_skills") is Array:
+		p.unlocked_skills = (d["unlocked_skills"] as Array).duplicate()
+	p.sync_unlocked_skills_for_realm()
+
+	var sl_raw: Variant = d.get("skill_slots", DEFAULT_SKILL_SLOTS)
+	if sl_raw is Array and (sl_raw as Array).size() >= 4:
+		p.skill_slots.clear()
+		for i in range(4):
+			p.skill_slots.append(str(sl_raw[i]))
+
 	p.recalc_stats(true)
-	if d.has("max_hp"):
-		p.max_hp = maxf(1.0, float(d.get("max_hp", p.max_hp)))
 	if d.has("hp"):
 		p.hp = clampf(float(d.get("hp", p.max_hp)), 0.0, p.max_hp)
-	if d.has("max_qi"):
-		p.max_qi = maxf(1.0, float(d.get("max_qi", p.max_qi)))
 	if d.has("qi"):
 		p.qi = clampf(float(d.get("qi", p.max_qi)), 0.0, p.max_qi)
 	p.is_dead = bool(d.get("is_dead", false))
 	p.respawn_timer = float(d.get("respawn_timer", 0.0))
-	var sl_raw: Variant = d.get("skill_slots", DEFAULT_SKILL_SLOTS)
-	if sl_raw is Array and not (sl_raw as Array).is_empty():
-		p.skill_slots.clear()
-		for s in sl_raw:
-			p.skill_slots.append(str(s))
+
 	p.zone_id = str(d.get("zone_id", "mmo_o_than_thanh"))
 	p.channel_id = maxi(1, int(d.get("channel_id", 1)))
 	p.pos = Vector2(float(d.get("pos_x", 1280.0)), float(d.get("pos_y", 860.0)))

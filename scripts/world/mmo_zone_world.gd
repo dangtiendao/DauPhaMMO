@@ -30,6 +30,7 @@ var _anim_time: float = 0.0
 func _ready() -> void:
 	NetworkManager.player_entered_zone.connect(_on_player_entered_zone)
 	NetworkManager.player_left_zone.connect(_on_player_left_zone)
+	NetworkManager.player_appearance_updated.connect(_on_player_appearance_updated)
 	NetworkManager.zone_snapshot_received.connect(_on_zone_snapshot_received)
 	NetworkManager.combat_vfx_received.connect(_on_combat_vfx_received)
 	NetworkManager.floating_text_received.connect(_on_floating_text_received)
@@ -281,6 +282,12 @@ func _on_local_profile_updated(prof_dict: Dictionary) -> void:
 	var pid: int = int(prof_dict.get("peer_id", 0))
 	if player_nodes.has(pid) and is_instance_valid(player_nodes[pid]):
 		player_nodes[pid].refresh_profile_header(prof_dict)
+
+
+func _on_player_appearance_updated(app_dict: Dictionary) -> void:
+	var pid: int = int(app_dict.get("peer_id", 0))
+	if player_nodes.has(pid) and is_instance_valid(player_nodes[pid]):
+		player_nodes[pid].apply_appearance_update(app_dict)
 
 
 func _on_zone_snapshot_received(zone_id: String, player_snaps: Dictionary, enemy_snaps: Array) -> void:

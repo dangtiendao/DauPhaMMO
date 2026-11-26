@@ -17,6 +17,7 @@ func _ready() -> void:
 	var run_as_server: bool = false
 	var port: int = NetworkManager.DEFAULT_PORT
 	var max_players: int = NetworkManager.DEFAULT_MAX_PLAYERS
+	var db_dir: String = ""
 
 	for a in args:
 		if a == "--server" or a == "--dedicated-server":
@@ -25,15 +26,18 @@ func _ready() -> void:
 			port = clampi(int(a.substr(7)), 1024, 65535)
 		elif a.begins_with("--max-players="):
 			max_players = clampi(int(a.substr(14)), 2, 256)
+		elif a.begins_with("--db-dir="):
+			db_dir = a.substr(9)
 
 	if run_as_server:
-		var err: Error = NetworkManager.start_dedicated_server(port, max_players)
+		var err: Error = NetworkManager.start_dedicated_server(port, max_players, db_dir)
 		if err != OK:
 			get_tree().quit(1)
 		return
 
 	NetworkManager.zone_entered.connect(_on_zone_entered)
 	NetworkManager.disconnected_from_server.connect(_on_disconnected)
+	NetworkManager.auth_failed_err.connect(_on_auth_failed)
 	_show_lobby("")
 
 
@@ -88,5 +92,10 @@ func _on_leave_world_requested() -> void:
 
 
 func _on_disconnected(reason: String) -> void:
+	NetworkManager.stop_network()
+	_show_lobby(reason)
+
+
+func _on_auth_failed(reason: String) -> void:
 	NetworkManager.stop_network()
 	_show_lobby(reason)

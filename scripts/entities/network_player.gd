@@ -1,6 +1,8 @@
 extends Node2D
-## Đại diện cho một Đấu Giả trên bản đồ MMO (Local Player & Remote Player).
-## Hỗ trợ Di chuyển, Lướt [Space], Đánh thường [LMB], 4 Đấu Kỹ [Q/E/R/F], Thanh HP & Bong bóng Chat.
+## Đại diện Đấu Giả trên bản đồ MMO (Local & Remote Player) tích hợp trọn bộ Ngoại Hình 10 Ô Live:
+## - 13 bộ áo giáp 8-frame, 11 Vũ Khí đeo lưng & vung trực tiếp trên tay (+hào quang +5/+10/+15 & 3 Ma Hạch),
+##   8 cặp Cánh, 4 Áo Choàng, 8 Dược Đỉnh, 10 Ngọc Bội, 3 Dây Chuyền, Nạp Giới, Giày Phong Hành!
+## - Đồng bộ tức thì mỗi khi bất kỳ Đấu Giả nào trong cùng Zone thay trang bị/cánh/vũ khí.
 
 const BASE_FOOT_Y: float = 11.0
 const INPUT_SEND_INTERVAL: float = 1.0 / 30.0
@@ -27,7 +29,16 @@ var attack_meta: Dictionary = {}
 var anim_state: String = "idle"
 var anim_timer: float = 0.0
 var attack_pose_timer: float = 0.0
+var attack_pose_duration: float = 0.28
+var attack_aim_dir: Vector2 = Vector2.RIGHT
 var hit_flash_timer: float = 0.0
+
+var gear_nodes: Dictionary = {}
+var gear_visual_state: Dictionary = {}
+var back_weapon_sprite: Sprite2D = null
+var wing_left_sprite: Sprite2D = null
+var wing_right_sprite: Sprite2D = null
+var char_motion_mat: ShaderMaterial = null
 
 var _input_send_accum: float = 0.0
 var _last_sent_input: Vector2 = Vector2.ZERO
@@ -68,9 +79,25 @@ func setup_from_profile(prof_dict: Dictionary, local_flag: bool) -> void:
 
 func refresh_profile_header(prof_dict: Dictionary) -> void:
 	profile = PlayerProfile.from_dict(prof_dict)
-	if realm_label != null:
-		var el_name: String = str(PlayerProfile.get_element_def(profile.element_id).get("name", "Hỏa Hệ"))
-		realm_label.text = "[%s · %s]" % [el_name, profile.get_realm_label()]
+	_update_name_and_realm_labels()
+	refresh_equipment_appearance()
+
+
+func apply_appearance_update(app_dict: Dictionary) -> void:
+	if profile == null:
+		return
+	if app_dict.has("equipped_gear") and app_dict["equipped_gear"] is Dictionary:
+		profile.equipped_gear = (app_dict["equipped_gear"] as Dictionary).duplicate(true)
+	if app_dict.has("weapon_core_sockets") and app_dict["weapon_core_sockets"] is Array:
+		profile.weapon_core_sockets = (app_dict["weapon_core_sockets"] as Array).duplicate()
+	if app_dict.has("realm_index"):
+		profile.realm_index = int(app_dict["realm_index"])
+	if app_dict.has("stage"):
+		profile.stage = int(app_dict["stage"])
+	if app_dict.has("active_title"):
+		profile.active_title = str(app_dict["active_title"])
+	_update_name_and_realm_labels()
+	refresh_equipment_appearance()
 
 
 func _ready() -> void:
@@ -81,49 +108,60 @@ func _ready() -> void:
 func _build_visuals() -> void:
 	WorldVisualPolish.attach_contact_shadow(self, 1.05, 0.85, 8.0, 0.80)
 
-	var outfit_def: Dictionary = PlayerProfile.get_outfit_def(profile.outfit_id)
-	var idle_p: String = str(outfit_def.get("idle", "res://assets/sprites/player/tieu_viem_idle.png"))
-	var run_p: String = str(outfit_def.get("run", "res://assets/sprites/player/tieu_viem_run.png"))
-	var atk_p: String = str(outfit_def.get("attack", "res://assets/sprites/player/tieu_viem_attack_unarmed.png"))
-	idle_tex = load(idle_p) if ResourceLoader.exists(idle_p) else load("res://assets/sprites/player/tieu_viem_idle.png")
-	run_tex = load(run_p) if ResourceLoader.exists(run_p) else load("res://assets/sprites/player/tieu_viem_run.png")
-	attack_tex = load(atk_p) if ResourceLoader.exists(atk_p) else idle_tex
-	idle_meta = SpriteAnimHelper.inspect_sheet(idle_tex, "square", 4, 2)
-	run_meta = SpriteAnimHelper.inspect_sheet(run_tex, "square", 4, 2)
-	attack_meta = SpriteAnimHelper.inspect_sheet(attack_tex, "player_attack", 4, 2)
-	SpriteAnimHelper.apply_to_sprite(body_sprite, idle_tex, idle_meta, BASE_FOOT_Y)
+	if back_weapon_sprite == null:
+		back_weapon_sprite = Sprite2D.new()
+		back_weapon_sprite.name = "BackWeaponSprite"
+		back_weapon_sprite.z_index = -1
+		back_weapon_sprite.position = Vector2(0.0, -36.0)
+		back_weapon_sprite.scale = Vector2(0.86, 0.86)
+		back_weapon_sprite.visible = false
+		add_child(back_weapon_sprite)
+
+	if wing_left_sprite == null:
+		wing_left_sprite = Sprite2D.new()
+		wing_left_sprite.name = "WingLeftSprite"
+		wing_left_sprite.z_index = -2
+		wing_left_sprite.visible = false
+		add_child(wing_left_sprite)
+
+	if wing_right_sprite == null:
+		wing_right_sprite = Sprite2D.new()
+		wing_right_sprite.name = "WingRightSprite"
+		wing_right_sprite.z_index = -2
+		wing_right_sprite.visible = false
+		add_child(wing_right_sprite)
+
+	gear_nodes = PlayerAppearanceManager.ensure_gear_nodes(self)
+	if char_motion_mat == null:
+		char_motion_mat = VfxAssets.create_char_motion_material(_element_color, 0.006, 0.0)
+		if char_motion_mat != null and body_sprite != null:
+			body_sprite.material = char_motion_mat
 
 	if name_label == null:
 		name_label = Label.new()
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.custom_minimum_size = Vector2(240.0, 0.0)
-		name_label.position = Vector2(-120.0, -104.0)
+		name_label.custom_minimum_size = Vector2(260.0, 0.0)
+		name_label.position = Vector2(-130.0, -108.0)
 		name_label.add_theme_font_size_override("font_size", 13)
 		name_label.add_theme_color_override("font_outline_color", Color("#05060A"))
 		name_label.add_theme_constant_override("outline_size", 4)
 		add_child(name_label)
 
-	var el_name: String = str(PlayerProfile.get_element_def(profile.element_id).get("name", "Hỏa Hệ"))
-	name_label.text = "%s%s" % ["★ " if is_local else "", profile.display_name]
-	name_label.add_theme_color_override("font_color", Color("#FFE599") if is_local else Color("#F1F5F9"))
-
 	if realm_label == null:
 		realm_label = Label.new()
 		realm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		realm_label.custom_minimum_size = Vector2(240.0, 0.0)
-		realm_label.position = Vector2(-120.0, -86.0)
+		realm_label.custom_minimum_size = Vector2(260.0, 0.0)
+		realm_label.position = Vector2(-130.0, -90.0)
 		realm_label.add_theme_font_size_override("font_size", 11)
 		realm_label.add_theme_color_override("font_outline_color", Color("#05060A"))
 		realm_label.add_theme_constant_override("outline_size", 3)
 		add_child(realm_label)
-	realm_label.text = "[%s · %s]" % [el_name, profile.get_realm_label()]
-	realm_label.add_theme_color_override("font_color", _element_color)
 
 	if chat_bubble_panel == null:
 		chat_bubble_panel = PanelContainer.new()
 		chat_bubble_panel.visible = false
 		chat_bubble_panel.z_index = 20
-		chat_bubble_panel.position = Vector2(-120.0, -150.0)
+		chat_bubble_panel.position = Vector2(-120.0, -154.0)
 		chat_bubble_panel.custom_minimum_size = Vector2(240.0, 28.0)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.05, 0.08, 0.12, 0.88)
@@ -141,10 +179,76 @@ func _build_visuals() -> void:
 		chat_bubble_panel.add_child(chat_bubble_label)
 		add_child(chat_bubble_panel)
 
+	_update_name_and_realm_labels()
+	refresh_equipment_appearance()
+
 	if cam != null:
 		cam.enabled = is_local
 		if is_local:
 			cam.make_current()
+	queue_redraw()
+
+
+func _update_name_and_realm_labels() -> void:
+	if profile == null:
+		return
+	var el_name: String = str(PlayerProfile.get_element_def(profile.element_id).get("name", "Hỏa Hệ"))
+	if name_label != null:
+		var title_s: String = (" «%s»" % profile.active_title) if profile.active_title != "" else ""
+		name_label.text = "%s%s%s" % ["★ " if is_local else "", profile.display_name, title_s]
+		name_label.add_theme_color_override("font_color", Color("#FFE599") if is_local else Color("#F1F5F9"))
+	if realm_label != null:
+		realm_label.text = "[%s · %s]" % [el_name, profile.get_realm_label()]
+		realm_label.add_theme_color_override("font_color", _element_color)
+
+
+func refresh_equipment_appearance() -> void:
+	if profile == null or body_sprite == null:
+		return
+	gear_visual_state = PlayerAppearanceManager.collect_state(profile)
+
+	# Nếu đang mặc Áo Giáp thật -> ưu tiên dùng spritesheet 8-frame của Áo Giáp đó; ngược lại dùng bộ trang phục đã chọn ở Sảnh!
+	if bool(gear_visual_state.get("has_armor", false)):
+		idle_tex = gear_visual_state.get("outfit_idle_tex", null) as Texture2D
+		run_tex = gear_visual_state.get("outfit_run_tex", null) as Texture2D
+		attack_tex = gear_visual_state.get("outfit_attack_tex", null) as Texture2D
+		idle_meta = gear_visual_state.get("outfit_idle_meta", {}) as Dictionary
+		run_meta = gear_visual_state.get("outfit_run_meta", {}) as Dictionary
+		attack_meta = gear_visual_state.get("outfit_attack_meta", {}) as Dictionary
+	else:
+		var outfit_def: Dictionary = PlayerProfile.get_outfit_def(profile.outfit_id)
+		var idle_p: String = str(outfit_def.get("idle", "res://assets/sprites/player/tieu_viem_idle.png"))
+		var run_p: String = str(outfit_def.get("run", "res://assets/sprites/player/tieu_viem_run.png"))
+		var atk_p: String = str(outfit_def.get("attack", "res://assets/sprites/player/tieu_viem_attack_unarmed.png"))
+		idle_tex = load(idle_p) if ResourceLoader.exists(idle_p) else load("res://assets/sprites/player/tieu_viem_idle.png")
+		run_tex = load(run_p) if ResourceLoader.exists(run_p) else load("res://assets/sprites/player/tieu_viem_run.png")
+		attack_tex = load(atk_p) if ResourceLoader.exists(atk_p) else idle_tex
+		idle_meta = SpriteAnimHelper.inspect_sheet(idle_tex, "square", 4, 2)
+		run_meta = SpriteAnimHelper.inspect_sheet(run_tex, "square", 4, 2)
+		attack_meta = SpriteAnimHelper.inspect_sheet(attack_tex, "player_attack", 4, 2)
+
+	# Áp dụng sheet hiện hành + Shader màu quần/giày/găng
+	var cur_tex: Texture2D = attack_tex if anim_state == "attack" else (run_tex if anim_state == "run" else idle_tex)
+	var cur_meta: Dictionary = attack_meta if anim_state == "attack" else (run_meta if anim_state == "run" else idle_meta)
+	if cur_tex != null:
+		SpriteAnimHelper.apply_to_sprite(body_sprite, cur_tex, cur_meta, BASE_FOOT_Y)
+		if char_motion_mat != null:
+			char_motion_mat.set_shader_parameter("hframes", float(body_sprite.hframes))
+			char_motion_mat.set_shader_parameter("vframes", float(body_sprite.vframes))
+			PlayerAppearanceManager.apply_body_shader(char_motion_mat, gear_visual_state, "player_attack" if anim_state == "attack" else "square", true, anim_state == "idle")
+
+	# Cập nhật Vũ Khí đeo sau lưng, Cánh & Phụ kiện ngay lập tức (không trễ 1 frame)
+	if back_weapon_sprite != null:
+		var has_wpn: bool = bool(gear_visual_state.get("has_weapon", false))
+		var wtex: Texture2D = gear_visual_state.get("weapon_tex", null) as Texture2D
+		if has_wpn and wtex != null:
+			back_weapon_sprite.texture = wtex
+			back_weapon_sprite.visible = (attack_pose_timer <= 0.0)
+		else:
+			back_weapon_sprite.visible = false
+	var t_now: float = float(Time.get_ticks_msec()) * 0.001
+	PlayerAppearanceManager.update_wings(wing_left_sprite, wing_right_sprite, null, gear_visual_state, profile, false, t_now)
+	PlayerAppearanceManager.update_overlays(gear_nodes, gear_visual_state, body_sprite.flip_h, false, false, t_now, true, true, anim_state, body_sprite.frame)
 	queue_redraw()
 
 
@@ -178,9 +282,10 @@ func apply_server_snapshot(snap: Array) -> void:
 
 
 func trigger_attack_pose(aim_dir: Vector2) -> void:
-	attack_pose_timer = 0.26
-	if body_sprite != null and absf(aim_dir.x) > 0.05:
-		body_sprite.flip_h = aim_dir.x < 0.0
+	attack_pose_timer = attack_pose_duration
+	attack_aim_dir = aim_dir.normalized() if aim_dir.length() > 0.01 else Vector2.RIGHT
+	if body_sprite != null and absf(attack_aim_dir.x) > 0.05:
+		body_sprite.flip_h = attack_aim_dir.x < 0.0
 
 
 func show_chat_bubble(text: String) -> void:
@@ -196,7 +301,7 @@ func _is_ui_blocking_combat() -> bool:
 	if focus_owner is LineEdit or focus_owner is TextEdit:
 		return true
 	var hovered: Control = get_viewport().gui_get_hovered_control()
-	if hovered != null and (hovered is Button or hovered is PanelContainer or hovered is TabContainer or hovered is ScrollContainer or hovered is RichTextLabel):
+	if hovered != null and (hovered is Button or hovered is PanelContainer or hovered is TabContainer or hovered is ScrollContainer or hovered is RichTextLabel or hovered is OptionButton):
 		return true
 	return false
 
@@ -221,7 +326,7 @@ func _process(delta: float) -> void:
 	else:
 		_process_remote_interpolation(delta)
 
-	_update_animation(delta)
+	_update_animation_and_gear(delta)
 
 
 func _process_local_input_and_prediction(delta: float) -> void:
@@ -250,6 +355,10 @@ func _process_local_input_and_prediction(delta: float) -> void:
 		elif Input.is_action_just_pressed("skill_f"):
 			trigger_attack_pose(aim_dir)
 			NetworkManager.submit_skill_cast("F", aim_dir)
+		elif Input.is_action_just_pressed("quick_heal"):
+			NetworkManager.request_use_item("pill_ngung_huyet_tan")
+		elif Input.is_action_just_pressed("quick_qi"):
+			NetworkManager.request_use_item("pill_hoi_khi_dan")
 
 	_input_send_accum += delta
 	var changed: bool = move_input.distance_to(_last_sent_input) > 0.02
@@ -280,7 +389,7 @@ func _process_remote_interpolation(delta: float) -> void:
 		body_sprite.flip_h = target_facing_left
 
 
-func _update_animation(delta: float) -> void:
+func _update_animation_and_gear(delta: float) -> void:
 	if body_sprite == null:
 		return
 	var moving: bool = target_server_vel.length() > 14.0
@@ -288,16 +397,19 @@ func _update_animation(delta: float) -> void:
 		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.05:
 			moving = true
 
-	var desired_state: String = "attack" if attack_pose_timer > 0.0 else ("run" if moving else "idle")
+	var is_atk: bool = attack_pose_timer > 0.0
+	var desired_state: String = "attack" if is_atk else ("run" if moving else "idle")
 	if anim_state != desired_state:
 		anim_state = desired_state
 		anim_timer = 0.0
-		if anim_state == "attack" and attack_tex != null:
-			SpriteAnimHelper.apply_to_sprite(body_sprite, attack_tex, attack_meta, BASE_FOOT_Y)
-		elif anim_state == "run" and run_tex != null:
-			SpriteAnimHelper.apply_to_sprite(body_sprite, run_tex, run_meta, BASE_FOOT_Y)
-		elif idle_tex != null:
-			SpriteAnimHelper.apply_to_sprite(body_sprite, idle_tex, idle_meta, BASE_FOOT_Y)
+		var next_tex: Texture2D = attack_tex if anim_state == "attack" else (run_tex if anim_state == "run" else idle_tex)
+		var next_meta: Dictionary = attack_meta if anim_state == "attack" else (run_meta if anim_state == "run" else idle_meta)
+		if next_tex != null:
+			SpriteAnimHelper.apply_to_sprite(body_sprite, next_tex, next_meta, BASE_FOOT_Y)
+			if char_motion_mat != null:
+				char_motion_mat.set_shader_parameter("hframes", float(body_sprite.hframes))
+				char_motion_mat.set_shader_parameter("vframes", float(body_sprite.vframes))
+				PlayerAppearanceManager.apply_body_shader(char_motion_mat, gear_visual_state, "player_attack" if anim_state == "attack" else "square", true, anim_state == "idle")
 
 	var active_meta: Dictionary = attack_meta if anim_state == "attack" else (run_meta if anim_state == "run" else idle_meta)
 	var total_f: int = maxi(1, int(active_meta.get("total_frames", 8)))
@@ -312,6 +424,22 @@ func _update_animation(delta: float) -> void:
 	else:
 		body_sprite.modulate = Color.WHITE
 
+	# Đồng bộ toàn bộ 10 ô ngoại hình 60-144 FPS (Cánh, Vũ Khí Đeo Lưng / Cầm Tay, Áo Choàng, Dược Đỉnh, Ngọc Bội, Dây Chuyền)
+	var t_sec: float = float(Time.get_ticks_msec()) * 0.001
+	var flip: bool = body_sprite.flip_h
+	var has_wpn: bool = bool(gear_visual_state.get("has_weapon", false)) and (gear_visual_state.get("weapon_tex", null) != null)
+	if back_weapon_sprite != null:
+		back_weapon_sprite.visible = has_wpn and not is_atk
+		back_weapon_sprite.flip_h = flip
+		back_weapon_sprite.position = Vector2(5.0 if flip else -5.0, -35.0 + sin(t_sec * 3.0) * 1.2)
+		back_weapon_sprite.rotation = 0.72 if flip else -0.72
+
+	var atk_prog: float = 1.0 - clampf(attack_pose_timer / maxf(0.05, attack_pose_duration), 0.0, 1.0)
+	PlayerAppearanceManager.update_held_weapon(gear_nodes, gear_visual_state, is_atk, attack_aim_dir, atk_prog, 1, flip, body_sprite.frame)
+	PlayerAppearanceManager.update_wings(wing_left_sprite, wing_right_sprite, null, gear_visual_state, profile, false, t_sec)
+	PlayerAppearanceManager.update_overlays(gear_nodes, gear_visual_state, flip, moving, false, t_sec, true, true, anim_state, body_sprite.frame)
+	queue_redraw()
+
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.44))
@@ -319,10 +447,24 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 24.0 if is_local else 20.0, 0.0, TAU, 28, ring_col, 2.2)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+	# Hào quang cường hóa vũ khí +5/+10/+15, 3 viên Ma Hạch, trận pháp Dược Đỉnh, Nạp Giới, Giày Phong Hành!
+	var t_sec: float = float(Time.get_ticks_msec()) * 0.001
+	var flip: bool = body_sprite.flip_h if body_sprite != null else false
+	var is_mov: bool = anim_state == "run"
+	var is_atk: bool = attack_pose_timer > 0.0
+	PlayerAppearanceManager.draw_gear_details(
+		self, gear_visual_state, back_weapon_sprite,
+		gear_nodes.get("cauldron", null) as Sprite2D,
+		flip, is_mov, is_atk, t_sec, true,
+		gear_nodes.get("held_weapon", null) as Sprite2D,
+		gear_nodes.get("pendant", null) as Sprite2D,
+		gear_nodes.get("necklace", null) as Sprite2D
+	)
+
 	# Thanh HP nhỏ gọn trên đầu Đấu Giả
 	var bw: float = 48.0
 	var bh: float = 5.0
-	var top_y: float = -72.0
+	var top_y: float = -76.0
 	var hp_r: float = clampf(cur_hp / maxf(1.0, cur_max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bw * 0.5 - 1.0, top_y - 1.0, bw + 2.0, bh + 2.0), Color(0.03, 0.04, 0.07, 0.85))
 	draw_rect(Rect2(-bw * 0.5, top_y, bw * hp_r, bh), Color("#52B788") if is_local else Color("#4CC9F0"))

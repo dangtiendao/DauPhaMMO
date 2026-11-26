@@ -24,24 +24,24 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 
 ## Kế Hoạch Triển Khai Tiếp Theo (Sprint 2 → Sprint 6)
 
-### 🔜 Sprint 2 — Tài Khoản, Lưu Trữ Vĩnh Viễn & Trang Bị 10 Ô / Túi Đồ (`v0.3`) *(Ưu tiên tiếp theo)*
+### ✅ Sprint 2 — Tài Khoản, Lưu Trữ Vĩnh Viễn & Trang Bị 10 Ô / Túi Đồ (`v0.3`)
 **Mục tiêu**: Tắt Server hoặc tắt Client mở lại **không mất nhân vật**, quái rơi vật phẩm/trang bị thật có `item_uid` chống dupe, và mặc đồ đổi ngoại hình trực tiếp cho cả server cùng thấy.
 
 1. **Đăng Nhập / Đăng Ký & Lưu Trữ Bền Vững Phía Server (`scripts/server/persistence_store.gd`)**
-   - [ ] Nâng cấp `LobbyScreen` thêm luồng **Đăng Ký / Đăng Nhập** (`username`, `password`) + chọn hoặc tạo Đấu Giả.
-   - [ ] Băm mật khẩu bằng muối (salted SHA-256/PBKDF2) trên Server; chặn đăng nhập trùng tài khoản cùng lúc (đá phiên cũ an toàn sau khi lưu).
-   - [ ] Tạo lớp trừu tượng `PersistenceStore`: lưu bền vững xuống `user://server_db/` (JSON atomic write + backup định kỳ cho MVP không cần cài thư viện ngoài; sẵn sàng chuyển sang SQLite/PostgreSQL mà không sửa gameplay).
-   - [ ] Tự động lưu (Auto-save) mỗi 60 giây + lưu ngay khi thoát game, đột phá cảnh giới, nhặt đồ hiếm hoặc cường hóa.
+   - [x] Nâng cấp `LobbyScreen` thêm luồng **Đăng Ký / Đăng Nhập / Chơi Nhanh** (`username`, `password`) + tạo Đấu Giả.
+   - [x] Băm mật khẩu bằng muối (salted SHA-256 lặp vòng) trên Server; chặn đăng nhập trùng tài khoản cùng lúc (lưu & ngắt phiên cũ an toàn).
+   - [x] Tạo lớp trừu tượng `PersistenceStore`: lưu bền vững xuống `user://dauphammo_server_db/` (ghi nguyên tử `.tmp -> rename` + `.bak`).
+   - [x] Tự động lưu (Auto-save) mỗi 60 giây + lưu ngay khi thoát game, chuyển vùng, hạ Boss, cường hóa, khảm Ma Hạch hoặc đổi trang bị.
 
 2. **Loot Cá Nhân, Túi Nạp Giới & Trang Bị 10 Ô (`[I]`)**
-   - [ ] Quái & World Boss chết rớt **Túi Chiến Lợi Phẩm Cá Nhân** (Dược Thảo, Ma Hạch, Đá Cường Hóa, Trang Bị roll phẩm chất trên Server, gắn **`item_uid` duy nhất**).
-   - [ ] Xây dựng RPC `rpc_server_equip_item(item_uid)`, `rpc_server_unequip_slot(slot_id)`, `rpc_server_enhance_item(slot_id)`, `rpc_server_socket_core(slot_idx, core_id)` và `rpc_server_use_pill(item_id)`.
-   - [ ] Port `PlayerAppearanceManager` sang `DauPhaMMO` (đọc từ `PlayerProfile.equipped_gear`): đồng bộ ngoại hình **Vũ Khí đeo lưng/vung tay, Áo Giáp, Cánh, Áo Choàng, Dược Đỉnh** sang mọi Client khác trong cùng Zone.
-   - [ ] Dựng Panel `[I]` (Paper-Doll 10 ô + Túi Nạp Giới + Cường Hóa `+0→+15` + Khảm 3 Ma Hạch).
+   - [x] Quái & World Boss chết rớt **Loot Cá Nhân** (Dược Thảo, Ma Hạch, Trang Bị roll phẩm chất trên Server, gắn `uid` duy nhất; Boss rớt chí bảo đặc trưng *Tử Vân Dực*, *Huyền Trọng Xích*, *Hắc Ma Đỉnh*, *Hải Tâm Giáp*).
+   - [x] Xây dựng RPC `rpc_server_equip_gear`, `rpc_server_unequip_slot`, `rpc_server_enhance_slot`, `rpc_server_salvage_gear`, `rpc_server_socket_core` và `rpc_server_use_item`.
+   - [x] Port trọn bộ `PlayerAppearanceManager` & `EquipmentSystem` sang `DauPhaMMO`: đồng bộ ngoại hình **Vũ Khí đeo lưng/vung tay (+5/+10/+15 & 3 Ma Hạch), Áo Giáp 8-frame, Cánh, Áo Choàng, Dược Đỉnh, Ngọc Bội, Dây Chuyền** sang mọi Client khác trong cùng Zone.
+   - [x] Dựng Panel `[I]` (`MmoGearSkillsModal`: 10 ô trang bị + Cường Hóa `+0→+15` + 3 rãnh Ma Hạch + Túi Đồ + Dùng Đan `[1]/[2]`).
 
-3. **Đột Phá Cảnh Giới (`[B]`) & Kho 37 Đấu Kỹ (`[K]`)**
-   - [ ] Thêm cơ chế **Đột Phá Đại Cảnh Giới `[B]`** (đạt 9 Tinh + dùng Đan Đột Phá tương ứng hoặc EXP tích lũy để vượt Đại Cảnh Giới + hiệu ứng Thiên Lôi/Sóng xung kích).
-   - [ ] Dựng Panel `[K]` cho phép học thêm và tự do gắn **4 Đấu Kỹ (`Q/E/R/F`)** từ kho 37 Đấu Kỹ trong `skills.json` (Server kiểm tra điều kiện mở khóa theo Cảnh Giới / Bí Tịch thay vì `story_flags`).
+3. **Kho 37 Đấu Kỹ (`[K]`)**
+   - [x] Đấu Kỹ tự mở khóa dần theo Đại Cảnh Giới (không cần `story_flags`) và gắn tự do vào 4 ô `[Q/E/R/F]` qua Panel `[K]`.
+   - [ ] *(Chuyển sang Sprint 3)* Cơ chế Đột Phá Đại Cảnh Giới thủ công `[B]` kết hợp Lò Luyện Đan `[L]` (hiện tại đang tự động đột phá khi đủ EXP để chơi mượt ở v0.3).
 
 ---
 

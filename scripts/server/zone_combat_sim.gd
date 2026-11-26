@@ -464,7 +464,7 @@ func handle_player_skill(peer_id: int, slot_key: String, aim_dir: Vector2) -> vo
 		return
 
 	prof.qi -= qi_cost
-	var cd_val: float = maxf(1.5, float(sdef.get("cooldown", 4.0)))
+	var cd_val: float = maxf(1.2, float(sdef.get("cooldown", 4.0)) * (1.0 - prof.cooldown_red))
 	cds[slot_key] = cd_val
 	net._send_skill_cooldown(peer_id, slot_key, cd_val)
 
@@ -533,7 +533,7 @@ func _apply_player_aoe_damage(
 			continue
 		var en_pos: Vector2 = en["pos"] as Vector2
 		if en_pos.distance_to(center) <= radius + (28.0 if bool(en["is_boss"]) else 18.0):
-			var is_crit: bool = randf() < 0.20
+			var is_crit: bool = randf() < attacker.crit_chance
 			var final_dmg: float = maxf(4.0, (base_dmg - float(en["def"]) * 0.45) * randf_range(0.92, 1.08))
 			if float(en["stagger_timer"]) > 0.0:
 				final_dmg *= 1.35
@@ -541,6 +541,8 @@ func _apply_player_aoe_damage(
 				final_dmg *= 1.55
 			final_dmg = roundf(final_dmg)
 			en["hp"] = maxf(0.0, float(en["hp"]) - final_dmg)
+			if attacker.lifesteal > 0.0 and not attacker.is_dead:
+				attacker.hp = minf(attacker.max_hp, attacker.hp + final_dmg * attacker.lifesteal)
 
 			var aggro: Dictionary = en["aggro"] as Dictionary
 			aggro[attacker.peer_id] = float(aggro.get(attacker.peer_id, 0.0)) + final_dmg
@@ -630,6 +632,9 @@ func _handle_enemy_killed(en: Dictionary) -> void:
 			net._broadcast_floating_text(zid, prof.pos + Vector2(0, -108), "ĐỘT PHÁ: %s!" % prof.get_realm_label(), "#FFD166")
 			net._server_broadcast_system_chat("world", "", "Chúc mừng %s đã đột phá lên cảnh giới [%s]!" % [prof.display_name, prof.get_realm_label()])
 
+		# Roll Personal Loot (Trang Bị có uid duy nhất + Thảo Dược / Ma Hạch) từ dữ liệu quái/Boss!
+		_roll_personal_loot(prof, eid_str, is_boss, zid)
+
 		# Cập nhật Nhiệm Vụ Tuyến A (Thế Giới Mở)
 		_advance_open_quest(prof, "kill_enemy", eid_str)
 
@@ -637,11 +642,226 @@ func _handle_enemy_killed(en: Dictionary) -> void:
 		if is_mem_boss and mem_ch_id != "":
 			_grant_memory_chapter_clear(prof, mem_ch_id)
 
+		if leveled:
+			net._broadcast_player_appearance(prof)
 		net._send_profile_sync(prof.peer_id, prof)
+		net.persist_player_now(prof)
 
 	if is_boss:
 		net._server_broadcast_system_chat("world", "", "Boss [%s] tại %s đã bị các Đấu Giả đánh bại!" % [str(en["name"]), MmoDatabase.get_zone_display_name(zid)])
 	(en["aggro"] as Dictionary).clear()
+
+
+func _roll_personal_loot(prof: PlayerProfile, enemy_id: String, is_boss: bool, zid: String) -> void:
+	var edef: Dictionary = MmoDatabase.get_enemy_def(enemy_id)
+	if edef.is_empty():
+		return
+	# 1. Rớt vật phẩm tiêu hao / thảo dược / ma hạch
+	for d_entry in edef.get("drops", []):
+		if d_entry is Dictionary:
+			var ch: float = float(d_entry.get("chance", 0.35))
+			if is_boss or randf() <= ch:
+				var iid: String = str(d_entry.get("item_id", ""))
+				if iid != "":
+					prof.add_inventory_item(iid, 1)
+
+	# 2. Rớt Trang Bị cá nhân (có uid duy nhất)
+	var g_pool: Array = edef.get("gear_pool", [])
+	var allowed_r: Array = edef.get("allowed_rarities", [])
+	var drop_chance: float = 1.0 if is_boss else float(edef.get("gear_drop_chance", 0.25))
+
+	# Phần thưởng đặc trưng nổi bật giúp người chơi sớm thấy Cánh / Vũ Khí / Đỉnh trực tiếp trên người!
+	var signature_boss_gear: Dictionary = {
+		"tieu_tu_tinh_su_boss": "wing_tu_van_duc",
+		"gia_liet_ao_boss": "wpn_huyen_trong_xich",
+		"pham_lang_boss": "caul_hac_ma_dinh",
+		"muc_xa_boss": "arm_hai_tam_giap"
+	}
+	if signature_boss_gear.has(enemy_id):
+		var sig_tid: String = str(signature_boss_gear[enemy_id])
+		var sig_gear: Dictionary = EquipmentSystem.roll_equipment_instance(sig_tid, "huyen" if is_boss else "")
+		if not sig_gear.is_empty() and prof.add_gear_to_bag(sig_gear):
+			var g_name: String = EquipmentSystem.get_item_display_name(sig_gear)
+			net._broadcast_floating_text(zid, prof.pos + Vector2(0, -124), "NHẶT: %s!" % g_name, "#FFD166")
+			net._server_broadcast_system_chat("zone", zid, "%s nhận được chí bảo %s từ Boss!" % [prof.display_name, g_name])
+			return
+
+	if not g_pool.is_empty() and randf() <= drop_chance:
+		var pick_tid: String = str(g_pool[randi() % g_pool.size()])
+		var forced_rar: String = str(allowed_r[randi() % allowed_r.size()]) if not allowed_r.is_empty() else ""
+		var rolled: Dictionary = EquipmentSystem.roll_equipment_instance(pick_tid, forced_rar)
+		if not rolled.is_empty() and prof.add_gear_to_bag(rolled):
+			var g_name2: String = EquipmentSystem.get_item_display_name(rolled)
+			net._broadcast_floating_text(zid, prof.pos + Vector2(0, -118), "Nhặt: %s" % g_name2, "#70D6FF")
+
+
+# ==============================================================================
+# SERVER-AUTHORITATIVE 10-SLOT GEAR, ENHANCE, CORES, PILLS & SKILL SLOTS
+# ==============================================================================
+
+func handle_equip_gear(peer_id: int, item_uid: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or item_uid == "":
+		return false
+	var found_idx: int = -1
+	for i in range(prof.gear_bag.size()):
+		if str((prof.gear_bag[i] as Dictionary).get("uid", "")) == item_uid:
+			found_idx = i
+			break
+	if found_idx < 0:
+		return false
+	var inst: Dictionary = prof.gear_bag[found_idx] as Dictionary
+	var tdef: Dictionary = MmoDatabase.get_equipment_template(str(inst.get("template_id", "")))
+	var slot_id: String = str(tdef.get("slot", ""))
+	if slot_id == "":
+		return false
+
+	prof.gear_bag.remove_at(found_idx)
+	if prof.equipped_gear.has(slot_id) and prof.equipped_gear[slot_id] is Dictionary and not (prof.equipped_gear[slot_id] as Dictionary).is_empty():
+		prof.gear_bag.append(prof.equipped_gear[slot_id])
+	prof.equipped_gear[slot_id] = inst
+	prof.recalc_stats(false)
+	net._broadcast_player_appearance(prof)
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func handle_unequip_slot(peer_id: int, slot_id: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or not prof.equipped_gear.has(slot_id):
+		return false
+	if prof.gear_bag.size() >= PlayerProfile.MAX_GEAR_BAG:
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "Túi Nạp Giới đã đầy!", "#FF6B6B")
+		return false
+	var old_inst: Dictionary = prof.equipped_gear[slot_id] as Dictionary
+	prof.equipped_gear.erase(slot_id)
+	prof.gear_bag.append(old_inst)
+	prof.recalc_stats(false)
+	net._broadcast_player_appearance(prof)
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func handle_enhance_slot(peer_id: int, slot_id: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or not prof.equipped_gear.has(slot_id):
+		return false
+	var inst: Dictionary = prof.equipped_gear[slot_id] as Dictionary
+	var cur_enh: int = int(inst.get("enhance", 0))
+	if cur_enh >= EquipmentSystem.MAX_ENHANCE_LEVEL:
+		return false
+	var cost: Dictionary = EquipmentSystem.get_enhance_cost(inst)
+	var g_cost: int = int(cost.get("gold", 40))
+	var s_cost: int = int(cost.get("stones", 1))
+	if prof.gold < g_cost or prof.enhance_stones < s_cost:
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "Thiếu Vàng / Đá Cường Hóa!", "#FF6B6B")
+		return false
+	prof.gold -= g_cost
+	prof.enhance_stones -= s_cost
+	inst["enhance"] = cur_enh + 1
+	prof.equipped_gear[slot_id] = inst
+	prof.recalc_stats(false)
+	net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -86), "CƯỜNG HÓA +%d THÀNH CÔNG!" % (cur_enh + 1), "#FFD166")
+	net._broadcast_player_appearance(prof)
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func handle_salvage_gear(peer_id: int, item_uid: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or item_uid == "":
+		return false
+	for i in range(prof.gear_bag.size()):
+		var inst: Dictionary = prof.gear_bag[i] as Dictionary
+		if str(inst.get("uid", "")) == item_uid:
+			var y: Dictionary = EquipmentSystem.get_salvage_yield(inst)
+			prof.gear_bag.remove_at(i)
+			prof.gold += int(y.get("gold", 15))
+			prof.enhance_stones += int(y.get("stones", 1))
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "Phân giải +%d Vàng · +%d Đá" % [int(y["gold"]), int(y["stones"])], "#80ED99")
+			net._send_profile_sync(peer_id, prof)
+			net.persist_player_now(prof)
+			return true
+	return false
+
+
+func handle_socket_core(peer_id: int, socket_idx: int, core_item_id: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or socket_idx < 0 or socket_idx >= 3:
+		return false
+	if core_item_id != "":
+		if not core_item_id.begins_with("core_") or int(prof.inventory.get(core_item_id, 0)) <= 0:
+			return false
+		prof.inventory[core_item_id] = int(prof.inventory[core_item_id]) - 1
+		if int(prof.inventory[core_item_id]) <= 0:
+			prof.inventory.erase(core_item_id)
+	var prev_core: String = str(prof.weapon_core_sockets[socket_idx])
+	if prev_core != "":
+		prof.add_inventory_item(prev_core, 1)
+	prof.weapon_core_sockets[socket_idx] = core_item_id
+	prof.recalc_stats(false)
+	net._broadcast_player_appearance(prof)
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func handle_use_item(peer_id: int, item_id: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or prof.is_dead:
+		return false
+	var cnt: int = int(prof.inventory.get(item_id, 0))
+	if cnt <= 0:
+		return false
+	var idef: Dictionary = MmoDatabase.get_item_def(item_id)
+	if idef.is_empty():
+		return false
+	var itype: String = str(idef.get("type", ""))
+	var used: bool = false
+	if itype == "consumable_hp" or item_id == "pill_ngung_huyet_tan":
+		var heal_v: float = maxf(float(idef.get("heal_hp", 80.0)), prof.max_hp * 0.35)
+		prof.hp = minf(prof.max_hp, prof.hp + heal_v)
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "+%d HP" % int(heal_v), "#52B788")
+		used = true
+	elif itype == "consumable_qi" or item_id == "pill_hoi_khi_dan":
+		var qi_v: float = maxf(float(idef.get("heal_qi", 60.0)), prof.max_qi * 0.45)
+		prof.qi = minf(prof.max_qi, prof.qi + qi_v)
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "+%d QI" % int(qi_v), "#4CC9F0")
+		used = true
+	elif itype == "consumable_exp":
+		var exp_v: int = maxi(120, int(idef.get("exp_gain", 200)))
+		prof.grant_exp(exp_v)
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "+%d EXP" % exp_v, "#FFD166")
+		used = true
+	if not used:
+		return false
+	prof.inventory[item_id] = cnt - 1
+	if int(prof.inventory[item_id]) <= 0:
+		prof.inventory.erase(item_id)
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func handle_set_skill_slot(peer_id: int, slot_key: String, skill_id: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null:
+		return false
+	var slot_map: Dictionary = { "Q": 0, "E": 1, "R": 2, "F": 3 }
+	if not slot_map.has(slot_key):
+		return false
+	if not prof.unlocked_skills.has(skill_id) or MmoDatabase.get_skill_def(skill_id).is_empty():
+		return false
+	var idx: int = int(slot_map[slot_key])
+	while prof.skill_slots.size() < 4:
+		prof.skill_slots.append("toai_thach_chuong")
+	prof.skill_slots[idx] = skill_id
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
 
 
 # ==============================================================================

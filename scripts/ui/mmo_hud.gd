@@ -36,12 +36,14 @@ var chat_channel_btn: Button
 var chat_input: LineEdit
 var chat_channel: String = "zone"
 
-# Modal 2 Tuyến (Tuyến A + Tuyến B Kính Hồi Ức Viêm Đế)
+# Modal 2 Tuyến (Tuyến A + Tuyến B Kính Hồi Ức Viêm Đế) & Modal Trang Bị 10 Ô [I] / Đấu Kỹ [K]
 var quest_modal: PanelContainer
 var quest_tabs: TabContainer
 var route_a_rtl: RichTextLabel
 var route_b_list_vb: VBoxContainer
 var route_b_preview_rtl: RichTextLabel
+var gear_skills_modal: MmoGearSkillsModal
+var pill_hint_lbl: Label
 var _current_profile: Dictionary = {}
 
 
@@ -85,12 +87,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif quest_modal != null and quest_modal.visible:
 				quest_modal.visible = false
 				get_viewport().set_input_as_handled()
+			elif gear_skills_modal != null and gear_skills_modal.visible:
+				gear_skills_modal.visible = false
+				get_viewport().set_input_as_handled()
 		elif event.physical_keycode == KEY_J:
 			if chat_input == null or not chat_input.has_focus():
+				if gear_skills_modal != null:
+					gear_skills_modal.visible = false
 				if quest_modal.visible:
 					quest_modal.visible = false
 				else:
 					open_memory_modal(0)
+				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_I:
+			if chat_input == null or not chat_input.has_focus():
+				if quest_modal != null:
+					quest_modal.visible = false
+				if gear_skills_modal.visible and gear_skills_modal.tabs.current_tab == 0:
+					gear_skills_modal.visible = false
+				else:
+					gear_skills_modal.open_tab(0, _current_profile)
+				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_K:
+			if chat_input == null or not chat_input.has_focus():
+				if quest_modal != null:
+					quest_modal.visible = false
+				if gear_skills_modal.visible and gear_skills_modal.tabs.current_tab == 1:
+					gear_skills_modal.visible = false
+				else:
+					gear_skills_modal.open_tab(1, _current_profile)
 				get_viewport().set_input_as_handled()
 
 
@@ -149,10 +174,37 @@ func _build_hud() -> void:
 	quest_tracker_lbl.add_theme_font_size_override("normal_font_size", 11)
 	tl_vb.add_child(quest_tracker_lbl)
 
+	var quick_btns := HBoxContainer.new()
+	quick_btns.add_theme_constant_override("separation", 4)
+	tl_vb.add_child(quick_btns)
+
+	var open_g_btn := Button.new()
+	open_g_btn.text = "🎒 Đồ [I]"
+	open_g_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	open_g_btn.pressed.connect(func() -> void:
+		quest_modal.visible = false
+		gear_skills_modal.open_tab(0, _current_profile)
+	)
+	quick_btns.add_child(open_g_btn)
+
+	var open_k_btn := Button.new()
+	open_k_btn.text = "⚡ Kỹ [K]"
+	open_k_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	open_k_btn.pressed.connect(func() -> void:
+		quest_modal.visible = false
+		gear_skills_modal.open_tab(1, _current_profile)
+	)
+	quick_btns.add_child(open_k_btn)
+
 	var open_q_btn := Button.new()
-	open_q_btn.text = "📜 Nhiệm Vụ Thế Giới & Hồi Ức Viêm Đế [J]"
-	open_q_btn.pressed.connect(func() -> void: open_memory_modal(1))
-	tl_vb.add_child(open_q_btn)
+	open_q_btn.text = "📜 Hồi Ức [J]"
+	open_q_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	open_q_btn.pressed.connect(func() -> void:
+		if gear_skills_modal != null:
+			gear_skills_modal.visible = false
+		open_memory_modal(1)
+	)
+	quick_btns.add_child(open_q_btn)
 
 	# 2. Đỉnh Giữa: Thanh Máu & Phá Thế Boss
 	boss_panel = PanelContainer.new()
@@ -326,8 +378,10 @@ func _build_hud() -> void:
 	send_btn.pressed.connect(func() -> void: _on_chat_submitted(chat_input.text))
 	input_hb.add_child(send_btn)
 
-	# 6. Cửa Sổ Giữa Màn Hình: Nhiệm Vụ Thế Giới Mở (A) & Kính Hồi Ức Viêm Đế (B)
+	# 6. Cửa Sổ Giữa Màn Hình: Nhiệm Vụ Thế Giới Mở (A) & Kính Hồi Ức Viêm Đế (B) + Trang Bị [I] / Đấu Kỹ [K]
 	_build_quest_and_memory_modal(root)
+	gear_skills_modal = MmoGearSkillsModal.new()
+	root.add_child(gear_skills_modal)
 
 
 func _build_quest_and_memory_modal(root: Control) -> void:
@@ -490,9 +544,23 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		qi_bar.max_value = maxf(1.0, prof.max_qi)
 		qi_bar.value = prof.qi
 	if exp_lbl != null:
-		exp_lbl.text = "HP: %d/%d · QI: %d/%d · EXP: %d/%d · [LMB] Đánh · [Q/E/R/F] Kỹ năng" % [
-			int(prof.hp), int(prof.max_hp), int(prof.qi), int(prof.max_qi), prof.exp, prof.exp_required
+		var hp_pills: int = int(prof.inventory.get("pill_ngung_huyet_tan", 0))
+		var qi_pills: int = int(prof.inventory.get("pill_hoi_khi_dan", 0))
+		exp_lbl.text = "HP %d/%d · QI %d/%d · EXP %d/%d · [1]ĐanHP(%d) [2]ĐanQI(%d) · Túi:%d" % [
+			int(prof.hp), int(prof.max_hp), int(prof.qi), int(prof.max_qi), prof.exp, prof.exp_required,
+			hp_pills, qi_pills, prof.gear_bag.size()
 		]
+	# Đồng bộ tên 4 ô Đấu Kỹ [Q/E/R/F] từ hồ sơ nhân vật mới nhất
+	var sk_keys: Array[String] = ["Q", "E", "R", "F"]
+	for si in range(mini(4, prof.skill_slots.size())):
+		var sk_k: String = sk_keys[si]
+		var sdef: Dictionary = MmoDatabase.get_skill_def(prof.skill_slots[si])
+		var short_nm: String = str(sdef.get("name", prof.skill_slots[si])).split(" (")[0]
+		if short_nm.length() > 14:
+			short_nm = short_nm.substr(0, 14)
+		skill_base_labels[sk_k] = "[%s] %s" % [sk_k, short_nm]
+		if float(skill_cds.get(sk_k, 0.0)) <= 0.0 and skill_btns.has(sk_k):
+			(skill_btns[sk_k] as Button).text = str(skill_base_labels[sk_k])
 	if quest_tracker_lbl != null:
 		var qdef: Dictionary = MmoDatabase.open_quests_by_id.get(prof.open_quest_id, {})
 		if not qdef.is_empty():
@@ -503,6 +571,8 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 			quest_tracker_lbl.text = "[color=#80ED99]✔ Đã hoàn tất toàn bộ Nhiệm Vụ Tân Thủ Thế Giới Mở! Hãy chinh phục Kính Hồi Ức [J] & săn World Boss.[/color]"
 	if quest_modal != null and quest_modal.visible:
 		_refresh_quest_modal()
+	if gear_skills_modal != null and gear_skills_modal.visible:
+		gear_skills_modal.refresh_content(_current_profile)
 
 
 func _on_zone_snapshot_received(_zone_id: String, player_snaps: Dictionary, enemy_snaps: Array) -> void:

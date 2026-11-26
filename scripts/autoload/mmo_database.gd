@@ -10,8 +10,13 @@ var suppression_rules: Dictionary = {}
 
 var flames_by_id: Dictionary = {}
 var skills_by_id: Dictionary = {}
+var skills_ordered: Array = []
 var items_by_id: Dictionary = {}
 var recipes_list: Array = []
+var equipment_slots: Array = []
+var equipment_rarities: Dictionary = {}
+var equipment_affix_pool: Array = []
+var equipment_sets: Dictionary = {}
 var equipment_templates: Dictionary = {}
 var enemies_by_id: Dictionary = {}
 
@@ -56,6 +61,10 @@ func _setup_input_map() -> void:
 	_bind_key("skill_r", KEY_R)
 	_bind_key("skill_f", KEY_F)
 	_bind_key("toggle_quests", KEY_J)
+	_bind_key("toggle_gear", KEY_I)
+	_bind_key("toggle_skills", KEY_K)
+	_bind_key("quick_heal", KEY_1)
+	_bind_key("quick_qi", KEY_2)
 
 
 func _bind_key(action_name: String, keycode: Key) -> void:
@@ -106,7 +115,8 @@ func _load_shared_databases() -> void:
 
 	var s_data: Dictionary = _load_json_dict("res://data/skills.json")
 	skills_by_id.clear()
-	for sk in s_data.get("skills", []):
+	skills_ordered = s_data.get("skills", [])
+	for sk in skills_ordered:
 		if sk is Dictionary:
 			skills_by_id[str(sk.get("id", ""))] = sk
 
@@ -115,6 +125,10 @@ func _load_shared_databases() -> void:
 	recipes_list = a_data.get("recipes", [])
 
 	var eq_data: Dictionary = _load_json_dict("res://data/equipment.json")
+	equipment_slots = eq_data.get("slots", [])
+	equipment_rarities = eq_data.get("rarities", {})
+	equipment_affix_pool = eq_data.get("affix_pool", [])
+	equipment_sets = eq_data.get("sets", {})
 	equipment_templates = eq_data.get("templates", {})
 
 	enemies_by_id.clear()
@@ -310,6 +324,14 @@ func get_enemy_def(enemy_id: String) -> Dictionary:
 
 func get_skill_def(skill_id: String) -> Dictionary:
 	return skills_by_id.get(skill_id, {}) as Dictionary
+
+
+func get_equipment_template(template_id: String) -> Dictionary:
+	return equipment_templates.get(template_id, {}) as Dictionary
+
+
+func get_item_def(item_id: String) -> Dictionary:
+	return items_by_id.get(item_id, {}) as Dictionary
 
 
 func get_boss_signature_color(enemy_id: String) -> Color:
