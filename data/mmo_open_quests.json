@@ -1,0 +1,72 @@
+{
+  "version": "1.0-mmo",
+  "track": "open_world_route_a",
+  "quests": [
+    {
+      "id": "ow_q01_tap_luyen_quang_truong",
+      "title": "1. Khai Mạch Luyện Khí (Ô Thản Thành)",
+      "objective": "Dùng chuột trái [LMB] & Đấu Kỹ [Q/E/R/F] phá hủy 1 Mộc Nhân Cơ Quan ngay trên Quảng Trường Ô Thản Thành.",
+      "type": "kill_enemy",
+      "target_id": "moc_nhan",
+      "target_count": 1,
+      "reward_exp": 160,
+      "reward_gold": 120,
+      "reward_stones": 2
+    },
+    {
+      "id": "ow_q02_du_hanh_ma_thu",
+      "title": "2. Bước Vào Ma Thú Sơn Mạch",
+      "objective": "Đi qua Cổng Đông (hoặc nút Chuyển Vùng) tiến vào Ma Thú Sơn Mạch — Ngoại Vi.",
+      "type": "visit_zone",
+      "target_id": "mmo_ma_thu_son_mach",
+      "target_count": 1,
+      "reward_exp": 220,
+      "reward_gold": 180,
+      "reward_stones": 2
+    },
+    {
+      "id": "ow_q03_san_son_lang",
+      "title": "3. Thanh Trừ Bầy Sơn Lang",
+      "objective": "Tiêu diệt 3 Hoang Dã Sơn Lang tại Ma Thú Sơn Mạch (có thể đánh chung cùng các Đấu Giả khác).",
+      "type": "kill_enemy",
+      "target_id": "hoang_da_son_lang",
+      "target_count": 3,
+      "reward_exp": 420,
+      "reward_gold": 320,
+      "reward_stones": 4
+    },
+    {
+      "id": "ow_q04_hoi_uc_chuong_01",
+      "title": "4. Khai Mở Kính Hồi Ức Viêm Đế",
+      "objective": "Bấm [J] (hoặc chạm Ma Thạch Bi [V]) vào Bí Cảnh Hồi Ức Chương 01 và đánh bại Boss Hồi Ức Gia Liệt Áo.",
+      "type": "clear_memory_chapter",
+      "target_id": "ch01",
+      "target_count": 1,
+      "reward_exp": 680,
+      "reward_gold": 550,
+      "reward_stones": 6
+    },
+    {
+      "id": "ow_q05_world_boss_su_vuong",
+      "title": "5. Hợp Lực Săn World Boss Sư Vương",
+      "objective": "Cùng các Đấu Giả khác đánh bại World Boss [Tiểu Tử Tinh Dực Sư Vương] tại Bờ Suối Ma Thú Sơn Mạch.",
+      "type": "kill_enemy",
+      "target_id": "tieu_tu_tinh_su_boss",
+      "target_count": 1,
+      "reward_exp": 1150,
+      "reward_gold": 900,
+      "reward_stones": 10
+    },
+    {
+      "id": "ow_q06_tham_hiem_hac_giac",
+      "title": "6. Chinh Phục Hắc Giác Vực (Khu Tự Do PK)",
+      "objective": "Tiến vào Hắc Giác Vực và hợp lực hạ World Boss [Thiếu Tông Chủ Phạm Lăng] giữa chiến trường tự do PK!",
+      "type": "kill_enemy",
+      "target_id": "pham_lang_boss",
+      "target_count": 1,
+      "reward_exp": 2000,
+      "reward_gold": 1600,
+      "reward_stones": 18
+    }
+  ]
+}

@@ -1,28 +1,21 @@
 # Đấu Phá Thương Khung Online — `DauPhaMMO` (Godot 4.7 Dedicated Server + Client)
 
-Dự án **MMORPG Thế Giới Mở** độc lập, tách hoàn toàn khỏi bản Offline Story RPG 11 Chương (`DauPhaThuongKhung` tag `v1.4.0`).
+Dự án **MMORPG Thế Giới Mở** độc lập, tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`), triển khai theo **Phương Án Kết Hợp (A + B)**:
 
-## 1. Điểm Khác Biệt Kiến Trúc So Với Bản Offline `v1.4.0`
-* **0% phụ thuộc kịch bản 11 Chương**: Đã loại bỏ toàn bộ 20 file `dialogues_ch*.json` & `quests_ch*.json`, `StoryProgressionHelper`, `HeroineAffectionManager` và toàn bộ cờ `story_flags`.
-* **0% Singleton `PlayerData`**: Mỗi người chơi trên mạng là một instance `PlayerProfile` + `NetworkPlayer` độc lập, tự tạo Danh Xưng, Hệ Đấu Khí (Hỏa/Băng/Lôi/Phong/Độc/Mộc) và chọn 9 bộ trang phục 8-frame AI Pixel Art.
-* **Authoritative Dedicated Server (Godot 4 ENet)**:
-  * Server chạy headless 20 Hz, nắm toàn quyền tính di chuyển (chống speedhack), kiểm tra cổng chuyển khu vực, cô lập băng thông Snapshot theo từng Zone và định tuyến Chat (`[Khu Vực]` / `[Thế Giới]`).
-  * Client dùng chung 100% tài nguyên `assets/` (1.121 file HD Pixel Art, 6 Shaders, UI NinePatch Theme) và `data/` Shared JSON (`realms`, `flames`, `skills`, `alchemy_items`, `equipment`, `enemies*`, 67 bản đồ đã gỡ cờ cốt truyện trong `data/world_maps/` + 3 khu vực MMO mở rộng trong `data/mmo_zones.json`).
+* **Tuyến A — Thế Giới Mở Đấu Giả Tự Do**: Tự đặt danh xưng, chọn 6 Hệ Đấu Khí (Hỏa/Băng/Lôi/Phong/Độc/Mộc), 9 bộ trang phục 8-frame, chiến đấu bằng chuột trái `[LMB]` + 4 Đấu Kỹ `[Q/E/R/F]`, hợp lực săn Quái & World Boss (*Tiểu Tử Tinh Dực Sư Vương*, *Phạm Lăng*), tự do PK tại **Hắc Giác Vực** và làm chuỗi Nhiệm Vụ Thế Giới Mở (`data/mmo_open_quests.json`).
+* **Tuyến B — Bí Cảnh Hồi Ức Viêm Đế (`data/memory_campaign/`)**: Tách riêng trọn bộ **20 file kịch bản 11 Chương (96 mốc nguyên tác)** vào **Kính Hồi Ức Viêm Đế** (bấm `[J]` hoặc chạm Ma Thạch Bi `[V]` ở Ô Thản Thành). Hỗ trợ đọc trích đoạn nguyên tác & vào **Phó Bản Hồi Ức (Solo / Co-op)** đánh 11 Boss Chương (Phase 2, Poise/Stagger, Boss Hazard) mang thưởng EXP, Vàng, Đá Cường Hóa & Danh Hiệu ra Thế Giới Mở!
 
-## 2. Cách Chạy Thử 2 Người Chơi Trên Cùng 1 Máy
-### Cách A — Dùng Dedicated Server (khuyên dùng)
-1. Nhấp đúp **`CHAY_SERVER.bat`** để bật máy chủ headless tại cổng UDP `24560`.
-2. Nhấp đúp **`CHAY_CLIENT.bat`** 2 lần để mở 2 cửa sổ game.
-3. Đặt 2 tên Đấu Giả, chọn trang phục khác nhau rồi bấm **`⚔ Kết Nối Server (Join)`** (`127.0.0.1:24560`).
-4. Dùng `WASD` di chuyển, `Space` lướt, `Enter` trò chuyện (hiện bong bóng chat trên đầu nhân vật), hoặc đi vào Cổng Không Gian / bấm nút chuyển giữa **Ô Thản Thành (An Toàn)**, **Ma Thú Sơn Mạch (Tranh Chấp)** và **Hắc Giác Vực (Tự Do PK)**.
+## 1. Cách Chạy Thử 2 Người Chơi Trên Cùng 1 Máy
+1. Nhấp đúp **`CHAY_SERVER.bat`** để bật Dedicated Server headless (UDP/ENet cổng `24560`, 20 Hz Authoritative).
+2. Nhấp đúp **`CHAY_CLIENT.bat`** 2 lần để mở 2 cửa sổ Đấu Giả (hoặc mở 1 cửa sổ bấm **Host**, cửa sổ kia bấm **Join** `127.0.0.1:24560`).
+3. **Phím điều khiển**:
+   * `WASD` / Mũi tên: Di chuyển · `Space`: Lướt
+   * `Chuột trái (LMB)`: Đánh thường hướng chuột
+   * `Q / E / R / F`: 4 Đấu Kỹ (*Toái Thạch Chưởng, Hấp Chưởng, Sư Tử Ngâm, Diễm Phân Phệ Lãng Xích*)
+   * `J` (hoặc `V` gần Ma Thạch Bi ở Ô Thản Thành): Mở bảng **Nhiệm Vụ 2 Tuyến (Thế Giới Mở & Kính Hồi Ức 11 Chương)**
+   * `Enter`: Mở / gửi Chat (`[Khu Vực]` hoặc `[Thế Giới]`, có bong bóng chat trên đầu)
 
-### Cách B — Host nhanh không cần bật Server riêng
-1. Mở cửa sổ 1 bằng **`CHAY_CLIENT.bat`** → bấm **`🏯 Tự Mở Phòng & Chơi (Host)`**.
-2. Mở cửa sổ 2 bằng **`CHAY_CLIENT.bat`** → bấm **`⚔ Kết Nối Server (Join)`** vào `127.0.0.1:24560`.
+## 2. Kiểm Thử Tự Động
+Chạy **`tests\run_mmo_smoke_test.bat`** để kiểm thử headless toàn bộ dữ liệu Hybrid A+B, Combat Authoritative, Boss Phase/Poise, PK 3 vùng và Bí Cảnh Hồi Ức.
 
-## 3. Kiểm Thử Tự Động (Headless Smoke Test)
-Chạy **`tests\run_mmo_smoke_test.bat`** để xác minh tự động:
-1. Shared Data sạch 100% (không còn `dialogues_ch*` / `quests_ch*` hay `requires_flag` trên 67 bản đồ).
-2. Dedicated Server ENet khởi động thành công, 2 Client kết nối loopback, đồng bộ di chuyển 20 Hz, gửi/nhận Chat Khu Vực & Thế Giới, chuyển Zone cô lập và ngắt kết nối sạch.
-
-Xem lộ trình mở rộng MMORPG chi tiết tại [docs/01_Kien_Truc_MMORPG_DauPhaMMO.md](docs/01_Kien_Truc_MMORPG_DauPhaMMO.md).
+Xem kiến trúc chi tiết tại [docs/01_Kien_Truc_MMORPG_DauPhaMMO.md](docs/01_Kien_Truc_MMORPG_DauPhaMMO.md).

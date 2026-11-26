@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/network_enemy.gd" id="1_net_enemy"]
+
+[node name="NetworkEnemy" type="Node2D"]
+script = ExtResource("1_net_enemy")
+
+[node name="BodySprite" type="Sprite2D" parent="."]
+position = Vector2(0, 8)

@@ -1,6 +1,8 @@
 extends Node
 ## Cơ sở dữ liệu dùng chung (Shared Game Data) cho cả Dedicated Server và Client của DauPhaMMO.
-## KHÔNG chứa bất kỳ file dialogues_ch*.json hay quests_ch*.json nào của bản Offline 11 Chương.
+## Kiến trúc Kết Hợp (A + B):
+## - Tuyến A (Thế Giới Mở): data/mmo_zones.json, data/mmo_open_quests.json, data/world_maps/ (không dính cốt truyện).
+## - Tuyến B (Bí Cảnh Hồi Ức Viêm Đế): data/memory_campaign/ (11 Chương · 96 mốc nguyên tác chạy trong Phó Bản Riêng / Co-op).
 
 var realms_list: Array = []
 var soul_realms_list: Array = []
@@ -17,6 +19,15 @@ var mmo_zones_by_id: Dictionary = {}
 var mmo_zone_order: Array = []
 var default_zone_id: String = "mmo_o_than_thanh"
 var world_maps_by_id: Dictionary = {}
+
+# Tuyến A: Nhiệm vụ Thế Giới Mở cho Đấu Giả Tự Do
+var open_quests_list: Array = []
+var open_quests_by_id: Dictionary = {}
+
+# Tuyến B: Bí Cảnh Hồi Ức Viêm Đế (tách riêng trong data/memory_campaign/)
+var memory_quests_list: Array = []
+var memory_dialogues_by_role: Dictionary = {}
+var memory_chapters: Array[Dictionary] = []
 
 
 func _init() -> void:
@@ -36,9 +47,15 @@ func _setup_input_map() -> void:
 	_bind_key("move_left", KEY_LEFT)
 	_bind_key("move_right", KEY_D)
 	_bind_key("move_right", KEY_RIGHT)
+	_bind_mouse("attack", MOUSE_BUTTON_LEFT)
 	_bind_key("dash", KEY_SPACE)
 	_bind_key("interact", KEY_V)
 	_bind_key("open_chat", KEY_ENTER)
+	_bind_key("skill_q", KEY_Q)
+	_bind_key("skill_e", KEY_E)
+	_bind_key("skill_r", KEY_R)
+	_bind_key("skill_f", KEY_F)
+	_bind_key("toggle_quests", KEY_J)
 
 
 func _bind_key(action_name: String, keycode: Key) -> void:
@@ -49,6 +66,17 @@ func _bind_key(action_name: String, keycode: Key) -> void:
 			return
 	var ev := InputEventKey.new()
 	ev.physical_keycode = keycode
+	InputMap.action_add_event(action_name, ev)
+
+
+func _bind_mouse(action_name: String, button: MouseButton) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for existing in InputMap.action_get_events(action_name):
+		if existing is InputEventMouseButton and existing.button_index == button:
+			return
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
 	InputMap.action_add_event(action_name, ev)
 
 
@@ -90,7 +118,7 @@ func _load_shared_databases() -> void:
 	equipment_templates = eq_data.get("templates", {})
 
 	enemies_by_id.clear()
-	var enemy_files: Array[String] = [
+	for ef in [
 		"res://data/enemies.json",
 		"res://data/enemies_ch04.json",
 		"res://data/enemies_ch05.json",
@@ -100,22 +128,19 @@ func _load_shared_databases() -> void:
 		"res://data/enemies_ch09.json",
 		"res://data/enemies_ch10.json",
 		"res://data/enemies_ch11.json"
-	]
-	for ef in enemy_files:
+	]:
 		var ed: Dictionary = _load_json_dict(ef)
 		var emap: Dictionary = ed.get("enemies", {})
 		for ek in emap.keys():
 			enemies_by_id[str(ek)] = emap[ek]
 
-	# Nạp 3 khu vực MMO mở rộng chính (Walking Skeleton)
 	var z_data: Dictionary = _load_json_dict("res://data/mmo_zones.json")
 	default_zone_id = str(z_data.get("default_zone", "mmo_o_than_thanh"))
 	mmo_zones_by_id = z_data.get("zones", {})
 	mmo_zone_order = z_data.get("zone_order", mmo_zones_by_id.keys())
 
-	# Nạp thêm toàn bộ 67 bản đồ thế giới đã gỡ bỏ cờ cốt truyện để mở rộng dần về sau
 	world_maps_by_id.clear()
-	var map_files: Array[String] = [
+	for mf in [
 		"res://data/world_maps/maps.json",
 		"res://data/world_maps/maps_ch04.json",
 		"res://data/world_maps/maps_ch05.json",
@@ -125,15 +150,183 @@ func _load_shared_databases() -> void:
 		"res://data/world_maps/maps_ch09.json",
 		"res://data/world_maps/maps_ch10.json",
 		"res://data/world_maps/maps_ch11.json"
-	]
-	for mf in map_files:
+	]:
 		var md: Dictionary = _load_json_dict(mf)
 		var mmap: Dictionary = md.get("maps", {})
 		for mk in mmap.keys():
 			world_maps_by_id[str(mk)] = mmap[mk]
 
+	# Tuyến A: Nhiệm vụ Thế Giới Mở
+	open_quests_list.clear()
+	open_quests_by_id.clear()
+	var oq_data: Dictionary = _load_json_dict("res://data/mmo_open_quests.json")
+	for q_item in oq_data.get("quests", []):
+		if q_item is Dictionary:
+			open_quests_list.append(q_item)
+			open_quests_by_id[str(q_item.get("id", ""))] = q_item
+
+	# Tuyến B: Bí Cảnh Hồi Ức Viêm Đế (20 file nguyên tác tách biệt trong data/memory_campaign/)
+	_load_memory_campaign()
+
+
+func _load_memory_campaign() -> void:
+	memory_quests_list.clear()
+	memory_dialogues_by_role.clear()
+
+	for qf in [
+		"res://data/memory_campaign/quests_ch01.json",
+		"res://data/memory_campaign/quests_ch04.json",
+		"res://data/memory_campaign/quests_ch05.json",
+		"res://data/memory_campaign/quests_ch06.json",
+		"res://data/memory_campaign/quests_ch07.json",
+		"res://data/memory_campaign/quests_ch08.json",
+		"res://data/memory_campaign/quests_ch09.json",
+		"res://data/memory_campaign/quests_ch10.json",
+		"res://data/memory_campaign/quests_ch11.json"
+	]:
+		var qd: Dictionary = _load_json_dict(qf)
+		for qi in qd.get("quests", []):
+			if qi is Dictionary:
+				memory_quests_list.append(qi)
+
+	for ch_idx in range(1, 12):
+		var df: String = "res://data/memory_campaign/dialogues_ch%02d.json" % ch_idx
+		var dd: Dictionary = _load_json_dict(df)
+		var dlgs: Dictionary = dd.get("dialogues", {})
+		for rk in dlgs.keys():
+			memory_dialogues_by_role[str(rk)] = dlgs[rk]
+
+	memory_chapters = [
+		{ "id": "ch01", "title": "Chương 01 — Ô Thản Thành (Từ Hôn & Gia Liệt)", "boss_id": "gia_liet_ao_boss", "rec_realm": 1, "hp_scale": 1400.0, "atk_scale": 16.0, "tile": "res://assets/sprites/tiles/courtyard_stone.png", "reward_exp": 480, "reward_gold": 350, "reward_stones": 5, "title_reward": "Nhân Chứng Ô Thản Thành", "story_role": "story_tu_hon" },
+		{ "id": "ch02", "title": "Chương 02 — Ma Thú Sơn Mạch (Mục Xà)", "boss_id": "muc_xa_boss", "rec_realm": 2, "hp_scale": 2100.0, "atk_scale": 21.0, "tile": "res://assets/sprites/tiles/bamboo_grass.png", "reward_exp": 720, "reward_gold": 520, "reward_stones": 7, "title_reward": "Thợ Săn Ma Thú", "story_role": "story_tieu_y_tien" },
+		{ "id": "ch03", "title": "Chương 03 — Sa Mạc Tháp Qua Nhĩ (Thanh Liên)", "boss_id": "hoa_linh_xa_boss", "rec_realm": 3, "hp_scale": 3000.0, "atk_scale": 26.0, "tile": "res://assets/sprites/tiles/desert_sand.png", "reward_exp": 1100, "reward_gold": 800, "reward_stones": 9, "title_reward": "Hành Giả Sa Mạc", "story_role": "story_my_do_toa" },
+		{ "id": "ch04", "title": "Chương 04 — Ước Hẹn 3 Năm Vân Lam Sơn", "boss_id": "nap_lan_yen_nhien_boss", "rec_realm": 4, "hp_scale": 4200.0, "atk_scale": 32.0, "tile": "res://assets/sprites/tiles/yunlan_marble.png", "reward_exp": 1600, "reward_gold": 1200, "reward_stones": 12, "title_reward": "Chứng Nhân Ước Hẹn 3 Năm", "story_role": "story_nap_lan_ch04" },
+		{ "id": "ch05", "title": "Chương 05 — Hắc Giác Vực & Ngoại Viện Già Nam", "boss_id": "ngo_hao_boss", "rec_realm": 5, "hp_scale": 5600.0, "atk_scale": 38.0, "tile": "res://assets/sprites/tiles/gia_nam_courtyard.png", "reward_exp": 2200, "reward_gold": 1650, "reward_stones": 15, "title_reward": "Tinh Anh Ngoại Viện", "story_role": "story_huan_nhi_ch05" },
+		{ "id": "ch06", "title": "Chương 06 — Đáy Tháp Thiên Phần (Vẫn Lạc Tâm Viêm)", "boss_id": "van_lac_tam_viem_boss", "rec_realm": 6, "hp_scale": 7400.0, "atk_scale": 46.0, "tile": "res://assets/sprites/tiles/thien_phan_magma.png", "reward_exp": 3000, "reward_gold": 2200, "reward_stones": 18, "title_reward": "Luyện Khí Tháp Hành Giả", "story_role": "story_to_thien_ch06" },
+		{ "id": "ch07", "title": "Chương 07 — Tam Thượng Vân Lam Sơn (Vân Sơn)", "boss_id": "van_son_boss", "rec_realm": 7, "hp_scale": 9800.0, "atk_scale": 56.0, "tile": "res://assets/sprites/tiles/yunlan_marble.png", "reward_exp": 4100, "reward_gold": 3000, "reward_stones": 22, "title_reward": "Phá Trận Vân Lam", "story_role": "story_van_van_ch07" },
+		{ "id": "ch08", "title": "Chương 08 — Trung Châu Bắc Vực & Đan Hội", "boss_id": "phi_thien_boss", "rec_realm": 8, "hp_scale": 12800.0, "atk_scale": 68.0, "tile": "res://assets/sprites/tiles/thanh_dan_white_marble.png", "reward_exp": 5600, "reward_gold": 4200, "reward_stones": 26, "title_reward": "Trung Châu Cường Giả", "story_role": "story_huyen_khong_ch08" },
+		{ "id": "ch09", "title": "Chương 09 — Vong Hồn Sơn Mạch & Thiên Mộ", "boss_id": "trich_tinh_lao_quy_boss", "rec_realm": 9, "hp_scale": 16500.0, "atk_scale": 82.0, "tile": "res://assets/sprites/tiles/vong_hon_mist_stone.png", "reward_exp": 7500, "reward_gold": 5600, "reward_stones": 32, "title_reward": "Chinh Phục Thiên Mộ", "story_role": "story_duoc_tran_ch09" },
+		{ "id": "ch10", "title": "Chương 10 — Bồ Đề Hóa Thánh & Yêu Hỏa Không Gian", "boss_id": "ac_niem_dau_de_boss", "rec_realm": 10, "hp_scale": 21500.0, "atk_scale": 98.0, "tile": "res://assets/sprites/tiles/yeu_hoa_lotus_sea.png", "reward_exp": 10000, "reward_gold": 7500, "reward_stones": 40, "title_reward": "Thánh Giả Đạo Tâm", "story_role": "story_tinh_lien_ch10" },
+		{ "id": "ch11", "title": "Chương 11 — Cửu Tiêu Thương Khung (Song Đế Chi Chiến)", "boss_id": "hon_thien_de_boss", "rec_realm": 11, "hp_scale": 28000.0, "atk_scale": 120.0, "tile": "res://assets/sprites/tiles/cuu_tieu_blood_clouds.png", "reward_exp": 15000, "reward_gold": 12000, "reward_stones": 55, "title_reward": "Chứng Nhân Song Đế", "story_role": "story_tieu_chien_ch11" }
+	]
+
+
+func get_memory_chapter_def(chapter_id: String) -> Dictionary:
+	for ch in memory_chapters:
+		if str(ch.get("id", "")) == chapter_id:
+			return ch
+	return {}
+
+
+func get_memory_preview_lines(chapter_id: String) -> Array:
+	var ch: Dictionary = get_memory_chapter_def(chapter_id)
+	if ch.is_empty():
+		return []
+	var role_key: String = str(ch.get("story_role", ""))
+	if memory_dialogues_by_role.has(role_key):
+		var ddef: Dictionary = memory_dialogues_by_role[role_key] as Dictionary
+		var branches: Array = ddef.get("branches", [])
+		for br in branches:
+			if br is Dictionary and not (br.get("lines", []) as Array).is_empty():
+				return br.get("lines", []) as Array
+	# Fallback: lấy mô tả nhiệm vụ đầu tiên thuộc chương đó từ memory_quests_list
+	var prefix: String = chapter_id.replace("ch", "q")
+	for q in memory_quests_list:
+		if str(q.get("id", "")).begins_with(prefix):
+			return [str(q.get("title", "")), str(q.get("intro_log", q.get("objective", "")))]
+	return ["Hồi Ức Đấu Đế — %s" % str(ch.get("title", chapter_id))]
+
+
+func build_memory_instance_zone_def(chapter_id: String) -> Dictionary:
+	var ch: Dictionary = get_memory_chapter_def(chapter_id)
+	if ch.is_empty():
+		ch = memory_chapters[0]
+	var boss_id: String = str(ch.get("boss_id", "gia_liet_ao_boss"))
+	var bdef: Dictionary = get_enemy_def(boss_id)
+	var bname: String = str(bdef.get("name", boss_id))
+	return {
+		"id": "mem_" + str(ch["id"]),
+		"memory_chapter_id": str(ch["id"]),
+		"is_memory_instance": true,
+		"name": "Bí Cảnh Hồi Ức · %s" % str(ch["title"]),
+		"region": "Kính Hồi Ức Viêm Đế",
+		"zone_type": "safe",
+		"zone_badge": "Phó Bản Hồi Ức (Solo / Co-op · Cấm PK)",
+		"max_players_per_channel": 4,
+		"size": [1440, 960],
+		"ambient_hex": "#c4cbe4",
+		"base_tile": str(ch.get("tile", "res://assets/sprites/tiles/arena_violet.png")),
+		"default_spawn": [340, 480],
+		"sub_zones": [
+			{
+				"rect": [200, 140, 1040, 680],
+				"tile": "res://assets/sprites/tiles/arena_violet.png",
+				"border_hex": "#FFD166",
+				"arena_circle": true
+			}
+		],
+		"signs": [
+			{
+				"pos": [440, 82],
+				"text": "HỒI ỨC VIÊM ĐẾ — %s\n(Hạ Boss [%s] để hoàn tất Hồi Ức!)" % [str(ch["title"]).to_upper(), bname],
+				"color": "#FFD166"
+			}
+		],
+		"props": [
+			{ "type": "lantern", "pos": [180, 160] },
+			{ "type": "lantern", "pos": [1260, 160] },
+			{ "type": "lantern", "pos": [180, 800] },
+			{ "type": "lantern", "pos": [1260, 800] }
+		],
+		"spawns": [
+			{
+				"enemy_id": boss_id,
+				"pos": [1040, 480],
+				"respawn_sec": 9999.0,
+				"is_world_boss": true,
+				"is_memory_boss": true,
+				"memory_chapter_id": str(ch["id"]),
+				"hp_override": float(ch.get("hp_scale", 1400.0)),
+				"atk_override": float(ch.get("atk_scale", 16.0))
+			}
+		],
+		"portals": [
+			{
+				"id": "portal_exit_memory",
+				"label": "Rời Hồi Ức Về Ô Thản Thành",
+				"pos": [150, 480],
+				"radius": 72,
+				"target_zone": "mmo_o_than_thanh",
+				"target_spawn": [940, 660],
+				"color_hex": "#70D6FF"
+			}
+		]
+	}
+
+
+func get_enemy_def(enemy_id: String) -> Dictionary:
+	return enemies_by_id.get(enemy_id, {}) as Dictionary
+
+
+func get_skill_def(skill_id: String) -> Dictionary:
+	return skills_by_id.get(skill_id, {}) as Dictionary
+
+
+func get_boss_signature_color(enemy_id: String) -> Color:
+	if enemy_id.find("tieu_tu_tinh_su") != -1 or enemy_id.find("van_lac") != -1 or enemy_id.find("muc_xa") != -1:
+		return Color("#C77DFF")
+	if enemy_id.find("pham_lang") != -1 or enemy_id.find("hon_thien_de") != -1 or enemy_id.find("ngo_hao") != -1:
+		return Color("#FF4D6D")
+	if enemy_id.find("nap_lan") != -1 or enemy_id.find("van_son") != -1 or enemy_id.find("phi_thien") != -1:
+		return Color("#4CC9F0")
+	if enemy_id.find("hoa_linh_xa") != -1 or enemy_id.find("gia_liet_ao") != -1:
+		return Color("#FF9F1C")
+	return Color("#FF6B35")
+
 
 func get_zone_def(zone_id: String) -> Dictionary:
+	if zone_id.begins_with("mem_"):
+		return build_memory_instance_zone_def(zone_id.substr(4))
 	if mmo_zones_by_id.has(zone_id):
 		return mmo_zones_by_id[zone_id] as Dictionary
 	if world_maps_by_id.has(zone_id):
@@ -142,6 +335,8 @@ func get_zone_def(zone_id: String) -> Dictionary:
 
 
 func has_zone(zone_id: String) -> bool:
+	if zone_id.begins_with("mem_"):
+		return not get_memory_chapter_def(zone_id.substr(4)).is_empty()
 	return mmo_zones_by_id.has(zone_id) or world_maps_by_id.has(zone_id)
 
 

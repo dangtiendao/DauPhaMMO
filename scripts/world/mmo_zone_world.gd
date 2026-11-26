@@ -1,18 +1,25 @@
 extends Node2D
-## Trình hiển thị Khu Vực MMO Thế Giới Mở (Client View):
-## - Dựng nền gạch, bóng đổ 2.5D, vật thể môi trường, bảng hiệu và Cổng Chuyển Vùng từ MmoDatabase.
-## - Quản lý đồng thời nhiều NetworkPlayer (Local + Remote) theo các sự kiện từ NetworkManager.
+## Trình hiển thị Khu Vực MMO Thế Giới Mở & Bí Cảnh Hồi Ức (Client View):
+## - Đồng bộ nhiều NetworkPlayer & NetworkEnemy (118 Quái / 64 Boss 8-Frame) từ Server 20 Hz.
+## - Vẽ SkillVfxBurst 60 FPS, BossHazardVisual (Cột lửa / Lốc xoáy) và số sát thương bay nổi.
+## - Hỗ trợ bấm [V] gần Ma Thạch Bi tại Ô Thản Thành mở Kính Hồi Ức Viêm Đế.
+
+signal stele_interacted()
 
 const NET_PLAYER_SCENE: PackedScene = preload("res://scenes/entities/network_player.tscn")
+const NET_ENEMY_SCENE: PackedScene = preload("res://scenes/entities/network_enemy.tscn")
 const TEX_LIGHT_RADIAL: Texture2D = preload("res://assets/sprites/vfx/light_radial_128.png")
 
 var current_zone_id: String = ""
 var map_size: Vector2 = Vector2(2560.0, 1600.0)
 var map_rect: Rect2 = Rect2(64.0, 64.0, 2432.0, 1472.0)
+var stele_pos: Vector2 = Vector2.ZERO
+var has_stele: bool = false
 
 var sub_zone_specs: Array = []
 var portal_specs: Array = []
 var player_nodes: Dictionary = {}   # peer_id -> NetworkPlayer
+var enemy_nodes: Dictionary = {}    # enemy_uid -> NetworkEnemy
 var _anim_time: float = 0.0
 
 @onready var backdrop_root: Node2D = $MapBackdrop
@@ -24,6 +31,9 @@ func _ready() -> void:
 	NetworkManager.player_entered_zone.connect(_on_player_entered_zone)
 	NetworkManager.player_left_zone.connect(_on_player_left_zone)
 	NetworkManager.zone_snapshot_received.connect(_on_zone_snapshot_received)
+	NetworkManager.combat_vfx_received.connect(_on_combat_vfx_received)
+	NetworkManager.floating_text_received.connect(_on_floating_text_received)
+	NetworkManager.local_profile_updated.connect(_on_local_profile_updated)
 	NetworkManager.chat_received.connect(_on_chat_received)
 
 
@@ -31,14 +41,24 @@ func _process(delta: float) -> void:
 	_anim_time += delta
 	if not portal_specs.is_empty():
 		queue_redraw()
+	if has_stele and Input.is_action_just_pressed("interact"):
+		var focus_owner: Control = get_viewport().gui_get_focus_owner()
+		if not (focus_owner is LineEdit or focus_owner is TextEdit):
+			var local_pl: Node2D = player_nodes.get(NetworkManager.local_peer_id) as Node2D
+			if local_pl != null and is_instance_valid(local_pl) and local_pl.global_position.distance_to(stele_pos) <= 135.0:
+				stele_interacted.emit()
 
 
-func load_zone(zone_id: String, players_in_zone: Array) -> void:
+func load_zone(zone_id: String, players_in_zone: Array, enemies_in_zone: Array = []) -> void:
 	current_zone_id = zone_id
 	var zdef: Dictionary = MmoDatabase.get_zone_def(zone_id)
 	var sz: Array = zdef.get("size", [2560, 1600])
 	map_size = Vector2(float(sz[0]), float(sz[1]))
 	map_rect = Rect2(64.0, 64.0, map_size.x - 128.0, map_size.y - 128.0)
+
+	var st_arr: Array = zdef.get("stele_pos", [])
+	has_stele = st_arr.size() >= 2
+	stele_pos = Vector2(float(st_arr[0]), float(st_arr[1])) if has_stele else Vector2.ZERO
 
 	_clear_scene_children()
 	_build_ground(zdef)
@@ -50,6 +70,7 @@ func load_zone(zone_id: String, players_in_zone: Array) -> void:
 	for p_dict in players_in_zone:
 		if p_dict is Dictionary:
 			_spawn_or_update_player(p_dict)
+	_sync_enemies_from_snapshots(enemies_in_zone)
 	queue_redraw()
 
 
@@ -59,6 +80,7 @@ func _clear_scene_children() -> void:
 			parent_nd.remove_child(ch)
 			ch.queue_free()
 	player_nodes.clear()
+	enemy_nodes.clear()
 	sub_zone_specs.clear()
 	portal_specs.clear()
 
@@ -157,6 +179,17 @@ func _build_props(zdef: Dictionary) -> void:
 			pl.color = spec["light"] as Color
 			pl.position = (spec["offset"] as Vector2) * 0.85
 			sp.add_child(pl)
+		if ptype == "stele":
+			var hint := Label.new()
+			hint.text = "[V] Kính Hồi Ức Viêm Đế"
+			hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			hint.custom_minimum_size = Vector2(220, 0)
+			hint.position = Vector2(-110, -130)
+			hint.add_theme_font_size_override("font_size", 12)
+			hint.add_theme_color_override("font_color", Color("#FFD166"))
+			hint.add_theme_color_override("font_outline_color", Color("#05060A"))
+			hint.add_theme_constant_override("outline_size", 4)
+			sp.add_child(hint)
 
 
 func _build_signs(zdef: Dictionary) -> void:
@@ -216,6 +249,20 @@ func _spawn_or_update_player(prof_dict: Dictionary) -> void:
 	player_nodes[pid] = p_inst
 
 
+func _sync_enemies_from_snapshots(enemy_snaps: Array) -> void:
+	for snap in enemy_snaps:
+		if not (snap is Array) or (snap as Array).size() < 13:
+			continue
+		var uid: int = int(snap[0])
+		if not enemy_nodes.has(uid) or not is_instance_valid(enemy_nodes[uid]):
+			var e_inst: Node2D = NET_ENEMY_SCENE.instantiate() as Node2D
+			entities_root.add_child(e_inst)
+			e_inst.setup_from_snapshot(snap)
+			enemy_nodes[uid] = e_inst
+		else:
+			enemy_nodes[uid].apply_snapshot(snap)
+
+
 func _on_player_entered_zone(prof_dict: Dictionary) -> void:
 	if str(prof_dict.get("zone_id", "")) != current_zone_id:
 		return
@@ -230,25 +277,86 @@ func _on_player_left_zone(left_peer_id: int) -> void:
 			nd.queue_free()
 
 
-func _on_zone_snapshot_received(zone_id: String, snapshots: Dictionary) -> void:
+func _on_local_profile_updated(prof_dict: Dictionary) -> void:
+	var pid: int = int(prof_dict.get("peer_id", 0))
+	if player_nodes.has(pid) and is_instance_valid(player_nodes[pid]):
+		player_nodes[pid].refresh_profile_header(prof_dict)
+
+
+func _on_zone_snapshot_received(zone_id: String, player_snaps: Dictionary, enemy_snaps: Array) -> void:
 	if zone_id != current_zone_id:
 		return
-	for pid_v in snapshots.keys():
+	for pid_v in player_snaps.keys():
 		var pid: int = int(pid_v)
 		if player_nodes.has(pid) and is_instance_valid(player_nodes[pid]):
-			player_nodes[pid].apply_server_snapshot(snapshots[pid_v] as Array)
+			player_nodes[pid].apply_server_snapshot(player_snaps[pid_v] as Array)
+	_sync_enemies_from_snapshots(enemy_snaps)
+
+
+func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
+	if zone_id != current_zone_id:
+		return
+	var kind: String = str(payload.get("kind", ""))
+	var pos := Vector2(float(payload.get("x", 0.0)), float(payload.get("y", 0.0)))
+	var dir := Vector2(float(payload.get("dx", 1.0)), float(payload.get("dy", 0.0)))
+	var col := Color(str(payload.get("color_hex", "#FF9F1C")))
+
+	if kind == "boss_hazard":
+		var hz := BossHazardVisual.new()
+		overlay_root.add_child(hz)
+		hz.configure(pos, str(payload.get("mode", "pillar")), float(payload.get("radius", 86.0)), float(payload.get("telegraph", 0.85)), float(payload.get("active", 0.45)), col)
+		return
+
+	var actor_pid: int = int(payload.get("peer_id", 0))
+	if actor_pid > 0 and player_nodes.has(actor_pid) and is_instance_valid(player_nodes[actor_pid]):
+		player_nodes[actor_pid].trigger_attack_pose(dir)
+
+	var burst := SkillVfxBurst.new()
+	entities_root.add_child(burst)
+	if kind == "slash":
+		burst.configure("toai_thach", pos + Vector2(0, -18), dir, 66.0, 0.24, Color.WHITE, col, col.darkened(0.38))
+	else:
+		var vtype: String = str(payload.get("vfx_type", "toai_thach"))
+		var rad: float = float(payload.get("radius", 120.0))
+		burst.configure(vtype, pos + Vector2(0, -18), dir, rad, 0.44, Color.WHITE, col, col.darkened(0.42))
+		var sname: String = str(payload.get("skill_name", ""))
+		if sname != "":
+			_spawn_floating_label(pos + Vector2(0, -64), sname.to_upper() + "!", col)
+
+
+func _on_floating_text_received(zone_id: String, pos: Vector2, text: String, color_hex: String) -> void:
+	if zone_id != current_zone_id:
+		return
+	_spawn_floating_label(pos, text, Color(color_hex))
+
+
+func _spawn_floating_label(pos: Vector2, text: String, col: Color) -> void:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.position = pos + Vector2(-70.0, 0.0)
+	lbl.custom_minimum_size = Vector2(140.0, 0.0)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.z_index = 30
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_color_override("font_outline_color", Color("#05060A"))
+	lbl.add_theme_constant_override("outline_size", 4)
+	overlay_root.add_child(lbl)
+
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 42.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.85).set_delay(0.25)
+	tw.chain().tween_callback(lbl.queue_free)
 
 
 func _on_chat_received(payload: Dictionary) -> void:
 	var sender_id: int = int(payload.get("sender_id", 0))
-	if sender_id <= 0:
-		return
-	if player_nodes.has(sender_id) and is_instance_valid(player_nodes[sender_id]):
+	if sender_id > 0 and player_nodes.has(sender_id) and is_instance_valid(player_nodes[sender_id]):
 		player_nodes[sender_id].show_chat_bubble(str(payload.get("text", "")))
 
 
 func _draw() -> void:
-	# Viền bản đồ và vòng đấu trường
 	draw_rect(map_rect, Color(0.88, 0.72, 0.34, 0.35), false, 3.0)
 	for s in sub_zone_specs:
 		var rc: Rect2 = s["rect"] as Rect2
@@ -261,7 +369,6 @@ func _draw() -> void:
 			draw_arc(c, r, 0.0, TAU, 48, Color(0.95, 0.78, 0.32, 0.45), 2.5)
 			draw_arc(c, r * 0.62, 0.0, TAU, 36, Color(0.95, 0.78, 0.32, 0.25), 1.5)
 
-	# Trận pháp Cổng Chuyển Vùng xoay động
 	for pt in portal_specs:
 		var pos: Vector2 = pt["pos"] as Vector2
 		var rad: float = float(pt["radius"])

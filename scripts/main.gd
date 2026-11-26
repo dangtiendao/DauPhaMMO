@@ -56,13 +56,15 @@ func _clear_gameplay_nodes() -> void:
 	hud_node = null
 
 
-func _on_zone_entered(zone_id: String, players_in_zone: Array) -> void:
+func _on_zone_entered(zone_id: String, players_in_zone: Array, enemies_in_zone: Array) -> void:
 	if lobby_node != null and is_instance_valid(lobby_node):
 		lobby_node.visible = false
 
 	if world_node == null or not is_instance_valid(world_node):
 		world_node = WORLD_SCENE.instantiate() as Node2D
 		add_child(world_node)
+		if world_node.has_signal("stele_interacted"):
+			world_node.stele_interacted.connect(_on_stele_interacted)
 	if hud_node == null or not is_instance_valid(hud_node):
 		hud_node = HUD_SCENE.instantiate() as CanvasLayer
 		add_child(hud_node)
@@ -70,9 +72,14 @@ func _on_zone_entered(zone_id: String, players_in_zone: Array) -> void:
 			hud_node.leave_world_requested.connect(_on_leave_world_requested)
 
 	if world_node.has_method("load_zone"):
-		world_node.load_zone(zone_id, players_in_zone)
+		world_node.load_zone(zone_id, players_in_zone, enemies_in_zone)
 	if hud_node.has_method("set_zone_info"):
 		hud_node.set_zone_info(zone_id)
+
+
+func _on_stele_interacted() -> void:
+	if hud_node != null and is_instance_valid(hud_node) and hud_node.has_method("open_memory_modal"):
+		hud_node.open_memory_modal(1)
 
 
 func _on_leave_world_requested() -> void:

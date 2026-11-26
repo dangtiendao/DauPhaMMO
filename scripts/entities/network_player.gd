@@ -1,6 +1,6 @@
 extends Node2D
-## Đại diện cho một Đấu Giả trên bản đồ MMO (dùng chung cho cả Local Player lẫn Remote Player).
-## Không đọc bất kỳ Singleton trạng thái nhân vật nào — toàn bộ sở hữu riêng qua biến `profile`.
+## Đại diện cho một Đấu Giả trên bản đồ MMO (Local Player & Remote Player).
+## Hỗ trợ Di chuyển, Lướt [Space], Đánh thường [LMB], 4 Đấu Kỹ [Q/E/R/F], Thanh HP & Bong bóng Chat.
 
 const BASE_FOOT_Y: float = 11.0
 const INPUT_SEND_INTERVAL: float = 1.0 / 30.0
@@ -12,13 +12,22 @@ var peer_id: int = 0
 var target_server_pos: Vector2 = Vector2.ZERO
 var target_server_vel: Vector2 = Vector2.ZERO
 var target_facing_left: bool = false
+var cur_hp: float = 360.0
+var cur_max_hp: float = 360.0
+var cur_qi: float = 140.0
+var cur_max_qi: float = 140.0
+var is_dead: bool = false
 
 var idle_tex: Texture2D = null
 var run_tex: Texture2D = null
+var attack_tex: Texture2D = null
 var idle_meta: Dictionary = {}
 var run_meta: Dictionary = {}
+var attack_meta: Dictionary = {}
 var anim_state: String = "idle"
 var anim_timer: float = 0.0
+var attack_pose_timer: float = 0.0
+var hit_flash_timer: float = 0.0
 
 var _input_send_accum: float = 0.0
 var _last_sent_input: Vector2 = Vector2.ZERO
@@ -44,12 +53,24 @@ func setup_from_profile(prof_dict: Dictionary, local_flag: bool) -> void:
 	target_server_pos = profile.pos
 	target_server_vel = profile.velocity
 	target_facing_left = profile.facing_left
+	cur_hp = profile.hp
+	cur_max_hp = profile.max_hp
+	cur_qi = profile.qi
+	cur_max_qi = profile.max_qi
+	is_dead = profile.is_dead
 
 	var el_def: Dictionary = PlayerProfile.get_element_def(profile.element_id)
 	_element_color = Color(str(el_def.get("color", "#FF6B35")))
 
 	if is_inside_tree():
 		_build_visuals()
+
+
+func refresh_profile_header(prof_dict: Dictionary) -> void:
+	profile = PlayerProfile.from_dict(prof_dict)
+	if realm_label != null:
+		var el_name: String = str(PlayerProfile.get_element_def(profile.element_id).get("name", "Hỏa Hệ"))
+		realm_label.text = "[%s · %s]" % [el_name, profile.get_realm_label()]
 
 
 func _ready() -> void:
@@ -63,17 +84,20 @@ func _build_visuals() -> void:
 	var outfit_def: Dictionary = PlayerProfile.get_outfit_def(profile.outfit_id)
 	var idle_p: String = str(outfit_def.get("idle", "res://assets/sprites/player/tieu_viem_idle.png"))
 	var run_p: String = str(outfit_def.get("run", "res://assets/sprites/player/tieu_viem_run.png"))
+	var atk_p: String = str(outfit_def.get("attack", "res://assets/sprites/player/tieu_viem_attack_unarmed.png"))
 	idle_tex = load(idle_p) if ResourceLoader.exists(idle_p) else load("res://assets/sprites/player/tieu_viem_idle.png")
 	run_tex = load(run_p) if ResourceLoader.exists(run_p) else load("res://assets/sprites/player/tieu_viem_run.png")
+	attack_tex = load(atk_p) if ResourceLoader.exists(atk_p) else idle_tex
 	idle_meta = SpriteAnimHelper.inspect_sheet(idle_tex, "square", 4, 2)
 	run_meta = SpriteAnimHelper.inspect_sheet(run_tex, "square", 4, 2)
+	attack_meta = SpriteAnimHelper.inspect_sheet(attack_tex, "player_attack", 4, 2)
 	SpriteAnimHelper.apply_to_sprite(body_sprite, idle_tex, idle_meta, BASE_FOOT_Y)
 
 	if name_label == null:
 		name_label = Label.new()
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.custom_minimum_size = Vector2(240.0, 0.0)
-		name_label.position = Vector2(-120.0, -96.0)
+		name_label.position = Vector2(-120.0, -104.0)
 		name_label.add_theme_font_size_override("font_size", 13)
 		name_label.add_theme_color_override("font_outline_color", Color("#05060A"))
 		name_label.add_theme_constant_override("outline_size", 4)
@@ -87,7 +111,7 @@ func _build_visuals() -> void:
 		realm_label = Label.new()
 		realm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		realm_label.custom_minimum_size = Vector2(240.0, 0.0)
-		realm_label.position = Vector2(-120.0, -78.0)
+		realm_label.position = Vector2(-120.0, -86.0)
 		realm_label.add_theme_font_size_override("font_size", 11)
 		realm_label.add_theme_color_override("font_outline_color", Color("#05060A"))
 		realm_label.add_theme_constant_override("outline_size", 3)
@@ -99,7 +123,7 @@ func _build_visuals() -> void:
 		chat_bubble_panel = PanelContainer.new()
 		chat_bubble_panel.visible = false
 		chat_bubble_panel.z_index = 20
-		chat_bubble_panel.position = Vector2(-120.0, -142.0)
+		chat_bubble_panel.position = Vector2(-120.0, -150.0)
 		chat_bubble_panel.custom_minimum_size = Vector2(240.0, 28.0)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.05, 0.08, 0.12, 0.88)
@@ -141,6 +165,22 @@ func apply_server_snapshot(snap: Array) -> void:
 	target_server_pos = Vector2(float(snap[0]), float(snap[1]))
 	target_server_vel = Vector2(float(snap[2]), float(snap[3]))
 	target_facing_left = (int(snap[4]) == 1)
+	if snap.size() >= 10:
+		var prev_hp: float = cur_hp
+		cur_hp = float(snap[5])
+		cur_max_hp = maxf(1.0, float(snap[6]))
+		cur_qi = float(snap[7])
+		cur_max_qi = maxf(1.0, float(snap[8]))
+		is_dead = (int(snap[9]) == 1)
+		if cur_hp < prev_hp - 0.5:
+			hit_flash_timer = 0.16
+	queue_redraw()
+
+
+func trigger_attack_pose(aim_dir: Vector2) -> void:
+	attack_pose_timer = 0.26
+	if body_sprite != null and absf(aim_dir.x) > 0.05:
+		body_sprite.flip_h = aim_dir.x < 0.0
 
 
 func show_chat_bubble(text: String) -> void:
@@ -149,6 +189,16 @@ func show_chat_bubble(text: String) -> void:
 	chat_bubble_label.text = text
 	chat_bubble_panel.visible = true
 	_chat_bubble_timer = 4.5
+
+
+func _is_ui_blocking_combat() -> bool:
+	var focus_owner: Control = get_viewport().gui_get_focus_owner()
+	if focus_owner is LineEdit or focus_owner is TextEdit:
+		return true
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	if hovered != null and (hovered is Button or hovered is PanelContainer or hovered is TabContainer or hovered is ScrollContainer or hovered is RichTextLabel):
+		return true
+	return false
 
 
 func _is_text_input_focused() -> bool:
@@ -161,6 +211,10 @@ func _process(delta: float) -> void:
 		_chat_bubble_timer -= delta
 		if _chat_bubble_timer <= 0.0 and chat_bubble_panel != null:
 			chat_bubble_panel.visible = false
+	if attack_pose_timer > 0.0:
+		attack_pose_timer = maxf(0.0, attack_pose_timer - delta)
+	if hit_flash_timer > 0.0:
+		hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
 
 	if is_local:
 		_process_local_input_and_prediction(delta)
@@ -173,9 +227,29 @@ func _process(delta: float) -> void:
 func _process_local_input_and_prediction(delta: float) -> void:
 	var move_input: Vector2 = Vector2.ZERO
 	var dash_pressed: bool = false
-	if not _is_text_input_focused():
+	if not _is_text_input_focused() and not is_dead:
 		move_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		dash_pressed = Input.is_action_just_pressed("dash")
+
+		var aim_dir: Vector2 = (get_global_mouse_position() - global_position).normalized()
+		if aim_dir == Vector2.ZERO:
+			aim_dir = Vector2.LEFT if body_sprite.flip_h else Vector2.RIGHT
+
+		if not _is_ui_blocking_combat() and Input.is_action_just_pressed("attack"):
+			trigger_attack_pose(aim_dir)
+			NetworkManager.submit_basic_attack(aim_dir)
+		elif Input.is_action_just_pressed("skill_q"):
+			trigger_attack_pose(aim_dir)
+			NetworkManager.submit_skill_cast("Q", aim_dir)
+		elif Input.is_action_just_pressed("skill_e"):
+			trigger_attack_pose(aim_dir)
+			NetworkManager.submit_skill_cast("E", aim_dir)
+		elif Input.is_action_just_pressed("skill_r"):
+			trigger_attack_pose(aim_dir)
+			NetworkManager.submit_skill_cast("R", aim_dir)
+		elif Input.is_action_just_pressed("skill_f"):
+			trigger_attack_pose(aim_dir)
+			NetworkManager.submit_skill_cast("F", aim_dir)
 
 	_input_send_accum += delta
 	var changed: bool = move_input.distance_to(_last_sent_input) > 0.02
@@ -184,10 +258,9 @@ func _process_local_input_and_prediction(delta: float) -> void:
 		_last_sent_input = move_input
 		NetworkManager.submit_local_input(move_input, dash_pressed)
 
-	# Client-Side Prediction nhẹ + Reconciliation mềm về tọa độ Authoritative của Server
-	if move_input.length() > 0.01:
+	if move_input.length() > 0.01 and not is_dead:
 		global_position += move_input * NetworkManager.PLAYER_MOVE_SPEED * delta
-		if absf(move_input.x) > 0.05:
+		if absf(move_input.x) > 0.05 and attack_pose_timer <= 0.0:
 			body_sprite.flip_h = move_input.x < 0.0
 
 	var err_dist: float = global_position.distance_to(target_server_pos)
@@ -203,37 +276,53 @@ func _process_remote_interpolation(delta: float) -> void:
 		global_position = target_server_pos
 	else:
 		global_position = global_position.lerp(target_server_pos, minf(1.0, delta * 16.0))
-	body_sprite.flip_h = target_facing_left
+	if attack_pose_timer <= 0.0:
+		body_sprite.flip_h = target_facing_left
 
 
 func _update_animation(delta: float) -> void:
 	if body_sprite == null:
 		return
 	var moving: bool = target_server_vel.length() > 14.0
-	if is_local and not _is_text_input_focused():
-		var inp: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		if inp.length() > 0.05:
+	if is_local and not _is_text_input_focused() and not is_dead:
+		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.05:
 			moving = true
 
-	var desired_state: String = "run" if moving else "idle"
+	var desired_state: String = "attack" if attack_pose_timer > 0.0 else ("run" if moving else "idle")
 	if anim_state != desired_state:
 		anim_state = desired_state
 		anim_timer = 0.0
-		if anim_state == "run" and run_tex != null:
+		if anim_state == "attack" and attack_tex != null:
+			SpriteAnimHelper.apply_to_sprite(body_sprite, attack_tex, attack_meta, BASE_FOOT_Y)
+		elif anim_state == "run" and run_tex != null:
 			SpriteAnimHelper.apply_to_sprite(body_sprite, run_tex, run_meta, BASE_FOOT_Y)
 		elif idle_tex != null:
 			SpriteAnimHelper.apply_to_sprite(body_sprite, idle_tex, idle_meta, BASE_FOOT_Y)
 
-	var active_meta: Dictionary = run_meta if anim_state == "run" else idle_meta
+	var active_meta: Dictionary = attack_meta if anim_state == "attack" else (run_meta if anim_state == "run" else idle_meta)
 	var total_f: int = maxi(1, int(active_meta.get("total_frames", 8)))
-	var fps: float = 12.0 if anim_state == "run" else 6.5
+	var fps: float = 18.0 if anim_state == "attack" else (12.0 if anim_state == "run" else 6.5)
 	anim_timer += delta * fps
 	body_sprite.frame = int(floor(anim_timer)) % total_f
 
+	if is_dead:
+		body_sprite.modulate = Color(0.45, 0.45, 0.55, 0.45)
+	elif hit_flash_timer > 0.0:
+		body_sprite.modulate = Color(2.1, 1.3, 1.3, 1.0)
+	else:
+		body_sprite.modulate = Color.WHITE
+
 
 func _draw() -> void:
-	# Vòng hào quang Hệ Đấu Khí dưới chân nhân vật
 	draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.44))
 	var ring_col := Color(_element_color.r, _element_color.g, _element_color.b, 0.65 if is_local else 0.40)
 	draw_arc(Vector2.ZERO, 24.0 if is_local else 20.0, 0.0, TAU, 28, ring_col, 2.2)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# Thanh HP nhỏ gọn trên đầu Đấu Giả
+	var bw: float = 48.0
+	var bh: float = 5.0
+	var top_y: float = -72.0
+	var hp_r: float = clampf(cur_hp / maxf(1.0, cur_max_hp), 0.0, 1.0)
+	draw_rect(Rect2(-bw * 0.5 - 1.0, top_y - 1.0, bw + 2.0, bh + 2.0), Color(0.03, 0.04, 0.07, 0.85))
+	draw_rect(Rect2(-bw * 0.5, top_y, bw * hp_r, bh), Color("#52B788") if is_local else Color("#4CC9F0"))
