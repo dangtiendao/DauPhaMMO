@@ -85,12 +85,21 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(not MmoDatabase.get_memory_preview_lines("ch01").is_empty(), "Trích đoạn hội thoại nguyên tác Chương 01 phải nạp được")
 	_assert(MmoDatabase.world_maps_by_id.size() == 67, "67 bản đồ thế giới sạch phải nạp đủ")
 
-	# Suite 2: PlayerProfile & 9 Outfits (Idle/Run/Attack)
-	print("[Suite 2] PlayerProfile, Stats & 9 Outfits...")
+	# Suite 2: PlayerProfile, 9 Outfits & 8-Frame Enemy Spritesheet Grid (4x2)
+	print("[Suite 2] PlayerProfile, Stats, 9 Outfits & Enemy 4x2 Sheets...")
 	for od in PlayerProfile.OUTFITS:
 		_assert(ResourceLoader.exists(str(od["idle"])), "Thiếu idle: " + str(od["idle"]))
 		_assert(ResourceLoader.exists(str(od["run"])), "Thiếu run: " + str(od["run"]))
 		_assert(ResourceLoader.exists(str(od["attack"])), "Thiếu attack: " + str(od["attack"]))
+
+	var enemy_scene: PackedScene = load("res://scenes/entities/network_enemy.tscn")
+	for check_eid in ["moc_nhan", "hoang_da_son_lang", "thiet_boi_son_tru", "tieu_tu_tinh_su_boss", "pham_lang_boss", "gia_liet_ao_boss"]:
+		var ne: Node2D = enemy_scene.instantiate() as Node2D
+		add_child(ne)
+		ne.setup_from_snapshot([999, check_eid, 100.0, 100.0, 100.0, 100.0, 0.0, 60.0, 1, 0, 0, 1, 1 if check_eid.ends_with("_boss") else 0])
+		var sp: Sprite2D = ne.get_node("BodySprite") as Sprite2D
+		_assert(sp.hframes == 4 and sp.vframes == 2, "Quái %s phải cắt chuẩn lưới 4x2 (hiện là %dx%d)" % [check_eid, sp.hframes, sp.vframes])
+		ne.queue_free()
 
 	# Suite 3: Combat Authoritative, Quái/Boss AI, Tuyến A & Tuyến B trên Listen Server
 	print("[Suite 3] Server Combat, Boss Phase/Poise & Route A/B Quests...")

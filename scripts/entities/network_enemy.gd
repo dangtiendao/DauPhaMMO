@@ -60,17 +60,27 @@ func _ready() -> void:
 func _build_visuals(edef: Dictionary) -> void:
 	WorldVisualPolish.attach_contact_shadow(self, 1.45 if is_boss else 1.0, 1.05 if is_boss else 0.85, 8.0, 0.82)
 
-	var sheet_p: String = str(edef.get("anim_sheet", edef.get("sprite", "")))
-	var fallback_p: String = str(edef.get("sprite", ""))
-	var tex: Texture2D = null
-	if sheet_p != "" and ResourceLoader.exists(sheet_p):
-		tex = load(sheet_p)
-	elif fallback_p != "" and ResourceLoader.exists(fallback_p):
-		tex = load(fallback_p)
-	if tex != null:
-		anim_meta = SpriteAnimHelper.inspect_sheet(tex, "square", 4, 2)
-		SpriteAnimHelper.apply_to_sprite(body_sprite, tex, anim_meta, 8.0)
-		body_sprite.scale = Vector2(base_scale, base_scale)
+	var anim_sheet_path: String = str(edef.get("anim_sheet", ""))
+	var sprite_path: String = str(edef.get("sprite", ""))
+	var explicit_anim_meta: Dictionary = edef.get("anim_meta", {}) if (edef.get("anim_meta", {}) is Dictionary) else {}
+
+	var loaded_anim: Texture2D = null
+	if anim_sheet_path != "" and ResourceLoader.exists(anim_sheet_path):
+		loaded_anim = load(anim_sheet_path)
+
+	if loaded_anim != null:
+		anim_meta = SpriteAnimHelper.inspect_sheet(loaded_anim, "enemy_anim", 4, 2, explicit_anim_meta)
+		SpriteAnimHelper.apply_to_sprite(body_sprite, loaded_anim, anim_meta, 8.0)
+		body_sprite.frame = 0
+	elif sprite_path != "" and ResourceLoader.exists(sprite_path):
+		var tex: Texture2D = load(sprite_path)
+		if tex != null:
+			anim_meta = SpriteAnimHelper.inspect_sheet(tex, "square", 1, 1, explicit_anim_meta)
+			SpriteAnimHelper.apply_to_sprite(body_sprite, tex, anim_meta, 8.0)
+			body_sprite.frame = 0
+
+	body_sprite.scale = Vector2(base_scale, base_scale)
+	body_sprite.modulate = Color.WHITE
 
 	if is_boss and boss_light == null:
 		boss_light = PointLight2D.new()
@@ -81,16 +91,18 @@ func _build_visuals(edef: Dictionary) -> void:
 		boss_light.position = Vector2(0, -34)
 		add_child(boss_light)
 
+	var cell_h: float = float(anim_meta.get("cell_h", 96)) * base_scale
+	var label_y: float = -maxf(78.0, cell_h + 18.0)
 	if name_lbl == null:
 		name_lbl = Label.new()
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.custom_minimum_size = Vector2(280.0, 0.0)
-		name_lbl.position = Vector2(-140.0, -108.0 if is_boss else -84.0)
 		name_lbl.add_theme_font_size_override("font_size", 12 if is_boss else 11)
 		name_lbl.add_theme_color_override("font_color", Color("#FFD166") if is_boss else Color("#F8FAFC"))
 		name_lbl.add_theme_color_override("font_outline_color", Color("#05060A"))
 		name_lbl.add_theme_constant_override("outline_size", 4)
 		add_child(name_lbl)
+	name_lbl.position = Vector2(-140.0, label_y)
 	name_lbl.text = "%s [%s]" % [display_name, realm_label]
 
 
@@ -130,21 +142,18 @@ func _process(delta: float) -> void:
 		hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
 
 	if body_sprite != null:
-		var total_f: int = maxi(1, int(anim_meta.get("total_frames", 8)))
-		var fps: float = 10.0 if state_code in [1, 3] else 5.5
+		var state_name: String = "idle"
+		if state_code == 1:
+			state_name = "move"
+		elif state_code == 2:
+			state_name = "windup"
+		elif state_code == 3:
+			state_name = "strike"
+		var frames: PackedInt32Array = SpriteAnimHelper.get_enemy_state_frames(anim_meta, state_name)
+		var fps: float = 9.0 if state_code in [1, 3] else 5.0
 		anim_timer += delta * fps
-		if total_f >= 8:
-			# Chuẩn 8-frame AI: 0-1 Idle, 2-3 Move, 4-5 Windup, 6-7 Strike
-			var pair_base: int = 0
-			if state_code == 1:
-				pair_base = 2
-			elif state_code == 2:
-				pair_base = 4
-			elif state_code == 3:
-				pair_base = 6
-			body_sprite.frame = (pair_base + (int(floor(anim_timer)) % 2)) % total_f
-		else:
-			body_sprite.frame = int(floor(anim_timer)) % total_f
+		if not frames.is_empty():
+			body_sprite.frame = frames[int(floor(anim_timer)) % frames.size()]
 
 		var sc: float = base_scale * (1.08 if phase >= 2 else 1.0)
 		if hit_flash_timer > 0.0:
@@ -170,10 +179,11 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 36.0, 0.0, TAU, 32, Color(rcol.r, rcol.g, rcol.b, 0.72), 2.8)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Thanh HP & Poise trên đầu quái
+	# Thanh HP & Poise đặt ngay phía trên đỉnh đầu quái theo đúng cell_h
+	var cell_h: float = float(anim_meta.get("cell_h", 96)) * base_scale
 	var bw: float = 78.0 if is_boss else 54.0
 	var bh: float = 7.0 if is_boss else 5.0
-	var top_y: float = -86.0 if is_boss else -66.0
+	var top_y: float = -maxf(60.0, cell_h)
 	var hp_ratio: float = clampf(hp / maxf(1.0, max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bw * 0.5 - 1.0, top_y - 1.0, bw + 2.0, bh + 2.0), Color(0.03, 0.04, 0.07, 0.88))
 	draw_rect(Rect2(-bw * 0.5, top_y, bw * hp_ratio, bh), Color("#FF4D6D") if is_boss else Color("#EF476F"))
