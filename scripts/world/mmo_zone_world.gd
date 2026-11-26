@@ -22,6 +22,8 @@ var player_nodes: Dictionary = {}   # peer_id -> NetworkPlayer
 var enemy_nodes: Dictionary = {}    # enemy_uid -> NetworkEnemy
 var npc_nodes: Array = []           # Array[MmoNpcNode]
 var _anim_time: float = 0.0
+var current_weather_preset: String = ""
+var screen_fx: MmoScreenFxOverlay = null
 
 @onready var backdrop_root: Node2D = $MapBackdrop
 @onready var entities_root: Node2D = $Entities
@@ -30,6 +32,8 @@ var _anim_time: float = 0.0
 
 func _ready() -> void:
 	add_to_group("mmo_world_stage")
+	screen_fx = MmoScreenFxOverlay.new()
+	add_child(screen_fx)
 	NetworkManager.player_entered_zone.connect(_on_player_entered_zone)
 	NetworkManager.player_left_zone.connect(_on_player_left_zone)
 	NetworkManager.player_appearance_updated.connect(_on_player_appearance_updated)
@@ -141,10 +145,13 @@ func load_zone(zone_id: String, players_in_zone: Array, enemies_in_zone: Array =
 	_clear_scene_children()
 	_build_ground(zdef)
 	_build_ambient(zdef)
+	current_weather_preset = MmoRegionalWeather.build_weather_for_zone(zone_id, map_size, overlay_root, zdef)
 	_build_props(zdef)
 	_build_npcs(zdef)
 	_build_signs(zdef)
 	_build_portals(zdef)
+	if MmoAudioManager != null:
+		MmoAudioManager.play_zone_bgm(zone_id)
 
 	for p_dict in players_in_zone:
 		if p_dict is Dictionary:
@@ -411,6 +418,10 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 		var hz := BossHazardVisual.new()
 		overlay_root.add_child(hz)
 		hz.configure(pos, str(payload.get("mode", "pillar")), float(payload.get("radius", 86.0)), float(payload.get("telegraph", 0.85)), float(payload.get("active", 0.45)), col)
+		if MmoAudioManager != null:
+			MmoAudioManager.play_sfx("skill_lotus", 0.08)
+		if screen_fx != null:
+			screen_fx.trigger_shockwave(pos, float(payload.get("radius", 86.0)) * 1.4, 0.032, col, 0.34)
 		return
 
 	var actor_pid: int = int(payload.get("peer_id", 0))
@@ -432,6 +443,8 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 			"combo_idx": combo_idx,
 			"flip_dir": float(payload.get("flip_dir", 1.0))
 		})
+		if MmoAudioManager != null and actor_pid == NetworkManager.local_peer_id:
+			MmoAudioManager.play_sfx("attack_heavy" if combo_idx == 3 else "attack_light", 0.09)
 	else:
 		var vtype: String = str(payload.get("vfx_type", "toai_thach"))
 		var rad: float = float(payload.get("radius", 120.0))
@@ -449,6 +462,11 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 		]
 		var dur_v: float = 0.66 if is_grand else 0.48
 		burst.configure(vtype, pos + Vector2(0, -18), dir, rad, dur_v, c_core, c_mid, c_outer, opts_vfx)
+		if MmoAudioManager != null:
+			MmoAudioManager.play_sfx("skill_lotus" if is_grand else "skill_palm", 0.07)
+		if is_grand and screen_fx != null:
+			screen_fx.trigger_shockwave(pos, maxf(rad, 190.0), 0.048, col, 0.42)
+			screen_fx.trigger_flash(col, 0.22, 0.22)
 		var sname: String = str(payload.get("skill_name", ""))
 		if sname != "":
 			_spawn_floating_label(pos + Vector2(0, -68), sname.to_upper() + "!", col)

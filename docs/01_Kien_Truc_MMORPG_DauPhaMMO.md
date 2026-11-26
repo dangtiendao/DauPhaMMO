@@ -1,4 +1,4 @@
-# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.6` — Sprint 4 Phó Bản Co-op Tách Phòng, PK/Sát Khí, Lôi Đài 1v1 ELO & Cường Bảng)
+# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.7` — Sprint 5 Tông Môn, 15 Bản Đồ Quyển I, Âm Thanh/Post-FX & Va Chạm Server)
 
 > Tài liệu chuẩn hóa kiến trúc Client–Server cho dự án MMORPG độc lập `e:\Project\DauPhaMMO` (tách từ bản Offline `DauPhaThuongKhung` tag `v1.4.0`).
 
@@ -10,22 +10,20 @@
 +-----------------------------------+       ENet UDP (20 Hz)        +----------------------------------------+
 |       Godot 4.7 Client (GUI)      | <---------------------------> |     Godot 4.7 Dedicated Server         |
 |  - LobbyScreen (Đăng Nhập/Đăng Ký)|   Client -> Server:           |     (--headless --server --port=24560) |
-|  - MmoZoneWorld (60-144 FPS View) |     Auth, Input, Attack,      |  - PersistenceStore (accounts.json,    |
-|  - NetworkPlayer (10-Slot + PK/Đỏ)|     Skill, Gear/Core/Pill,    |    market.json, trade_audit.log)       |
-|  - NetworkEnemy (4x2 AI + Guard)  |     Alchemy, Flame, Party,    |  - NetworkManager (ENet Auth & Router) |
-|  - SkillVfxBurst (37 Đấu Kỹ 60FPS)|     Trade 1-1, Auction, Mail, |  - ZoneCombatSim (20 Hz Authoritative) |
-|  - MmoHud (MOBA Dock 8 nút, PK[B],|     Tower, BossRush, Arena,   |     • 37 Skill Behaviors + 3-Hit Combo |
-|    Party Panel, Instance Banner)  |     PK Flag, Leaderboards     |     • City Guards aggro Red Names only |
-|  - Modals: [I][K][J][L][H][P][U][T]|  Server -> Client:           |  - MmoEconomyPartyService (Sprint 3)   |
-|  - MmoDialogueOverlay (NPC [V])   |     Zone Snapshot (P + E),    |  - MmoEndgamePvpService (Sprint 4)     |
-|                                   |     Appearance, Instance,     |     • tower_inst_*, bossrush_inst_*,   |
-|                                   |     Arena, Leaderboards, Chat |       mem_inst_*, arena_inst_* (ELO)   |
+|  - MmoZoneWorld + Weather +       |     Auth, Input, Attack,      |  - PersistenceStore (accounts.json,    |
+|    MmoScreenFxOverlay (Post-FX)   |     Skill, Gear/Core/Pill,    |    market.json, guilds.json, audit.log)|
+|  - MmoAudioManager (22 BGM/24 SFX)|     Alchemy, Flame, Party,    |  - NetworkManager (ENet Auth, 20Hz +   |
+|  - NetworkPlayer (10-Slot + Bang) |     Trade, Auction, Tower,    |    Prop Collision Anti-Clip)           |
+|  - MmoHud (MOBA 9 nút, PK[B],     |     BossRush, Arena, Guild,   |  - ZoneCombatSim (37 Skills + Guards)  |
+|    Chat [Khu/Đội/Tông/TG], Minimap|     15-Zone Warp, Leaderboards|  - MmoEconomyPartyService (Sprint 3)   |
+|  - Modals: [I][K][J][L][H][P][U]  |   Server -> Client:           |  - MmoEndgamePvpService (Sprint 4)     |
+|            [T][G][M] + NPC [V]    |     Zone Snapshot, Appearance,|  - MmoGuildService (Sprint 5: 3 Halls  |
+|                                   |     Guild, Instance, Chat, VFX|    & guild_boss_<id> Instance)         |
 +-----------------+-----------------+                               +-------------------+--------------------+
                   |                                                                     |
                   +---------------------------> data/ (Shared JSON) <-------------------+
-                    • Shared Data: realms, flames (28 Hỏa), skills (37 chiêu, có element_scope),
-                      equipment (64 mẫu, 10 ô, 11 Set), alchemy_items (36 công thức), enemies* (64 Boss),
-                      mmo_zones (13 NPC + Thành Vệ), mmo_open_quests, world_maps/ (67 map)
+                    • Shared Data: realms, flames (28), skills (37), equipment (64),
+                      alchemy_items (36), enemies* (64 Boss), mmo_zones + 15 Volume I Maps
                     • Mạch Cốt Truyện Chính (11 Chương · 96 mốc): data/memory_campaign/
 ```
 
@@ -67,7 +65,8 @@
 | `rpc_server_start_boss_rush` / `enter_memory_party` | Reliable | Tâm Ma Boss Rush (`bossrush_inst_*`, C→SSS) & Kính Hồi Ức riêng Tổ Đội (`mem_inst_*`) |
 | `rpc_server_toggle_pk_flag` / `cleanse_karma` | Reliable | Bật/tắt Cờ PK (`[B]`) tại `contest` & rửa Sát Khí (Tên Đỏ) |
 | `rpc_server_arena_challenge` / `respond` / `forfeit` / `get_leaderboards` | Reliable | Lôi Đài 1v1 (`arena_inst_*`, Equalized Stats + ELO) & Cường Bảng Toàn Server |
-| `rpc_server_send_chat(channel, raw_text)` | Reliable | Gửi Chat `[Khu Vực]`, `[Tổ Đội]` hoặc `[Thế Giới]` (rate-limit 0.35s) |
+| `rpc_server_guild_create` / `invite` / `respond` / `leave` / `set_role` / `kick` / `donate` / `upgrade_hall` / `start_boss` | Reliable | Quản lý Tông Môn (`[G]`, `guilds.json`), 3 Phân Đường & Boss Tông Môn (`guild_boss_*`) |
+| `rpc_server_send_chat(channel, raw_text)` | Reliable | Gửi Chat `[Khu Vực]`, `[Tổ Đội]`, `[Tông Môn]` hoặc `[Thế Giới]` (rate-limit 0.35s) |
 
 ### Server → Client RPCs & Gói Tin Snapshot (20 Hz, Cô Lập Theo Zone)
 * `rpc_client_zone_snapshot(zone_id, player_snaps, enemy_snaps)` (`unreliable_ordered`):

@@ -39,6 +39,8 @@ signal market_mail_updated(listings: Array, mailbox: Array)
 signal instance_state_updated(state: Dictionary)
 signal arena_invite_received(invite: Dictionary)
 signal leaderboards_updated(boards: Dictionary)
+signal guild_state_updated(guild_dict: Dictionary)
+signal guild_invite_received(invite: Dictionary)
 signal chat_received(payload: Dictionary)
 signal online_roster_updated(roster: Array)
 
@@ -54,6 +56,7 @@ var local_auction_cache: Array = []
 var local_mailbox_cache: Array = []
 var local_instance_cache: Dictionary = {}
 var local_leaderboards_cache: Dictionary = {}
+var local_guild_cache: Dictionary = {}
 var local_zone_id: String = "mmo_o_than_thanh"
 var current_port: int = DEFAULT_PORT
 var custom_db_dir: String = ""
@@ -70,6 +73,7 @@ var server_portal_cds: Dictionary = {}     # peer_id -> float
 var combat_sim: ZoneCombatSim = null
 var economy_svc: MmoEconomyPartyService = null
 var endgame_svc: MmoEndgamePvpService = null
+var guild_svc: MmoGuildService = null
 
 var _snapshot_accum: float = 0.0
 var _autosave_accum: float = 0.0
@@ -80,6 +84,7 @@ func _ready() -> void:
 	combat_sim = ZoneCombatSim.new(self)
 	economy_svc = MmoEconomyPartyService.new(self)
 	endgame_svc = MmoEndgamePvpService.new(self)
+	guild_svc = MmoGuildService.new(self)
 	_bind_multiplayer_signals()
 
 
@@ -191,6 +196,7 @@ func stop_network() -> void:
 	local_mailbox_cache.clear()
 	local_instance_cache.clear()
 	local_leaderboards_cache.clear()
+	local_guild_cache.clear()
 	server_players.clear()
 	server_inputs.clear()
 	server_dash_timers.clear()
@@ -204,6 +210,8 @@ func stop_network() -> void:
 		economy_svc.clear_all()
 	if endgame_svc != null:
 		endgame_svc.clear_all()
+	if guild_svc != null:
+		guild_svc.clear_all()
 	_snapshot_accum = 0.0
 	_autosave_accum = 0.0
 
@@ -286,7 +294,7 @@ func _server_simulate_step(delta: float) -> void:
 		var next_pos: Vector2 = prof.pos + vel * delta
 		next_pos.x = clampf(next_pos.x, bounds.position.x, bounds.end.x)
 		next_pos.y = clampf(next_pos.y, bounds.position.y, bounds.end.y)
-		prof.pos = next_pos
+		prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, next_pos, 20.0)
 
 		if float(server_portal_cds.get(pid, 0.0)) <= 0.0:
 			_server_check_portals(prof)
@@ -377,6 +385,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		economy_svc.on_player_disconnected(peer_id)
 	if endgame_svc != null:
 		endgame_svc.on_player_disconnected(peer_id)
+	if guild_svc != null:
+		guild_svc.on_player_disconnected(peer_id)
 	persist_player_now(prof)
 	var old_zone: String = prof.zone_id
 	var pname: String = prof.display_name
@@ -816,6 +826,98 @@ func request_leaderboards() -> void:
 		rpc_server_get_leaderboards.rpc_id(1)
 
 
+# --- Sprint 5 APIs: Tông Môn / Thế Lực (Guild [G]), 3 Phân Đường & Boss Tông Môn ---
+
+func request_guild_create(guild_name: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_create_guild(1, guild_name)
+	else:
+		rpc_server_guild_create.rpc_id(1, guild_name)
+
+
+func request_guild_invite(target_pid: int) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_invite_guild(1, target_pid)
+	else:
+		rpc_server_guild_invite.rpc_id(1, target_pid)
+
+
+func request_guild_respond(guild_id: String, accept: bool) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_respond_guild_invite(1, guild_id, accept)
+	else:
+		rpc_server_guild_respond.rpc_id(1, guild_id, accept)
+
+
+func request_guild_leave() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_leave_guild(1)
+	else:
+		rpc_server_guild_leave.rpc_id(1)
+
+
+func request_guild_set_role(target_key: String, new_role: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_set_member_role(1, target_key, new_role)
+	else:
+		rpc_server_guild_set_role.rpc_id(1, target_key, new_role)
+
+
+func request_guild_kick(target_key: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_kick_member(1, target_key)
+	else:
+		rpc_server_guild_kick.rpc_id(1, target_key)
+
+
+func request_guild_donate(amount: int) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_donate_gold(1, amount)
+	else:
+		rpc_server_guild_donate.rpc_id(1, amount)
+
+
+func request_guild_upgrade_hall(hall_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_upgrade_hall(1, hall_id)
+	else:
+		rpc_server_guild_upgrade_hall.rpc_id(1, hall_id)
+
+
+func request_guild_start_boss() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.handle_start_guild_boss(1)
+	else:
+		rpc_server_guild_start_boss.rpc_id(1)
+
+
+func request_guild_refresh() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		guild_svc.send_guild_state(1)
+	else:
+		rpc_server_guild_refresh.rpc_id(1)
+
+
 func send_chat_message(channel: String, raw_text: String) -> void:
 	if not is_connected_client:
 		return
@@ -1171,6 +1273,86 @@ func rpc_server_get_leaderboards() -> void:
 
 
 @rpc("any_peer", "reliable")
+func rpc_server_guild_create(guild_name: String) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_create_guild(sid, guild_name)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_invite(target_pid: int) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_invite_guild(sid, target_pid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_respond(guild_id: String, accept: bool) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_respond_guild_invite(sid, guild_id, accept)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_leave() -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_leave_guild(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_set_role(target_key: String, new_role: String) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_set_member_role(sid, target_key, new_role)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_kick(target_key: String) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_kick_member(sid, target_key)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_donate(amount: int) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_donate_gold(sid, amount)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_upgrade_hall(hall_id: String) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_upgrade_hall(sid, hall_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_start_boss() -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_start_guild_boss(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_guild_refresh() -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.send_guild_state(sid)
+
+
+@rpc("any_peer", "reliable")
 func rpc_server_send_chat(channel: String, raw_text: String) -> void:
 	if is_running_server:
 		var sender_id: int = multiplayer.get_remote_sender_id()
@@ -1210,7 +1392,7 @@ func _server_handle_auth(peer_id: int, payload: Dictionary) -> void:
 		prof = PlayerProfile.from_dict(res.get("character", {}) as Dictionary)
 		prof.peer_id = peer_id
 		prof.account_name = clean_u
-		if prof.zone_id.begins_with("mem_") or prof.zone_id.begins_with("story_") or prof.zone_id.begins_with("tower_inst_") or prof.zone_id.begins_with("bossrush_inst_") or prof.zone_id.begins_with("arena_inst_") or not MmoDatabase.has_zone(prof.zone_id):
+		if prof.zone_id.begins_with("mem_") or prof.zone_id.begins_with("story_") or prof.zone_id.begins_with("tower_inst_") or prof.zone_id.begins_with("bossrush_inst_") or prof.zone_id.begins_with("arena_inst_") or prof.zone_id.begins_with("guild_boss_") or not MmoDatabase.has_zone(prof.zone_id):
 			prof.zone_id = MmoDatabase.default_zone_id
 			prof.pos = MmoDatabase.get_zone_spawn(prof.zone_id)
 		if prof.is_dead:
@@ -1298,6 +1480,8 @@ func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
 	_server_broadcast_roster()
 	if economy_svc != null:
 		economy_svc.send_market_and_mail_sync(peer_id)
+	if guild_svc != null:
+		guild_svc.sync_player_guild_on_login(prof)
 	_server_broadcast_system_chat("world", "", "%s (%s) đã giáng lâm %s!" % [
 		prof.display_name, prof.get_realm_label(), MmoDatabase.get_zone_display_name(prof.zone_id)
 	])
@@ -1391,7 +1575,7 @@ func _server_handle_chat(peer_id: int, channel: String, raw_text: String) -> voi
 
 	server_chat_cds[peer_id] = CHAT_COOLDOWN_SEC
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
-	var chan: String = channel if channel in ["zone", "world", "party"] else "zone"
+	var chan: String = channel if channel in ["zone", "world", "party", "guild"] else "zone"
 	var el_def: Dictionary = PlayerProfile.get_element_def(prof.element_id)
 	var payload: Dictionary = {
 		"channel": chan,
@@ -1412,6 +1596,13 @@ func _server_handle_chat(peer_id: int, channel: String, raw_text: String) -> voi
 			return
 		for m_pid in members:
 			_send_chat(int(m_pid), payload)
+		return
+
+	if chan == "guild":
+		if prof.guild_id == "" or guild_svc == null:
+			_server_send_notice(peer_id, "Bạn chưa gia nhập Tông Môn nào (bấm [G] để lập/gia nhập Tông Môn).")
+			return
+		guild_svc.broadcast_guild_chat(prof, msg)
 		return
 
 	for pid_v in server_players.keys():
@@ -1618,6 +1809,21 @@ func _send_leaderboards(peer_id: int, boards: Dictionary) -> void:
 		rpc_client_leaderboards.rpc_id(peer_id, boards)
 
 
+func _send_guild_state(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_guild_cache = payload.duplicate(true)
+		guild_state_updated.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_guild_state.rpc_id(peer_id, payload)
+
+
+func _send_guild_invite(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		guild_invite_received.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_guild_invite.rpc_id(peer_id, payload)
+
+
 func _broadcast_combat_vfx(zone_id: String, payload: Dictionary) -> void:
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
@@ -1752,6 +1958,17 @@ func rpc_client_arena_invite(payload: Dictionary) -> void:
 func rpc_client_leaderboards(boards: Dictionary) -> void:
 	local_leaderboards_cache = boards.duplicate(true)
 	leaderboards_updated.emit(boards)
+
+
+@rpc("authority", "reliable")
+func rpc_client_guild_state(payload: Dictionary) -> void:
+	local_guild_cache = payload.duplicate(true)
+	guild_state_updated.emit(payload)
+
+
+@rpc("authority", "reliable")
+func rpc_client_guild_invite(payload: Dictionary) -> void:
+	guild_invite_received.emit(payload)
 
 
 @rpc("authority", "reliable")

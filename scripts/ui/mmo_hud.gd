@@ -100,6 +100,7 @@ var gear_skills_modal: MmoGearSkillsModal
 var alchemy_flames_modal: MmoAlchemyFlamesModal
 var social_market_modal: MmoSocialMarketModal
 var endgame_arena_modal: MmoEndgameArenaModal
+var guild_world_modal: MmoGuildWorldModal
 var _current_profile: Dictionary = {}
 
 
@@ -119,6 +120,7 @@ func _ready() -> void:
 	NetworkManager.market_mail_updated.connect(_on_market_mail_updated)
 	NetworkManager.instance_state_updated.connect(_on_instance_state_updated)
 	NetworkManager.arena_invite_received.connect(_on_arena_invite_ping)
+	NetworkManager.guild_invite_received.connect(_on_guild_invite_ping)
 	if not NetworkManager.local_profile_cache.is_empty():
 		_on_profile_updated(NetworkManager.local_profile_cache)
 
@@ -271,11 +273,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			if chat_input == null or not chat_input.has_focus():
 				NetworkManager.request_toggle_pk_flag()
 				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_G:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = guild_world_modal != null and guild_world_modal.visible and guild_world_modal.tabs.current_tab == 0
+				_close_all_modals()
+				if not was_open:
+					if sys_slots_ui.has("G"):
+						(sys_slots_ui["G"] as MmoSlotButton).set_notify_badge(false)
+					guild_world_modal.open_tab(0, _current_profile)
+				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_M:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = guild_world_modal != null and guild_world_modal.visible and guild_world_modal.tabs.current_tab == 1
+				_close_all_modals()
+				if not was_open:
+					guild_world_modal.open_tab(1, _current_profile)
+				get_viewport().set_input_as_handled()
 
 
 func _close_all_modals() -> bool:
 	var any_closed: bool = false
-	for m in [quest_modal, gear_skills_modal, alchemy_flames_modal, social_market_modal, endgame_arena_modal]:
+	for m in [quest_modal, gear_skills_modal, alchemy_flames_modal, social_market_modal, endgame_arena_modal, guild_world_modal]:
 		if m != null and m.visible:
 			m.visible = false
 			any_closed = true
@@ -327,6 +345,9 @@ func _build_hud() -> void:
 
 	endgame_arena_modal = MmoEndgameArenaModal.new()
 	root.add_child(endgame_arena_modal)
+
+	guild_world_modal = MmoGuildWorldModal.new()
+	root.add_child(guild_world_modal)
 
 
 func _build_hero_unit_frame(root: Control) -> void:
@@ -644,6 +665,25 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 		var tz: String = str(z_btn_def["id"])
 		b.pressed.connect(func() -> void: NetworkManager.request_zone_change(tz))
 		warp_hb.add_child(b)
+	var atlas_btn := Button.new()
+	atlas_btn.text = "🗺15"
+	atlas_btn.tooltip_text = "Mở Bản Đồ Thế Giới 15 Vùng Quyển I [M]"
+	atlas_btn.add_theme_font_size_override("font_size", 10)
+	atlas_btn.pressed.connect(func() -> void:
+		_close_all_modals()
+		guild_world_modal.open_tab(1, _current_profile)
+	)
+	warp_hb.add_child(atlas_btn)
+	var mute_btn := Button.new()
+	mute_btn.text = "🔊"
+	mute_btn.tooltip_text = "Bật/Tắt Âm Thanh & Mở Cài Đặt"
+	mute_btn.add_theme_font_size_override("font_size", 10)
+	mute_btn.pressed.connect(func() -> void:
+		if MmoAudioManager != null:
+			MmoAudioManager.set_muted(not MmoAudioManager.is_muted)
+			mute_btn.text = "🔇" if MmoAudioManager.is_muted else "🔊"
+	)
+	warp_hb.add_child(mute_btn)
 
 	# 3. Khung Theo Dõi Nhiệm Vụ Chính (Luôn chạy theo Mạch Cốt Truyện 96 Mốc!)
 	var q_hdr := Label.new()
@@ -689,7 +729,7 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 func _build_bottom_center_moba_dock(root: Control) -> void:
 	var dock := PanelContainer.new()
 	dock.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	dock.offset_left = -808
+	dock.offset_left = -850
 	dock.offset_top = -82
 	dock.offset_right = -12
 	dock.offset_bottom = -10
@@ -767,7 +807,8 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 		{ "k": "H", "lbl": "HỎA", "ic": "res://assets/sprites/icons/skill_hoa_lien.png", "title": "Thú Hỏa & 23 Bản Nguyên Dị Hỏa [H]", "desc": "Tinh luyện Thú Hỏa từ Ma Hạch hoặc trang bị Dị Hỏa săn từ Boss tăng ATK, Luyện Đan & đổi màu chiêu!" },
 		{ "k": "P", "lbl": "ĐỘI", "ic": "res://assets/sprites/icons/icon_wings.png", "title": "Tổ Đội 2-4 Người & Giao Dịch 1-1 [P]", "desc": "Mời đồng đội (+15% EXP & chia sẻ săn quái cùng Zone) và Giao Dịch 1-1 khóa 2 chiều an toàn." },
 		{ "k": "U", "lbl": "CHỢ", "ic": "res://assets/sprites/icons/icon_ring.png", "title": "Phòng Đấu Giá Online & Hộp Thư [U]", "desc": "Đăng bán/Mua Đứt Đan Dược, Ma Hạch, Trang Bị (Thuế 6%) & nhận tiền qua Hộp Thư kể cả khi offline." },
-		{ "k": "T", "lbl": "THÁP", "ic": "res://assets/sprites/icons/skill_tam_bien.png", "title": "Thiên Phần Tháp, Boss Rush, Lôi Đài 1v1 & Cường Bảng [T]", "desc": "Phó bản Co-op tách phòng, chấm hạng C→SSS, Thách đấu 1v1 ELO cân bằng & Bảng Xếp Hạng Toàn Server!" }
+		{ "k": "T", "lbl": "THÁP", "ic": "res://assets/sprites/icons/skill_tam_bien.png", "title": "Thiên Phần Tháp, Boss Rush, Lôi Đài 1v1 & Cường Bảng [T]", "desc": "Phó bản Co-op tách phòng, chấm hạng C→SSS, Thách đấu 1v1 ELO cân bằng & Bảng Xếp Hạng Toàn Server!" },
+		{ "k": "G", "lbl": "TÔNG", "ic": "res://assets/sprites/icons/icon_cloak.png", "title": "Tông Môn [G] · Bản Đồ 15 Vùng [M] · Âm Thanh", "desc": "Khai tông lập phái, nâng cấp 3 Phân Đường, đánh Boss Tông Môn, truyền tống 15 vùng Quyển I & chỉnh âm thanh." }
 	]
 	for sd in sys_defs:
 		var sb := MmoSlotButton.new()
@@ -803,6 +844,10 @@ func _on_system_slot_pressed(k: String) -> void:
 		if sys_slots_ui.has("T"):
 			(sys_slots_ui["T"] as MmoSlotButton).set_notify_badge(false)
 		endgame_arena_modal.open_tab(0, _current_profile)
+	elif k == "G":
+		if sys_slots_ui.has("G"):
+			(sys_slots_ui["G"] as MmoSlotButton).set_notify_badge(false)
+		guild_world_modal.open_tab(0, _current_profile)
 
 
 func _build_bottom_left_chat(root: Control) -> void:
@@ -1474,6 +1519,13 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		social_market_modal.refresh_content(_current_profile)
 	if endgame_arena_modal != null and endgame_arena_modal.visible:
 		endgame_arena_modal.update_profile(_current_profile)
+	if guild_world_modal != null and guild_world_modal.visible:
+		guild_world_modal.update_profile(_current_profile)
+
+
+func _on_guild_invite_ping(_inv: Dictionary) -> void:
+	if sys_slots_ui.has("G"):
+		(sys_slots_ui["G"] as MmoSlotButton).set_notify_badge(true)
 
 
 func _on_arena_invite_ping(_inv: Dictionary) -> void:
@@ -1666,6 +1718,9 @@ func _on_toggle_chat_channel() -> void:
 		chat_channel = "party"
 		chat_channel_btn.text = "[Đội]"
 	elif chat_channel == "party":
+		chat_channel = "guild"
+		chat_channel_btn.text = "[Tông]"
+	elif chat_channel == "guild":
 		chat_channel = "world"
 		chat_channel_btn.text = "[TG]"
 	else:
@@ -1686,7 +1741,7 @@ func _on_chat_received(payload: Dictionary) -> void:
 	if chat_log_rtl == null:
 		return
 	var chan: String = str(payload.get("channel", "zone"))
-	var tag: String = "[color=#FFD166][TG][/color]" if chan == "world" else ("[color=#80ED99][Đội][/color]" if chan == "party" else "[color=#70D6FF][Khu][/color]")
+	var tag: String = "[color=#FFD166][TG][/color]" if chan == "world" else ("[color=#C77DFF][Tông][/color]" if chan == "guild" else ("[color=#80ED99][Đội][/color]" if chan == "party" else "[color=#70D6FF][Khu][/color]"))
 	var sender_name: String = str(payload.get("sender_name", "Hệ Thống"))
 	var sender_col: String = str(payload.get("sender_color", "#FFE599"))
 	var txt: String = str(payload.get("text", "")).replace("[", "(").replace("]", ")")

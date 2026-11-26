@@ -96,6 +96,10 @@ func get_player_atk_mult(peer_id: int) -> float:
 	if net != null and net.endgame_svc != null:
 		var tb: Dictionary = net.endgame_svc.get_tower_bonuses(peer_id)
 		bonus += float(tb.get("atk_pct", 0.0))
+	if net != null and net.guild_svc != null:
+		var prof_g: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+		if prof_g != null:
+			bonus += float(net.guild_svc.get_member_guild_bonuses(prof_g).get("atk_pct", 0.0))
 	return 1.0 + bonus
 
 
@@ -288,6 +292,7 @@ func spawn_custom_enemy(zone_id: String, enemy_id: String, pos_v: Vector2, opts:
 		"is_boss": is_boss,
 		"is_city_guard": bool(opts.get("is_city_guard", false)),
 		"is_instance_enemy": bool(opts.get("is_instance_enemy", true)),
+		"is_guild_boss": bool(opts.get("is_guild_boss", false)),
 		"is_memory_boss": false,
 		"memory_chapter_id": "",
 		"is_story_boss": false,
@@ -1294,8 +1299,9 @@ func _apply_player_aoe_damage(
 	var soul_true_bonus: float = attacker.soul if bmap.has("emperor_soul_avatar") else 0.0
 
 	var tb_bonus: Dictionary = net.endgame_svc.get_tower_bonuses(attacker.peer_id) if net.endgame_svc != null else {}
+	var g_bonus: Dictionary = net.guild_svc.get_member_guild_bonuses(attacker) if net.guild_svc != null else {}
 	var tower_ls: float = float(tb_bonus.get("lifesteal", 0.0))
-	var tower_crit: float = float(tb_bonus.get("crit_add", 0.0))
+	var tower_crit: float = float(tb_bonus.get("crit_add", 0.0)) + float(g_bonus.get("crit_add", 0.0))
 
 	# 1. Đánh trúng Quái & World Boss / Boss Hồi Ức trong Zone
 	for en in zone_enemies[zid]:
@@ -1511,7 +1517,8 @@ func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> vo
 				if mp != null and mp.zone_id == zid:
 					party_same_zone += 1
 		var fdef: Dictionary = MmoDatabase.get_flame_def(prof.active_flame_id)
-		var exp_mult: float = 1.0 + float(fdef.get("exp_bonus_pct", 0.0)) * 0.01
+		var g_exp_b: float = float(net.guild_svc.get_member_guild_bonuses(prof).get("exp_pct", 0.0)) if net.guild_svc != null else 0.0
+		var exp_mult: float = 1.0 + float(fdef.get("exp_bonus_pct", 0.0)) * 0.01 + g_exp_b
 		var party_tag: String = ""
 		if party_same_zone >= 2:
 			exp_mult += MmoEconomyPartyService.PARTY_EXP_BONUS
@@ -1546,6 +1553,8 @@ func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> vo
 	(en["aggro"] as Dictionary).clear()
 	if bool(en.get("is_instance_enemy", false)) and net.endgame_svc != null:
 		net.endgame_svc.on_instance_enemy_killed(zid)
+	if bool(en.get("is_guild_boss", false)) and net.guild_svc != null:
+		net.guild_svc.on_guild_boss_killed(zid)
 
 
 func _roll_personal_loot(prof: PlayerProfile, enemy_id: String, is_boss: bool, zid: String) -> void:

@@ -107,18 +107,18 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 
 ---
 
-### Sprint 5 — Tông Môn (Guild), Âm Thanh, Bản Đồ Nhỏ & Mở Rộng 15+ Bản Đồ (`v0.6`)
+### ✅ Sprint 5 — Tông Môn (Guild), Âm Thanh, Thời Tiết & Mở Rộng 15 Bản Đồ Quyển I (`v0.7`)
 **Mục tiêu**: Mở rộng quy mô thế giới & đánh bóng cảm giác chơi ngang bản Offline `v1.4.0`.
 
-1. **Hệ Thống Tông Môn / Thế Lực (Guild)**
-   - [ ] Thành lập Tông Môn, phân cấp Tông Chủ / Trưởng Lão / Đệ Tử, kênh chat **`[Tông Môn]`**.
-   - [ ] Quỹ chung & nâng cấp 3 Phân Đường (*Đan Đường, Võ Đường, Ám Đường*) tăng buff toàn bang + Boss Tông Môn hàng tuần.
+1. **Hệ Thống Tông Môn / Thế Lực (Guild — `[G]` · `MmoGuildService`)**
+   - [x] Thành lập Tông Môn (200 Vàng), mời / gia nhập / rời / trục xuất, phân cấp **Tông Chủ / Trưởng Lão / Đệ Tử**, đồng bộ thẻ tên **`【Tên Tông Môn】`** toàn Zone, kênh chat **`[Tông]`**, lưu nguyên tử vào `guilds.json` + `.bak`.
+   - [x] Quỹ Tông Môn (quyên góp Vàng + thưởng Boss Bang) & nâng cấp **3 Phân Đường (Cấp 0 → 5)**: **Đan Đường** (*+4% Luyện Đan & +6% HP/cấp*), **Võ Đường** (*+5% ATK & +4% DEF/cấp*), **Ám Đường** (*+3% Bạo Kích & +6% EXP/cấp*) + **Phó Bản Boss Tông Môn (`guild_boss_<id>`)** toàn bang đánh chung.
 2. **Đánh Bóng Client & Đồng Bộ Vật Lý**
-   - [ ] Tích hợp lại `AudioManager` (22 BGM ngũ cung + SFX chiến đấu phía Client).
-   - [ ] Tích hợp `Minimap` (hiển thị bản thân, đồng đội, World Boss, Cổng Không Gian), `ScreenFxOverlay` (Post-FX 3.0) & `RegionalWeatherBuilder`.
-   - [ ] Đồng bộ **va chạm Props/Tường (AABB/Circle)** lên Dedicated Server để chống đi xuyên vật cản.
-3. **Mở Rộng Bản Đồ Thế Giới Mở (Quyển I — 15 Bản Đồ)**
-   - [ ] Kích hoạt dần cụm 15 bản đồ Quyển I từ `data/world_maps/` (*Tiêu Gia, Hậu Sơn, Ô Thản Thành, Ma Thú Sơn Mạch, Huyền Nhai Động, Thạch Mạc Thành, Sa Mạc Tháp Qua Nhĩ, Gia Mã Đế Đô, Vân Lam Sơn...*), bố trí bãi quái & World Boss theo từng khung Cảnh Giới.
+   - [x] Tích hợp **`MmoAudioManager`** (22 BGM Ngũ Cung procedural theo từng địa vực + 24 SFX chiến đấu, tự bỏ qua khi chạy Dedicated Server headless) kèm bảng chỉnh âm lượng & nút Mute nhanh.
+   - [x] Tích hợp **Tiểu Bản Đồ (`MmoMinimapWidget`)**, **Hậu Kỳ Post-FX 3.0 (`MmoScreenFxOverlay`)** (Vignette, Soft Bloom, Color Grading, Shockwave & Low-HP heartbeat) và **Thời Tiết Động (`MmoRegionalWeather`)** theo từng vùng (Mưa Huyết, Bão Cát, Tàn Lửa Tháp, Đom Đóm Rừng, Mây Vân Lam).
+   - [x] Đồng bộ **va chạm Props / Tường (`MmoDatabase.resolve_prop_collisions`)** trực tiếp trên Dedicated Server 20 Hz chống đi xuyên vật cản.
+3. **Mở Rộng Bản Đồ Thế Giới Mở (Quyển I — 15 Bản Đồ · `[M]`)**
+   - [x] Kích hoạt trọn cụm **15 bản đồ Quyển I** (`MmoDatabase.open_world_zones_order`: *Ô Thản Thành, Tiêu Gia, Hậu Sơn, Phố Chợ Gia Liệt, Ma Thú Sơn Mạch, Huyền Nhai Động, Hang Sư Vương, Thác Mục Xà, Thạch Mạc Thành, Ốc Đảo Sa Mạc, Địa Huyệt Dung Nham, Thánh Thành Xà Nhân, Gia Mã Đế Đô, Đỉnh Vân Lam Sơn, Hắc Giác Vực*) nối Cổng Không Gian liên hoàn + **Bản Đồ 15 Vùng `[M]`** truyền tống 1 chạm.
 
 ---
 

@@ -25,6 +25,8 @@ var boss_pool_ordered: Array = []
 
 var mmo_zones_by_id: Dictionary = {}
 var mmo_zone_order: Array = []
+var open_world_zones_order: Array = []
+var _zone_colliders_cache: Dictionary = {}
 var default_zone_id: String = "mmo_o_than_thanh"
 var world_maps_by_id: Dictionary = {}
 
@@ -72,6 +74,8 @@ func _setup_input_map() -> void:
 	_bind_key("toggle_market", KEY_U)
 	_bind_key("toggle_endgame", KEY_T)
 	_bind_key("toggle_pk_flag", KEY_B)
+	_bind_key("toggle_guild", KEY_G)
+	_bind_key("toggle_world_map", KEY_M)
 	_bind_key("quick_heal", KEY_1)
 	_bind_key("quick_qi", KEY_2)
 
@@ -210,6 +214,9 @@ func _load_shared_databases() -> void:
 		for mk in mmap.keys():
 			world_maps_by_id[str(mk)] = mmap[mk]
 
+	# Mở rộng 15 Bản Đồ Thế Giới Mở Quyển I (3 khu trụ cột + 12 bản đồ Quyển I từ world_maps/)
+	_register_volume1_open_world_zones()
+
 	# Tuyến A: Nhiệm vụ Thế Giới Mở
 	open_quests_list.clear()
 	open_quests_by_id.clear()
@@ -221,6 +228,184 @@ func _load_shared_databases() -> void:
 
 	# Tuyến B: Bí Cảnh Hồi Ức Viêm Đế (20 file nguyên tác tách biệt trong data/memory_campaign/)
 	_load_memory_campaign()
+
+
+func _register_volume1_open_world_zones() -> void:
+	_zone_colliders_cache.clear()
+	# Đảm bảo 3 khu gốc có recommended_realm & bgm
+	if mmo_zones_by_id.has("mmo_o_than_thanh"):
+		(mmo_zones_by_id["mmo_o_than_thanh"] as Dictionary)["recommended_realm"] = "Đấu Chi Khí (Khu An Toàn)"
+		(mmo_zones_by_id["mmo_o_than_thanh"] as Dictionary)["bgm"] = "bgm_peaceful"
+	if mmo_zones_by_id.has("mmo_ma_thu_son_mach"):
+		(mmo_zones_by_id["mmo_ma_thu_son_mach"] as Dictionary)["recommended_realm"] = "Đấu Giả → Đấu Sư"
+		(mmo_zones_by_id["mmo_ma_thu_son_mach"] as Dictionary)["bgm"] = "bgm_wild"
+	if mmo_zones_by_id.has("mmo_hac_giac_vuc"):
+		(mmo_zones_by_id["mmo_hac_giac_vuc"] as Dictionary)["recommended_realm"] = "Đấu Linh → Đấu Vương (PK Tự Do)"
+		(mmo_zones_by_id["mmo_hac_giac_vuc"] as Dictionary)["bgm"] = "bgm_hac_giac"
+
+	var vol1_specs: Array = [
+		{ "id": "ch01_tieu_gia", "region": "Ô Thản Thành", "zone_type": "safe", "rec": "Đấu Chi Khí (1–5 Đoạn)", "bgm": "bgm_peaceful", "next": "ch01_hau_son", "boss": "" },
+		{ "id": "ch01_hau_son", "region": "Ô Thản Thành", "zone_type": "contest", "rec": "Đấu Chi Khí (5–8 Đoạn)", "bgm": "bgm_wild", "next": "ch01_o_than_thanh", "boss": "tieu_ngoc_boss" },
+		{ "id": "ch01_o_than_thanh", "region": "Ô Thản Thành", "zone_type": "contest", "rec": "Đấu Chi Khí (8–9 Đoạn)", "bgm": "bgm_peaceful", "next": "mmo_ma_thu_son_mach", "boss": "gia_liet_ao_boss" },
+		{ "id": "ch02_huyen_nhai_dong", "region": "Ma Thú Sơn Mạch", "zone_type": "contest", "rec": "Đấu Giả (1–5 Tinh)", "bgm": "bgm_wild", "next": "ch02_noi_vi_su_vuong", "boss": "" },
+		{ "id": "ch02_noi_vi_su_vuong", "region": "Ma Thú Sơn Mạch", "zone_type": "contest", "rec": "Đấu Sư (1–6 Tinh)", "bgm": "bgm_wild", "next": "ch02_thac_nuoc_muc_xa", "boss": "tieu_tu_tinh_su_boss" },
+		{ "id": "ch02_thac_nuoc_muc_xa", "region": "Ma Thú Sơn Mạch", "zone_type": "contest", "rec": "Đấu Sư (6–9 Tinh)", "bgm": "bgm_wild", "next": "ch03_thach_mac_thanh", "boss": "muc_xa_boss" },
+		{ "id": "ch03_thach_mac_thanh", "region": "Sa Mạc Tháp Qua Nhĩ", "zone_type": "safe", "rec": "Đại Đấu Sư (An Toàn)", "bgm": "bgm_desert", "next": "ch03_oc_dao_diem_le", "boss": "" },
+		{ "id": "ch03_oc_dao_diem_le", "region": "Sa Mạc Tháp Qua Nhĩ", "zone_type": "contest", "rec": "Đại Đấu Sư (1–6 Tinh)", "bgm": "bgm_desert", "next": "ch03_dia_huyet_dung_nham", "boss": "" },
+		{ "id": "ch03_dia_huyet_dung_nham", "region": "Sa Mạc Tháp Qua Nhĩ", "zone_type": "contest", "rec": "Đại Đấu Sư → Đấu Linh", "bgm": "bgm_lava", "next": "ch03_thanh_thanh_xa_nhan", "boss": "hoa_linh_xa_boss" },
+		{ "id": "ch03_thanh_thanh_xa_nhan", "region": "Sa Mạc Tháp Qua Nhĩ", "zone_type": "contest", "rec": "Đấu Linh (1–9 Tinh)", "bgm": "bgm_desert", "next": "ch04_gia_ma_de_do", "boss": "" },
+		{ "id": "ch04_gia_ma_de_do", "region": "Gia Mã Đế Đô", "zone_type": "safe", "rec": "Đấu Vương (An Toàn)", "bgm": "bgm_capital", "next": "ch04_dinh_van_lam_son", "boss": "" },
+		{ "id": "ch04_dinh_van_lam_son", "region": "Vân Lam Sơn", "zone_type": "contest", "rec": "Đấu Vương → Đấu Hoàng", "bgm": "bgm_yunlan", "next": "mmo_hac_giac_vuc", "boss": "nap_lan_yen_nhien_boss" }
+	]
+
+	for sp_v in vol1_specs:
+		var sp: Dictionary = sp_v as Dictionary
+		var mid: String = str(sp["id"])
+		if not world_maps_by_id.has(mid):
+			continue
+		var zdef: Dictionary = (world_maps_by_id[mid] as Dictionary).duplicate(true)
+		var ztype: String = str(sp["zone_type"])
+		zdef["id"] = mid
+		zdef["region"] = str(sp["region"])
+		zdef["zone_type"] = ztype
+		zdef["recommended_realm"] = str(sp["rec"])
+		zdef["bgm"] = str(zdef.get("bgm", sp["bgm"]))
+		zdef["zone_badge"] = "Khu An Toàn (Cấm PK)" if ztype == "safe" else "Khu Tranh Chấp (Cờ PK [B] & Săn Boss)"
+		zdef["max_players_per_channel"] = 40
+		if not zdef.has("sub_zones") and zdef.has("zones"):
+			zdef["sub_zones"] = zdef["zones"]
+
+		var sz: Array = zdef.get("size", [1600, 1024])
+		var mw: float = float(sz[0]) if sz.size() >= 2 else 1600.0
+		var mh: float = float(sz[1]) if sz.size() >= 2 else 1024.0
+
+		# Đảm bảo mỗi bản đồ Quyển I có Cổng về Ô Thản Thành + Cổng sang vùng kế tiếp
+		var portals_out: Array = []
+		portals_out.append({
+			"id": "portal_home_" + mid,
+			"label": "Về Ô Thản Thành",
+			"pos": [150.0, mh * 0.5],
+			"radius": 72.0,
+			"target_zone": "mmo_o_than_thanh",
+			"target_spawn": [1280.0, 860.0],
+			"color_hex": "#70D6FF"
+		})
+		var next_z: String = str(sp.get("next", ""))
+		if next_z != "":
+			portals_out.append({
+				"id": "portal_next_" + mid,
+				"label": "Tiến Tới Vùng Tiếp Theo",
+				"pos": [mw - 150.0, mh * 0.5],
+				"radius": 72.0,
+				"target_zone": next_z,
+				"target_spawn": [0.0, 0.0],
+				"color_hex": "#80ED99"
+			})
+		zdef["portals"] = portals_out
+
+		# Chuẩn hóa bãi quái (gỡ điều kiện cốt truyện & thêm World Boss vùng nếu cần)
+		var spawns_arr: Array = []
+		for raw_sp in zdef.get("spawns", []):
+			if raw_sp is Dictionary:
+				var s_copy: Dictionary = (raw_sp as Dictionary).duplicate(true)
+				var eid: String = str(s_copy.get("enemy_id", ""))
+				if eid != "" and enemies_by_id.has(eid):
+					if not s_copy.has("respawn_sec"):
+						s_copy["respawn_sec"] = 14.0
+					spawns_arr.append(s_copy)
+		var boss_id: String = str(sp.get("boss", ""))
+		if boss_id != "" and enemies_by_id.has(boss_id):
+			var has_boss: bool = false
+			for s_chk in spawns_arr:
+				if str((s_chk as Dictionary).get("enemy_id", "")) == boss_id:
+					has_boss = true
+					break
+			if not has_boss:
+				spawns_arr.append({
+					"enemy_id": boss_id,
+					"pos": [mw * 0.68, mh * 0.50],
+					"respawn_sec": 55.0,
+					"is_world_boss": true
+				})
+		zdef["spawns"] = spawns_arr
+		mmo_zones_by_id[mid] = zdef
+
+	# Danh sách chuẩn 15 Bản Đồ Thế Giới Mở Quyển I (theo trình tự tu luyện)
+	open_world_zones_order = [
+		"mmo_o_than_thanh",
+		"ch01_tieu_gia",
+		"ch01_hau_son",
+		"ch01_o_than_thanh",
+		"mmo_ma_thu_son_mach",
+		"ch02_huyen_nhai_dong",
+		"ch02_noi_vi_su_vuong",
+		"ch02_thac_nuoc_muc_xa",
+		"ch03_thach_mac_thanh",
+		"ch03_oc_dao_diem_le",
+		"ch03_dia_huyet_dung_nham",
+		"ch03_thanh_thanh_xa_nhan",
+		"ch04_gia_ma_de_do",
+		"ch04_dinh_van_lam_son",
+		"mmo_hac_giac_vuc"
+	]
+
+
+const PROP_COLLIDER_RADII: Dictionary = {
+	"gate": 42.0,
+	"stele": 28.0,
+	"forge_cauldron": 30.0,
+	"ancient_altar": 36.0,
+	"soul_tower": 32.0,
+	"lava_crystal": 26.0,
+	"pine": 24.0,
+	"bamboo": 20.0,
+	"boulder": 34.0,
+	"lantern": 14.0,
+	"pillar": 26.0,
+	"statue": 34.0
+}
+
+
+func get_zone_colliders(zone_id: String) -> Array:
+	if _zone_colliders_cache.has(zone_id):
+		return _zone_colliders_cache[zone_id] as Array
+	var zdef: Dictionary = get_zone_def(zone_id)
+	var out: Array = []
+	for pr in zdef.get("props", []):
+		if not (pr is Dictionary):
+			continue
+		var ptype: String = str(pr.get("type", ""))
+		var rad: float = float(PROP_COLLIDER_RADII.get(ptype, 0.0))
+		if rad <= 0.0:
+			continue
+		var parr: Array = pr.get("pos", [])
+		if parr.size() < 2:
+			continue
+		out.append({ "pos": Vector2(float(parr[0]), float(parr[1])), "radius": rad, "type": ptype })
+	_zone_colliders_cache[zone_id] = out
+	return out
+
+
+func resolve_prop_collisions(zone_id: String, pos: Vector2, actor_radius: float = 20.0) -> Vector2:
+	var cols: Array = get_zone_colliders(zone_id)
+	if cols.is_empty():
+		return pos
+	var cur: Vector2 = pos
+	for _pass in range(2):
+		for c_v in cols:
+			var c: Dictionary = c_v as Dictionary
+			var cpos: Vector2 = c["pos"] as Vector2
+			var min_d: float = float(c["radius"]) + actor_radius
+			var diff: Vector2 = cur - cpos
+			var dist_sq: float = diff.length_squared()
+			if dist_sq < min_d * min_d:
+				var dist: float = sqrt(dist_sq)
+				var push_dir: Vector2 = (diff / dist) if dist > 0.001 else Vector2(0.0, 1.0)
+				cur = cpos + push_dir * min_d
+	var bounds: Rect2 = get_zone_bounds(zone_id)
+	cur.x = clampf(cur.x, bounds.position.x, bounds.end.x)
+	cur.y = clampf(cur.y, bounds.position.y, bounds.end.y)
+	return cur
 
 
 func _load_memory_campaign() -> void:
@@ -528,6 +713,8 @@ func get_zone_def(zone_id: String) -> Dictionary:
 		return build_boss_rush_instance_zone_def(zone_id)
 	if zone_id.begins_with("arena_inst_"):
 		return build_arena_instance_zone_def(zone_id)
+	if zone_id.begins_with("guild_boss_"):
+		return build_guild_boss_zone_def(zone_id)
 	if mmo_zones_by_id.has(zone_id):
 		return mmo_zones_by_id[zone_id] as Dictionary
 	if world_maps_by_id.has(zone_id):
@@ -676,6 +863,58 @@ func build_arena_instance_zone_def(zone_id: String) -> Dictionary:
 	}
 
 
+func build_guild_boss_zone_def(zone_id: String) -> Dictionary:
+	return {
+		"id": zone_id,
+		"is_instanced_dungeon": true,
+		"is_guild_boss_instance": true,
+		"name": "Đấu Trường Boss Tông Môn (Phó Bản Bang Hội)",
+		"region": "Tông Môn Bí Cảnh",
+		"zone_type": "safe",
+		"zone_badge": "🐉 Boss Tông Môn (Toàn Bang Đánh Chung · Cấm PK)",
+		"bgm": "bgm_boss",
+		"max_players_per_channel": 30,
+		"size": [1440, 960],
+		"ambient_hex": "#d9c2e8",
+		"base_tile": "res://assets/sprites/tiles/de_do_palace.png",
+		"default_spawn": [320, 480],
+		"sub_zones": [
+			{
+				"rect": [200, 140, 1040, 680],
+				"tile": "res://assets/sprites/tiles/arena_violet.png",
+				"border_hex": "#FFD166",
+				"arena_circle": true
+			}
+		],
+		"signs": [
+			{
+				"pos": [440, 78],
+				"text": "ĐẤU TRƯỜNG BOSS TÔNG MÔN — HỢP LỰC ĐỒNG MÔN\n(Hạ Boss cộng +400 Quỹ Tông Môn & thưởng lớn cho toàn thành viên!)",
+				"color": "#FFD166"
+			}
+		],
+		"props": [
+			{ "type": "ancient_altar", "pos": [720, 165] },
+			{ "type": "lantern", "pos": [190, 180] },
+			{ "type": "lantern", "pos": [1250, 180] },
+			{ "type": "lantern", "pos": [190, 780] },
+			{ "type": "lantern", "pos": [1250, 780] }
+		],
+		"spawns": [],
+		"portals": [
+			{
+				"id": "portal_exit_guild_boss",
+				"label": "Rời Đấu Trường Về Ô Thản Thành",
+				"pos": [140, 480],
+				"radius": 72,
+				"target_zone": "mmo_o_than_thanh",
+				"target_spawn": [1280, 860],
+				"color_hex": "#C77DFF"
+			}
+		]
+	}
+
+
 func get_npc_def_in_zone(zone_id: String, npc_id: String) -> Dictionary:
 	var zdef: Dictionary = get_zone_def(zone_id)
 	for n in zdef.get("npcs", []):
@@ -776,7 +1015,7 @@ func has_zone(zone_id: String) -> bool:
 		return not get_memory_chapter_def(zone_id.substr(4)).is_empty()
 	if zone_id.begins_with("story_"):
 		return find_story_quest_index(zone_id.substr(6)) >= 0
-	if zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_"):
+	if zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_"):
 		return true
 	return mmo_zones_by_id.has(zone_id) or world_maps_by_id.has(zone_id)
 

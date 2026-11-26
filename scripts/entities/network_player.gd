@@ -105,6 +105,10 @@ func apply_appearance_update(app_dict: Dictionary) -> void:
 		profile.pk_karma = int(app_dict["pk_karma"])
 	if app_dict.has("arena_elo"):
 		profile.arena_elo = int(app_dict["arena_elo"])
+	if app_dict.has("guild_id"):
+		profile.guild_id = str(app_dict["guild_id"])
+	if app_dict.has("guild_name"):
+		profile.guild_name = str(app_dict["guild_name"])
 	_update_name_and_realm_labels()
 	refresh_equipment_appearance()
 
@@ -204,12 +208,13 @@ func _update_name_and_realm_labels() -> void:
 	var el_name: String = str(PlayerProfile.get_element_def(profile.element_id).get("name", "Hỏa Hệ"))
 	if name_label != null:
 		var title_s: String = (" «%s»" % profile.active_title) if profile.active_title != "" else ""
+		var guild_s: String = ("【%s】 " % profile.guild_name) if profile.guild_name != "" else ""
 		var pk_prefix: String = ""
 		if profile.pk_karma > 0:
 			pk_prefix = "☠[SÁT KHÍ x%d] " % profile.pk_karma
 		elif profile.pk_flag_enabled:
 			pk_prefix = "⚔[PK] "
-		name_label.text = "%s%s%s%s" % [pk_prefix, "★ " if is_local else "", profile.display_name, title_s]
+		name_label.text = "%s%s%s%s%s" % [pk_prefix, guild_s, "★ " if is_local else "", profile.display_name, title_s]
 		var name_col: Color = Color("#FF3355") if profile.pk_karma > 0 else (Color("#FF8C42") if profile.pk_flag_enabled else (Color("#FFE599") if is_local else Color("#F1F5F9")))
 		name_label.add_theme_color_override("font_color", name_col)
 	if realm_label != null:

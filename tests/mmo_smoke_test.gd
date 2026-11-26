@@ -30,6 +30,9 @@ var _live_bought_auction: bool = false
 var _live_alchemy_ok: bool = false
 var _live_got_leaderboards: bool = false
 var _live_tower_entered: bool = false
+var _live_guild_joined: bool = false
+var _live_got_guild_chat: bool = false
+var _live_vol1_warped: bool = false
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -83,7 +86,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v0.6 — SPRINT 4 INSTANCED CO-OP, PK KARMA, 1v1 ELO & LEADERBOARD")
+	print("  DAUPHAMMO v0.7 — SPRINT 5 GUILD, 15 VOLUME I MAPS, AUDIO & COLLISION")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B
@@ -472,6 +475,7 @@ func _run_offline_and_unit_suites() -> void:
 	# 7.4 Giao Dịch 1-1 Nguyên Tử (Khóa 2 chiều -> Chống tráo đồ -> Xác nhận chống Dupe + Audit Log)
 	host.gold = 500
 	mate_prof.gold = 300
+	mate_prof.inventory["herb_tu_diep_lan"] = 5
 	var trade_gear: Dictionary = EquipmentSystem.roll_equipment_instance("ring_nap_gioi_so_cap", "linh")
 	var trade_uid: String = str(trade_gear.get("uid", ""))
 	_assert(trade_uid != "", "Roll trang bị test Giao Dịch 1-1 phải tạo được uid duy nhất")
@@ -664,6 +668,78 @@ func _run_offline_and_unit_suites() -> void:
 		hud_inst.endgame_arena_modal.open_tab(eg_tab, host.to_dict())
 	_assert(hud_inst.endgame_arena_modal.tabs.get_tab_count() == 4 and hud_inst.endgame_arena_modal.lb_rows_vb.get_child_count() >= 2, "Cửa sổ [T] phải có đủ 4 Tab và hiển thị các dòng Cường Bảng Toàn Server")
 
+	# Suite 9: Sprint 5 — Tông Môn (Guild), 3 Phân Đường, Boss Tông Môn, 15 Bản Đồ Quyển I, Va Chạm Server, 22 BGM & Thời Tiết/Post-FX
+	print("[Suite 9] Sprint 5 Guild [G], 3 Halls, Guild Boss, 15 Volume I Maps, Server Collision, Audio & Weather...")
+	NetworkManager.server_players[2] = mate_prof
+	host.gold = 1200
+	var g_res: Dictionary = NetworkManager.guild_svc.handle_create_guild(1, "Viêm Minh Test")
+	var gid_test: String = str(g_res.get("guild_id", ""))
+	_assert(bool(g_res.get("ok", false)) and gid_test != "" and host.guild_role == "leader" and host.guild_name == "Viêm Minh Test", "Khai tông lập phái Viêm Minh Test phải thành công (Tông Chủ)")
+	_assert(host.gold == 1000, "Tạo Tông Môn phải trừ đúng 200 Vàng")
+	_assert(NetworkManager.guild_svc.handle_invite_guild(1, 2) and NetworkManager.guild_svc.handle_respond_guild_invite(2, gid_test, true), "Mời & gia nhập Tông Môn phải thành công")
+	_assert(mate_prof.guild_id == gid_test and mate_prof.guild_role == "member", "Thành viên mới gia nhập phải mang chức vụ Đệ Tử")
+	_assert(NetworkManager.guild_svc.handle_set_member_role(1, "party_mate_s3", "elder") and mate_prof.guild_role == "elder", "Tông Chủ phong chức Trưởng Lão phải thành công")
+
+	# Quỹ Bang & Nâng Cấp 3 Phân Đường (Võ Đường +5% ATK, Đan Đường +4% Luyện Đan)
+	_assert(NetworkManager.guild_svc.handle_donate_gold(1, 600) and host.gold == 400, "Quyên góp 600 Vàng vào Quỹ Tông Môn phải thành công")
+	_assert(NetworkManager.guild_svc.handle_upgrade_hall(1, "vo_duong"), "Nâng cấp Võ Đường lên Cấp 1 phải thành công (250 Quỹ)")
+	_assert(NetworkManager.guild_svc.handle_upgrade_hall(1, "dan_duong"), "Nâng cấp Đan Đường lên Cấp 1 phải thành công (250 Quỹ)")
+	var gb: Dictionary = NetworkManager.guild_svc.get_member_guild_bonuses(host)
+	_assert(is_equal_approx(float(gb.get("atk_pct", 0.0)), 0.05) and is_equal_approx(float(gb.get("alchemy_pct", 0.0)), 0.04), "Võ Đường Lv.1 (+5% ATK) & Đan Đường Lv.1 (+4% Luyện Đan) phải cộng buff chính xác")
+
+	# Phó Bản Boss Tông Môn (guild_boss_<gid>) -> Hạ Boss -> +400 Quỹ, +280 Vàng, +4 Đá & Lưu guilds.json!
+	NetworkManager.request_zone_change("mmo_o_than_thanh")
+	mate_prof.zone_id = "mmo_o_than_thanh"
+	var gb_res: Dictionary = NetworkManager.guild_svc.handle_start_guild_boss(1)
+	var gb_zid: String = str(gb_res.get("zone_id", ""))
+	_assert(bool(gb_res.get("ok", false)) and gb_zid == "guild_boss_" + gid_test and host.zone_id == gb_zid, "Khai mở Phó Bản Boss Tông Môn phải đưa thành viên vào guild_boss_<id>")
+	var g_gold_before: int = host.gold
+	var g_stones_before: int = host.enhance_stones
+	var gb_list: Array = NetworkManager.combat_sim.zone_enemies.get(gb_zid, [])
+	_assert(not gb_list.is_empty() and bool((gb_list[0] as Dictionary).get("is_guild_boss", false)), "Phó Bản Boss Tông Môn phải triệu hồi Boss Bang")
+	if not gb_list.is_empty():
+		var g_en: Dictionary = gb_list[0] as Dictionary
+		g_en["hp"] = 1.0
+		host.pos = (g_en["pos"] as Vector2) + Vector2(-42.0, 0.0)
+		NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+		NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(host.gold >= g_gold_before + 280 and host.enhance_stones >= g_stones_before + 4, "Hạ Boss Tông Môn phải thưởng >= +280 Vàng & +4 Đá Cường Hóa cho thành viên")
+	var store_g := PersistenceStore.new(tmp_db)
+	var saved_g: Dictionary = store_g.guilds.get(gid_test, {}) as Dictionary
+	_assert(not saved_g.is_empty() and int(saved_g.get("boss_clears", 0)) == 1 and int((saved_g.get("halls", {}) as Dictionary).get("vo_duong", 0)) == 1 and int(saved_g.get("fund_gold", 0)) == 500, "Tông Môn, 3 Phân Đường, Quỹ (+400 từ Boss) & số lần hạ Boss phải lưu bền vững trên guilds.json")
+	NetworkManager.server_players.erase(2)
+
+	# 9.2 15 Bản Đồ Thế Giới Mở Quyển I & Đồng Bộ Va Chạm Props Trên Server
+	_assert(MmoDatabase.open_world_zones_order.size() == 15, "Phải kích hoạt đủ 15 Bản Đồ Thế Giới Mở Quyển I (%d)" % MmoDatabase.open_world_zones_order.size())
+	var all_15_valid: bool = true
+	for z15 in MmoDatabase.open_world_zones_order:
+		var zd15: Dictionary = MmoDatabase.get_zone_def(str(z15))
+		if not MmoDatabase.has_zone(str(z15)) or (zd15.get("portals", []) as Array).is_empty() or str(zd15.get("bgm", "")) == "":
+			all_15_valid = false
+			break
+	_assert(all_15_valid, "Cả 15 bản đồ Quyển I phải hợp lệ, có Cổng Không Gian & Nhạc Nền địa vực")
+	NetworkManager.request_zone_change("ch04_dinh_van_lam_son")
+	await get_tree().process_frame
+	_assert(host.zone_id == "ch04_dinh_van_lam_son", "Truyền tống sang Đỉnh Vân Lam Sơn (Quyển I) phải thành công")
+	var city_cols: Array = MmoDatabase.get_zone_colliders("mmo_o_than_thanh")
+	_assert(not city_cols.is_empty(), "Ô Thản Thành phải trích xuất danh sách collider Props cho Server")
+	if not city_cols.is_empty():
+		var col0: Dictionary = city_cols[0] as Dictionary
+		var cpos: Vector2 = col0["pos"] as Vector2
+		var crad: float = float(col0["radius"])
+		var resolved_p: Vector2 = MmoDatabase.resolve_prop_collisions("mmo_o_than_thanh", cpos + Vector2(3.0, 0.0), 20.0)
+		_assert(resolved_p.distance_to(cpos) >= crad + 19.5, "Dedicated Server phải đẩy nhân vật ra ngoài bán kính va chạm Prop chống đi xuyên vật cản")
+
+	# 9.3 MmoAudioManager (22 BGM Ngũ Cung), Thời Tiết Động, Post-FX 3.0 & Cửa Sổ [G]/[M]
+	_assert(MmoAudioManager != null and MmoAudioManager.ALL_BGM_NAMES.size() == 22, "MmoAudioManager phải đăng ký đủ 22 bản nhạc nền Ngũ Cung")
+	_assert(MmoAudioManager.get_bgm_for_zone("ch03_thach_mac_thanh") == "bgm_desert" and MmoAudioManager.get_bgm_for_zone("ch04_dinh_van_lam_son") == "bgm_yunlan" and MmoAudioManager.get_bgm_for_zone("mmo_hac_giac_vuc") == "bgm_hac_giac", "Ánh xạ BGM theo từng vùng địa vực Quyển I phải chính xác")
+	_assert(MmoRegionalWeather.classify_weather_preset("tower_inst_1", {}) == "tower_embers" and MmoRegionalWeather.classify_weather_preset("mmo_hac_giac_vuc", {}) == "blood_rain" and MmoRegionalWeather.classify_weather_preset("ch03_thach_mac_thanh", {}) == "desert_sandstorm" and MmoRegionalWeather.classify_weather_preset("ch04_dinh_van_lam_son", {}) == "yunlan_clouds", "Bộ Thời Tiết Động phải phân loại chính xác hiệu ứng khí quyển từng vùng")
+	_assert(world_inst.screen_fx != null, "MmoZoneWorld phải tích hợp lớp hậu kỳ MmoScreenFxOverlay (Post-FX 3.0)")
+	_assert(hud_inst.guild_world_modal != null, "HUD phải khởi tạo cửa sổ Sprint 5 MmoGuildWorldModal ([G]/[M])")
+	for gw_tab in range(3):
+		hud_inst.guild_world_modal.open_tab(gw_tab, host.to_dict())
+	_assert(hud_inst.guild_world_modal.tabs.get_tab_count() == 3 and hud_inst.guild_world_modal.world_map_vb.get_child_count() == 15, "Cửa sổ [G]/[M] phải đủ 3 Tab & liệt kê trọn 15 Bản Đồ Quyển I")
+
 	NetworkManager.stop_network()
 	world_inst.queue_free()
 	hud_inst.queue_free()
@@ -673,6 +749,8 @@ func _run_offline_and_unit_suites() -> void:
 	DirAccess.remove_absolute(abs_tmp.path_join("accounts.json.bak"))
 	DirAccess.remove_absolute(abs_tmp.path_join("market.json"))
 	DirAccess.remove_absolute(abs_tmp.path_join("market.json.bak"))
+	DirAccess.remove_absolute(abs_tmp.path_join("guilds.json"))
+	DirAccess.remove_absolute(abs_tmp.path_join("guilds.json.bak"))
 	DirAccess.remove_absolute(abs_tmp.path_join("trade_audit.log"))
 	DirAccess.remove_absolute(abs_tmp)
 
@@ -703,6 +781,8 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 					_live_memory_boss_seen = true
 		if zid == "mmo_hac_giac_vuc":
 			_live_warped_ok = true
+		if zid == "ch04_dinh_van_lam_son":
+			_live_vol1_warped = true
 		for pd in players_in_zone:
 			var pid: int = int(pd.get("peer_id", 0))
 			if pid == NetworkManager.local_peer_id and _live_initial_pos == Vector2.ZERO:
@@ -747,6 +827,14 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		if str(st.get("kind", "")) == "tower":
 			_live_tower_entered = true
 	)
+	NetworkManager.guild_invite_received.connect(func(inv: Dictionary) -> void:
+		if role == "A":
+			NetworkManager.request_guild_respond(str(inv.get("guild_id", "")), true)
+	)
+	NetworkManager.guild_state_updated.connect(func(gd: Dictionary) -> void:
+		if bool(gd.get("in_guild", false)) and (gd.get("members", []) as Array).size() >= 2:
+			_live_guild_joined = true
+	)
 	NetworkManager.zone_snapshot_received.connect(func(zid: String, p_snaps: Dictionary, e_snaps: Array) -> void:
 		if not e_snaps.is_empty():
 			_live_got_enemies = true
@@ -769,6 +857,8 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 			_live_got_chat = true
 		if str(payload.get("channel", "")) == "party" and t.find("ToDoiS3OK") != -1:
 			_live_got_party_chat = true
+		if str(payload.get("channel", "")) == "guild" and t.find("TongMonS5OK") != -1:
+			_live_got_guild_chat = true
 	)
 
 	var err: Error = NetworkManager.connect_to_server("127.0.0.1", port, {
@@ -801,6 +891,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		_assert(int(_live_accepted_profile.get("pills_crafted_count", 0)) >= 1, "Đăng nhập lại phải lưu số lần Luyện Đan thành công")
 		_assert((_live_accepted_profile.get("owned_flames", []) as Array).has("xich_lang_thu_hoa"), "Đăng nhập lại phải còn nguyên Xích Lang Thú Hỏa đã tinh luyện")
 		_assert(bool(_live_accepted_profile.get("pk_flag_enabled", false)), "Đăng nhập lại phải lưu trạng thái Cờ PK đã bật")
+		_assert(str(_live_accepted_profile.get("guild_name", "")) == "ViemMinhS5", "Đăng nhập lại phải còn nguyên Tông Môn ViemMinhS5 trên Server DB")
 		var auction_mail_id: String = ""
 		for m_v in NetworkManager.local_mailbox_cache:
 			var md: Dictionary = m_v as Dictionary
@@ -837,10 +928,16 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 			NetworkManager.request_leaderboards()
 			if _live_other_peer_id > 0:
 				NetworkManager.request_party_invite(_live_other_peer_id)
+		if tick == 20 and role == "B":
+			NetworkManager.request_guild_create("ViemMinhS5")
 		if tick == 26:
 			NetworkManager.submit_local_input(Vector2.ZERO, false)
+			if role == "B" and _live_other_peer_id > 0:
+				NetworkManager.request_guild_invite(_live_other_peer_id)
 		if tick == 36 and role == "B":
 			NetworkManager.send_chat_message("party", "ToDoiS3OK")
+		if tick == 42 and role == "A":
+			NetworkManager.send_chat_message("guild", "TongMonS5OK")
 		await get_tree().create_timer(0.06).timeout
 
 	_assert(_live_peer_seen_other, "Client %s thấy Đấu Giả kia trong Zone" % cname)
@@ -857,6 +954,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 	if role == "B":
 		_assert(_live_got_appearance_sync, "Client B phải nhận đồng bộ ngoại hình Vũ Khí/Ma Hạch/Hỏa Chủng real-time từ Client A")
 		_assert(_live_bought_auction, "Client B phải thấy & mua được vật phẩm Đấu Giá của Client A qua ENet")
+		_assert(_live_guild_joined and _live_got_guild_chat, "Client B phải lập Tông Môn ViemMinhS5 & nhận chat kênh [Tông] từ Client A")
 
 	# Pha 2: Sang Hắc Giác Vực (free_pk) kiểm chứng PvP & Hồi Ức Ch.01
 	NetworkManager.request_zone_change("mmo_hac_giac_vuc")
@@ -886,6 +984,12 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 				break
 			await get_tree().create_timer(0.05).timeout
 		_assert(_live_tower_entered, "Client A vào Phó Bản Thiên Phần Tháp qua ENet phải nhận instance_state_updated")
+		NetworkManager.request_zone_change("ch04_dinh_van_lam_son")
+		for _v1 in range(40):
+			if _live_vol1_warped:
+				break
+			await get_tree().create_timer(0.05).timeout
+		_assert(_live_vol1_warped, "Client A truyền tống sang Đỉnh Vân Lam Sơn (15 Bản Đồ Quyển I) qua ENet phải thành công")
 
 	NetworkManager.stop_network()
 	print("[LiveClient:%s] DONE: %d PASSED | %d FAILED" % [cname, passed, failed])

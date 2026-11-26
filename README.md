@@ -1,6 +1,11 @@
 # Đấu Phá Thương Khung Online — `DauPhaMMO` (Godot 4.7 Dedicated Server + Client)
 
-Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.6` — hoàn thành Sprint 4 Phó Bản Co-op Tách Phòng, Cờ PK/Sát Khí, Lôi Đài 1v1 ELO & Cường Bảng Toàn Server), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.7` — hoàn thành Sprint 5 Tông Môn `[G]`, 15 Bản Đồ Quyển I `[M]`, 22 BGM Ngũ Cung / Post-FX 3.0 & Va Chạm Server), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+
+* **Tông Môn `[G]`, 15 Bản Đồ Quyển I `[M]`, Âm Thanh 22 BGM & Post-FX 3.0 (`v0.7`)**:
+  * **Tông Môn / Thế Lực (`[G]`)**: Khai tông lập phái, phân cấp *Tông Chủ · Trưởng Lão · Đệ Tử*, thẻ tên **`【Tên Tông Môn】`** live, kênh chat **`[Tông]`**, Quỹ Bang & nâng cấp **3 Phân Đường** (*Đan Đường · Võ Đường · Ám Đường* cấp 0→5 buff toàn bang) + **Phó Bản Boss Tông Môn** đánh chung.
+  * **15 Bản Đồ Thế Giới Mở Quyển I (`[M]`)**: *Ô Thản Thành · Tiêu Gia · Hậu Sơn · Phố Chợ Gia Liệt · Ma Thú Sơn Mạch · Huyền Nhai Động · Hang Sư Vương · Thác Mục Xà · Thạch Mạc Thành · Ốc Đảo Sa Mạc · Địa Huyệt Dung Nham · Thánh Thành Xà Nhân · Gia Mã Đế Đô · Đỉnh Vân Lam Sơn · Hắc Giác Vực* — đồng bộ **va chạm Props/Tường trên Dedicated Server**.
+  * **Đánh Bóng Client**: `MmoAudioManager` (**22 bản BGM ngũ cung + 24 SFX** tổng hợp trực tiếp), **Thời Tiết Động** theo vùng (*Bão Cát, Mưa Huyết, Tàn Lửa, Đom Đóm, Mây Vân Lam*) & **Post-FX 3.0** (*Vignette, Soft Bloom, Color Grading, Shockwave & Low-HP pulse*).
 
 * **Phó Bản Co-op Tách Phòng, Cờ PK/Sát Khí, Lôi Đài 1v1 ELO & Cường Bảng (`[T]` / `[B]` — `v0.6`)**:
   * **Thiên Phần Luyện Khí Tháp Co-op (`tower_inst_*`)**: Solo hoặc Tổ đội 2–4 người leo tầng vô tận trong phòng riêng, chọn 1 trong 3 **Chúc Phúc cuối tầng** (từ 8 Chúc Phúc cộng dồn), săn **Tinh Hỏa Năng** đổi Đá Cường Hóa / Đan / Bảo Hộp Địa Phẩm.
@@ -35,7 +40,9 @@ Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.6` — hoàn thành 
    * `U`: Mở **Phòng Đấu Giá Mễ Đặc Nhĩ** (thuế 6%) & **Hộp Thư Offline** (nhận vàng bán hàng kể cả khi đã thoát game)
    * `T`: Mở bảng **Thiên Phần Tháp Co-op · Tâm Ma Boss Rush (C→SSS) · Lôi Đài 1v1 ELO · Cường Bảng Toàn Server**
    * `B`: Bật/tắt nhanh **Cờ PK** tại Ma Thú Sơn Mạch (hạ người không bật PK sẽ tăng Sát Khí / Tên Đỏ)
-   * `Enter`: Mở / gửi Chat (`[Khu]`, `[Đội]` hoặc `[TG]`, có bong bóng chat trên đầu)
+   * `G`: Mở bảng **Tông Môn** (thành lập/mời, phân cấp, Quỹ & 3 Phân Đường, Boss Tông Môn)
+   * `M`: Mở **Bản Đồ Thế Giới 15 Vùng Quyển I** (truyền tống nhanh) & Cài đặt **Âm Thanh / Post-FX**
+   * `Enter`: Mở / gửi Chat (`[Khu]`, `[Đội]`, `[Tông]` hoặc `[TG]`, có bong bóng chat trên đầu)
 
 ## 2. Kiểm Thử Tự Động
 Chạy **`tests\run_mmo_smoke_test.bat`** để kiểm thử headless toàn bộ dữ liệu Hybrid A+B, Persistence/Auth, Trang bị 10 ô + Cường hóa + Khảm Ma Hạch + Đồng bộ ngoại hình Vũ Khí/Cánh, Combat Authoritative, Boss Phase/Poise, PK 3 vùng và Bí Cảnh Hồi Ức.

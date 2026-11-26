@@ -11,6 +11,7 @@ var db_dir: String = DEFAULT_DB_DIR
 var accounts: Dictionary = {}          # username_lower -> { "username", "salt", "pass_hash", "created_at", "character": Dictionary }
 var auction_listings: Array = []       # Array[Dictionary] (Phòng Đấu Giá Liên Server)
 var mailboxes: Dictionary = {}         # username_lower -> Array[Dictionary] (Hộp Thư nhận tiền/đồ kể cả khi offline)
+var guilds: Dictionary = {}            # guild_id -> Dictionary (Tông Môn, 3 Phân Đường, Quỹ & Boss Bang — Sprint 5)
 var _next_uid_seq: int = 1
 
 
@@ -38,6 +39,14 @@ func _market_path() -> String:
 
 func _market_backup_path() -> String:
 	return db_dir.path_join("market.json.bak")
+
+
+func _guilds_path() -> String:
+	return db_dir.path_join("guilds.json")
+
+
+func _guilds_backup_path() -> String:
+	return db_dir.path_join("guilds.json.bak")
 
 
 func generate_unique_id(prefix: String) -> String:
@@ -75,6 +84,7 @@ func load_all() -> void:
 	accounts.clear()
 	auction_listings.clear()
 	mailboxes.clear()
+	guilds.clear()
 	var p: String = _accounts_path()
 	if not FileAccess.file_exists(p) and FileAccess.file_exists(_backup_path()):
 		p = _backup_path()
@@ -97,6 +107,16 @@ func load_all() -> void:
 					auction_listings = (mparsed["auction_listings"] as Array).duplicate(true)
 				if mparsed.get("mailboxes") is Dictionary:
 					mailboxes = (mparsed["mailboxes"] as Dictionary).duplicate(true)
+
+	var gp: String = _guilds_path()
+	if not FileAccess.file_exists(gp) and FileAccess.file_exists(_guilds_backup_path()):
+		gp = _guilds_backup_path()
+	if FileAccess.file_exists(gp):
+		var gf := FileAccess.open(gp, FileAccess.READ)
+		if gf != null:
+			var gparsed: Variant = JSON.parse_string(gf.get_as_text())
+			if gparsed is Dictionary and gparsed.get("guilds") is Dictionary:
+				guilds = (gparsed["guilds"] as Dictionary).duplicate(true)
 
 
 func _atomic_write_json(main_p: String, bak_p: String, payload: Dictionary) -> bool:
@@ -125,12 +145,13 @@ func _atomic_write_json(main_p: String, bak_p: String, payload: Dictionary) -> b
 
 func save_all() -> bool:
 	var ok_acc: bool = _atomic_write_json(_accounts_path(), _backup_path(), {
-		"version": "1.1-mmo-db",
+		"version": "1.2-mmo-db",
 		"updated_at": int(Time.get_unix_time_from_system()),
 		"accounts": accounts
 	})
 	var ok_mkt: bool = save_market()
-	return ok_acc and ok_mkt
+	var ok_gld: bool = save_guilds()
+	return ok_acc and ok_mkt and ok_gld
 
 
 func save_market() -> bool:
@@ -139,6 +160,14 @@ func save_market() -> bool:
 		"updated_at": int(Time.get_unix_time_from_system()),
 		"auction_listings": auction_listings,
 		"mailboxes": mailboxes
+	})
+
+
+func save_guilds() -> bool:
+	return _atomic_write_json(_guilds_path(), _guilds_backup_path(), {
+		"version": "1.0-mmo-guilds",
+		"updated_at": int(Time.get_unix_time_from_system()),
+		"guilds": guilds
 	})
 
 

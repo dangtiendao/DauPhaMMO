@@ -99,10 +99,11 @@ func compute_alchemy_success_rate(prof: PlayerProfile, rec: Dictionary, heat_sco
 	var fdef: Dictionary = MmoDatabase.get_flame_def(prof.active_flame_id)
 	var flame_b: float = float(fdef.get("alchemy_bonus_pct", 0.0)) * 0.01
 	var caul_b: float = get_cauldron_alchemy_bonus(prof)
+	var guild_b: float = float(net.guild_svc.get_member_guild_bonuses(prof).get("alchemy_pct", 0.0)) if net.guild_svc != null else 0.0
 	var req_s: float = maxf(1.0, float(rec.get("req_soul", 5.0)))
 	var soul_b: float = clampf((prof.soul - req_s) / (req_s * 4.0), -0.20, 0.18)
 	var heat_b: float = (clampf(heat_score, 0.0, 1.0) - 0.35) * 0.32
-	return clampf(base_r + flame_b + caul_b + soul_b + heat_b, 0.12, 0.99)
+	return clampf(base_r + flame_b + caul_b + guild_b + soul_b + heat_b, 0.12, 0.99)
 
 
 func handle_craft_alchemy(peer_id: int, recipe_id: String, heat_score: float) -> Dictionary:

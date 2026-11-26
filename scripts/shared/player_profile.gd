@@ -99,7 +99,7 @@ var realm_index: int = 1
 var stage: int = 3
 var exp: int = 0
 var exp_required: int = 180
-var gold: int = 220
+var gold: int = 350
 var enhance_stones: int = 3
 
 var max_hp: float = 360.0
@@ -137,6 +137,11 @@ var pk_karma: int = 0
 var arena_elo: int = 1000
 var arena_wins: int = 0
 var arena_losses: int = 0
+
+# Tông Môn / Thế Lực (Sprint 5)
+var guild_id: String = ""
+var guild_name: String = ""
+var guild_role: String = ""
 
 # Trang bị 10 Ô, Túi Nạp Giới, 3 Rãnh Ma Hạch & Vật phẩm xếp chồng (Đan/Ma Hạch/Thảo Dược)
 var equipped_gear: Dictionary = {}
@@ -398,6 +403,8 @@ func to_appearance_dict() -> Dictionary:
 		"pk_flag_enabled": pk_flag_enabled,
 		"pk_karma": pk_karma,
 		"arena_elo": arena_elo,
+		"guild_id": guild_id,
+		"guild_name": guild_name,
 		"equipped_gear": equipped_gear.duplicate(true),
 		"weapon_core_sockets": weapon_core_sockets.duplicate()
 	}
@@ -446,6 +453,9 @@ func to_dict() -> Dictionary:
 		"arena_elo": arena_elo,
 		"arena_wins": arena_wins,
 		"arena_losses": arena_losses,
+		"guild_id": guild_id,
+		"guild_name": guild_name,
+		"guild_role": guild_role,
 		"combat_power": compute_combat_power(),
 		"equipped_gear": equipped_gear.duplicate(true),
 		"gear_bag": gear_bag.duplicate(true),
@@ -521,6 +531,9 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.arena_elo = clampi(int(d.get("arena_elo", 1000)), 100, 9999)
 	p.arena_wins = maxi(0, int(d.get("arena_wins", 0)))
 	p.arena_losses = maxi(0, int(d.get("arena_losses", 0)))
+	p.guild_id = str(d.get("guild_id", ""))
+	p.guild_name = str(d.get("guild_name", ""))
+	p.guild_role = str(d.get("guild_role", ""))
 	p.sync_unlocked_skills_for_realm()
 
 	var sl_raw: Variant = d.get("skill_slots", DEFAULT_SKILL_SLOTS)
