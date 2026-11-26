@@ -122,11 +122,11 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 
 ---
 
-### Sprint 6 — Scaling, Chống Hack, Công Cụ GM & Phát Hành `v1.0`
+### ✅ Sprint 6 — Scaling, Chống Hack, Công Cụ GM & Phát Hành `v1.0`
 **Mục tiêu**: Sẵn sàng mở máy chủ ổn định cho cộng đồng 100–500+ người chơi.
 
-- [ ] **AOI Spatial Hash Grid (`512×512 px`)**: Chỉ broadcast Snapshot người chơi/quái trong phạm vi quanh màn hình thay vì toàn bộ Zone.
-- [ ] **Phân Kênh (Channel 1 / 2 / 3)**: Tự động tách kênh khi 1 Zone vượt `max_players_per_channel` và cho phép người chơi chuyển kênh.
-- [ ] **Bảo mật & Chống phá hoại**: Rate-limit mọi RPC, kiểm tra tính hợp lệ gói tin, tự động ngắt kết nối client gửi dữ liệu bất thường.
-- [ ] **Công cụ GM & Giám Sát**: Lệnh `/announce`, `/spawn_boss`, `/kick`, `/ban`, `/tp`, thống kê CCU/TPS/RAM của Server và Audit Log cho mọi giao dịch vật phẩm hiếm.
-- [ ] **Đóng gói & Phát hành**: Export preset **Linux Headless Dedicated Server** + **Windows Client `.exe`**, tự động kết nối lại (Reconnect) khi rớt mạng, hướng dẫn triển khai lên VPS.
+- [x] **AOI Spatial Hash Grid (`512×512 px`)**: `MmoServerOpsService` chia bản đồ thành lưới ô `512×512 px`, chỉ broadcast Snapshot 20 Hz cho người chơi/quái trong phạm vi `5×5` ô quanh tầm nhìn (luôn giữ bản thân và World Boss).
+- [x] **Phân Kênh (Channel 1 / 2 / 3)**: Tự động tách kênh khi Zone vượt `max_players_per_channel`, cô lập hiện diện & Snapshot theo `(zone_id, channel_id)`, hỗ trợ đổi kênh tức thời ngay trên HUD (`OptionButton`).
+- [x] **Bảo mật & Chống phá hoại**: Rate-limit RPC (`45/s`), kiểm tra hợp lệ gói tin vector (`NaN`/`Inf`/biên độ), ghi nhật ký `gm_audit.log` và tự động lưu + ngắt kết nối client vi phạm đạt ngưỡng cảnh cáo.
+- [x] **Công cụ GM & Giám Sát**: Lệnh `/stats`, `/announce`, `/spawn_boss`, `/tp`, `/kick`, `/ban`, `/unban` (lưu bền vững `admin.json` + `.bak` + `gm_audit.log`, hỗ trợ cờ `--gm=<username>`), khung **Giám Sát Máy Chủ Real-Time** (`CCU / TPS / RAM MB / Uptime / Kênh 1-3 / AOI`) ngay trong bảng Hệ Thống và Audit Log cho giao dịch (`trade_audit.log`).
+- [x] **Đóng gói & Phát hành**: Tích hợp sẵn `export_presets.cfg` (**Windows Client `.exe`** + **Linux Dedicated Server Headless**), **Auto-Reconnect** 5 lần tự động nâng cấp phiên khi rớt mạng trên `main.gd`, cùng hướng dẫn đóng gói & triển khai VPS `systemd` chi tiết tại `docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md`.

@@ -1,13 +1,22 @@
 extends Node
-## Điểm khởi chạy thống nhất cho cả Dedicated Server (--server) lẫn Client GUI của DauPhaMMO.
+## Điểm khởi chạy thống nhất cho cả Dedicated Server (--server) lẫn Client GUI của DauPhaMMO (v1.0).
+## Hỗ trợ --gm=<tài_khoản> cho Dedicated Server và Auto-Reconnect tự động thử kết nối lại khi rớt mạng!
 
 const LOBBY_SCENE: PackedScene = preload("res://scenes/ui/lobby_screen.tscn")
 const WORLD_SCENE: PackedScene = preload("res://scenes/world/mmo_zone_world.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/mmo_hud.tscn")
+const MAX_RECONNECT_ATTEMPTS: int = 5
 
 var lobby_node: Control = null
 var world_node: Node2D = null
 var hud_node: CanvasLayer = null
+
+var _reconnect_layer: CanvasLayer = null
+var _reconnect_lbl: Label = null
+var _is_reconnecting: bool = false
+var _reconnect_attempt: int = 0
+var _reconnect_timer: float = 0.0
+var _reconnect_in_flight: bool = false
 
 
 func _ready() -> void:
@@ -18,6 +27,7 @@ func _ready() -> void:
 	var port: int = NetworkManager.DEFAULT_PORT
 	var max_players: int = NetworkManager.DEFAULT_MAX_PLAYERS
 	var db_dir: String = ""
+	var gm_users: Array[String] = []
 
 	for a in args:
 		if a == "--server" or a == "--dedicated-server":
@@ -28,20 +38,122 @@ func _ready() -> void:
 			max_players = clampi(int(a.substr(14)), 2, 256)
 		elif a.begins_with("--db-dir="):
 			db_dir = a.substr(9)
+		elif a.begins_with("--gm="):
+			for g in a.substr(5).split(",", false):
+				var cg: String = PersistenceStore.sanitize_username(g)
+				if cg != "":
+					gm_users.append(cg)
 
 	if run_as_server:
 		var err: Error = NetworkManager.start_dedicated_server(port, max_players, db_dir)
 		if err != OK:
 			get_tree().quit(1)
+			return
+		if not gm_users.is_empty() and NetworkManager.persistence != null:
+			for g_acc in gm_users:
+				NetworkManager.persistence.gm_accounts[g_acc] = true
+			NetworkManager.persistence.save_admin()
+			print("[DauPhaMMO Server] Đã cấp quyền GM cho: %s" % ", ".join(gm_users))
 		return
 
+	_build_reconnect_overlay()
 	NetworkManager.zone_entered.connect(_on_zone_entered)
 	NetworkManager.disconnected_from_server.connect(_on_disconnected)
+	NetworkManager.connection_failed_err.connect(_on_connection_failed)
 	NetworkManager.auth_failed_err.connect(_on_auth_failed)
 	_show_lobby("")
 
 
+func _process(delta: float) -> void:
+	if not _is_reconnecting or _reconnect_in_flight:
+		return
+	_reconnect_timer -= delta
+	if _reconnect_lbl != null:
+		_reconnect_lbl.text = "⚡ Mất kết nối tới Server (%s:%d)\nĐang tự động kết nối lại lần %d/%d sau %.1fs..." % [
+			NetworkManager.last_connect_host, NetworkManager.last_connect_port,
+			_reconnect_attempt, MAX_RECONNECT_ATTEMPTS, maxf(0.0, _reconnect_timer)
+		]
+	if _reconnect_timer <= 0.0:
+		_reconnect_in_flight = true
+		if _reconnect_lbl != null:
+			_reconnect_lbl.text = "⚡ Đang kết nối lại tới %s:%d (Lần %d/%d)..." % [
+				NetworkManager.last_connect_host, NetworkManager.last_connect_port,
+				_reconnect_attempt, MAX_RECONNECT_ATTEMPTS
+			]
+		var err: Error = NetworkManager.attempt_reconnect()
+		if err != OK:
+			_schedule_next_reconnect_or_abort("Không thể khởi tạo lại kết nối.")
+
+
+func _build_reconnect_overlay() -> void:
+	_reconnect_layer = CanvasLayer.new()
+	_reconnect_layer.layer = 50
+	_reconnect_layer.visible = false
+	add_child(_reconnect_layer)
+
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.03, 0.06, 0.72)
+	_reconnect_layer.add_child(bg)
+
+	var card := PanelContainer.new()
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	card.offset_left = -240
+	card.offset_top = -85
+	card.offset_right = 240
+	card.offset_bottom = 85
+	card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.07, 0.09, 0.14, 0.96), Color("#FFD166"), 2, 8, 16))
+	_reconnect_layer.add_child(card)
+
+	var vb := VBoxContainer.new()
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 12)
+	card.add_child(vb)
+
+	_reconnect_lbl = Label.new()
+	_reconnect_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reconnect_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reconnect_lbl.add_theme_font_size_override("font_size", 13)
+	_reconnect_lbl.add_theme_color_override("font_color", Color("#FFE599"))
+	vb.add_child(_reconnect_lbl)
+
+	var cancel_btn := Button.new()
+	cancel_btn.text = "✖ Hủy & Quay Về Sảnh"
+	cancel_btn.custom_minimum_size = Vector2(200, 34)
+	cancel_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cancel_btn.pressed.connect(func() -> void:
+		_stop_reconnecting()
+		NetworkManager.stop_network(true)
+		_show_lobby("Đã hủy kết nối lại và quay về Sảnh Đấu Giả.")
+	)
+	vb.add_child(cancel_btn)
+
+
+func _stop_reconnecting() -> void:
+	_is_reconnecting = false
+	_reconnect_in_flight = false
+	_reconnect_attempt = 0
+	_reconnect_timer = 0.0
+	if _reconnect_layer != null:
+		_reconnect_layer.visible = false
+
+
+func _schedule_next_reconnect_or_abort(reason: String) -> void:
+	_reconnect_in_flight = false
+	if _reconnect_attempt >= MAX_RECONNECT_ATTEMPTS:
+		_stop_reconnecting()
+		NetworkManager.stop_network(true)
+		_show_lobby("Không thể tự động kết nối lại sau %d lần thử (%s)." % [MAX_RECONNECT_ATTEMPTS, reason])
+		return
+	_reconnect_attempt += 1
+	_reconnect_timer = float(_reconnect_attempt) * 2.0
+	_is_reconnecting = true
+	if _reconnect_layer != null:
+		_reconnect_layer.visible = true
+
+
 func _show_lobby(notice: String) -> void:
+	_stop_reconnecting()
 	_clear_gameplay_nodes()
 	if lobby_node == null or not is_instance_valid(lobby_node):
 		lobby_node = LOBBY_SCENE.instantiate() as Control
@@ -61,6 +173,7 @@ func _clear_gameplay_nodes() -> void:
 
 
 func _on_zone_entered(zone_id: String, players_in_zone: Array, enemies_in_zone: Array) -> void:
+	_stop_reconnecting()
 	if lobby_node != null and is_instance_valid(lobby_node):
 		lobby_node.visible = false
 
@@ -87,15 +200,26 @@ func _on_stele_interacted() -> void:
 
 
 func _on_leave_world_requested() -> void:
-	NetworkManager.stop_network()
+	_stop_reconnecting()
+	NetworkManager.stop_network(true)
 	_show_lobby("Đã rời khỏi thế giới và quay lại Sảnh Đấu Giả.")
 
 
 func _on_disconnected(reason: String) -> void:
-	NetworkManager.stop_network()
+	if not NetworkManager.intentional_disconnect and not NetworkManager.is_running_server and world_node != null and is_instance_valid(world_node) and NetworkManager.last_connect_host != "" and not NetworkManager.last_auth_payload.is_empty():
+		_reconnect_attempt = 0
+		_schedule_next_reconnect_or_abort(reason)
+		return
+	NetworkManager.stop_network(true)
 	_show_lobby(reason)
 
 
+func _on_connection_failed(reason: String) -> void:
+	if _is_reconnecting:
+		_schedule_next_reconnect_or_abort(reason)
+
+
 func _on_auth_failed(reason: String) -> void:
-	NetworkManager.stop_network()
+	_stop_reconnecting()
+	NetworkManager.stop_network(true)
 	_show_lobby(reason)

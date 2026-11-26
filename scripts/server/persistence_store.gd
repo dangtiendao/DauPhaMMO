@@ -12,6 +12,8 @@ var accounts: Dictionary = {}          # username_lower -> { "username", "salt",
 var auction_listings: Array = []       # Array[Dictionary] (Phòng Đấu Giá Liên Server)
 var mailboxes: Dictionary = {}         # username_lower -> Array[Dictionary] (Hộp Thư nhận tiền/đồ kể cả khi offline)
 var guilds: Dictionary = {}            # guild_id -> Dictionary (Tông Môn, 3 Phân Đường, Quỹ & Boss Bang — Sprint 5)
+var banned_accounts: Dictionary = {}   # username_lower -> { "reason", "banned_by", "at" } (Sprint 6)
+var gm_accounts: Dictionary = {}       # username_lower -> true (Sprint 6)
 var _next_uid_seq: int = 1
 
 
@@ -47,6 +49,14 @@ func _guilds_path() -> String:
 
 func _guilds_backup_path() -> String:
 	return db_dir.path_join("guilds.json.bak")
+
+
+func _admin_path() -> String:
+	return db_dir.path_join("admin.json")
+
+
+func _admin_backup_path() -> String:
+	return db_dir.path_join("admin.json.bak")
 
 
 func generate_unique_id(prefix: String) -> String:
@@ -118,6 +128,21 @@ func load_all() -> void:
 			if gparsed is Dictionary and gparsed.get("guilds") is Dictionary:
 				guilds = (gparsed["guilds"] as Dictionary).duplicate(true)
 
+	banned_accounts.clear()
+	gm_accounts.clear()
+	var ap: String = _admin_path()
+	if not FileAccess.file_exists(ap) and FileAccess.file_exists(_admin_backup_path()):
+		ap = _admin_backup_path()
+	if FileAccess.file_exists(ap):
+		var af := FileAccess.open(ap, FileAccess.READ)
+		if af != null:
+			var aparsed: Variant = JSON.parse_string(af.get_as_text())
+			if aparsed is Dictionary:
+				if aparsed.get("banned_accounts") is Dictionary:
+					banned_accounts = (aparsed["banned_accounts"] as Dictionary).duplicate(true)
+				if aparsed.get("gm_accounts") is Dictionary:
+					gm_accounts = (aparsed["gm_accounts"] as Dictionary).duplicate(true)
+
 
 func _atomic_write_json(main_p: String, bak_p: String, payload: Dictionary) -> bool:
 	_ensure_dirs()
@@ -151,7 +176,8 @@ func save_all() -> bool:
 	})
 	var ok_mkt: bool = save_market()
 	var ok_gld: bool = save_guilds()
-	return ok_acc and ok_mkt and ok_gld
+	var ok_adm: bool = save_admin()
+	return ok_acc and ok_mkt and ok_gld and ok_adm
 
 
 func save_market() -> bool:
@@ -169,6 +195,55 @@ func save_guilds() -> bool:
 		"updated_at": int(Time.get_unix_time_from_system()),
 		"guilds": guilds
 	})
+
+
+func save_admin() -> bool:
+	return _atomic_write_json(_admin_path(), _admin_backup_path(), {
+		"version": "1.0-mmo-admin",
+		"updated_at": int(Time.get_unix_time_from_system()),
+		"banned_accounts": banned_accounts,
+		"gm_accounts": gm_accounts
+	})
+
+
+func ban_account(raw_user: String, reason: String, by_gm: String = "GM") -> bool:
+	var uname: String = sanitize_username(raw_user)
+	if uname.is_empty():
+		return false
+	banned_accounts[uname] = {
+		"reason": reason if reason != "" else "Vi phạm quy định máy chủ",
+		"banned_by": by_gm,
+		"at": int(Time.get_unix_time_from_system())
+	}
+	append_admin_audit("BAN user=%s by=%s reason=%s" % [uname, by_gm, reason])
+	return save_admin()
+
+
+func unban_account(raw_user: String, by_gm: String = "GM") -> bool:
+	var uname: String = sanitize_username(raw_user)
+	if uname.is_empty() or not banned_accounts.has(uname):
+		return false
+	banned_accounts.erase(uname)
+	append_admin_audit("UNBAN user=%s by=%s" % [uname, by_gm])
+	return save_admin()
+
+
+func is_account_banned(raw_user: String) -> Dictionary:
+	var uname: String = sanitize_username(raw_user)
+	if banned_accounts.has(uname):
+		return banned_accounts[uname] as Dictionary
+	return {}
+
+
+func append_admin_audit(line: String) -> void:
+	_ensure_dirs()
+	var log_p: String = db_dir.path_join("gm_audit.log")
+	var mode: FileAccess.ModeFlags = FileAccess.READ_WRITE if FileAccess.file_exists(log_p) else FileAccess.WRITE
+	var f := FileAccess.open(log_p, mode)
+	if f != null:
+		f.seek_end()
+		f.store_line("[%d] %s" % [int(Time.get_unix_time_from_system()), line])
+		f.close()
 
 
 func add_mail(account_name: String, sender: String, subject: String, body: String, gold: int = 0, item_id: String = "", count: int = 0, gear_inst: Dictionary = {}) -> Dictionary:
@@ -242,6 +317,9 @@ func authenticate_account(raw_user: String, password: String) -> Dictionary:
 	var uname: String = sanitize_username(raw_user)
 	if uname.is_empty() or not accounts.has(uname):
 		return { "ok": false, "error": "Tài khoản '%s' chưa tồn tại! Hãy bấm Đăng Ký Mới." % uname }
+	var ban_info: Dictionary = is_account_banned(uname)
+	if not ban_info.is_empty():
+		return { "ok": false, "error": "Tài khoản '%s' đã bị khóa: %s" % [uname, str(ban_info.get("reason", "Vi phạm quy định"))] }
 	var rec: Dictionary = accounts[uname] as Dictionary
 	var salt: String = str(rec.get("salt", ""))
 	var expected: String = str(rec.get("pass_hash", ""))

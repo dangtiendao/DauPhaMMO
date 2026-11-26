@@ -33,6 +33,8 @@ var _live_tower_entered: bool = false
 var _live_guild_joined: bool = false
 var _live_got_guild_chat: bool = false
 var _live_vol1_warped: bool = false
+var _live_got_server_stats: bool = false
+var _live_switched_ch2: bool = false
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -86,7 +88,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v0.7 — SPRINT 5 GUILD, 15 VOLUME I MAPS, AUDIO & COLLISION")
+	print("  DAUPHAMMO v1.0 — FULL SUITE 1..10 (AOI, CHANNELS, SECURITY, GM & RELEASE)")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B
@@ -740,6 +742,99 @@ func _run_offline_and_unit_suites() -> void:
 		hud_inst.guild_world_modal.open_tab(gw_tab, host.to_dict())
 	_assert(hud_inst.guild_world_modal.tabs.get_tab_count() == 3 and hud_inst.guild_world_modal.world_map_vb.get_child_count() == 15, "Cửa sổ [G]/[M] phải đủ 3 Tab & liệt kê trọn 15 Bản Đồ Quyển I")
 
+	# Suite 10: Sprint 6 (v1.0) — AOI Spatial Hash 512×512, Phân Kênh 1/2/3, Rate-Limit, GM Tools & Release Presets
+	print("[Suite 10] Sprint 6 — AOI 512×512, Channels 1/2/3, Anti-Spam Rate-Limit, GM Tools & Release...")
+	NetworkManager.request_zone_change("mmo_o_than_thanh")
+	await get_tree().process_frame
+	_assert(NetworkManager.ops_svc != null, "NetworkManager phải khởi tạo MmoServerOpsService (ops_svc)")
+
+	# 10.1 AOI Spatial Hash Grid (512×512 px): lọc người chơi & quái xa tầm nhìn, luôn giữ bản thân & World Boss!
+	host.pos = Vector2(500.0, 500.0)
+	var p_snaps_aoi: Dictionary = {
+		1: [500.0, 500.0],
+		10: [900.0, 500.0],
+		11: [2400.0, 1500.0]
+	}
+	var p_cells_aoi: Dictionary = {
+		1: MmoServerOpsService.get_cell_coord(Vector2(500.0, 500.0)),
+		10: MmoServerOpsService.get_cell_coord(Vector2(900.0, 500.0)),
+		11: MmoServerOpsService.get_cell_coord(Vector2(2400.0, 1500.0))
+	}
+	var e_snaps_aoi: Array = [
+		[901, "son_lang", 880.0, 520.0, 100.0, 100.0, 50.0, 50.0, 1, 0, 0, 1, 0],
+		[902, "son_lang", 2420.0, 1520.0, 100.0, 100.0, 50.0, 50.0, 1, 0, 0, 1, 0],
+		[903, "tieu_tu_tinh_su_boss", 2450.0, 1540.0, 5000.0, 5000.0, 200.0, 200.0, 1, 0, 0, 1, 1]
+	]
+	var e_cells_aoi: Array = [
+		MmoServerOpsService.get_cell_coord(Vector2(880.0, 520.0)),
+		MmoServerOpsService.get_cell_coord(Vector2(2420.0, 1520.0)),
+		MmoServerOpsService.get_cell_coord(Vector2(2450.0, 1540.0))
+	]
+	var aoi_res: Dictionary = NetworkManager.ops_svc.build_aoi_filtered_snapshot(host, p_snaps_aoi, p_cells_aoi, e_snaps_aoi, e_cells_aoi, 1)
+	var aoi_pl: Dictionary = aoi_res["players"] as Dictionary
+	var aoi_en: Array = aoi_res["enemies"] as Array
+	_assert(aoi_pl.has(1) and aoi_pl.has(10) and not aoi_pl.has(11), "AOI 512×512 phải giữ bản thân & người gần, lọc bỏ người ở xa ngoài lưới")
+	_assert(aoi_en.size() == 2 and int(aoi_res.get("culled", 0)) == 2, "AOI 512×512 phải lọc bỏ quái thường ở xa nhưng luôn giữ World Boss (culled=2)")
+
+	# 10.2 Phân Kênh Tự Động & Thủ Công (Channel 1 / 2 / 3)
+	_assert(host.channel_id == 1, "Người chơi đầu tiên vào Ô Thản Thành phải được xếp vào Kênh 1")
+	_assert(NetworkManager.ops_svc.pick_auto_channel_for_zone("mmo_o_than_thanh", 1) == 2, "Khi Kênh 1 đạt giới hạn cap=1, Server phải tự động chọn Kênh 2")
+	_assert(NetworkManager.ops_svc.handle_switch_channel(1, 2) and host.channel_id == 2, "Chuyển kênh thủ công sang Kênh 2 phải thành công")
+	_assert(NetworkManager.ops_svc.handle_switch_channel(1, 1) and host.channel_id == 1, "Chuyển kênh thủ công quay lại Kênh 1 phải thành công")
+
+	# 10.3 Bảo Mật Rate-Limit RPC & Kiểm Tra Gói Tin Hợp Lệ
+	_assert(not NetworkManager.ops_svc.validate_input_vector(2, Vector2(NAN, 0.0)) and not NetworkManager.ops_svc.validate_input_vector(2, Vector2(999.0, 0.0)), "Bộ lọc bảo mật phải chặn gói tin vector NaN hoặc biên độ bất thường")
+	_assert(NetworkManager.ops_svc.validate_input_vector(2, Vector2(1.0, 0.0)), "Vector di chuyển hợp lệ phải được chấp nhận")
+	NetworkManager.ops_svc.on_player_disconnected(2)
+	var rl_ok_cnt: int = 0
+	for _rl in range(5):
+		if NetworkManager.ops_svc.check_rpc_rate_limit(2, "unit_spam", 5):
+			rl_ok_cnt += 1
+	var rl_blocked_6th: bool = not NetworkManager.ops_svc.check_rpc_rate_limit(2, "unit_spam", 5)
+	_assert(rl_ok_cnt == 5 and rl_blocked_6th, "Rate-limit RPC phải cho phép đúng 5 lần/giây và chặn ngay lần thứ 6")
+	_assert(FileAccess.file_exists(abs_tmp.path_join("gm_audit.log")), "Vi phạm bảo mật phải được ghi vào nhật ký gm_audit.log")
+
+	# 10.4 Công Cụ GM (/stats, /announce, /spawn_boss, /tp, /kick, /ban, /unban) & Giám Sát CCU/TPS/RAM
+	var ban_prof := PlayerProfile.new()
+	ban_prof.peer_id = 2
+	ban_prof.account_name = "ban_target_s6"
+	ban_prof.display_name = "KePhaHoaiS6"
+	ban_prof.zone_id = "mmo_o_than_thanh"
+	ban_prof.channel_id = 1
+	ban_prof.grant_starter_kit()
+	NetworkManager.persistence.register_account("ban_target_s6", "pass6666", ban_prof)
+	NetworkManager.server_players[2] = ban_prof
+
+	var r_stats: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/stats")
+	var st_d: Dictionary = r_stats.get("stats", {}) as Dictionary
+	_assert(bool(r_stats.get("ok", false)) and int(st_d.get("ccu", 0)) >= 2 and int(st_d.get("aoi_cell_size", 0)) == 512 and float(st_d.get("ram_mb", 0.0)) > 0.0, "Lệnh /stats phải trả về đủ CCU, TPS, RAM MB & AOI 512px")
+	var r_deny_gm: Dictionary = NetworkManager.ops_svc.handle_gm_command(2, "/announce FakeGM")
+	_assert(not bool(r_deny_gm.get("ok", true)), "Người chơi thường không có quyền GM phải bị chặn lệnh /announce")
+	var r_ann: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/announce Chao mung DauPhaMMO v1.0!")
+	_assert(bool(r_ann.get("ok", false)), "GM thực thi /announce toàn server phải thành công")
+	var r_sb: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/spawn_boss tieu_tu_tinh_su_boss")
+	_assert(bool(r_sb.get("ok", false)) and int(r_sb.get("enemy_uid", 0)) > 0, "GM thực thi /spawn_boss phải triệu hồi World Boss ngay trong Zone")
+	var r_tp: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/tp ch03_thach_mac_thanh")
+	_assert(bool(r_tp.get("ok", false)) and host.zone_id == "ch03_thach_mac_thanh", "GM thực thi /tp ch03_thach_mac_thanh phải dịch chuyển chính xác")
+	var r_kick: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/kick ban_target_s6 TestKick")
+	_assert(bool(r_kick.get("ok", false)) and not NetworkManager.server_players.has(2), "GM thực thi /kick phải loại mục tiêu khỏi server_players")
+
+	NetworkManager.server_players[2] = ban_prof
+	var r_ban: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/ban ban_target_s6 PhaHoaiTest")
+	_assert(bool(r_ban.get("ok", false)) and not NetworkManager.server_players.has(2), "GM thực thi /ban phải khóa tài khoản & đá mục tiêu khỏi máy chủ")
+	var store_adm1 := PersistenceStore.new(tmp_db)
+	var auth_banned: Dictionary = store_adm1.authenticate_account("ban_target_s6", "pass6666")
+	_assert(store_adm1.is_account_banned("ban_target_s6") and not bool(auth_banned.get("ok", true)), "Tài khoản bị /ban phải lưu bền vững trong admin.json và bị từ chối đăng nhập")
+	var r_unban: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/unban ban_target_s6")
+	var store_adm2 := PersistenceStore.new(tmp_db)
+	var auth_unbanned: Dictionary = store_adm2.authenticate_account("ban_target_s6", "pass6666")
+	_assert(bool(r_unban.get("ok", false)) and not store_adm2.is_account_banned("ban_target_s6") and bool(auth_unbanned.get("ok", false)), "GM thực thi /unban phải mở khóa tài khoản và cho đăng nhập trở lại")
+
+	# 10.5 UI Kênh 1/2/3, Telemetry Server, Export Presets & Tài Liệu Triển Khai VPS
+	_assert(hud_inst.channel_opt != null and hud_inst.channel_opt.item_count == 3, "HUD phải có bộ chuyển Kênh 1 / 2 / 3")
+	_assert(hud_inst.guild_world_modal.server_stats_rtl != null, "Cửa sổ Hệ Thống phải có khung Giám Sát Máy Chủ Real-Time")
+	_assert(FileAccess.file_exists("res://export_presets.cfg") and FileAccess.file_exists("res://docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md"), "Phải có đầy đủ export_presets.cfg (Linux Server + Windows Client) và tài liệu triển khai VPS")
+
 	NetworkManager.stop_network()
 	world_inst.queue_free()
 	hud_inst.queue_free()
@@ -751,7 +846,10 @@ func _run_offline_and_unit_suites() -> void:
 	DirAccess.remove_absolute(abs_tmp.path_join("market.json.bak"))
 	DirAccess.remove_absolute(abs_tmp.path_join("guilds.json"))
 	DirAccess.remove_absolute(abs_tmp.path_join("guilds.json.bak"))
+	DirAccess.remove_absolute(abs_tmp.path_join("admin.json"))
+	DirAccess.remove_absolute(abs_tmp.path_join("admin.json.bak"))
 	DirAccess.remove_absolute(abs_tmp.path_join("trade_audit.log"))
+	DirAccess.remove_absolute(abs_tmp.path_join("gm_audit.log"))
 	DirAccess.remove_absolute(abs_tmp)
 
 	print("============================================================")
@@ -834,6 +932,14 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 	NetworkManager.guild_state_updated.connect(func(gd: Dictionary) -> void:
 		if bool(gd.get("in_guild", false)) and (gd.get("members", []) as Array).size() >= 2:
 			_live_guild_joined = true
+	)
+	NetworkManager.server_stats_updated.connect(func(st: Dictionary) -> void:
+		if int(st.get("ccu", 0)) >= 2 and int(st.get("aoi_cell_size", 0)) == 512:
+			_live_got_server_stats = true
+	)
+	NetworkManager.local_profile_updated.connect(func(pd: Dictionary) -> void:
+		if int(pd.get("channel_id", 1)) == 2:
+			_live_switched_ch2 = true
 	)
 	NetworkManager.zone_snapshot_received.connect(func(zid: String, p_snaps: Dictionary, e_snaps: Array) -> void:
 		if not e_snaps.is_empty():
@@ -926,6 +1032,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 			NetworkManager.request_auction_list("item", "herb_tu_diep_lan", 1, 100)
 			NetworkManager.request_toggle_pk_flag()
 			NetworkManager.request_leaderboards()
+			NetworkManager.request_server_stats()
 			if _live_other_peer_id > 0:
 				NetworkManager.request_party_invite(_live_other_peer_id)
 		if tick == 20 and role == "B":
@@ -950,6 +1057,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		_assert(_live_alchemy_ok, "Client A phải nhận kết quả Luyện Đan thành công qua ENet")
 		_assert(_live_got_party_chat, "Client A phải nhận tin nhắn kênh [Đội] từ Client B")
 		_assert(_live_got_leaderboards, "Client A phải nhận Cường Bảng Toàn Server qua ENet")
+		_assert(_live_got_server_stats, "Client A phải nhận thông số Giám Sát Server (CCU >= 2, AOI 512px) qua ENet")
 		NetworkManager.request_party_leave()
 	if role == "B":
 		_assert(_live_got_appearance_sync, "Client B phải nhận đồng bộ ngoại hình Vũ Khí/Ma Hạch/Hỏa Chủng real-time từ Client A")
@@ -990,6 +1098,12 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 				break
 			await get_tree().create_timer(0.05).timeout
 		_assert(_live_vol1_warped, "Client A truyền tống sang Đỉnh Vân Lam Sơn (15 Bản Đồ Quyển I) qua ENet phải thành công")
+		NetworkManager.request_switch_channel(2)
+		for _ch2 in range(40):
+			if _live_switched_ch2:
+				break
+			await get_tree().create_timer(0.05).timeout
+		_assert(_live_switched_ch2, "Client A chuyển sang Kênh 2 qua ENet phải thành công")
 
 	NetworkManager.stop_network()
 	print("[LiveClient:%s] DONE: %d PASSED | %d FAILED" % [cname, passed, failed])

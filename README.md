@@ -1,6 +1,13 @@
-# Đấu Phá Thương Khung Online — `DauPhaMMO` (Godot 4.7 Dedicated Server + Client)
+# Đấu Phá Thương Khung Online — `DauPhaMMO` (v1.0 — Godot 4.7 Dedicated Server + Client)
 
-Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.7` — hoàn thành Sprint 5 Tông Môn `[G]`, 15 Bản Đồ Quyển I `[M]`, 22 BGM Ngũ Cung / Post-FX 3.0 & Va Chạm Server), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+Dự án **MMORPG Thế Giới Mở** độc lập hoàn chỉnh (**`mmo-v1.0`** — hoàn tất trọn bộ Sprint 1 → Sprint 6), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+
+* **Tối Ưu Tải, Phân Kênh, Bảo Mật, Công Cụ GM & Phát Hành Production (`v1.0` — Sprint 6)**:
+  * **AOI Spatial Hash Grid (`512×512 px`)**: Server chỉ gửi Snapshot 20 Hz cho người chơi/quái trong phạm vi `5×5` ô quanh tầm nhìn (luôn giữ bản thân & World Boss).
+  * **Phân Kênh (`Channel 1 / 2 / 3`)**: Tự động cân bằng tải kênh khi vào Zone & cho phép đổi kênh 1 chạm ngay trên góc phải HUD.
+  * **Chống Phá Hoại & Rate-Limit RPC**: Chặn spam gói tin (`45 RPC/s`), lọc vector di chuyển bất thường (`NaN`/`Inf`), ghi `gm_audit.log` & tự ngắt kết nối client vi phạm.
+  * **Bộ Lệnh GM & Giám Sát Real-Time**: `/stats`, `/announce`, `/spawn_boss`, `/tp`, `/kick`, `/ban`, `/unban` (lưu `admin.json` bền vững, hỗ trợ `--gm=<username>`), kèm khung theo dõi **CCU · TPS · RAM · Uptime · Kênh 1-3 · AOI** ngay trong bảng Hệ Thống (`📊 Server`).
+  * **Auto-Reconnect & Đóng Gói VPS**: Tự động thử kết nối lại tối đa 5 lần khi rớt mạng đột ngột; tích hợp sẵn `export_presets.cfg` (**Windows Client `.exe`** + **Linux Headless Dedicated Server**) & hướng dẫn triển khai VPS Linux `systemd`.
 
 * **Tông Môn `[G]`, 15 Bản Đồ Quyển I `[M]`, Âm Thanh 22 BGM & Post-FX 3.0 (`v0.7`)**:
   * **Tông Môn / Thế Lực (`[G]`)**: Khai tông lập phái, phân cấp *Tông Chủ · Trưởng Lão · Đệ Tử*, thẻ tên **`【Tên Tông Môn】`** live, kênh chat **`[Tông]`**, Quỹ Bang & nâng cấp **3 Phân Đường** (*Đan Đường · Võ Đường · Ám Đường* cấp 0→5 buff toàn bang) + **Phó Bản Boss Tông Môn** đánh chung.
@@ -47,6 +54,7 @@ Dự án **MMORPG Thế Giới Mở** độc lập (`mmo-v0.7` — hoàn thành 
 ## 2. Kiểm Thử Tự Động
 Chạy **`tests\run_mmo_smoke_test.bat`** để kiểm thử headless toàn bộ dữ liệu Hybrid A+B, Persistence/Auth, Trang bị 10 ô + Cường hóa + Khảm Ma Hạch + Đồng bộ ngoại hình Vũ Khí/Cánh, Combat Authoritative, Boss Phase/Poise, PK 3 vùng và Bí Cảnh Hồi Ức.
 
-Xem tài liệu kỹ thuật & checklist chi tiết tại:
-* [docs/01_Kien_Truc_MMORPG_DauPhaMMO.md](docs/01_Kien_Truc_MMORPG_DauPhaMMO.md) — Kiến trúc Client–Server, hợp đồng RPC & quy tắc Zone/PK
-* [docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md](docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md) — Tiến độ hiện tại & Checklist chi tiết từ Sprint 2 → Sprint 6 (v1.0)
+Xem tài liệu kỹ thuật, checklist & hướng dẫn triển khai VPS tại:
+* [docs/01_Kien_Truc_MMORPG_DauPhaMMO.md](docs/01_Kien_Truc_MMORPG_DauPhaMMO.md) — Kiến trúc Client–Server v1.0, hợp đồng RPC, AOI & quy tắc Zone/PK
+* [docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md](docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md) — Toàn bộ Checklist Sprint 1 → Sprint 6 (`v1.0`)
+* [docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md](docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md) — Hướng dẫn đóng gói Client/Server (`export_presets.cfg`), chạy VPS `systemd` & lệnh GM

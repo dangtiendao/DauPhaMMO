@@ -41,6 +41,7 @@ signal arena_invite_received(invite: Dictionary)
 signal leaderboards_updated(boards: Dictionary)
 signal guild_state_updated(guild_dict: Dictionary)
 signal guild_invite_received(invite: Dictionary)
+signal server_stats_updated(stats: Dictionary)
 signal chat_received(payload: Dictionary)
 signal online_roster_updated(roster: Array)
 
@@ -57,9 +58,14 @@ var local_mailbox_cache: Array = []
 var local_instance_cache: Dictionary = {}
 var local_leaderboards_cache: Dictionary = {}
 var local_guild_cache: Dictionary = {}
+var local_server_stats_cache: Dictionary = {}
 var local_zone_id: String = "mmo_o_than_thanh"
 var current_port: int = DEFAULT_PORT
 var custom_db_dir: String = ""
+var last_connect_host: String = "127.0.0.1"
+var last_connect_port: int = DEFAULT_PORT
+var last_auth_payload: Dictionary = {}
+var intentional_disconnect: bool = false
 
 # Trạng thái Authoritative trên Server
 var persistence: PersistenceStore = null
@@ -74,6 +80,7 @@ var combat_sim: ZoneCombatSim = null
 var economy_svc: MmoEconomyPartyService = null
 var endgame_svc: MmoEndgamePvpService = null
 var guild_svc: MmoGuildService = null
+var ops_svc: MmoServerOpsService = null
 
 var _snapshot_accum: float = 0.0
 var _autosave_accum: float = 0.0
@@ -85,6 +92,7 @@ func _ready() -> void:
 	economy_svc = MmoEconomyPartyService.new(self)
 	endgame_svc = MmoEndgamePvpService.new(self)
 	guild_svc = MmoGuildService.new(self)
+	ops_svc = MmoServerOpsService.new(self)
 	_bind_multiplayer_signals()
 
 
@@ -149,7 +157,7 @@ func start_listen_server(auth_or_profile: Dictionary, port: int = DEFAULT_PORT, 
 
 
 func connect_to_server(host: String, port: int, auth_or_profile: Dictionary) -> Error:
-	stop_network()
+	stop_network(true)
 	var clean_host: String = host.strip_edges()
 	if clean_host.is_empty():
 		clean_host = "127.0.0.1"
@@ -162,9 +170,19 @@ func connect_to_server(host: String, port: int, auth_or_profile: Dictionary) -> 
 	is_dedicated_server = false
 	is_running_server = false
 	is_connected_client = false
+	intentional_disconnect = false
 	current_port = port
+	last_connect_host = clean_host
+	last_connect_port = port
 	local_pending_auth = _normalize_auth_payload(auth_or_profile)
+	last_auth_payload = local_pending_auth.duplicate(true)
 	return OK
+
+
+func attempt_reconnect() -> Error:
+	if last_connect_host == "" or last_auth_payload.is_empty():
+		return ERR_UNAVAILABLE
+	return connect_to_server(last_connect_host, last_connect_port, last_auth_payload)
 
 
 func _normalize_auth_payload(raw: Dictionary) -> Dictionary:
@@ -179,7 +197,8 @@ func _normalize_auth_payload(raw: Dictionary) -> Dictionary:
 	}
 
 
-func stop_network() -> void:
+func stop_network(is_intentional: bool = true) -> void:
+	intentional_disconnect = is_intentional
 	if is_running_server and persistence != null:
 		save_all_online_players()
 	if multiplayer.multiplayer_peer != null:
@@ -197,6 +216,7 @@ func stop_network() -> void:
 	local_instance_cache.clear()
 	local_leaderboards_cache.clear()
 	local_guild_cache.clear()
+	local_server_stats_cache.clear()
 	server_players.clear()
 	server_inputs.clear()
 	server_dash_timers.clear()
@@ -212,6 +232,8 @@ func stop_network() -> void:
 		endgame_svc.clear_all()
 	if guild_svc != null:
 		guild_svc.clear_all()
+	if ops_svc != null:
+		ops_svc.clear_all()
 	_snapshot_accum = 0.0
 	_autosave_accum = 0.0
 
@@ -237,6 +259,8 @@ func save_all_online_players() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_running_server:
 		return
+	if ops_svc != null:
+		ops_svc.tick_telemetry(delta)
 	_server_simulate_step(delta)
 	if combat_sim != null:
 		combat_sim.tick(delta)
@@ -331,8 +355,10 @@ func _is_remote_peer_connected(peer_id: int) -> bool:
 
 
 func _server_broadcast_zone_snapshots() -> void:
-	var zone_buckets: Dictionary = {}
-	var zone_peers: Dictionary = {}
+	var chan_buckets: Dictionary = {}
+	var chan_cells: Dictionary = {}
+	var chan_peers: Dictionary = {}
+	var chan_zones: Dictionary = {}
 
 	for pid_v in server_players.keys():
 		var pid: int = int(pid_v)
@@ -340,11 +366,15 @@ func _server_broadcast_zone_snapshots() -> void:
 		if prof == null:
 			continue
 		var zid: String = prof.zone_id
-		if not zone_buckets.has(zid):
-			zone_buckets[zid] = {}
-			zone_peers[zid] = []
+		var ch_id: int = clampi(prof.channel_id, 1, MmoServerOpsService.MAX_CHANNELS)
+		var bkey: String = "%s::%d" % [zid, ch_id]
+		if not chan_buckets.has(bkey):
+			chan_buckets[bkey] = {}
+			chan_cells[bkey] = {}
+			chan_peers[bkey] = []
+			chan_zones[bkey] = zid
 		var b_flags: int = combat_sim.get_player_buff_flags(pid) if combat_sim != null else 0
-		(zone_buckets[zid] as Dictionary)[pid] = [
+		(chan_buckets[bkey] as Dictionary)[pid] = [
 			snappedf(prof.pos.x, 0.5),
 			snappedf(prof.pos.y, 0.5),
 			snappedf(prof.velocity.x, 1.0),
@@ -358,18 +388,42 @@ func _server_broadcast_zone_snapshots() -> void:
 			snappedf(prof.shield_hp, 1.0),
 			b_flags
 		]
-		(zone_peers[zid] as Array).append(pid)
+		(chan_cells[bkey] as Dictionary)[pid] = MmoServerOpsService.get_cell_coord(prof.pos)
+		(chan_peers[bkey] as Array).append(pid)
 
-	for zid_v in zone_peers.keys():
-		var zid: String = str(zid_v)
-		var p_snap: Dictionary = zone_buckets[zid]
-		var e_snap: Array = combat_sim.collect_zone_enemy_snapshots(zid) if combat_sim != null else []
-		for r_pid_v in zone_peers[zid]:
+	var zone_enemy_cache: Dictionary = {}
+	var zone_enemy_cells_cache: Dictionary = {}
+
+	for bkey_v in chan_peers.keys():
+		var bkey: String = str(bkey_v)
+		var zid: String = str(chan_zones[bkey])
+		var p_snap_all: Dictionary = chan_buckets[bkey] as Dictionary
+		var p_cells_all: Dictionary = chan_cells[bkey] as Dictionary
+		if not zone_enemy_cache.has(zid):
+			var es_arr: Array = combat_sim.collect_zone_enemy_snapshots(zid) if combat_sim != null else []
+			var ec_arr: Array = []
+			for es_v in es_arr:
+				var es: Array = es_v as Array
+				var epos := Vector2(float(es[2]), float(es[3])) if es.size() >= 4 else Vector2.ZERO
+				ec_arr.append(MmoServerOpsService.get_cell_coord(epos))
+			zone_enemy_cache[zid] = es_arr
+			zone_enemy_cells_cache[zid] = ec_arr
+		var e_snap_all: Array = zone_enemy_cache[zid] as Array
+		var e_cells_all: Array = zone_enemy_cells_cache[zid] as Array
+
+		for r_pid_v in chan_peers[bkey]:
 			var r_pid: int = int(r_pid_v)
+			var viewer_prof: PlayerProfile = server_players.get(r_pid) as PlayerProfile
+			var p_out: Dictionary = p_snap_all
+			var e_out: Array = e_snap_all
+			if ops_svc != null and viewer_prof != null:
+				var filtered: Dictionary = ops_svc.build_aoi_filtered_snapshot(viewer_prof, p_snap_all, p_cells_all, e_snap_all, e_cells_all)
+				p_out = filtered["players"] as Dictionary
+				e_out = filtered["enemies"] as Array
 			if r_pid == 1 and not is_dedicated_server:
-				zone_snapshot_received.emit(zid, p_snap, e_snap)
+				zone_snapshot_received.emit(zid, p_out, e_out)
 			elif _is_remote_peer_connected(r_pid):
-				rpc_client_zone_snapshot.rpc_id(r_pid, zid, p_snap, e_snap)
+				rpc_client_zone_snapshot.rpc_id(r_pid, zid, p_out, e_out)
 
 
 func _on_peer_connected(peer_id: int) -> void:
@@ -379,6 +433,8 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if not is_running_server or not server_players.has(peer_id):
+		if ops_svc != null:
+			ops_svc.on_player_disconnected(peer_id)
 		return
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
 	if economy_svc != null:
@@ -387,8 +443,11 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		endgame_svc.on_player_disconnected(peer_id)
 	if guild_svc != null:
 		guild_svc.on_player_disconnected(peer_id)
+	if ops_svc != null:
+		ops_svc.on_player_disconnected(peer_id)
 	persist_player_now(prof)
 	var old_zone: String = prof.zone_id
+	var old_ch: int = prof.channel_id
 	var pname: String = prof.display_name
 	_erase_server_peer(peer_id)
 	print("[DauPhaMMO Server] %s (peer %d) đã lưu dữ liệu và rời khỏi thế giới." % [pname, peer_id])
@@ -396,7 +455,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	for other_v in server_players.keys():
 		var other_id: int = int(other_v)
 		var other_prof: PlayerProfile = server_players[other_id] as PlayerProfile
-		if other_prof != null and other_prof.zone_id == old_zone:
+		if other_prof != null and other_prof.zone_id == old_zone and other_prof.channel_id == old_ch:
 			_send_player_left_zone(other_id, peer_id)
 
 	_server_broadcast_roster()
@@ -927,6 +986,28 @@ func send_chat_message(channel: String, raw_text: String) -> void:
 		rpc_server_send_chat.rpc_id(1, channel, raw_text)
 
 
+# --- Sprint 6 APIs: Phân Kênh (Channel 1/2/3) & Giám Sát Máy Chủ (CCU/TPS/RAM) ---
+
+func request_switch_channel(target_channel: int) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if ops_svc != null:
+			ops_svc.handle_switch_channel(1, target_channel)
+	else:
+		rpc_server_switch_channel.rpc_id(1, target_channel)
+
+
+func request_server_stats() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if ops_svc != null:
+			ops_svc.send_server_stats(1)
+	else:
+		rpc_server_get_server_stats.rpc_id(1)
+
+
 @rpc("any_peer", "reliable")
 func rpc_server_auth(auth_payload: Dictionary) -> void:
 	if not is_running_server:
@@ -949,6 +1030,8 @@ func rpc_server_basic_attack(aim_dir: Vector2) -> void:
 	if is_running_server and combat_sim != null:
 		var sender_id: int = multiplayer.get_remote_sender_id()
 		if sender_id > 0:
+			if ops_svc != null and not ops_svc.check_rpc_rate_limit(sender_id, "basic_attack"):
+				return
 			combat_sim.handle_player_attack(sender_id, aim_dir)
 
 
@@ -957,6 +1040,8 @@ func rpc_server_cast_skill(slot_key: String, aim_dir: Vector2) -> void:
 	if is_running_server and combat_sim != null:
 		var sender_id: int = multiplayer.get_remote_sender_id()
 		if sender_id > 0:
+			if ops_svc != null and not ops_svc.check_rpc_rate_limit(sender_id, "cast_skill"):
+				return
 			combat_sim.handle_player_skill(sender_id, slot_key, aim_dir)
 
 
@@ -1021,6 +1106,8 @@ func rpc_server_request_zone_change(target_zone_id: String) -> void:
 	if is_running_server:
 		var sender_id: int = multiplayer.get_remote_sender_id()
 		if sender_id > 0:
+			if ops_svc != null and not ops_svc.check_rpc_rate_limit(sender_id, "zone_change"):
+				return
 			_server_move_player_to_zone(sender_id, target_zone_id, Vector2.ZERO)
 
 
@@ -1357,7 +1444,25 @@ func rpc_server_send_chat(channel: String, raw_text: String) -> void:
 	if is_running_server:
 		var sender_id: int = multiplayer.get_remote_sender_id()
 		if sender_id > 0:
+			if ops_svc != null and not ops_svc.check_rpc_rate_limit(sender_id, "send_chat"):
+				return
 			_server_handle_chat(sender_id, channel, raw_text)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_switch_channel(target_channel: int) -> void:
+	if is_running_server and ops_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0 and ops_svc.check_rpc_rate_limit(sid, "switch_channel"):
+			ops_svc.handle_switch_channel(sid, target_channel)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_get_server_stats() -> void:
+	if is_running_server and ops_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0 and ops_svc.check_rpc_rate_limit(sid, "server_stats"):
+			ops_svc.send_server_stats(sid)
 
 
 # ==============================================================================
@@ -1436,11 +1541,12 @@ func _kick_duplicate_account(clean_username: String, except_peer_id: int) -> voi
 		if existing != null and existing.account_name == clean_username:
 			persist_player_now(existing)
 			var old_zone: String = existing.zone_id
+			var old_ch: int = existing.channel_id
 			_erase_server_peer(pid)
 			for other_v in server_players.keys():
 				var oid: int = int(other_v)
 				var op: PlayerProfile = server_players[oid] as PlayerProfile
-				if op != null and op.zone_id == old_zone:
+				if op != null and op.zone_id == old_zone and op.channel_id == old_ch:
 					_send_player_left_zone(oid, pid)
 			if pid != 1 and _is_remote_peer_connected(pid):
 				_send_auth_failed(pid, "Tài khoản này vừa được đăng nhập ở thiết bị khác.")
@@ -1449,6 +1555,8 @@ func _kick_duplicate_account(clean_username: String, except_peer_id: int) -> voi
 
 
 func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
+	if ops_svc != null:
+		prof.channel_id = ops_svc.pick_auto_channel_for_zone(prof.zone_id)
 	server_players[peer_id] = prof
 	server_inputs[peer_id] = Vector2.ZERO
 	server_dash_timers[peer_id] = 0.0
@@ -1460,11 +1568,11 @@ func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
 	combat_sim.ensure_zone_populated(prof.zone_id)
 
 	var prof_dict: Dictionary = prof.to_dict()
-	print("[DauPhaMMO Server] Đấu Giả [%s] (acc=%s, peer=%d, %s) vào %s" % [
-		prof.display_name, prof.account_name if prof.account_name != "" else "guest", peer_id, prof.get_realm_label(), prof.zone_id
+	print("[DauPhaMMO Server] Đấu Giả [%s] (acc=%s, peer=%d, %s) vào %s [Kênh %d]" % [
+		prof.display_name, prof.account_name if prof.account_name != "" else "guest", peer_id, prof.get_realm_label(), prof.zone_id, prof.channel_id
 	])
 
-	var zone_players_arr: Array = _server_collect_zone_profiles(prof.zone_id)
+	var zone_players_arr: Array = _server_collect_zone_profiles(prof.zone_id, prof.channel_id)
 	var zone_enemies_arr: Array = combat_sim.collect_zone_enemy_snapshots(prof.zone_id)
 	_send_local_accepted(peer_id, prof_dict)
 	_send_zone_entered(peer_id, prof.zone_id, zone_players_arr, zone_enemies_arr)
@@ -1474,7 +1582,7 @@ func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
 		if other_id == peer_id:
 			continue
 		var other_prof: PlayerProfile = server_players[other_id] as PlayerProfile
-		if other_prof != null and other_prof.zone_id == prof.zone_id:
+		if other_prof != null and other_prof.zone_id == prof.zone_id and other_prof.channel_id == prof.channel_id:
 			_send_player_entered_zone(other_id, prof_dict)
 
 	_server_broadcast_roster()
@@ -1482,13 +1590,15 @@ func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
 		economy_svc.send_market_and_mail_sync(peer_id)
 	if guild_svc != null:
 		guild_svc.sync_player_guild_on_login(prof)
-	_server_broadcast_system_chat("world", "", "%s (%s) đã giáng lâm %s!" % [
-		prof.display_name, prof.get_realm_label(), MmoDatabase.get_zone_display_name(prof.zone_id)
+	_server_broadcast_system_chat("world", "", "%s (%s) đã giáng lâm %s [Kênh %d]!" % [
+		prof.display_name, prof.get_realm_label(), MmoDatabase.get_zone_display_name(prof.zone_id), prof.channel_id
 	])
 
 
 func _server_apply_input(peer_id: int, input_vec: Vector2, dash_pressed: bool) -> void:
 	if not server_players.has(peer_id):
+		return
+	if ops_svc != null and not ops_svc.validate_input_vector(peer_id, input_vec):
 		return
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
 	if prof == null or prof.is_dead:
@@ -1509,6 +1619,7 @@ func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_sp
 		return
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
 	var old_zone: String = prof.zone_id
+	var old_ch: int = prof.channel_id
 	if old_zone == target_zone_id:
 		return
 
@@ -1524,10 +1635,11 @@ func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_sp
 		if other_id == peer_id:
 			continue
 		var other_prof: PlayerProfile = server_players[other_id] as PlayerProfile
-		if other_prof != null and other_prof.zone_id == old_zone:
+		if other_prof != null and other_prof.zone_id == old_zone and other_prof.channel_id == old_ch:
 			_send_player_left_zone(other_id, peer_id)
 
 	prof.zone_id = target_zone_id
+	prof.channel_id = ops_svc.pick_auto_channel_for_zone(target_zone_id) if ops_svc != null else 1
 	if endgame_svc != null:
 		endgame_svc.on_player_left_zone(peer_id, old_zone)
 	var sp: Vector2 = custom_spawn if custom_spawn != Vector2.ZERO else MmoDatabase.get_zone_spawn(target_zone_id)
@@ -1546,32 +1658,41 @@ func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_sp
 	persist_player_now(prof)
 
 	var prof_dict: Dictionary = prof.to_dict()
-	var new_zone_players: Array = _server_collect_zone_profiles(target_zone_id)
+	var new_zone_players: Array = _server_collect_zone_profiles(target_zone_id, prof.channel_id)
 	var new_zone_enemies: Array = combat_sim.collect_zone_enemy_snapshots(target_zone_id)
 	_send_zone_entered(peer_id, target_zone_id, new_zone_players, new_zone_enemies)
+	_send_profile_sync(peer_id, prof)
 
 	for other_v in server_players.keys():
 		var other_id: int = int(other_v)
 		if other_id == peer_id:
 			continue
 		var other_prof: PlayerProfile = server_players[other_id] as PlayerProfile
-		if other_prof != null and other_prof.zone_id == target_zone_id:
+		if other_prof != null and other_prof.zone_id == target_zone_id and other_prof.channel_id == prof.channel_id:
 			_send_player_entered_zone(other_id, prof_dict)
 
 	_server_broadcast_roster()
-	_server_broadcast_system_chat("zone", target_zone_id, "%s đã tiến vào %s." % [
-		prof.display_name, MmoDatabase.get_zone_display_name(target_zone_id)
+	_server_broadcast_system_chat("zone", target_zone_id, "%s đã tiến vào %s [Kênh %d]." % [
+		prof.display_name, MmoDatabase.get_zone_display_name(target_zone_id), prof.channel_id
 	])
 
 
 func _server_handle_chat(peer_id: int, channel: String, raw_text: String) -> void:
-	if not server_players.has(peer_id) or float(server_chat_cds.get(peer_id, 0.0)) > 0.0:
+	if not server_players.has(peer_id):
 		return
 	var msg: String = raw_text.strip_edges().replace("\n", " ").replace("\r", "")
 	if msg.is_empty():
 		return
 	if msg.length() > MAX_CHAT_LEN:
 		msg = msg.substr(0, MAX_CHAT_LEN)
+
+	# Lệnh quản trị GM & Thống kê (/stats, /announce, /spawn_boss, /tp, /kick, /ban, /unban)
+	if msg.begins_with("/") and ops_svc != null:
+		ops_svc.handle_gm_command(peer_id, msg)
+		return
+
+	if float(server_chat_cds.get(peer_id, 0.0)) > 0.0:
+		return
 
 	server_chat_cds[peer_id] = CHAT_COOLDOWN_SEC
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
@@ -1651,11 +1772,13 @@ func _server_broadcast_system_chat(channel: String, target_zone_id: String, text
 		_send_chat(r_pid, payload)
 
 
-func _server_collect_zone_profiles(zone_id: String) -> Array:
+func _server_collect_zone_profiles(zone_id: String, channel_filter: int = 0) -> Array:
 	var out: Array = []
 	for pid_v in server_players.keys():
 		var prof: PlayerProfile = server_players[int(pid_v)] as PlayerProfile
 		if prof != null and prof.zone_id == zone_id:
+			if channel_filter > 0 and prof.channel_id != channel_filter:
+				continue
 			out.append(prof.to_dict())
 	return out
 
@@ -1672,6 +1795,7 @@ func _server_broadcast_roster() -> void:
 				"realm_label": prof.get_realm_label(),
 				"zone_id": prof.zone_id,
 				"zone_name": MmoDatabase.get_zone_display_name(prof.zone_id),
+				"channel_id": prof.channel_id,
 				"arena_elo": prof.arena_elo,
 				"pk_karma": prof.pk_karma,
 				"pk_flag_enabled": prof.pk_flag_enabled
@@ -1698,6 +1822,8 @@ func _send_auth_failed(peer_id: int, reason: String) -> void:
 
 func _send_local_accepted(peer_id: int, prof_dict: Dictionary) -> void:
 	if peer_id == 1 and not is_dedicated_server:
+		if str(last_auth_payload.get("auth_mode", "")) == "register" and str(last_auth_payload.get("username", "")) != "":
+			last_auth_payload["auth_mode"] = "login"
 		local_profile_cache = prof_dict.duplicate(true)
 		local_profile_accepted.emit(prof_dict)
 		local_profile_updated.emit(prof_dict)
@@ -1719,7 +1845,7 @@ func _broadcast_player_appearance(prof: PlayerProfile) -> void:
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
 		var r_prof: PlayerProfile = server_players[r_pid] as PlayerProfile
-		if r_prof == null or r_prof.zone_id != prof.zone_id:
+		if r_prof == null or r_prof.zone_id != prof.zone_id or r_prof.channel_id != prof.channel_id:
 			continue
 		if r_pid == 1 and not is_dedicated_server:
 			player_appearance_updated.emit(app_d)
@@ -1824,6 +1950,14 @@ func _send_guild_invite(peer_id: int, payload: Dictionary) -> void:
 		rpc_client_guild_invite.rpc_id(peer_id, payload)
 
 
+func _send_server_stats(peer_id: int, stats: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_server_stats_cache = stats.duplicate(true)
+		server_stats_updated.emit(stats)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_server_stats.rpc_id(peer_id, stats)
+
+
 func _broadcast_combat_vfx(zone_id: String, payload: Dictionary) -> void:
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
@@ -1884,6 +2018,8 @@ func rpc_client_auth_failed(reason: String) -> void:
 
 @rpc("authority", "reliable")
 func rpc_client_local_accepted(prof_dict: Dictionary) -> void:
+	if str(last_auth_payload.get("auth_mode", "")) == "register" and str(last_auth_payload.get("username", "")) != "":
+		last_auth_payload["auth_mode"] = "login"
 	local_profile_cache = prof_dict.duplicate(true)
 	local_profile_accepted.emit(prof_dict)
 	local_profile_updated.emit(prof_dict)
@@ -2011,3 +2147,9 @@ func rpc_client_chat_received(payload: Dictionary) -> void:
 func rpc_client_roster_updated(roster: Array) -> void:
 	local_roster_cache = roster.duplicate(true)
 	online_roster_updated.emit(roster)
+
+
+@rpc("authority", "reliable")
+func rpc_client_server_stats(stats: Dictionary) -> void:
+	local_server_stats_cache = stats.duplicate(true)
+	server_stats_updated.emit(stats)

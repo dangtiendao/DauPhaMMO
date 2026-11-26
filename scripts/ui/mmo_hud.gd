@@ -50,8 +50,9 @@ var boss_hp_val_lbl: Label
 var boss_poise_bar: ProgressBar
 var _target_boss_hp: float = 0.0
 
-# 3. Góc Phải Trên: Minimap + Quest Tracker + Đấu Giả Online
+# 3. Góc Phải Trên: Minimap + Phân Kênh 1/2/3 + Quest Tracker + Đấu Giả Online
 var minimap_widget: MmoMinimapWidget
+var channel_opt: OptionButton
 var quest_tracker_lbl: RichTextLabel
 var quest_quick_btn: Button
 var roster_title_lbl: Label
@@ -629,7 +630,7 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 	tr_panel.offset_left = -252
 	tr_panel.offset_top = 10
 	tr_panel.offset_right = -10
-	tr_panel.offset_bottom = 456
+	tr_panel.offset_bottom = 486
 	tr_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 9, 8))
 	root.add_child(tr_panel)
 
@@ -684,6 +685,30 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 			mute_btn.text = "🔇" if MmoAudioManager.is_muted else "🔊"
 	)
 	warp_hb.add_child(mute_btn)
+
+	# 2b. Chuyển Kênh (Channel 1 / 2 / 3) & Giám sát Máy Chủ
+	var ch_hb := HBoxContainer.new()
+	ch_hb.add_theme_constant_override("separation", 4)
+	tr_vb.add_child(ch_hb)
+	channel_opt = OptionButton.new()
+	channel_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	channel_opt.add_theme_font_size_override("font_size", 10)
+	channel_opt.add_item("🌐 Kênh 1", 1)
+	channel_opt.add_item("🌐 Kênh 2", 2)
+	channel_opt.add_item("🌐 Kênh 3", 3)
+	channel_opt.item_selected.connect(func(idx: int) -> void:
+		NetworkManager.request_switch_channel(idx + 1)
+	)
+	ch_hb.add_child(channel_opt)
+	var srv_btn := Button.new()
+	srv_btn.text = "📊 Server"
+	srv_btn.tooltip_text = "Xem CCU / TPS / RAM & Cài Đặt Hệ Thống"
+	srv_btn.add_theme_font_size_override("font_size", 10)
+	srv_btn.pressed.connect(func() -> void:
+		_close_all_modals()
+		guild_world_modal.open_tab(2, _current_profile)
+	)
+	ch_hb.add_child(srv_btn)
 
 	# 3. Khung Theo Dõi Nhiệm Vụ Chính (Luôn chạy theo Mạch Cốt Truyện 96 Mốc!)
 	var q_hdr := Label.new()
@@ -1371,19 +1396,25 @@ func set_zone_info(zone_id: String) -> void:
 		zone_title_lbl.text = str(zdef.get("name", zone_id))
 	var ztype: String = str(zdef.get("zone_type", "safe"))
 	var badge: String = str(zdef.get("zone_badge", "Khu An Toàn"))
+	var ch_num: int = clampi(int(_current_profile.get("channel_id", 1)), 1, MmoServerOpsService.MAX_CHANNELS)
 	if zone_rule_lbl != null:
-		zone_rule_lbl.text = "● %s · Server 20Hz" % badge
+		zone_rule_lbl.text = "● %s · Kênh %d · AOI 512px · 20Hz" % [badge, ch_num]
 		var c: Color = Color("#80ED99")
 		if ztype == "contest":
 			c = Color("#FFD166")
 		elif ztype == "free_pk" or ztype == "arena_pvp":
 			c = Color("#FF6B6B")
 		zone_rule_lbl.add_theme_color_override("font_color", c)
+	if channel_opt != null:
+		channel_opt.select(ch_num - 1)
 
 
 func _on_profile_updated(prof_dict: Dictionary) -> void:
 	_current_profile = prof_dict.duplicate(true)
 	var prof: PlayerProfile = PlayerProfile.from_dict(prof_dict)
+	if channel_opt != null:
+		channel_opt.select(clampi(prof.channel_id - 1, 0, MmoServerOpsService.MAX_CHANNELS - 1))
+	set_zone_info(NetworkManager.local_zone_id)
 
 	if hero_portrait_rect != null:
 		hero_portrait_rect.texture = MmoUiStyle.get_hero_portrait_tex(prof)
@@ -1765,5 +1796,6 @@ func _on_roster_updated(roster: Array) -> void:
 		var el_id: String = str(entry.get("element_id", "hoa"))
 		var el_col: String = str(PlayerProfile.get_element_def(el_id).get("color", "#FFE599"))
 		var zn: String = str(entry.get("zone_name", ""))
+		var ch_s: String = "·K%d" % int(entry.get("channel_id", 1))
 		var me_mark: String = " ★" if pid == NetworkManager.local_peer_id else ""
-		roster_list_rtl.append_text("[color=%s]● %s%s[/color] [color=#94A3B8](%s)[/color]\n" % [el_col, nm, me_mark, zn])
+		roster_list_rtl.append_text("[color=%s]● %s%s[/color] [color=#94A3B8](%s%s)[/color]\n" % [el_col, nm, me_mark, zn.split(" —")[0], ch_s])

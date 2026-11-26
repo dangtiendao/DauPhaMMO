@@ -25,13 +25,14 @@ var guild_boss_btn: Button
 # Tab 1: Bản Đồ 15 Vùng Quyển I
 var world_map_vb: VBoxContainer
 
-# Tab 2: Âm Thanh & Hiển Thị
+# Tab 2: Âm Thanh, Hiển Thị & Giám Sát Máy Chủ (v1.0)
 var bgm_slider: HSlider
 var sfx_slider: HSlider
 var mute_chk: CheckBox
 var postfx_chk: CheckBox
 var shake_slider: HSlider
 var audio_info_lbl: Label
+var server_stats_rtl: RichTextLabel
 
 var _profile: Dictionary = {}
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	NetworkManager.guild_state_updated.connect(func(_d: Dictionary) -> void: _refresh_guild_tab())
 	NetworkManager.guild_invite_received.connect(_on_guild_invite_received)
 	NetworkManager.online_roster_updated.connect(func(_r: Array) -> void: _refresh_guild_tab())
+	NetworkManager.server_stats_updated.connect(_on_server_stats_updated)
 
 
 func _build_layout() -> void:
@@ -270,8 +272,8 @@ func _build_world_map_tab() -> void:
 
 func _build_audio_settings_tab() -> void:
 	var tab := VBoxContainer.new()
-	tab.name = "⚙ Âm Thanh & Post-FX"
-	tab.add_theme_constant_override("separation", 10)
+	tab.name = "⚙ Âm Thanh & Hệ Thống"
+	tab.add_theme_constant_override("separation", 9)
 	tabs.add_child(tab)
 
 	audio_info_lbl = Label.new()
@@ -330,21 +332,54 @@ func _build_audio_settings_tab() -> void:
 	)
 	shk_hb.add_child(shake_slider)
 
+	var chk_hb := HBoxContainer.new()
+	chk_hb.add_theme_constant_override("separation", 18)
+	tab.add_child(chk_hb)
 	mute_chk = CheckBox.new()
 	mute_chk.text = "🔇 Tắt toàn bộ Âm Thanh (Mute)"
 	mute_chk.toggled.connect(func(on: bool) -> void:
 		if MmoAudioManager != null:
 			MmoAudioManager.set_muted(on)
 	)
-	tab.add_child(mute_chk)
+	chk_hb.add_child(mute_chk)
 
 	postfx_chk = CheckBox.new()
-	postfx_chk.text = "✨ Bật Hậu Kỳ Post-FX 3.0 (Vignette · Soft Bloom · Color Grading theo Địa Vực)"
+	postfx_chk.text = "✨ Bật Hậu Kỳ Post-FX 3.0 (Vignette · Soft Bloom · Địa Vực)"
 	postfx_chk.toggled.connect(func(on: bool) -> void:
 		if MmoAudioManager != null:
 			MmoAudioManager.set_post_fx_enabled(on)
 	)
-	tab.add_child(postfx_chk)
+	chk_hb.add_child(postfx_chk)
+
+	# Khung Giám Sát Máy Chủ Real-Time (CCU / TPS / RAM / AOI / GM Commands)
+	var srv_card := PanelContainer.new()
+	srv_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	srv_card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.05, 0.07, 0.11, 0.94), Color("#4CC9F0"), 1, 6, 10))
+	tab.add_child(srv_card)
+
+	var svb := VBoxContainer.new()
+	svb.add_theme_constant_override("separation", 6)
+	srv_card.add_child(svb)
+
+	var shdr := HBoxContainer.new()
+	svb.add_child(shdr)
+	var slbl := Label.new()
+	slbl.text = "📊 GIÁM SÁT MÁY CHỦ REAL-TIME (v1.0 — AOI 512×512 · KÊNH 1/2/3 · RATE-LIMIT)"
+	slbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slbl.add_theme_font_size_override("font_size", 11)
+	slbl.add_theme_color_override("font_color", Color("#70D6FF"))
+	shdr.add_child(slbl)
+	var ref_srv_btn := Button.new()
+	ref_srv_btn.text = "↻ Làm Mới Thông Số Server"
+	ref_srv_btn.add_theme_font_size_override("font_size", 10)
+	ref_srv_btn.pressed.connect(func() -> void: NetworkManager.request_server_stats())
+	shdr.add_child(ref_srv_btn)
+
+	server_stats_rtl = RichTextLabel.new()
+	server_stats_rtl.bbcode_enabled = true
+	server_stats_rtl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	server_stats_rtl.add_theme_font_size_override("normal_font_size", 11)
+	svb.add_child(server_stats_rtl)
 
 
 func open_tab(tab_idx: int, profile_dict: Dictionary) -> void:
@@ -353,6 +388,7 @@ func open_tab(tab_idx: int, profile_dict: Dictionary) -> void:
 	visible = true
 	refresh_all()
 	NetworkManager.request_guild_refresh()
+	NetworkManager.request_server_stats()
 
 
 func update_profile(profile_dict: Dictionary) -> void:
@@ -542,6 +578,28 @@ func _refresh_audio_tab() -> void:
 		MmoAudioManager.current_bgm_name if MmoAudioManager.current_bgm_name != "" else MmoAudioManager.get_bgm_for_zone(NetworkManager.local_zone_id),
 		MmoAudioManager.ALL_BGM_NAMES.size()
 	]
+	_on_server_stats_updated(NetworkManager.local_server_stats_cache)
+
+
+func _on_server_stats_updated(st: Dictionary) -> void:
+	if server_stats_rtl == null:
+		return
+	server_stats_rtl.clear()
+	if st.is_empty():
+		server_stats_rtl.append_text("[color=#94A3B8]Bấm '↻ Làm Mới Thông Số Server' hoặc gõ /stats trên khung Chat để xem thông số trực tiếp.[/color]\n")
+	else:
+		var chs: Dictionary = st.get("channels", {}) as Dictionary
+		server_stats_rtl.append_text("[color=#80ED99][b]● CCU Online:[/b] %d   [b]TPS:[/b] %.1f   [b]RAM:[/b] %.1f MB   [b]Uptime:[/b] %ds[/color]\n" % [
+			int(st.get("ccu", 0)), float(st.get("tps", 20.0)), float(st.get("ram_mb", 0.0)), int(st.get("uptime_sec", 0))
+		])
+		server_stats_rtl.append_text("[color=#FFE599]● Phân Kênh: Kênh 1 (%d) · Kênh 2 (%d) · Kênh 3 (%d)   |   Zone hoạt động: %d[/color]\n" % [
+			int(chs.get(1, chs.get("1", 0))), int(chs.get(2, chs.get("2", 0))), int(chs.get(3, chs.get("3", 0))), int(st.get("active_zones", 0))
+		])
+		server_stats_rtl.append_text("[color=#70D6FF]● AOI Spatial Hash: Ô %d×%d px (đã lọc %d thực thể ngoài tầm)   |   DB: %d Tài khoản · %d Tông Môn · %d Khóa[/color]\n" % [
+			int(st.get("aoi_cell_size", 512)), int(st.get("aoi_cell_size", 512)), int(st.get("aoi_culled", 0)),
+			int(st.get("total_accounts", 0)), int(st.get("total_guilds", 0)), int(st.get("banned_count", 0))
+		])
+	server_stats_rtl.append_text("\n[color=#CBD5E1][b]Lệnh GM (nhập trên Chat — chỉ Host / admin / gm / --gm=):[/b]\n  /stats · /announce <tin> · /spawn_boss [boss_id] · /tp <zone_id> [tên] · /kick <tên> [lý do] · /ban <tên> [lý do] · /unban <tài_khoản>[/color]")
 
 
 func _on_guild_invite_received(inv: Dictionary) -> void:
