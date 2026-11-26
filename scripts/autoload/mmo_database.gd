@@ -452,6 +452,8 @@ func get_boss_signature_color(enemy_id: String) -> Color:
 func get_zone_def(zone_id: String) -> Dictionary:
 	if zone_id.begins_with("mem_"):
 		return build_memory_instance_zone_def(zone_id.substr(4))
+	if zone_id.begins_with("story_"):
+		return build_story_boss_zone_def(zone_id.substr(6))
 	if mmo_zones_by_id.has(zone_id):
 		return mmo_zones_by_id[zone_id] as Dictionary
 	if world_maps_by_id.has(zone_id):
@@ -459,9 +461,103 @@ func get_zone_def(zone_id: String) -> Dictionary:
 	return mmo_zones_by_id.get(default_zone_id, {}) as Dictionary
 
 
+func get_npc_def_in_zone(zone_id: String, npc_id: String) -> Dictionary:
+	var zdef: Dictionary = get_zone_def(zone_id)
+	for n in zdef.get("npcs", []):
+		if n is Dictionary and str((n as Dictionary).get("id", "")) == npc_id:
+			return n as Dictionary
+	return {}
+
+
+func find_story_quest_index(quest_id: String) -> int:
+	for i in range(memory_quests_list.size()):
+		if str((memory_quests_list[i] as Dictionary).get("id", "")) == quest_id:
+			return i
+	return -1
+
+
+func build_story_boss_zone_def(quest_id: String) -> Dictionary:
+	var q_idx: int = find_story_quest_index(quest_id)
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(q_idx)
+	var ch_num: int = int(plan.get("chapter", 1))
+	var ch_def: Dictionary = get_memory_chapter_def("ch%02d" % ch_num)
+	var boss_id: String = str(plan.get("boss_id", str(ch_def.get("boss_id", "gia_liet_ao_boss"))))
+	var bdef: Dictionary = get_enemy_def(boss_id)
+	var bname: String = str(bdef.get("name", boss_id))
+	var ret_zone: String = str(plan.get("zone_id", default_zone_id))
+	if not mmo_zones_by_id.has(ret_zone):
+		ret_zone = default_zone_id
+	var hp_val: float = float(ch_def.get("hp_scale", 1200.0)) * 0.72
+	var atk_val: float = float(ch_def.get("atk_scale", 15.0)) * 0.85
+	if q_idx >= 0 and q_idx <= 7:
+		hp_val = 680.0 + float(q_idx) * 110.0
+		atk_val = 11.0 + float(q_idx) * 1.2
+	return {
+		"id": "story_" + quest_id,
+		"story_quest_id": quest_id,
+		"is_story_instance": true,
+		"is_memory_instance": true,
+		"name": "Phó Bản Cốt Truyện · Ch.%02d: %s" % [ch_num, bname],
+		"region": "Mạch Cốt Truyện Chính",
+		"zone_type": "safe",
+		"zone_badge": "Phó Bản Cốt Truyện Chính (Solo / Co-op · Cấm PK)",
+		"max_players_per_channel": 4,
+		"size": [1440, 960],
+		"ambient_hex": "#c4cbe4",
+		"base_tile": str(ch_def.get("tile", "res://assets/sprites/tiles/arena_violet.png")),
+		"default_spawn": [340, 480],
+		"sub_zones": [
+			{
+				"rect": [200, 140, 1040, 680],
+				"tile": "res://assets/sprites/tiles/arena_violet.png",
+				"border_hex": "#FFD166",
+				"arena_circle": true
+			}
+		],
+		"signs": [
+			{
+				"pos": [420, 78],
+				"text": "NHIỆM VỤ CHÍNH (%d/96) — %s\n(Đánh bại [%s] để tiếp tục mạch cốt truyện!)" % [q_idx + 1, str(plan.get("title", quest_id)), bname],
+				"color": "#FFD166"
+			}
+		],
+		"props": [
+			{ "type": "lantern", "pos": [180, 160] },
+			{ "type": "lantern", "pos": [1260, 160] },
+			{ "type": "lantern", "pos": [180, 800] },
+			{ "type": "lantern", "pos": [1260, 800] }
+		],
+		"spawns": [
+			{
+				"enemy_id": boss_id,
+				"pos": [1040, 480],
+				"respawn_sec": 9999.0,
+				"is_world_boss": true,
+				"is_story_boss": true,
+				"story_quest_id": quest_id,
+				"hp_override": hp_val,
+				"atk_override": atk_val
+			}
+		],
+		"portals": [
+			{
+				"id": "portal_exit_story",
+				"label": "Rời Phó Bản Về %s" % get_zone_display_name(ret_zone),
+				"pos": [150, 480],
+				"radius": 72,
+				"target_zone": ret_zone,
+				"target_spawn": get_zone_def(ret_zone).get("default_spawn", [1280, 860]),
+				"color_hex": "#70D6FF"
+			}
+		]
+	}
+
+
 func has_zone(zone_id: String) -> bool:
 	if zone_id.begins_with("mem_"):
 		return not get_memory_chapter_def(zone_id.substr(4)).is_empty()
+	if zone_id.begins_with("story_"):
+		return find_story_quest_index(zone_id.substr(6)) >= 0
 	return mmo_zones_by_id.has(zone_id) or world_maps_by_id.has(zone_id)
 
 

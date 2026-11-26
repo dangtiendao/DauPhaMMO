@@ -60,15 +60,15 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 
 ---
 
-### Sprint 2.6 — Nhiệm Vụ Chính Theo Mạch Cốt Truyện 11 Chương & NPC Thế Giới Mở (`v0.4.5`)
+### ✅ Sprint 2.6 — Nhiệm Vụ Chính Theo Mạch Cốt Truyện 11 Chương & NPC Thế Giới Mở (`v0.4.5`)
 **Mục tiêu**: **Nhiệm Vụ Chính luôn chạy xuyên suốt mạch cốt truyện chính Đấu Phá Thương Khung (11 Chương / 96 mốc nguyên tác)** trên nền MMO (tiến trình riêng từng tài khoản lưu trên Server), kết hợp Nhiệm Vụ Phụ / Ủy Thác Săn Quái Thế Giới Mở.
 
 1. **Hệ Thống Nhiệm Vụ Chính Theo Mạch Cốt Truyện (Per-Player Story Spine)**
-   - [ ] Đưa mạch cốt truyện 11 Chương (96 mốc từ `data/memory_campaign/quests_ch*.json` & `dialogues_ch*.json`) thành **Tuyến Nhiệm Vụ Chính** mặc định của mỗi Đấu Giả, lưu trạng thái chương/mốc hiện tại trong `PersistenceStore`.
-   - [ ] Hiển thị **NPC cốt truyện / giao trả nhiệm vụ** với dấu **`!` / `?`** trên bản đồ & Minimap, tương tác bằng `[V]` để mở **Hộp Thoại Nguyên Tác Tương Tác** (chân dung + lời thoại phân nhánh + thưởng EXP/Vàng/Trang Bị/Mở khóa Kỹ Năng & Đột Phá).
-   - [ ] Tự động điều phối các mốc đánh Boss Chương vào **Phó Bản Cốt Truyện (Solo hoặc kéo bạn Co-op)**, hoàn thành xong quay về Thế Giới Mở liền mạch.
+   - [x] Đưa trọn bộ mạch cốt truyện 11 Chương (96 mốc từ `data/memory_campaign/quests_ch*.json` & 143 role hội thoại từ `dialogues_ch*.json`) thành **Tuyến Nhiệm Vụ Chính** mặc định của mỗi Đấu Giả qua `StoryQuestDirector`, lưu `main_quest_index`, `story_flags` & `completed_main_quests` bền vững trong `PersistenceStore`.
+   - [x] Đặt **13 NPC nguyên tác & Ủy Thác** (`MmoNpcNode`) trên 3 khu vực Thế Giới Mở kèm dấu **`!` / `?` / `✦`** động theo tiến trình riêng của từng người chơi (hiển thị cả trên Tiểu Bản Đồ), tương tác bằng `[V]` mở **Hộp Thoại Nguyên Tác Tương Tác (`MmoDialogueOverlay`)** có chân dung HD, chạy chữ Typewriter & nút lựa chọn hành động.
+   - [x] Tự động điều phối toàn bộ các mốc Boss Cốt Truyện vào **Phó Bản Cốt Truyện động (`story_<quest_id>`)** (hỗ trợ Solo hoặc bạn bè vào cùng phòng Co-op), hạ Boss lập tức hoàn tất mốc, trao thưởng & nối tiếp mạch truyện mượt mà.
 2. **Nhiệm Vụ Phụ & Ủy Thác Thế Giới Mở (Song Song)**
-   - [ ] Giữ chuỗi Nhiệm Vụ Thế Giới Mở & thêm **Bảng Ủy Thác / Truy Nã lặp lại** (săn Ma Thú, World Boss, PK Hắc Giác Vực) làm tuyến phụ cày tài nguyên bên cạnh Nhiệm Vụ Chính.
+   - [x] Tích hợp **Bảng Ủy Thác & Truy Nã lặp lại** (5 hợp đồng săn Sơn Lang, Sơn Trư, World Boss Sư Vương, Ác Đồ Hắc Ấn, World Boss Phạm Lăng) qua NPC Trưởng Lão Ủy Thác và Tab 2 cửa sổ `[J]` bên cạnh 6 mốc Hành Trình Thế Giới Mở và Tab 3 Tái Đấu 11 Boss Chương Co-op.
 
 ---
 

@@ -47,6 +47,7 @@ var _target_boss_hp: float = 0.0
 # 3. Góc Phải Trên: Minimap + Quest Tracker + Đấu Giả Online
 var minimap_widget: MmoMinimapWidget
 var quest_tracker_lbl: RichTextLabel
+var quest_quick_btn: Button
 var roster_title_lbl: Label
 var roster_list_rtl: RichTextLabel
 
@@ -74,9 +75,18 @@ var chat_channel_btn: Button
 var chat_input: LineEdit
 var chat_channel: String = "zone"
 
-# 7. Modals Trung Tâm ([J] Nhiệm Vụ & Kính Hồi Ức | [I]/[K] Trang Bị 10 Ô & 37 Đấu Kỹ)
+# 7. Hộp Thoại Cốt Truyện & Modals Trung Tâm ([J] 96 Mốc Cốt Truyện / Ủy Thác | [I]/[K] Trang Bị & 37 Đấu Kỹ)
+var dialogue_overlay: MmoDialogueOverlay
 var quest_modal: PanelContainer
 var quest_tabs: TabContainer
+var main_story_progress_bar: ProgressBar
+var main_story_progress_lbl: Label
+var main_story_current_rtl: RichTextLabel
+var main_story_action_btn: Button
+var main_story_ch_btns_hb: HBoxContainer
+var main_story_list_vb: VBoxContainer
+var _selected_story_chapter: int = 1
+var bounty_list_vb: VBoxContainer
 var route_a_rtl: RichTextLabel
 var route_b_list_vb: VBoxContainer
 var route_b_preview_rtl: RichTextLabel
@@ -93,6 +103,7 @@ func _ready() -> void:
 	NetworkManager.zone_snapshot_received.connect(_on_zone_snapshot_received)
 	NetworkManager.skill_cooldown_started.connect(_on_skill_cooldown_started)
 	NetworkManager.combat_vfx_received.connect(_on_combat_vfx_received)
+	NetworkManager.npc_dialogue_opened.connect(_on_npc_dialogue_opened)
 	if not NetworkManager.local_profile_cache.is_empty():
 		_on_profile_updated(NetworkManager.local_profile_cache)
 
@@ -154,6 +165,15 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if dialogue_overlay != null and dialogue_overlay.visible:
+			if event.physical_keycode == KEY_ESCAPE:
+				dialogue_overlay.close_dialogue()
+				get_viewport().set_input_as_handled()
+				return
+			elif event.physical_keycode == KEY_SPACE or event.physical_keycode == KEY_ENTER or event.physical_keycode == KEY_KP_ENTER or event.physical_keycode == KEY_V:
+				dialogue_overlay.advance_line()
+				get_viewport().set_input_as_handled()
+				return
 		if event.physical_keycode == KEY_ENTER or event.physical_keycode == KEY_KP_ENTER:
 			if chat_input != null and not chat_input.has_focus():
 				chat_input.grab_focus()
@@ -201,13 +221,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 
-func open_memory_modal(tab_idx: int = 1) -> void:
+func open_memory_modal(tab_idx: int = 0) -> void:
 	if quest_modal == null:
 		return
+	if dialogue_overlay != null:
+		dialogue_overlay.visible = false
 	quest_modal.visible = true
 	if quest_tabs != null:
-		quest_tabs.current_tab = clampi(tab_idx, 0, 1)
+		quest_tabs.current_tab = clampi(tab_idx, 0, quest_tabs.get_tab_count() - 1)
 	_refresh_quest_modal()
+
+
+func _on_npc_dialogue_opened(payload: Dictionary) -> void:
+	if quest_modal != null:
+		quest_modal.visible = false
+	if gear_skills_modal != null:
+		gear_skills_modal.visible = false
+	if dialogue_overlay != null:
+		dialogue_overlay.open_dialogue(payload)
 
 
 func _build_hud() -> void:
@@ -223,6 +254,9 @@ func _build_hud() -> void:
 	_build_bottom_left_chat(root)
 	_build_floating_tooltip(root)
 	_build_quest_and_memory_modal(root)
+
+	dialogue_overlay = MmoDialogueOverlay.new()
+	root.add_child(dialogue_overlay)
 
 	gear_skills_modal = MmoGearSkillsModal.new()
 	root.add_child(gear_skills_modal)
@@ -475,7 +509,7 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 	tr_vb.add_child(minimap_widget)
 
 	var leg_lbl := Label.new()
-	leg_lbl.text = "▲Bạn  ●Người  ●Quái  ◆Boss  ○Cổng"
+	leg_lbl.text = "▲Bạn  ●NPC  ●Người  ●Quái  ◆Boss"
 	leg_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	leg_lbl.add_theme_font_size_override("font_size", 9)
 	leg_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
@@ -498,9 +532,9 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 		b.pressed.connect(func() -> void: NetworkManager.request_zone_change(tz))
 		warp_hb.add_child(b)
 
-	# 3. Khung Theo Dõi Nhiệm Vụ
+	# 3. Khung Theo Dõi Nhiệm Vụ Chính (Luôn chạy theo Mạch Cốt Truyện 96 Mốc!)
 	var q_hdr := Label.new()
-	q_hdr.text = "📜 MỤC TIÊU HIỆN TẠI ([J])"
+	q_hdr.text = "★ NHIỆM VỤ CHÍNH — CỐT TRUYỆN ([J])"
 	q_hdr.add_theme_font_size_override("font_size", 10)
 	q_hdr.add_theme_color_override("font_color", Color("#FFD166"))
 	tr_vb.add_child(q_hdr)
@@ -511,6 +545,13 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 	quest_tracker_lbl.scroll_active = false
 	quest_tracker_lbl.add_theme_font_size_override("normal_font_size", 10)
 	tr_vb.add_child(quest_tracker_lbl)
+
+	quest_quick_btn = Button.new()
+	quest_quick_btn.text = "💬 Hỏi Sư Tôn / Dẫn Đường"
+	quest_quick_btn.add_theme_font_size_override("font_size", 10)
+	quest_quick_btn.add_theme_color_override("font_color", Color("#FFD166"))
+	quest_quick_btn.pressed.connect(_on_main_story_quick_action)
+	tr_vb.add_child(quest_quick_btn)
 
 	# 4. Đấu Giả Online
 	roster_title_lbl = Label.new()
@@ -772,27 +813,47 @@ func _refresh_buff_strip() -> void:
 		buff_strip_hb.add_child(chip)
 
 
+func _on_main_story_quick_action() -> void:
+	var main_idx: int = int(_current_profile.get("main_quest_index", 0))
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(main_idx)
+	if plan.is_empty():
+		open_memory_modal(0)
+		return
+	var mode: String = str(plan.get("mode", "dialogue"))
+	if mode == "boss_trial":
+		quest_modal.visible = false
+		NetworkManager.request_enter_story_boss(str(plan["quest_id"]))
+		return
+	var tgt_z: String = str(plan.get("zone_id", ""))
+	if tgt_z != "" and tgt_z != NetworkManager.local_zone_id and MmoDatabase.has_zone(tgt_z):
+		quest_modal.visible = false
+		NetworkManager.request_zone_change(tgt_z)
+		return
+	quest_modal.visible = false
+	NetworkManager.request_interact_npc("story_guide")
+
+
 func _build_quest_and_memory_modal(root: Control) -> void:
 	quest_modal = PanelContainer.new()
 	quest_modal.visible = false
 	quest_modal.set_anchors_preset(Control.PRESET_CENTER)
-	quest_modal.offset_left = -435
-	quest_modal.offset_top = -275
-	quest_modal.offset_right = 435
-	quest_modal.offset_bottom = 275
+	quest_modal.offset_left = -475
+	quest_modal.offset_top = -295
+	quest_modal.offset_right = 475
+	quest_modal.offset_bottom = 295
 	quest_modal.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 14, 12))
 	root.add_child(quest_modal)
 
 	var m_vb := VBoxContainer.new()
-	m_vb.add_theme_constant_override("separation", 10)
+	m_vb.add_theme_constant_override("separation", 8)
 	quest_modal.add_child(m_vb)
 
 	var hdr := HBoxContainer.new()
 	m_vb.add_child(hdr)
 	var m_title := Label.new()
-	m_title.text = "📜 HỆ THỐNG NHIỆM VỤ & MẠCH CỐT TRUYỆN 11 CHƯƠNG"
+	m_title.text = "📜 NHIỆM VỤ CHÍNH (MẠCH CỐT TRUYỆN 11 CHƯƠNG · 96 MỐC) & ỦY THÁC"
 	m_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m_title.add_theme_font_size_override("font_size", 15)
+	m_title.add_theme_font_size_override("font_size", 14)
 	m_title.add_theme_color_override("font_color", Color("#FFD166"))
 	hdr.add_child(m_title)
 	var close_btn := Button.new()
@@ -804,17 +865,95 @@ func _build_quest_and_memory_modal(root: Control) -> void:
 	quest_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m_vb.add_child(quest_tabs)
 
-	var tab_a := VBoxContainer.new()
-	tab_a.name = "Hành Trình Thế Giới Mở"
-	quest_tabs.add_child(tab_a)
+	# TAB 1: ★ NHIỆM VỤ CHÍNH (Mạch Cốt Truyện 96 Mốc Nguyên Tác)
+	var tab_main := VBoxContainer.new()
+	tab_main.name = "★ Nhiệm Vụ Chính (96 Mốc)"
+	tab_main.add_theme_constant_override("separation", 7)
+	quest_tabs.add_child(tab_main)
+
+	var prog_hb := HBoxContainer.new()
+	prog_hb.add_theme_constant_override("separation", 8)
+	tab_main.add_child(prog_hb)
+	main_story_progress_lbl = Label.new()
+	main_story_progress_lbl.text = "Tiến độ Cốt Truyện: 0 / 96"
+	main_story_progress_lbl.add_theme_font_size_override("font_size", 11)
+	main_story_progress_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
+	prog_hb.add_child(main_story_progress_lbl)
+
+	main_story_progress_bar = ProgressBar.new()
+	main_story_progress_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_story_progress_bar.custom_minimum_size = Vector2(0, 14)
+	main_story_progress_bar.show_percentage = false
+	MmoUiStyle.style_progress_bar(main_story_progress_bar, Color("#FFD166"), Color(0.05, 0.06, 0.10, 0.92), Color("#6C584C"))
+	prog_hb.add_child(main_story_progress_bar)
+
+	var cur_card := PanelContainer.new()
+	cur_card.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("dialogue", 12, 9))
+	tab_main.add_child(cur_card)
+	var cur_hb := HBoxContainer.new()
+	cur_hb.add_theme_constant_override("separation", 10)
+	cur_card.add_child(cur_hb)
+
+	main_story_current_rtl = RichTextLabel.new()
+	main_story_current_rtl.bbcode_enabled = true
+	main_story_current_rtl.fit_content = true
+	main_story_current_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_story_current_rtl.add_theme_font_size_override("normal_font_size", 11)
+	cur_hb.add_child(main_story_current_rtl)
+
+	main_story_action_btn = Button.new()
+	main_story_action_btn.text = "▶ Tiếp Tục Cốt Truyện"
+	main_story_action_btn.custom_minimum_size = Vector2(205, 48)
+	main_story_action_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	main_story_action_btn.add_theme_color_override("font_color", Color("#FFD166"))
+	main_story_action_btn.pressed.connect(_on_main_story_quick_action)
+	cur_hb.add_child(main_story_action_btn)
+
+	main_story_ch_btns_hb = HBoxContainer.new()
+	main_story_ch_btns_hb.add_theme_constant_override("separation", 3)
+	tab_main.add_child(main_story_ch_btns_hb)
+
+	var sc_main := ScrollContainer.new()
+	sc_main.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tab_main.add_child(sc_main)
+	main_story_list_vb = VBoxContainer.new()
+	main_story_list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_story_list_vb.add_theme_constant_override("separation", 4)
+	sc_main.add_child(main_story_list_vb)
+
+	# TAB 2: ⚔ Ủy Thác Thế Giới Mở (Lặp Lại) & Hành Trình Phụ
+	var tab_side := HBoxContainer.new()
+	tab_side.name = "⚔ Ủy Thác Phụ & Thế Giới Mở"
+	tab_side.add_theme_constant_override("separation", 12)
+	quest_tabs.add_child(tab_side)
+
+	var b_left := VBoxContainer.new()
+	b_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b_left.add_theme_constant_override("separation", 6)
+	tab_side.add_child(b_left)
+	var b_hdr := Label.new()
+	b_hdr.text = "BẢNG ỦY THÁC & TRUY NÃ LẶP LẠI (CÀY VÀNG / ĐÁ CƯỜNG HÓA)"
+	b_hdr.add_theme_font_size_override("font_size", 11)
+	b_hdr.add_theme_color_override("font_color", Color("#70D6FF"))
+	b_left.add_child(b_hdr)
+	var sc_b := ScrollContainer.new()
+	sc_b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	b_left.add_child(sc_b)
+	bounty_list_vb = VBoxContainer.new()
+	bounty_list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bounty_list_vb.add_theme_constant_override("separation", 5)
+	sc_b.add_child(bounty_list_vb)
+
 	route_a_rtl = RichTextLabel.new()
 	route_a_rtl.bbcode_enabled = true
+	route_a_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	route_a_rtl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	route_a_rtl.add_theme_font_size_override("normal_font_size", 12)
-	tab_a.add_child(route_a_rtl)
+	route_a_rtl.add_theme_font_size_override("normal_font_size", 11)
+	tab_side.add_child(route_a_rtl)
 
+	# TAB 3: 🪞 Tái Đấu 11 Boss Chương (Co-op / Kính Hồi Ức)
 	var tab_b := HBoxContainer.new()
-	tab_b.name = "Mạch Cốt Truyện 11 Chương"
+	tab_b.name = "🪞 Tái Đấu 11 Boss Chương (Co-op)"
 	tab_b.add_theme_constant_override("separation", 12)
 	quest_tabs.add_child(tab_b)
 
@@ -833,29 +972,179 @@ func _build_quest_and_memory_modal(root: Control) -> void:
 	route_b_preview_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	route_b_preview_rtl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	route_b_preview_rtl.add_theme_font_size_override("normal_font_size", 12)
-	route_b_preview_rtl.text = "[color=#FFD166]MẠCH CỐT TRUYỆN ĐẤU PHÁ (96 Mốc · 11 Chương)[/color]\n\nChọn một Chương bên trái để đọc trích đoạn nguyên tác và tiến vào Phó Bản Boss Chương (Solo hoặc Co-op!)."
+	route_b_preview_rtl.text = "[color=#FFD166]TÁI ĐẤU 11 BOSS CHƯƠNG (CO-OP / KÍNH HỒI ỨC)[/color]\n\nChọn một Chương bên trái để đọc trích đoạn nguyên tác và tiến vào Phó Bản Boss Chương (Solo hoặc Co-op cùng bạn bè!)."
 	tab_b.add_child(route_b_preview_rtl)
 
 
 func _refresh_quest_modal() -> void:
+	var main_idx: int = int(_current_profile.get("main_quest_index", 0))
+	var total_q: int = maxi(1, MmoDatabase.memory_quests_list.size())
+	var cur_plan: Dictionary = StoryQuestDirector.get_quest_plan(main_idx)
+	var cur_ch: int = int(cur_plan.get("chapter", 11)) if not cur_plan.is_empty() else 11
+	if _selected_story_chapter < 1 or _selected_story_chapter > 11:
+		_selected_story_chapter = cur_ch
+
+	# 1. Tab 1 — Nhiệm Vụ Chính 96 Mốc
+	if main_story_progress_bar != null:
+		main_story_progress_bar.max_value = float(total_q)
+		main_story_progress_bar.value = float(mini(main_idx, total_q))
+	if main_story_progress_lbl != null:
+		main_story_progress_lbl.text = "Tiến độ Mạch Truyện Chính: %d / %d Mốc (Chương %02d)" % [mini(main_idx, total_q), total_q, cur_ch]
+
+	if main_story_current_rtl != null:
+		main_story_current_rtl.clear()
+		if cur_plan.is_empty():
+			main_story_current_rtl.append_text("[color=#FFD700][b]★ ĐẠI VIÊN MÃN — BẠN ĐÃ HOÀN TẤT TRỌN VẸN 96 MỐC CỐT TRUYỆN ĐẤU PHÁ THƯƠNG KHUNG![/b][/color]\nHãy tiếp tục săn World Boss, PK Hắc Giác Vực, làm Ủy Thác và tái đấu 11 Boss Chương Co-op!")
+			if main_story_action_btn != null:
+				main_story_action_btn.text = "✔ Đã Hoàn Tất 96/96"
+				main_story_action_btn.disabled = true
+		else:
+			var tgt_zone_name: String = MmoDatabase.get_zone_display_name(str(cur_plan["zone_id"]))
+			var npc_d: Dictionary = MmoDatabase.get_npc_def_in_zone(str(cur_plan["zone_id"]), str(cur_plan["npc_id"]))
+			var npc_nm: String = str(npc_d.get("name", "Sư Tôn Dược Lão"))
+			main_story_current_rtl.append_text("[color=#FFD166][b]★ MỐC %d/96 (CHƯƠNG %02d): %s[/b][/color]\n" % [main_idx + 1, cur_ch, str(cur_plan["title"])])
+			if str(cur_plan["intro_log"]) != "":
+				main_story_current_rtl.append_text("[color=#94A3B8][i]%s[/i][/color]\n" % str(cur_plan["intro_log"]))
+			main_story_current_rtl.append_text("[color=#F8FAFC]▶ Mục tiêu: %s[/color]\n" % str(cur_plan["objective"]))
+			main_story_current_rtl.append_text("[color=#72EFDD]📍 Nhân vật phụ trách: %s (%s)[/color]   [color=#FFE599]🎁 +%d EXP · +%d Vàng · +%d Đá CH[/color]" % [
+				npc_nm, tgt_zone_name, int(cur_plan["reward_exp"]), int(cur_plan["reward_gold"]), int(cur_plan["reward_stones"])
+			])
+			if main_story_action_btn != null:
+				main_story_action_btn.disabled = false
+				if str(cur_plan["mode"]) == "boss_trial":
+					var bn: String = str(MmoDatabase.get_enemy_def(str(cur_plan["boss_id"])).get("name", "Boss"))
+					main_story_action_btn.text = "⚔ Khiêu Chiến Boss:\n%s" % bn.split(" (")[0]
+				elif str(cur_plan["zone_id"]) != NetworkManager.local_zone_id:
+					main_story_action_btn.text = "🧭 Đến %s\n(Gặp %s)" % [tgt_zone_name.split(" —")[0], npc_nm]
+				else:
+					main_story_action_btn.text = "💬 Đối Thoại Ngay\n(Sư Tôn / Cốt Truyện)"
+
+	# Nút chọn Chương 01..11
+	if main_story_ch_btns_hb != null:
+		for ch_b in main_story_ch_btns_hb.get_children():
+			main_story_ch_btns_hb.remove_child(ch_b)
+			ch_b.queue_free()
+		for ch_i in range(1, 12):
+			var b := Button.new()
+			b.text = ("★Ch.%02d" % ch_i) if ch_i == cur_ch else ("Ch.%02d" % ch_i)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.add_theme_font_size_override("font_size", 10)
+			b.disabled = (ch_i == _selected_story_chapter)
+			var cap_c: int = ch_i
+			b.pressed.connect(func() -> void:
+				_selected_story_chapter = cap_c
+				_refresh_quest_modal()
+			)
+			main_story_ch_btns_hb.add_child(b)
+
+	# Danh sách các mốc thuộc Chương đang chọn
+	if main_story_list_vb != null:
+		for nd_m in main_story_list_vb.get_children():
+			main_story_list_vb.remove_child(nd_m)
+			nd_m.queue_free()
+		for i in range(MmoDatabase.memory_quests_list.size()):
+			var pl: Dictionary = StoryQuestDirector.get_quest_plan(i)
+			if int(pl.get("chapter", 1)) != _selected_story_chapter:
+				continue
+			var is_done: bool = (i < main_idx)
+			var is_active: bool = (i == main_idx)
+			var card := PanelContainer.new()
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.10, 0.13, 0.19, 0.96) if is_active else Color(0.05, 0.07, 0.11, 0.85)
+			sb.border_color = Color("#FFD166") if is_active else (Color("#52B788") if is_done else Color("#1E293B"))
+			sb.set_border_width_all(2 if is_active else 1)
+			sb.set_corner_radius_all(4)
+			sb.set_content_margin_all(6)
+			card.add_theme_stylebox_override("panel", sb)
+			main_story_list_vb.add_child(card)
+
+			var vb_r := VBoxContainer.new()
+			vb_r.add_theme_constant_override("separation", 2)
+			card.add_child(vb_r)
+			var t_lbl := Label.new()
+			var st_tag: String = "✔ ĐÃ HOÀN TẤT" if is_done else ("▶ ĐANG LÀM" if is_active else "🔒 SẮP MỞ")
+			t_lbl.text = "[%02d/96] %s  —  %s" % [i + 1, str(pl["title"]), st_tag]
+			t_lbl.add_theme_font_size_override("font_size", 11)
+			t_lbl.add_theme_color_override("font_color", Color("#FFD166") if is_active else (Color("#80ED99") if is_done else Color("#64748B")))
+			vb_r.add_child(t_lbl)
+			var o_lbl := Label.new()
+			o_lbl.text = str(pl["objective"])
+			o_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			o_lbl.add_theme_font_size_override("font_size", 10)
+			o_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if (is_active or is_done) else Color("#475569"))
+			vb_r.add_child(o_lbl)
+
+	# 2. Tab 2 — Ủy Thác Phụ Lặp Lại & 6 Mốc Thế Giới Mở
+	if bounty_list_vb != null:
+		for ch_bn in bounty_list_vb.get_children():
+			bounty_list_vb.remove_child(ch_bn)
+			ch_bn.queue_free()
+		var cur_bid: String = str(_current_profile.get("active_bounty_id", ""))
+		var cur_bprog: int = int(_current_profile.get("bounty_progress", 0))
+		for b in StoryQuestDirector.BOUNTY_CONTRACTS:
+			var bid: String = str(b["id"])
+			var req_c: int = int(b["target_count"])
+			var is_act: bool = (bid == cur_bid)
+			var can_claim: bool = is_act and (cur_bprog >= req_c)
+			var row_card := PanelContainer.new()
+			var sb2 := StyleBoxFlat.new()
+			sb2.bg_color = Color(0.08, 0.11, 0.16, 0.94) if is_act else Color(0.05, 0.07, 0.11, 0.88)
+			sb2.border_color = Color("#80ED99") if can_claim else (Color("#4CC9F0") if is_act else Color("#334155"))
+			sb2.set_border_width_all(2 if is_act else 1)
+			sb2.set_corner_radius_all(5)
+			sb2.set_content_margin_all(7)
+			row_card.add_theme_stylebox_override("panel", sb2)
+			bounty_list_vb.add_child(row_card)
+
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 8)
+			row_card.add_child(hb)
+			var vb := VBoxContainer.new()
+			vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(vb)
+			var tl := Label.new()
+			tl.text = "%s%s" % [str(b["title"]), (" (%d/%d)" % [cur_bprog, req_c]) if is_act else ""]
+			tl.add_theme_font_size_override("font_size", 11)
+			tl.add_theme_color_override("font_color", Color("#80ED99") if can_claim else Color("#FFE599"))
+			vb.add_child(tl)
+			var ol := Label.new()
+			ol.text = "%s · +%d EXP · +%d Vàng · +%d Đá" % [str(b["objective"]), int(b["reward_exp"]), int(b["reward_gold"]), int(b["reward_stones"])]
+			ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ol.add_theme_font_size_override("font_size", 10)
+			ol.add_theme_color_override("font_color", Color("#CBD5E1"))
+			vb.add_child(ol)
+
+			var act_btn := Button.new()
+			act_btn.add_theme_font_size_override("font_size", 10)
+			if can_claim:
+				act_btn.text = "🏆 Nhận Thưởng"
+				act_btn.pressed.connect(func() -> void: NetworkManager.request_dialogue_choice("npc_uy_thac", "bounty_claim"))
+			elif is_act:
+				act_btn.text = "Đang làm..."
+				act_btn.disabled = true
+			else:
+				act_btn.text = "📜 Nhận"
+				var cap_bid: String = bid
+				act_btn.pressed.connect(func() -> void: NetworkManager.request_dialogue_choice("npc_uy_thac", "bounty_accept:" + cap_bid))
+			hb.add_child(act_btn)
+
 	var comp_a: Dictionary = _current_profile.get("completed_open_quests", {})
 	var cur_qid: String = str(_current_profile.get("open_quest_id", ""))
 	var cur_prog: int = int(_current_profile.get("open_quest_progress", 0))
-
 	if route_a_rtl != null:
 		route_a_rtl.clear()
-		route_a_rtl.append_text("[color=#80ED99][b]NHIỆM VỤ HÀNH TRÌNH ĐẤU GIẢ[/b][/color]\n")
-		route_a_rtl.append_text("[color=#94A3B8]Tự động cập nhật tiến độ trên Server khi săn Quái, World Boss & du hành các Zone.[/color]\n\n")
+		route_a_rtl.append_text("[color=#80ED99][b]NHIỆM VỤ PHỤ — THÁM HIỂM THẾ GIỚI MỞ[/b][/color]\n\n")
 		for q in MmoDatabase.open_quests_list:
 			var qid: String = str(q.get("id", ""))
 			var is_done: bool = comp_a.has(qid)
 			var is_cur: bool = (qid == cur_qid)
-			var st: String = "[color=#52B788]✔ Đã hoàn tất[/color]" if is_done else ("[color=#FFD166]▶ Đang làm (%d/%d)[/color]" % [cur_prog, int(q.get("target_count", 1))] if is_cur else "[color=#64748B]Chưa mở[/color]")
-			route_a_rtl.append_text("[b]%s[/b] — %s\n  %s\n  [color=#FFE599]Thưởng: +%d EXP · +%d Vàng · +%d Đá CH[/color]\n\n" % [
+			var st: String = "[color=#52B788]✔ Xong[/color]" if is_done else ("[color=#FFD166]▶ %d/%d[/color]" % [cur_prog, int(q.get("target_count", 1))] if is_cur else "[color=#64748B]Chờ[/color]")
+			route_a_rtl.append_text("[b]%s[/b] — %s\n  %s\n  [color=#FFE599]+%d EXP · +%d Vàng · +%d Đá[/color]\n\n" % [
 				str(q.get("title", qid)), st, str(q.get("objective", "")),
 				int(q.get("reward_exp", 0)), int(q.get("reward_gold", 0)), int(q.get("reward_stones", 0))
 			])
 
+	# 3. Tab 3 — Tái Đấu 11 Boss Chương (Co-op)
 	if route_b_list_vb != null:
 		for ch_nd in route_b_list_vb.get_children():
 			route_b_list_vb.remove_child(ch_nd)
@@ -876,8 +1165,8 @@ func _refresh_quest_modal() -> void:
 			row.add_child(preview_btn)
 
 			var enter_btn := Button.new()
-			enter_btn.text = "⚔ Vào"
-			enter_btn.custom_minimum_size = Vector2(72, 0)
+			enter_btn.text = "⚔ Co-op"
+			enter_btn.custom_minimum_size = Vector2(76, 0)
 			enter_btn.pressed.connect(func() -> void:
 				quest_modal.visible = false
 				NetworkManager.request_enter_memory_chapter(cid)
@@ -995,15 +1284,46 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 	if sys_slots_ui.has("I"):
 		(sys_slots_ui["I"] as MmoSlotButton).set_notify_badge(MmoUiStyle.has_better_gear_in_bag(prof))
 
-	# Cập nhật Khung Theo Dõi Nhiệm Vụ
+	# Cập nhật Khung Theo Dõi Nhiệm Vụ Chính (Mạch Cốt Truyện 96 Mốc) & Ủy Thác Phụ
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+	if not plan.is_empty():
+		_selected_story_chapter = int(plan["chapter"])
+	var bounty_ready: bool = false
+	var bounty_line: String = ""
+	if prof.active_bounty_id != "":
+		var bdef: Dictionary = StoryQuestDirector.get_bounty_def(prof.active_bounty_id)
+		var breq: int = maxi(1, int(bdef.get("target_count", 1)))
+		bounty_ready = (prof.bounty_progress >= breq)
+		bounty_line = "\n[color=%s]● Ủy Thác: %s (%d/%d)%s[/color]" % [
+			"#80ED99" if bounty_ready else "#70D6FF",
+			str(bdef.get("title", "")).replace("Ủy Thác: ", ""),
+			prof.bounty_progress, breq,
+			" [XONG!]" if bounty_ready else ""
+		]
+	if sys_slots_ui.has("J"):
+		(sys_slots_ui["J"] as MmoSlotButton).set_notify_badge(bounty_ready)
+
 	if quest_tracker_lbl != null:
-		var qdef: Dictionary = MmoDatabase.open_quests_by_id.get(prof.open_quest_id, {})
-		if not qdef.is_empty():
-			quest_tracker_lbl.text = "[color=#70D6FF][b]%s[/b][/color] (%d/%d)\n[color=#E2E8F0]%s[/color]" % [
-				str(qdef.get("title", "")), prof.open_quest_progress, int(qdef.get("target_count", 1)), str(qdef.get("objective", ""))
+		if not plan.is_empty():
+			var npc_d: Dictionary = MmoDatabase.get_npc_def_in_zone(str(plan["zone_id"]), str(plan["npc_id"]))
+			var npc_nm: String = str(npc_d.get("name", "Dược Lão"))
+			quest_tracker_lbl.text = "[color=#FFD166][b]Ch.%02d (%d/96): %s[/b][/color]\n[color=#E2E8F0]%s[/color]\n[color=#72EFDD]📍 %s (%s)[/color]%s" % [
+				int(plan["chapter"]), prof.main_quest_index + 1, str(plan["title"]),
+				str(plan["objective"]), npc_nm, MmoDatabase.get_zone_display_name(str(plan["zone_id"])).split(" —")[0],
+				bounty_line
 			]
+			if quest_quick_btn != null:
+				quest_quick_btn.visible = true
+				if str(plan["mode"]) == "boss_trial":
+					quest_quick_btn.text = "⚔ Vào Trận Boss Cốt Truyện"
+				elif str(plan["zone_id"]) != NetworkManager.local_zone_id:
+					quest_quick_btn.text = "🧭 Sang %s Gặp NPC" % MmoDatabase.get_zone_display_name(str(plan["zone_id"])).split(" —")[0]
+				else:
+					quest_quick_btn.text = "💬 Hỏi Sư Tôn / Tiếp Truyện"
 		else:
-			quest_tracker_lbl.text = "[color=#80ED99]✔ Hoàn tất nhiệm vụ khởi đầu! Mở [J] tiếp tục Mạch Cốt Truyện 11 Chương.[/color]"
+			quest_tracker_lbl.text = "[color=#80ED99]★ Đã hoàn tất trọn vẹn 96/96 Mốc Cốt Truyện Viêm Đế![/color]" + bounty_line
+			if quest_quick_btn != null:
+				quest_quick_btn.visible = false
 
 	if quest_modal != null and quest_modal.visible:
 		_refresh_quest_modal()

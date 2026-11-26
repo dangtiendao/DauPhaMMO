@@ -83,6 +83,15 @@ func _draw() -> void:
 		draw_rect(Rect2(ms.x - 3.5, ms.y - 3.5, 7.0, 7.0), Color("#FFD166"), true)
 		draw_arc(ms, 6.2 + sin(pulse_t * 5.0) * 1.4, 0.0, TAU, 14, Color("#FFD166"), 1.3)
 
+	# Nhân Vật NPC (chấm xanh lục + vòng vàng kim nhấp nháy nếu đang giữ Nhiệm Vụ Chính!)
+	for n in snap.get("npcs", []):
+		var np_pos: Vector2 = n.get("pos", Vector2.ZERO)
+		var mn := Vector2(pad + np_pos.x * sx, pad + np_pos.y * sy)
+		draw_circle(mn, 3.3, Color("#80ED99"))
+		if bool(n.get("has_main_marker", false)):
+			var pr_n: float = 5.0 + sin(pulse_t * 6.0) * 1.6
+			draw_arc(mn, pr_n, 0.0, TAU, 14, Color("#FFD166"), 1.8)
+
 	# Quái & World Boss
 	for en in snap.get("enemies", []):
 		var ep: Vector2 = en.get("pos", Vector2.ZERO)

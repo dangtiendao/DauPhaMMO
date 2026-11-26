@@ -1,4 +1,4 @@
-# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.4` — Sprint 2.5 Skill & UI)
+# Kiến Trúc Kỹ Thuật `DauPhaMMO` (Hiện Trạng `v0.4.5` — Sprint 2.6 Cốt Truyện 96 Mốc, 37 Đấu Kỹ & MOBA UI)
 
 > Tài liệu chuẩn hóa kiến trúc Client–Server cho dự án MMORPG độc lập `e:\Project\DauPhaMMO` (tách từ bản Offline `DauPhaThuongKhung` tag `v1.4.0`).
 
@@ -38,8 +38,9 @@
 4. **Kiến Trúc Đấu Kỹ (Dùng Chung Hiện Tại → Tách Chung/Riêng Theo Hệ Về Sau)**:
    * Hiện tại cả 6 Hệ (*Hỏa / Băng / Lôi / Phong / Độc / Mộc*) đều dùng chung kho 37 Đấu Kỹ (`element_scope = "shared"`).
    * Mọi dữ liệu & bộ lọc (`MmoDatabase.get_skills_for_element(element_id, scope_filter)`) đã thiết kế sẵn trường `element_scope` để về sau chỉ cần thêm kỹ năng mang `element_scope = "hoa" / "bang" / "loi" / ...` mà không cần sửa kiến trúc Combat hay UI `[K]`.
-5. **Định Hướng Nhiệm Vụ Chính (Chuẩn Bị Cho Sprint 2.6)**:
-   * **Nhiệm Vụ Chính** luôn chạy xuyên suốt **mạch cốt truyện chính Đấu Phá Thương Khung (11 Chương / 96 mốc nguyên tác)** theo từng nhân vật độc lập trên Server, kết hợp NPC đối thoại nguyên tác và Phó Bản Boss Chương (Solo/Co-op); các nhiệm vụ săn quái/World Boss/PK Thế Giới Mở đóng vai trò tuyến phụ song song.
+5. **Hệ Thống Nhiệm Vụ Chính (Chạy Xuyên Suốt Mạch Cốt Truyện Chính — `v0.4.5`)**:
+   * **Nhiệm Vụ Chính** luôn chạy xuyên suốt **11 Chương · 96 mốc nguyên tác** (`StoryQuestDirector` + `main_quest_index` + `story_flags` lưu riêng từng nhân vật trên Server), tương tác trực tiếp với **13 NPC** trên 3 vùng Thế Giới Mở qua `[V]` mở **Hộp Thoại Nguyên Tác (`MmoDialogueOverlay`)** và tự động mở **Phó Bản Boss Cốt Truyện động (`story_<quest_id>`)**.
+   * **Nhiệm Vụ Phụ / Ủy Thác Lặp Lại** (`BOUNTY_CONTRACTS` + `mmo_open_quests.json`) chạy song song để cày tài nguyên MMO & tái đấu 11 Boss Chương Co-op.
 
 ---
 

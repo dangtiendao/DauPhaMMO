@@ -76,7 +76,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v0.4 — SPRINT 2.5 SKILL ENGINE, MOBA UI & E2E SUITE")
+	print("  DAUPHAMMO v0.4.5 — SPRINT 2.6 96-QUEST STORY, SKILL & UI SUITE")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B
@@ -311,6 +311,91 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(hud_inst.gear_skills_modal.skills_vb.get_child_count() == 37, "Bảng Kho Đấu Kỹ [K] phải hiển thị đủ 37 thẻ Đấu Kỹ (%d)" % hud_inst.gear_skills_modal.skills_vb.get_child_count())
 	var cmp_tt: String = MmoUiStyle.build_gear_tooltip_text(host.equipped_gear["weapon"], EquipmentSystem.roll_equipment_instance("wpn_thiet_kiem", "pham"))
 	_assert(cmp_tt.find("▲") != -1, "Tooltip so sánh trang bị phải hiển thị dấu ▲ khi mạnh hơn")
+
+	# Suite 6: Sprint 2.6 — Nhiệm Vụ Chính 96 Mốc Cốt Truyện, 13 NPC (!/?), Hộp Thoại Tương Tác, Phó Bản Boss Truyện & Ủy Thác
+	print("[Suite 6] Sprint 2.6 96-Quest Main Story Spine, World NPCs, Dialogue Box & Bounties...")
+	_assert(MmoDatabase.memory_quests_list.size() == 96, "Mạch cốt truyện chính phải có đủ 96 mốc (%d)" % MmoDatabase.memory_quests_list.size())
+	var all_96_planned: bool = true
+	var boss_quests_count: int = 0
+	for qi in range(MmoDatabase.memory_quests_list.size()):
+		var pl: Dictionary = StoryQuestDirector.get_quest_plan(qi)
+		if pl.is_empty() or str(pl.get("npc_id", "")) == "" or str(pl.get("zone_id", "")) == "":
+			all_96_planned = false
+			break
+		if str(pl.get("mode", "")) == "boss_trial":
+			boss_quests_count += 1
+			if not MmoDatabase.has_zone("story_" + str(pl["quest_id"])):
+				all_96_planned = false
+				break
+	_assert(all_96_planned, "Cả 96 mốc cốt truyện phải có StoryQuestDirector plan & Phó Bản Boss hợp lệ")
+	_assert(boss_quests_count >= 30, "Phải có >= 30 mốc khiêu chiến Boss Cốt Truyện trực tiếp (%d)" % boss_quests_count)
+
+	# Kiểm tra 13 NPC trên 3 khu vực Thế Giới Mở & render MmoNpcNode + dấu [!] trên Nạp Lan ở mốc q01
+	var total_npcs: int = 0
+	for z_id_c in ["mmo_o_than_thanh", "mmo_ma_thu_son_mach", "mmo_hac_giac_vuc"]:
+		total_npcs += (MmoDatabase.get_zone_def(z_id_c).get("npcs", []) as Array).size()
+	_assert(total_npcs == 13, "3 khu vực Thế Giới Mở phải có đủ 13 NPC nguyên tác & Ủy Thác (%d)" % total_npcs)
+
+	NetworkManager.request_zone_change("mmo_o_than_thanh")
+	await get_tree().process_frame
+	world_inst.load_zone("mmo_o_than_thanh", [host.to_dict()], [])
+	_assert(world_inst.npc_nodes.size() == 7, "Ô Thản Thành phải render đủ 7 NPC trên bản đồ (%d)" % world_inst.npc_nodes.size())
+	var nap_lan_has_bang: bool = false
+	for n_nd_v in world_inst.npc_nodes:
+		var n_nd: MmoNpcNode = n_nd_v as MmoNpcNode
+		if n_nd != null and n_nd.npc_id == "npc_nap_lan" and n_nd.has_main_marker and n_nd.marker_symbol == "!":
+			nap_lan_has_bang = true
+	_assert(nap_lan_has_bang, "Ở Mốc 1/96 (Từ Hôn), NPC Nạp Lan Yên Nhiên phải hiện dấu [!] vàng")
+
+	# Tương tác Nạp Lan Yên Nhiên -> mở Hộp Thoại MmoDialogueOverlay -> Xác nhận q01 -> sang q02 -> q03 (Luyện Đan) -> q04 -> q05 (Boss Tiêu Ngọc)!
+	host.pos = Vector2(1400.0, 580.0)
+	NetworkManager.request_interact_npc("npc_nap_lan")
+	await get_tree().process_frame
+	_assert(hud_inst.dialogue_overlay != null and hud_inst.dialogue_overlay.visible, "Tương tác NPC Nạp Lan phải mở Hộp Thoại Cốt Truyện MmoDialogueOverlay")
+	_assert(hud_inst.dialogue_overlay.dialogue_lines.size() >= 3, "Hộp thoại Đại Sảnh Từ Hôn phải nạp nhiều dòng lời thoại nguyên tác")
+
+	# Hoàn tất q01 (Từ Hôn), q02 (Bái Sư Dược Lão), q03 (Trúc Cơ Linh Dịch), q04 (Nhã Phi)
+	NetworkManager.request_dialogue_choice("npc_nap_lan", "story_complete_current:q01_dai_sanh_tu_hon")
+	_assert(host.main_quest_index == 1 and host.story_flags.has("tu_hon_done"), "Hoàn tất q01 phải tăng main_quest_index=1 & bật cờ tu_hon_done")
+	NetworkManager.request_dialogue_choice("npc_duoc_lao", "story_complete_current:q02_thuc_tinh_duoc_lao")
+	_assert(host.main_quest_index == 2 and host.story_flags.has("duoc_lao_awake"), "Hoàn tất q02 phải tăng main_quest_index=2 & bật cờ duoc_lao_awake")
+	NetworkManager.request_dialogue_choice("npc_duoc_lao", "story_craft_milestone:q03_luyen_truc_co_linh_dich")
+	_assert(host.main_quest_index == 3 and int(host.inventory.get("pill_truc_co_linh_dich", 0)) >= 1, "Hoàn tất q03 phải luyện ra Trúc Cơ Linh Dịch & sang mốc 4")
+	NetworkManager.request_dialogue_choice("npc_nha_phi", "story_complete_current:q04_dau_gia_me_dac_nhi")
+	_assert(host.main_quest_index == 4, "Hoàn tất q04 phải chuyển sang mốc 5 (q05_ty_thi_tieu_ngoc)")
+
+	# Mốc 5 (q05_ty_thi_tieu_ngoc): Vào Phó Bản Boss Cốt Truyện `story_q05_ty_thi_tieu_ngoc` & hạ Biểu Tỷ Tiêu Ngọc -> tự tiến lên mốc 6!
+	NetworkManager.request_dialogue_choice("npc_huan_nhi", "story_enter_boss:q05_ty_thi_tieu_ngoc")
+	await get_tree().process_frame
+	_assert(host.zone_id == "story_q05_ty_thi_tieu_ngoc", "Phải tiến vào Phó Bản Cốt Truyện story_q05_ty_thi_tieu_ngoc")
+	var sb_enemies: Array = NetworkManager.combat_sim.zone_enemies.get("story_q05_ty_thi_tieu_ngoc", [])
+	_assert(not sb_enemies.is_empty() and str((sb_enemies[0] as Dictionary).get("enemy_id", "")) == "tieu_ngoc_boss", "Phó Bản q05 phải triệu hồi đúng Boss tieu_ngoc_boss")
+	for _sk in range(30):
+		if not bool((sb_enemies[0] as Dictionary)["alive"]):
+			break
+		host.pos = ((sb_enemies[0] as Dictionary)["pos"] as Vector2) + Vector2(-48.0, 0.0)
+		NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+		NetworkManager.submit_basic_attack(Vector2.RIGHT)
+	_assert(host.main_quest_index == 5, "Đánh bại Boss Cốt Truyện Tiêu Ngọc phải hoàn tất q05 và tiến lên mốc 6 (main_quest_index=5)")
+
+	# Kiểm tra Ủy Thác Phụ Lặp Lại (nhận -> săn 3 Sơn Lang -> nhận thưởng) + Lưu bền vững main_quest_index
+	NetworkManager.request_dialogue_choice("npc_uy_thac", "bounty_accept:bounty_son_lang")
+	_assert(host.active_bounty_id == "bounty_son_lang", "Nhận Ủy Thác Săn Sơn Lang phải cập nhật active_bounty_id")
+	for _bi in range(3):
+		NetworkManager.combat_sim._advance_bounty_kill(host, "hoang_da_son_lang")
+	var gold_before_bounty: int = host.gold
+	NetworkManager.request_dialogue_choice("npc_uy_thac", "bounty_claim")
+	_assert(host.bounties_completed_count == 1 and host.gold > gold_before_bounty and host.active_bounty_id == "", "Trả Ủy Thác phải cộng thưởng và reset active_bounty_id để nhận lại")
+
+	# Kiểm tra bảng [J] 3 Tab mở mượt không lỗi
+	hud_inst.open_memory_modal(0)
+	_assert(hud_inst.quest_tabs.get_tab_count() == 3, "Cửa sổ [J] phải có đủ 3 Tab (Nhiệm Vụ Chính 96 Mốc / Ủy Thác / Tái Đấu Boss)")
+
+	# Xác minh main_quest_index=5 & story_flags sống sót qua lần tải lại đĩa PersistenceStore
+	var reload_store := PersistenceStore.new(tmp_db)
+	var reload_auth: Dictionary = reload_store.authenticate_account("host_sprint2", "password123")
+	var reload_prof := PlayerProfile.from_dict(reload_auth.get("character", {}) as Dictionary)
+	_assert(reload_prof.main_quest_index == 5 and reload_prof.story_flags.has("tu_hon_done") and reload_prof.bounties_completed_count == 1, "Tiến trình Nhiệm Vụ Chính (mốc 5), story_flags và Ủy Thác phải lưu vĩnh viễn trên Server DB")
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()

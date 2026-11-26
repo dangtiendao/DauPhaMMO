@@ -167,7 +167,7 @@ func _sync_profile_buffs(prof: PlayerProfile) -> void:
 # ==============================================================================
 
 func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) -> void:
-	if force_reset_memory and zone_id.begins_with("mem_"):
+	if force_reset_memory and (zone_id.begins_with("mem_") or zone_id.begins_with("story_")):
 		zone_enemies.erase(zone_id)
 		zone_hazards.erase(zone_id)
 	if zone_enemies.has(zone_id):
@@ -205,6 +205,8 @@ func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) ->
 			"is_boss": is_boss,
 			"is_memory_boss": bool(sp.get("is_memory_boss", false)),
 			"memory_chapter_id": str(sp.get("memory_chapter_id", "")),
+			"is_story_boss": bool(sp.get("is_story_boss", false)),
+			"story_quest_id": str(sp.get("story_quest_id", "")),
 			"spawn_pos": pos_v,
 			"pos": pos_v,
 			"vel": Vector2.ZERO,
@@ -433,7 +435,7 @@ func _tick_enemies(delta: float) -> void:
 func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta: float) -> void:
 	if not bool(en["alive"]):
 		en["respawn_timer"] = float(en["respawn_timer"]) - delta
-		if float(en["respawn_timer"]) <= 0.0 and not bool(en["is_memory_boss"]):
+		if float(en["respawn_timer"]) <= 0.0 and not bool(en["is_memory_boss"]) and not bool(en.get("is_story_boss", false)):
 			en["alive"] = true
 			en["hp"] = float(en["max_hp"])
 			en["poise"] = 0.0
@@ -1385,6 +1387,9 @@ func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> vo
 
 		_roll_personal_loot(prof, eid_str, is_boss, zid)
 		_advance_open_quest(prof, "kill_enemy", eid_str)
+		_advance_bounty_kill(prof, eid_str)
+		_advance_main_story_on_kill(prof, eid_str, bool(en.get("is_story_boss", false)), str(en.get("story_quest_id", "")))
+		_check_main_quest_realm_completion(prof)
 		if is_mem_boss and mem_ch_id != "":
 			_grant_memory_chapter_clear(prof, mem_ch_id)
 
@@ -1612,8 +1617,203 @@ func handle_set_skill_slot(peer_id: int, slot_key: String, skill_id: String) -> 
 
 
 # ==============================================================================
-# QUEST PROGRESSION (PER-PLAYER ON SERVER)
+# MAIN STORYLINE (11 CHAPTERS · 96 QUESTS), WORLD NPCs & BOUNTIES (SERVER)
 # ==============================================================================
+
+func handle_interact_npc(peer_id: int, npc_id: String) -> void:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or prof.is_dead:
+		return
+	var npc_def: Dictionary = MmoDatabase.get_npc_def_in_zone(prof.zone_id, npc_id)
+	if npc_def.is_empty():
+		if npc_id == "story_guide" or npc_id == "npc_duoc_lao":
+			npc_def = MmoDatabase.get_npc_def_in_zone(MmoDatabase.default_zone_id, "npc_duoc_lao")
+		elif npc_id == "npc_uy_thac":
+			npc_def = MmoDatabase.get_npc_def_in_zone(MmoDatabase.default_zone_id, "npc_uy_thac")
+		if npc_def.is_empty():
+			return
+	else:
+		var p_arr: Array = npc_def.get("pos", [])
+		if p_arr.size() >= 2:
+			var npos := Vector2(float(p_arr[0]), float(p_arr[1]))
+			if prof.pos.distance_to(npos) > 260.0:
+				net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "Hãy lại gần %s hơn!" % str(npc_def.get("name", "NPC")), "#FFD166")
+				return
+
+	var payload: Dictionary = StoryQuestDirector.build_npc_dialogue_payload(prof, npc_def)
+	net._send_npc_dialogue(peer_id, payload)
+
+
+func handle_dialogue_choice(peer_id: int, _npc_id: String, action_id: String) -> void:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null:
+		return
+	if action_id == "" or action_id == "close":
+		return
+
+	if action_id == "npc_heal_full":
+		prof.hp = prof.max_hp
+		prof.qi = prof.max_qi
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -76), "HỒI ĐẦY HP & ĐẤU KHÍ!", "#80ED99")
+	elif action_id == "story_gift_huan_nhi":
+		if not prof.story_flags.has("huan_nhi_gift"):
+			prof.story_flags["huan_nhi_gift"] = true
+			prof.add_inventory_item("herb_ngung_huyet_thao", 2)
+			prof.add_inventory_item("pill_ngung_huyet_tan", 2)
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -86), "Nhận quà Huân Nhi (+2 Ngưng Huyết Tán)!", "#FFAFCC")
+	elif action_id.begins_with("story_enter_boss:"):
+		var qid: String = action_id.substr(17)
+		if MmoDatabase.has_zone("story_" + qid):
+			net._server_move_player_to_zone(peer_id, "story_" + qid, Vector2.ZERO)
+			return
+	elif action_id.begins_with("story_warp_zone:"):
+		var zid: String = action_id.substr(16)
+		if MmoDatabase.has_zone(zid):
+			net._server_move_player_to_zone(peer_id, zid, Vector2.ZERO)
+			return
+	elif action_id.begins_with("story_complete_current:"):
+		var qid2: String = action_id.substr(23)
+		var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+		if not plan.is_empty() and str(plan.get("quest_id", "")) == qid2:
+			if str(plan.get("mode", "")) == "reach_realm" and prof.realm_index < int(plan.get("target_realm_index", 1)):
+				net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -76), "Chưa đủ Cảnh Giới yêu cầu!", "#FF6B6B")
+			else:
+				_complete_current_main_quest(prof)
+	elif action_id.begins_with("story_realm_boost:"):
+		var boost_exp: int = maxi(140, int(round(float(prof.exp_required) * 0.72)))
+		var lv: bool = prof.grant_exp(boost_exp)
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -84), "Lĩnh Ngộ Dược Lão +%d EXP!" % boost_exp, "#72EFDD")
+		if lv:
+			net._broadcast_player_appearance(prof)
+		_check_main_quest_realm_completion(prof)
+	elif action_id.begins_with("story_craft_milestone:"):
+		var qid3: String = action_id.substr(22)
+		var plan3: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+		if not plan3.is_empty() and str(plan3.get("quest_id", "")) == qid3:
+			var pill_id: String = str(plan3.get("pill_id", "pill_truc_co_linh_dich"))
+			if pill_id != "":
+				prof.add_inventory_item(pill_id, 1)
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -88), "LUYỆN ĐAN THÀNH CÔNG!", "#80ED99")
+			_complete_current_main_quest(prof)
+	elif action_id.begins_with("bounty_accept:"):
+		var bid: String = action_id.substr(14)
+		var bdef: Dictionary = StoryQuestDirector.get_bounty_def(bid)
+		if not bdef.is_empty():
+			prof.active_bounty_id = bid
+			prof.bounty_progress = 0
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -80), "Đã nhận: %s" % str(bdef.get("title", "")), "#70D6FF")
+	elif action_id == "bounty_claim":
+		_claim_active_bounty(prof)
+
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+
+
+func _complete_current_main_quest(prof: PlayerProfile) -> void:
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+	if plan.is_empty():
+		return
+	var qid: String = str(plan["quest_id"])
+	var fn: String = str(plan.get("flag_name", ""))
+	if fn != "":
+		prof.story_flags[fn] = true
+	prof.completed_main_quests[qid] = true
+
+	var r_exp: int = int(plan.get("reward_exp", 150))
+	var r_gold: int = int(plan.get("reward_gold", 100))
+	var r_stones: int = int(plan.get("reward_stones", 1))
+	prof.gold += r_gold
+	prof.enhance_stones += r_stones
+	var leveled: bool = prof.grant_exp(r_exp)
+	var r_items: Dictionary = plan.get("reward_items", {}) as Dictionary
+	for ik in r_items.keys():
+		prof.add_inventory_item(str(ik), int(r_items[ik]))
+
+	var ch_num: int = int(plan.get("chapter", 1))
+	var finished_num: int = prof.main_quest_index + 1
+	prof.main_quest_index = mini(MmoDatabase.memory_quests_list.size(), prof.main_quest_index + 1)
+	prof.main_quest_progress = 0
+
+	# Khi chuyển sang Chương mới -> trao thêm Danh Hiệu chương & thông báo toàn server!
+	var next_plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+	var next_ch: int = int(next_plan.get("chapter", 12)) if not next_plan.is_empty() else 12
+	if next_ch > ch_num:
+		var ch_def: Dictionary = MmoDatabase.get_memory_chapter_def("ch%02d" % ch_num)
+		var ch_title: String = str(ch_def.get("title_reward", ""))
+		if ch_title != "" and not prof.unlocked_titles.has(ch_title):
+			prof.unlocked_titles.append(ch_title)
+			prof.active_title = ch_title
+		prof.completed_memory_chapters["ch%02d" % ch_num] = true
+		net._server_broadcast_system_chat("world", "", "★ [Cốt Truyện Chính] %s đã hoàn tất trọn vẹn CHƯƠNG %02d! Danh hiệu mới: [%s]" % [prof.display_name, ch_num, ch_title])
+
+	net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -98), "HOÀN TẤT MỐC %d/96! (+%d EXP)" % [finished_num, r_exp], "#FFD166")
+	net._server_broadcast_system_chat("zone", prof.zone_id, "★ [Nhiệm Vụ Chính %d/96] %s hoàn tất '%s' (+%d EXP · +%d Vàng · +%d Đá)!" % [
+		finished_num, prof.display_name, str(plan["title"]), r_exp, r_gold, r_stones
+	])
+	if leveled:
+		net._broadcast_player_appearance(prof)
+	_check_main_quest_realm_completion(prof)
+
+
+func _check_main_quest_realm_completion(prof: PlayerProfile) -> void:
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+	if plan.is_empty():
+		return
+	if str(plan.get("mode", "")) == "reach_realm" and prof.realm_index >= int(plan.get("target_realm_index", 99)):
+		_complete_current_main_quest(prof)
+
+
+func _advance_main_story_on_kill(prof: PlayerProfile, enemy_id: String, is_story_boss: bool, story_quest_id: String) -> void:
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+	if plan.is_empty():
+		return
+	var cur_qid: String = str(plan["quest_id"])
+	var expected_boss: String = str(plan.get("boss_id", ""))
+	if (is_story_boss and story_quest_id == cur_qid) or (expected_boss != "" and expected_boss == enemy_id):
+		_complete_current_main_quest(prof)
+
+
+func _advance_bounty_kill(prof: PlayerProfile, enemy_id: String) -> void:
+	if prof.active_bounty_id == "":
+		return
+	var bdef: Dictionary = StoryQuestDirector.get_bounty_def(prof.active_bounty_id)
+	if bdef.is_empty():
+		return
+	var req_eid: String = str(bdef.get("enemy_id", ""))
+	var matched: bool = (enemy_id == req_eid) or (prof.active_bounty_id == "bounty_hac_giac_dao_khach" and enemy_id == "huyet_y_dao_khach")
+	if not matched:
+		return
+	var req_cnt: int = maxi(1, int(bdef.get("target_count", 1)))
+	if prof.bounty_progress < req_cnt:
+		prof.bounty_progress += 1
+		if prof.bounty_progress >= req_cnt:
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -110), "ỦY THÁC HOÀN TẤT! (Nhận thưởng ở [J])", "#80ED99")
+
+
+func _claim_active_bounty(prof: PlayerProfile) -> void:
+	if prof.active_bounty_id == "":
+		return
+	var bdef: Dictionary = StoryQuestDirector.get_bounty_def(prof.active_bounty_id)
+	if bdef.is_empty():
+		return
+	var req_cnt: int = maxi(1, int(bdef.get("target_count", 1)))
+	if prof.bounty_progress < req_cnt:
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -76), "Chưa đủ tiến độ Ủy Thác (%d/%d)!" % [prof.bounty_progress, req_cnt], "#FF6B6B")
+		return
+	var r_exp: int = int(bdef.get("reward_exp", 200))
+	var r_gold: int = int(bdef.get("reward_gold", 200))
+	var r_stones: int = int(bdef.get("reward_stones", 2))
+	prof.gold += r_gold
+	prof.enhance_stones += r_stones
+	var lv: bool = prof.grant_exp(r_exp)
+	prof.bounties_completed_count += 1
+	prof.active_bounty_id = ""
+	prof.bounty_progress = 0
+	net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -90), "TRẢ ỦY THÁC +%d EXP · +%d Vàng!" % [r_exp, r_gold], "#80ED99")
+	if lv:
+		net._broadcast_player_appearance(prof)
+	_check_main_quest_realm_completion(prof)
+
 
 func on_player_entered_zone(prof: PlayerProfile, zone_id: String) -> void:
 	_advance_open_quest(prof, "visit_zone", zone_id)

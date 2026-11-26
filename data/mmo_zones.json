@@ -73,6 +73,15 @@
         { "enemy_id": "moc_nhan", "pos": [1120, 660], "respawn_sec": 8.0 },
         { "enemy_id": "moc_nhan", "pos": [1440, 660], "respawn_sec": 8.0 }
       ],
+      "npcs": [
+        { "id": "npc_tieu_chien", "name": "Tộc Trưởng Tiêu Chiến", "title": "Tiêu Gia · Chương 01", "sprite": "res://assets/sprites/npcs/npc_tieu_chien.png", "pos": [1130, 470], "default_role": "story_tieu_chien" },
+        { "id": "npc_huan_nhi", "name": "Tiêu Huân Nhi", "title": "Thanh Mai Trúc Mã", "sprite": "res://assets/sprites/npcs/npc_huan_nhi.png", "pos": [1010, 565], "default_role": "story_huan_nhi" },
+        { "id": "npc_nap_lan", "name": "Nạp Lan Yên Nhiên", "title": "Vân Lam Tông · Từ Hôn", "sprite": "res://assets/sprites/npcs/npc_nap_lan_yen_nhien.png", "pos": [1410, 565], "default_role": "story_tu_hon" },
+        { "id": "npc_duoc_lao", "name": "Sư Tôn Dược Lão", "title": "Chỉ Điểm Cốt Truyện 11 Chương", "sprite": "res://assets/sprites/npcs/npc_duoc_lao.png", "pos": [1630, 575], "default_role": "story_duoc_lao" },
+        { "id": "npc_nha_phi", "name": "Đấu Giá Sư Nhã Phi", "title": "Phòng Đấu Giá Mễ Đặc Nhĩ", "sprite": "res://assets/sprites/npcs/npc_nha_phi.png", "pos": [960, 910], "default_role": "shop_nha_phi" },
+        { "id": "npc_nhuoc_lam", "name": "Nhược Lâm Đạo Sư", "title": "Học Viện Già Nam", "sprite": "res://assets/sprites/npcs/npc_nhuoc_lam.png", "pos": [1580, 910], "default_role": "story_nhuoc_lam" },
+        { "id": "npc_uy_thac", "name": "Trưởng Lão Ủy Thác", "title": "Bảng Truy Nã Thế Giới Mở", "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png", "pos": [1280, 990], "default_role": "" }
+      ],
       "portals": [
         {
           "id": "portal_to_ma_thu",
@@ -152,6 +161,11 @@
         { "enemy_id": "hoa_tinh_vien", "pos": [1460, 1120], "respawn_sec": 14.0 },
         { "enemy_id": "tieu_tu_tinh_su_boss", "pos": [1820, 720], "respawn_sec": 40.0, "is_world_boss": true, "hp_override": 2800.0, "atk_override": 22.0 }
       ],
+      "npcs": [
+        { "id": "npc_tieu_y_tien", "name": "Tiểu Y Tiên", "title": "Vạn Dược Trai · Chương 02", "sprite": "res://assets/sprites/npcs/npc_tieu_y_tien.png", "pos": [440, 680], "default_role": "story_tieu_y_tien" },
+        { "id": "npc_van_chi", "name": "Vân Chi (Vân Vận)", "title": "Bờ Suối Trăng Bạc · Ch.02 & 07", "sprite": "res://assets/sprites/npcs/npc_van_chi.png", "pos": [1410, 520], "default_role": "story_van_chi" },
+        { "id": "npc_hai_ba_dong", "name": "Băng Hoàng Hải Ba Đông", "title": "Sa Mạc & Đế Đô · Ch.03–04", "sprite": "res://assets/sprites/npcs/npc_hai_ba_dong.png", "pos": [1240, 1260], "default_role": "story_hai_ba_dong" }
+      ],
       "portals": [
         {
           "id": "portal_back_o_than",
@@ -215,6 +229,11 @@
         { "enemy_id": "huyet_y_dao_khach", "pos": [940, 1220], "respawn_sec": 14.0, "hp_override": 920.0, "atk_override": 22.0 },
         { "enemy_id": "ac_do_hac_an", "pos": [1620, 1220], "respawn_sec": 14.0, "hp_override": 920.0, "atk_override": 22.0 },
         { "enemy_id": "pham_lang_boss", "pos": [1280, 820], "respawn_sec": 45.0, "is_world_boss": true, "hp_override": 4200.0, "atk_override": 28.0 }
+      ],
+      "npcs": [
+        { "id": "npc_my_do_toa", "name": "Nữ Vương Mỹ Đỗ Toa", "title": "Xà Nhân Thánh Thành · Ch.03–05", "sprite": "res://assets/sprites/npcs/npc_my_do_toa.png", "pos": [1040, 310], "default_role": "story_my_do_toa" },
+        { "id": "npc_to_thien", "name": "Đại Trưởng Lão Tô Thiên", "title": "Nội Viện Già Nam · Ch.05–06", "sprite": "res://assets/sprites/npcs/npc_to_thien.png", "pos": [1520, 310], "default_role": "ch06_ngo_hao_ban_mon" },
+        { "id": "npc_huyen_khong_tu", "name": "Huyền Không Tử", "title": "Trung Châu & Cửu Tiêu · Ch.08–11", "sprite": "res://assets/sprites/npcs/npc_huyen_khong_tu.png", "pos": [1280, 1340], "default_role": "story_duoc_lao" }
       ],
       "portals": [
         {

@@ -29,6 +29,7 @@ signal zone_snapshot_received(zone_id: String, player_snaps: Dictionary, enemy_s
 signal combat_vfx_received(zone_id: String, payload: Dictionary)
 signal floating_text_received(zone_id: String, pos: Vector2, text: String, color_hex: String)
 signal skill_cooldown_started(slot_key: String, duration: float)
+signal npc_dialogue_opened(payload: Dictionary)
 signal chat_received(payload: Dictionary)
 signal online_roster_updated(roster: Array)
 
@@ -489,6 +490,28 @@ func request_enter_memory_chapter(chapter_id: String) -> void:
 	request_zone_change("mem_" + chapter_id)
 
 
+func request_enter_story_boss(quest_id: String) -> void:
+	request_zone_change("story_" + quest_id)
+
+
+func request_interact_npc(npc_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		combat_sim.handle_interact_npc(1, npc_id)
+	else:
+		rpc_server_interact_npc.rpc_id(1, npc_id)
+
+
+func request_dialogue_choice(npc_id: String, action_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		combat_sim.handle_dialogue_choice(1, npc_id, action_id)
+	else:
+		rpc_server_dialogue_choice.rpc_id(1, npc_id, action_id)
+
+
 func send_chat_message(channel: String, raw_text: String) -> void:
 	if not is_connected_client:
 		return
@@ -593,6 +616,22 @@ func rpc_server_request_zone_change(target_zone_id: String) -> void:
 		var sender_id: int = multiplayer.get_remote_sender_id()
 		if sender_id > 0:
 			_server_move_player_to_zone(sender_id, target_zone_id, Vector2.ZERO)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_interact_npc(npc_id: String) -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.handle_interact_npc(sid, npc_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_dialogue_choice(npc_id: String, action_id: String) -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.handle_dialogue_choice(sid, npc_id, action_id)
 
 
 @rpc("any_peer", "reliable")
@@ -778,7 +817,7 @@ func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_sp
 	server_dash_timers[peer_id] = 0.0
 	server_portal_cds[peer_id] = 1.6
 
-	combat_sim.ensure_zone_populated(target_zone_id, target_is_empty and target_zone_id.begins_with("mem_"))
+	combat_sim.ensure_zone_populated(target_zone_id, target_is_empty and (target_zone_id.begins_with("mem_") or target_zone_id.begins_with("story_")))
 	combat_sim.on_player_entered_zone(prof, target_zone_id)
 	persist_player_now(prof)
 
@@ -936,6 +975,13 @@ func _send_skill_cooldown(peer_id: int, slot_key: String, duration: float) -> vo
 		rpc_client_skill_cooldown.rpc_id(peer_id, slot_key, duration)
 
 
+func _send_npc_dialogue(peer_id: int, payload: Dictionary) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		npc_dialogue_opened.emit(payload)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_npc_dialogue.rpc_id(peer_id, payload)
+
+
 func _broadcast_combat_vfx(zone_id: String, payload: Dictionary) -> void:
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
@@ -1015,6 +1061,11 @@ func rpc_client_player_appearance(app_dict: Dictionary) -> void:
 @rpc("authority", "reliable")
 func rpc_client_skill_cooldown(slot_key: String, duration: float) -> void:
 	skill_cooldown_started.emit(slot_key, duration)
+
+
+@rpc("authority", "reliable")
+func rpc_client_npc_dialogue(payload: Dictionary) -> void:
+	npc_dialogue_opened.emit(payload)
 
 
 @rpc("authority", "reliable")

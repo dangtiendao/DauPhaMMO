@@ -20,6 +20,7 @@ var sub_zone_specs: Array = []
 var portal_specs: Array = []
 var player_nodes: Dictionary = {}   # peer_id -> NetworkPlayer
 var enemy_nodes: Dictionary = {}    # enemy_uid -> NetworkEnemy
+var npc_nodes: Array = []           # Array[MmoNpcNode]
 var _anim_time: float = 0.0
 
 @onready var backdrop_root: Node2D = $MapBackdrop
@@ -71,6 +72,17 @@ func get_minimap_snapshot() -> Dictionary:
 			"is_boss": bool(end_nd.get("is_boss"))
 		})
 
+	var npc_arr: Array = []
+	for nd_v in npc_nodes:
+		var n_nd: MmoNpcNode = nd_v as MmoNpcNode
+		if n_nd == null or not is_instance_valid(n_nd):
+			continue
+		npc_arr.append({
+			"pos": n_nd.global_position,
+			"has_main_marker": n_nd.has_main_marker,
+			"marker": n_nd.marker_symbol
+		})
+
 	return {
 		"map_size": map_size,
 		"zone_type": str(zdef.get("zone_type", "safe")),
@@ -79,6 +91,7 @@ func get_minimap_snapshot() -> Dictionary:
 		"portals": portal_specs,
 		"has_stele": has_stele,
 		"stele_pos": stele_pos,
+		"npcs": npc_arr,
 		"enemies": en_arr,
 		"remote_players": remotes,
 		"local_pos": lpos,
@@ -90,11 +103,27 @@ func _process(delta: float) -> void:
 	_anim_time += delta
 	if not portal_specs.is_empty():
 		queue_redraw()
-	if has_stele and Input.is_action_just_pressed("interact"):
+	var local_pl: Node2D = player_nodes.get(NetworkManager.local_peer_id) as Node2D
+	var closest_npc: MmoNpcNode = null
+	var closest_dist: float = 155.0
+	if local_pl != null and is_instance_valid(local_pl):
+		for nd_v in npc_nodes:
+			var n_nd: MmoNpcNode = nd_v as MmoNpcNode
+			if n_nd == null or not is_instance_valid(n_nd):
+				continue
+			var d: float = local_pl.global_position.distance_to(n_nd.global_position)
+			var is_near: bool = (d <= 155.0)
+			n_nd.set_player_near(is_near)
+			if is_near and d < closest_dist:
+				closest_dist = d
+				closest_npc = n_nd
+
+	if Input.is_action_just_pressed("interact"):
 		var focus_owner: Control = get_viewport().gui_get_focus_owner()
 		if not (focus_owner is LineEdit or focus_owner is TextEdit):
-			var local_pl: Node2D = player_nodes.get(NetworkManager.local_peer_id) as Node2D
-			if local_pl != null and is_instance_valid(local_pl) and local_pl.global_position.distance_to(stele_pos) <= 135.0:
+			if closest_npc != null:
+				NetworkManager.request_interact_npc(closest_npc.npc_id)
+			elif has_stele and local_pl != null and is_instance_valid(local_pl) and local_pl.global_position.distance_to(stele_pos) <= 135.0:
 				stele_interacted.emit()
 
 
@@ -113,6 +142,7 @@ func load_zone(zone_id: String, players_in_zone: Array, enemies_in_zone: Array =
 	_build_ground(zdef)
 	_build_ambient(zdef)
 	_build_props(zdef)
+	_build_npcs(zdef)
 	_build_signs(zdef)
 	_build_portals(zdef)
 
@@ -120,7 +150,26 @@ func load_zone(zone_id: String, players_in_zone: Array, enemies_in_zone: Array =
 		if p_dict is Dictionary:
 			_spawn_or_update_player(p_dict)
 	_sync_enemies_from_snapshots(enemies_in_zone)
+	if not NetworkManager.local_profile_cache.is_empty():
+		_refresh_npc_markers(NetworkManager.local_profile_cache)
 	queue_redraw()
+
+
+func _build_npcs(zdef: Dictionary) -> void:
+	for n_raw in zdef.get("npcs", []):
+		if not (n_raw is Dictionary):
+			continue
+		var n_nd := MmoNpcNode.new()
+		entities_root.add_child(n_nd)
+		n_nd.setup_from_def(n_raw as Dictionary)
+		npc_nodes.append(n_nd)
+
+
+func _refresh_npc_markers(prof_dict: Dictionary) -> void:
+	for nd_v in npc_nodes:
+		var n_nd: MmoNpcNode = nd_v as MmoNpcNode
+		if n_nd != null and is_instance_valid(n_nd):
+			n_nd.update_quest_marker(prof_dict)
 
 
 func _clear_scene_children() -> void:
@@ -130,6 +179,7 @@ func _clear_scene_children() -> void:
 			ch.queue_free()
 	player_nodes.clear()
 	enemy_nodes.clear()
+	npc_nodes.clear()
 	sub_zone_specs.clear()
 	portal_specs.clear()
 
@@ -330,6 +380,7 @@ func _on_local_profile_updated(prof_dict: Dictionary) -> void:
 	var pid: int = int(prof_dict.get("peer_id", 0))
 	if player_nodes.has(pid) and is_instance_valid(player_nodes[pid]):
 		player_nodes[pid].refresh_profile_header(prof_dict)
+	_refresh_npc_markers(prof_dict)
 
 
 func _on_player_appearance_updated(app_dict: Dictionary) -> void:

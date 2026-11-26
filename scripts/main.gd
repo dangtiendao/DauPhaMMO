@@ -83,7 +83,7 @@ func _on_zone_entered(zone_id: String, players_in_zone: Array, enemies_in_zone: 
 
 func _on_stele_interacted() -> void:
 	if hud_node != null and is_instance_valid(hud_node) and hud_node.has_method("open_memory_modal"):
-		hud_node.open_memory_modal(1)
+		hud_node.open_memory_modal(2)
 
 
 func _on_leave_world_requested() -> void:

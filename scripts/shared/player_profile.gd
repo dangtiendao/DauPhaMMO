@@ -137,7 +137,15 @@ var pos: Vector2 = Vector2(1280.0, 860.0)
 var velocity: Vector2 = Vector2.ZERO
 var facing_left: bool = false
 
-# Tuyến A (Thế Giới Mở) & Tuyến B (Bí Cảnh Hồi Ức Viêm Đế) — riêng từng người chơi
+# Nhiệm Vụ Chính (Mạch Cốt Truyện 11 Chương · 96 Mốc Nguyên Tác) & Nhiệm Vụ Phụ / Ủy Thác — riêng từng người chơi
+var main_quest_index: int = 0
+var main_quest_progress: int = 0
+var story_flags: Dictionary = {}
+var completed_main_quests: Dictionary = {}
+var active_bounty_id: String = ""
+var bounty_progress: int = 0
+var bounties_completed_count: int = 0
+
 var open_quest_id: String = "ow_q01_tap_luyen_quang_truong"
 var open_quest_progress: int = 0
 var completed_open_quests: Dictionary = {}
@@ -388,6 +396,13 @@ func to_dict() -> Dictionary:
 		"vel_x": velocity.x,
 		"vel_y": velocity.y,
 		"facing_left": facing_left,
+		"main_quest_index": main_quest_index,
+		"main_quest_progress": main_quest_progress,
+		"story_flags": story_flags.duplicate(true),
+		"completed_main_quests": completed_main_quests.duplicate(true),
+		"active_bounty_id": active_bounty_id,
+		"bounty_progress": bounty_progress,
+		"bounties_completed_count": bounties_completed_count,
 		"open_quest_id": open_quest_id,
 		"open_quest_progress": open_quest_progress,
 		"completed_open_quests": completed_open_quests.duplicate(true),
@@ -447,6 +462,15 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.pos = Vector2(float(d.get("pos_x", 1280.0)), float(d.get("pos_y", 860.0)))
 	p.velocity = Vector2(float(d.get("vel_x", 0.0)), float(d.get("vel_y", 0.0)))
 	p.facing_left = bool(d.get("facing_left", false))
+	p.main_quest_index = clampi(int(d.get("main_quest_index", 0)), 0, maxi(96, MmoDatabase.memory_quests_list.size()))
+	p.main_quest_progress = maxi(0, int(d.get("main_quest_progress", 0)))
+	if d.get("story_flags") is Dictionary:
+		p.story_flags = (d["story_flags"] as Dictionary).duplicate(true)
+	if d.get("completed_main_quests") is Dictionary:
+		p.completed_main_quests = (d["completed_main_quests"] as Dictionary).duplicate(true)
+	p.active_bounty_id = str(d.get("active_bounty_id", ""))
+	p.bounty_progress = maxi(0, int(d.get("bounty_progress", 0)))
+	p.bounties_completed_count = maxi(0, int(d.get("bounties_completed_count", 0)))
 	p.open_quest_id = str(d.get("open_quest_id", "ow_q01_tap_luyen_quang_truong"))
 	p.open_quest_progress = maxi(0, int(d.get("open_quest_progress", 0)))
 	if d.get("completed_open_quests") is Dictionary:
