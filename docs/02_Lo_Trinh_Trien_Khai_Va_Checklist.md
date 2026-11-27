@@ -1,6 +1,6 @@
-# Lộ Trình Triển Khai & Checklist Hoàn Thiện `DauPhaMMO` (v0.1 → v2.0)
+# Lộ Trình Triển Khai & Checklist Hoàn Thiện `DauPhaMMO` (v0.1 → v2.2)
 
-Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất từ **Mốc 0 → Sprint 7 (`v2.0 Canon Expansion`)** đưa `DauPhaMMO` lên phiên bản MMORPG Thế Giới Mở trọn bộ **5 Quyển · 20 Arc · 61 Bản Đồ Canon · 180 Nhiệm Vụ Chính**.
+Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất từ **Mốc 0 → Sprint 7 (`v2.0 Canon Expansion`) + Nhóm 2 (`v2.1 MMO UX`) + Nhóm 3 (`v2.2 Endgame Liên Tông`)**, đưa `DauPhaMMO` lên phiên bản MMORPG Thế Giới Mở trọn bộ **5 Quyển · 20 Arc · 61 Bản Đồ Canon · 180 Nhiệm Vụ Chính · 8 Bạn Đồng Hành · 4 Thành Trì Công Thành · 12 Thành Tựu & 6 Khung Chân Dung**.
 
 ---
 
@@ -164,3 +164,54 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất từ **Mốc 0 �
    - [x] Chạy kiểm thử tự động headless **`tests\run_mmo_smoke_test.bat`** và kiểm thử tích hợp live Dedicated Server + Client **`tests\run_mmo_live_test.bat`** xác minh trọn bộ 61 bản đồ, 130 quái/boss, 180 nhiệm vụ chính, 35 ủy thác & vòng lặp mạng ENet.
    - [x] Nâng cấp **`export_presets.cfg`** lên **`v2.0.0.0`** (`file_version="2.0.0.0"`, `product_version="2.0.0.0"`, `file_description="Đấu Phá Thương Khung MMORPG Client v2.0 Canon"`, `copyright="DauPhaMMO v2.0"`), kiểm tra `include_filter` chứa `*.json` phủ trọn `data/canon_expansion/**/*.json` và giữ nguyên `exclude_filter="tests/*,docs/*,builds/*,data_*/*"`.
    - [x] Cập nhật đồng bộ toàn bộ tài liệu phát hành `v2.0`: `README.md`, `docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md` và `docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md`.
+
+---
+
+### ✅ Bản Cập Nhật `v2.1` — Nhóm 2: MMO UX (Cửa Hàng Làng Q1–Q5 · Khám Phá Bản Đồ · World Boss Tracker · Auto-Farm `[Z]`)
+**Mục tiêu**: Hoàn thiện trải nghiệm cày cuốc & khám phá thế giới mở 5 Quyển theo đúng nhịp MMORPG.
+
+1. **Cửa Hàng Làng Phân Tầng Q1–Q5 (`VILLAGE_SHOP_TIERS` · `MmoVillageShopModal`)**
+   - [x] Khai báo danh mục thương phẩm phân tầng Quyển 1 → Quyển 5 trên `MmoDatabase` (`get_village_shop_catalog`, `get_village_shop_item`).
+   - [x] Mở giao diện **`MmoVillageShopModal`** trực tiếp tại NPC Thương Nhân trên 22 Map Làng; xử lý mua vật phẩm authoritative qua RPC `request_shop_buy` / `rpc_server_shop_buy` → `ZoneCombatSim.handle_shop_buy()`.
+
+2. **Khám Phá Bản Đồ (`visited_zones`) & Cổng Tiến Độ Truyền Tống `[M]`**
+   - [x] Lưu trường `visited_zones` (khởi đầu với `mmo_o_than_thanh`) bền vững trong `PlayerProfile` (`to_dict` / `from_dict`) và tự ghi nhận khi người chơi đặt chân vào các vùng Thế Giới Mở (`on_player_entered_zone`).
+   - [x] Kiểm soát truyền tống nhanh từ Bản Đồ Thế Giới `[M]` qua `MmoDatabase.is_zone_unlocked_for_profile()` trực tiếp trong `NetworkManager._server_move_player_to_zone()`; trả thông báo khóa khi chưa đủ tiến độ/chưa khám phá, đồng thời giữ ngoại lệ cho Cổng Không Gian, Phó Bản, Story Warp và lệnh GM `/tp`.
+
+3. **Bảng Theo Dõi World Boss 5 Quyển & Thông Báo Hồi Sinh (Respawn Broadcast)**
+   - [x] Xây dựng `ZoneCombatSim.get_world_boss_board()`, `_tick_world_boss_timers()` và RPC `request_world_boss_board` / `world_boss_board_updated` đồng bộ trạng thái sống/đếm ngược hồi sinh khi đăng nhập và theo thời gian thực.
+   - [x] Phát **Respawn Broadcast** toàn máy chủ khi World Boss tái xuất và hiển thị trực quan trên Tab 2 **`☠ World Boss 5 Quyển`** trong `MmoGuildWorldModal`.
+
+4. **Treo Máy Auto-Farm Thông Minh (`[Z]` — Độc Quyền 20 Map Up Quái)**
+   - [x] Gắn phím tắt **`[Z]`** (`toggle_auto_farm`) với tín hiệu `auto_farm_state_changed(enabled, status_text)`.
+   - [x] Khóa nghiêm ngặt phạm vi hoạt động **chỉ trên 20 Map Up Quái (Grind Maps)** — tự động từ chối / dừng Auto-Farm tại 22 Map Làng an toàn và 19 Map Boss/PK để giữ cân bằng săn Boss và PvP.
+
+---
+
+### ✅ Bản Cập Nhật `v2.2` — Nhóm 3: Endgame Liên Tông (8 Bạn Đồng Hành · Công Thành 4 Thành Trì · 12 Thành Tựu & 6 Khung Chân Dung)
+**Mục tiêu**: Mở rộng chiều sâu sưu tầm Endgame, chiến tranh lãnh địa giữa các Tông Môn và hệ thống danh vọng lâu dài.
+
+1. **8 Bạn Đồng Hành & Khôi Lỗi Mở Khóa 100% Từ Boss (`COMPANION_DEFS` · Phím `[C]`)**
+   - [x] Thiết kế **8 Bạn Đồng Hành / Khôi Lỗi** xuyên suốt 5 Quyển (**tuyệt đối chỉ mở khóa khi hạ Boss tương ứng, không bán bằng Vàng**):
+     * **Q1**: *Thất Thải Thôn Thiên Mãng* (`comp_that_thai_mang`), *Tiểu Tử Tinh Dực Sư* (`comp_tieu_tu_tinh_su`)
+     * **Q2**: *Địa Yêu Khôi* (`comp_dia_yeu_khoi`)
+     * **Q3**: *Kim Sắc Thiên Yêu Khôi* (`comp_thien_yeu_khoi`), *Ách Nan Độc Linh* (`comp_tieu_y_tien_doc`)
+     * **Q4**: *Bắc Vương Khôi Lỗi* (`comp_bac_vuong_khoi`), *Tịnh Liên Hỏa Linh* (`comp_tinh_lien_hoa_linh`)
+     * **Q5**: *Thái Hư Cổ Long Hoàng · Tử Nghiên* (`comp_tu_nghien_co_long`)
+   - [x] Tự động mở khóa qua `ZoneCombatSim.on_boss_killed_companion_unlock()`, kiểm duyệt sở hữu nghiêm ngặt khi trang bị qua `handle_equip_companion()`, cộng **Buff chỉ số bị động** (`atk_pct`, `hp_pct`, `def_pct`, `soul_pct`, `crit_add`) trong `PlayerProfile.recalc_stats()`, tung **đòn hỗ trợ chiến đấu authoritative phía Server** (`_tick_companions`) và **đồng bộ ngoại hình bay/đi theo nhân vật live** toàn Zone (`to_appearance_dict()`).
+
+2. **Công Thành Lãnh Địa Tông Môn (`TERRITORY_DEFS` · `MmoGuildService` · `[G]` Tab 0)**
+   - [x] Khai báo **4 Thành Trì biểu tượng Q1–Q5**: *Gia Mã Thành* (`terr_gia_ma_thanh`), *Hắc Ấn Thành* (`terr_hac_an_thanh`), *Tinh Vẫn Giới* (`terr_tinh_van_gioi`) và *Thiên Phủ Thành* (`terr_thien_phu_thanh`) kèm Phó Bản chiến trường động `territory_war_<tid>` (tự đưa về vùng an toàn nếu thoát giữa trận khi đăng nhập lại).
+   - [x] Triển khai luồng công thành authoritative (`request_enter_territory_war` → `handle_enter_territory_war` → `on_territory_boss_killed`), lưu **quyền sở hữu vĩnh viễn** vào `PersistenceStore.territories` trong `guilds.json`, thưởng Quỹ Tông Môn, cộng **Buff Lãnh Địa toàn Tông Môn** (`get_member_guild_bonuses`) và đồng bộ `territories_updated` lên Tab 0 **`🏯 Tông Môn & Công Thành [G]`**.
+
+3. **12 Thành Tựu, Danh Hiệu Động & 6 Khung Chân Dung (`MmoCompanionAchieveModal` · Phím `[C]`)**
+   - [x] Gắn phím tắt **`[C]`** (`toggle_companion_achieve`) mở **`MmoCompanionAchieveModal`** quản lý Bạn Đồng Hành, Thành Tựu, Danh Hiệu & Khung Chân Dung.
+   - [x] Triển khai **12 Thành Tựu** (`ACHIEVEMENT_DEFS`, đánh giá tự động qua `ZoneCombatSim.evaluate_achievements()` theo các mốc cảnh giới, khám phá bản đồ, World Boss, đồng hành, công thành...), tự động trao Vàng, Đá Cường Hóa, **Danh Hiệu Động** (`request_equip_title`) và **6 Khung Chân Dung (`AVATAR_FRAME_DEFS`)** đồng bộ ngoại hình live (`active_frame_id` trong `to_appearance_dict()`, `request_equip_frame`): `frame_default`, `frame_dau_vuong`, `frame_boss_hunter`, `frame_companion_master`, `frame_guild_conqueror`, `frame_viem_de`.
+
+---
+
+### ✅ Kiểm Thử Tự Động (Suites 1–15 + Live Multi-Process ENet) & Tiến Độ Mỹ Thuật P2
+- [x] **Bộ Kiểm Thử Headless Suites 1–15 (`tests\run_mmo_smoke_test.bat`)**: Xác minh toàn bộ hợp đồng dữ liệu & logic Server từ Sprint 1 → v2.0 Canon Expansion + toàn bộ **v2.1** (Cửa Hàng Làng Q1–Q5, `visited_zones` & Cổng tiến độ `[M]`, World Boss Tracker, Auto-Farm) và **v2.2** (8 Bạn Đồng Hành mở khóa từ Boss, Công Thành 4 Thành Trì lưu bền vững, 12 Thành Tựu / Danh Hiệu / 6 Khung Chân Dung).
+- [x] **Kiểm Thử Tích Hợp Live Multi-Process ENet (`tests\run_mmo_live_test.bat`)**: Xác minh thực chiến Dedicated Server + nhiều tiến trình Client kết nối UDP/ENet, chuyển vùng, Cổng tiến độ, Dịch vụ NPC Làng, `kill_mobs` và đồng bộ mạng thời gian thực.
+- [ ] **Tiến Độ Mỹ Thuật Phase P2 (`docs/story_canon/PENDING_ART_ASSETS.md`)**: Đã hoàn thiện **`65/86` thực thể (`ready`: `43/43` NPC + `22/43` Quái/Boss)**; **`21` Quái thường/Tinh Anh còn lại** đang chạy mượt bằng sprite fallback 100% hợp lệ trên đĩa và đã được lên lịch tự động tạo bổ sung (quota retry) khi hạn mức mở lại.
+- [x] **Đồng Bộ Tài Liệu `v2.2`**: Cập nhật đầy đủ `README.md` và `docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md` (phím `[Z]`, `[C]`, `[G]`, `[M]`, `[V]`, Suites 1–15 + Live ENet & tiến độ P2 Art `65/86`).

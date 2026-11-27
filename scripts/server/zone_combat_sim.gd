@@ -25,6 +25,9 @@ var player_combo_step: Dictionary = {}     # peer_id -> int (0..3)
 var player_combo_timer: Dictionary = {}    # peer_id -> float
 var player_buffs: Dictionary = {}          # peer_id -> Dictionary(buff_id -> {time, max_time, label, color, ...})
 var player_summon_zones: Array = []        # Array[Dictionary] (Phân Thân / Trận Pháp đang hoạt động trên Server)
+var world_boss_records: Dictionary = {}    # "%s::%s" % [zone_id, enemy_id] -> Dictionary
+var _world_boss_catalog_ready: bool = false
+var _companion_cds: Dictionary = {}        # peer_id -> float
 
 
 func _init(network_mgr: Node) -> void:
@@ -40,6 +43,9 @@ func clear_all() -> void:
 	player_combo_timer.clear()
 	player_buffs.clear()
 	player_summon_zones.clear()
+	world_boss_records.clear()
+	_world_boss_catalog_ready = false
+	_companion_cds.clear()
 	_next_enemy_uid = 1000
 	_next_hazard_uid = 1
 
@@ -50,6 +56,7 @@ func init_player(peer_id: int) -> void:
 	player_combo_step[peer_id] = 0
 	player_combo_timer[peer_id] = 0.0
 	player_buffs[peer_id] = {}
+	_companion_cds[peer_id] = 0.0
 
 
 func remove_player(peer_id: int) -> void:
@@ -58,6 +65,7 @@ func remove_player(peer_id: int) -> void:
 	player_combo_step.erase(peer_id)
 	player_combo_timer.erase(peer_id)
 	player_buffs.erase(peer_id)
+	_companion_cds.erase(peer_id)
 	for zid in zone_enemies.keys():
 		for en in zone_enemies[zid]:
 			(en["aggro"] as Dictionary).erase(peer_id)
@@ -216,7 +224,7 @@ func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) ->
 			continue
 		var p_arr: Array = sp.get("pos", [800, 800])
 		var pos_v := Vector2(float(p_arr[0]), float(p_arr[1]))
-		var is_boss: bool = bool(sp.get("is_world_boss", false)) or bool(edef.get("is_boss", false)) or eid_str.ends_with("_boss")
+		var is_boss: bool = bool(sp.get("is_world_boss", false)) or bool(edef.get("is_boss", false)) or str(edef.get("tier", "")) == "world_boss" or eid_str.ends_with("_boss")
 		var mhp: float = float(sp.get("hp_override", edef.get("max_hp", 400.0)))
 		var atk_v: float = float(sp.get("atk_override", edef.get("atk", 18.0)))
 		var def_v: float = float(edef.get("def", 6.0))
@@ -238,6 +246,8 @@ func ensure_zone_populated(zone_id: String, force_reset_memory: bool = false) ->
 			"is_boss": is_boss,
 			"is_city_guard": bool(sp.get("is_city_guard", false)),
 			"is_instance_enemy": bool(sp.get("is_instance_enemy", false)),
+			"is_territory_boss": false,
+			"territory_id": "",
 			"is_memory_boss": bool(sp.get("is_memory_boss", false)),
 			"memory_chapter_id": str(sp.get("memory_chapter_id", "")),
 			"is_story_boss": bool(sp.get("is_story_boss", false)),
@@ -308,6 +318,8 @@ func spawn_custom_enemy(zone_id: String, enemy_id: String, pos_v: Vector2, opts:
 		"is_city_guard": bool(opts.get("is_city_guard", false)),
 		"is_instance_enemy": bool(opts.get("is_instance_enemy", true)),
 		"is_guild_boss": bool(opts.get("is_guild_boss", false)),
+		"is_territory_boss": bool(opts.get("is_territory_boss", false)),
+		"territory_id": str(opts.get("territory_id", "")),
 		"is_memory_boss": false,
 		"memory_chapter_id": "",
 		"is_story_boss": false,
@@ -393,7 +405,9 @@ func collect_zone_enemy_snapshots(zone_id: String) -> Array:
 
 func tick(delta: float) -> void:
 	_tick_players(delta)
+	_tick_companions(delta)
 	_tick_summon_zones(delta)
+	_tick_world_boss_timers(delta)
 	_tick_enemies(delta)
 	_tick_hazards(delta)
 
@@ -551,24 +565,22 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 	if not bool(en["alive"]):
 		en["respawn_timer"] = float(en["respawn_timer"]) - delta
 		if float(en["respawn_timer"]) <= 0.0 and not bool(en["is_memory_boss"]) and not bool(en.get("is_story_boss", false)) and not bool(en.get("is_instance_enemy", false)):
-			en["alive"] = true
-			en["hp"] = float(en["max_hp"])
-			en["poise"] = 0.0
-			en["phase"] = 1
-			en["pos"] = en["spawn_pos"] as Vector2
-			en["state_phase"] = "idle"
-			en["def_shred_timer"] = 0.0
-			en["def_shred_pct"] = 0.0
-			en["poison_timer"] = 0.0
-			en["poison_stacks"] = 0
-			en["poison_explode"] = false
-			en["burn_timer"] = 0.0
-			en["vuln_timer"] = 0.0
-			en["vuln_mult"] = 1.0
-			en["seal_mark_timer"] = 0.0
-			en["slow_timer"] = 0.0
-			en["root_timer"] = 0.0
-			(en["aggro"] as Dictionary).clear()
+			_revive_enemy_entry(en)
+			if bool(en.get("is_boss", false)):
+				_ensure_world_boss_catalog()
+				var rkey: String = "%s::%s" % [str(en["zone_id"]), str(en["enemy_id"])]
+				if world_boss_records.has(rkey):
+					var rec: Dictionary = world_boss_records[rkey] as Dictionary
+					if not bool(rec.get("alive", true)):
+						rec["alive"] = true
+						rec["respawn_remaining"] = 0.0
+						net._server_broadcast_system_chat("world", "", "☠ [World Boss Tái Xuất] [%s] vừa hồi sinh tại %s (Quyển %d)!" % [
+							str(rec.get("boss_name", en["name"])),
+							str(rec.get("zone_name", MmoDatabase.get_zone_display_name(str(en["zone_id"])))),
+							int(rec.get("volume", 1))
+						])
+						if net != null and net.has_method("_broadcast_world_boss_board"):
+							net._broadcast_world_boss_board(get_world_boss_board())
 		return
 
 	# Cập nhật Debuff timers & DoT (Độc Ấn / Thiêu Đốt)
@@ -1850,19 +1862,39 @@ func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> vo
 			})
 			_apply_player_aoe_damage(p_owner, en_pos, 150.0, p_owner.atk * 1.4, 24.0, 0.0, Vector2.ZERO, false, { "allow_poison_chain": false })
 
+	# Xác định Đấu Giả gây sát thương cao nhất (Top Killer) từ bảng aggro
+	var is_instance_enemy: bool = bool(en.get("is_instance_enemy", false))
+	var aggro_map: Dictionary = en["aggro"] as Dictionary
+	var top_killer_prof: PlayerProfile = null
+	var top_killer_dmg: float = -1.0
+	for pid_k in aggro_map.keys():
+		var k_pid: int = int(pid_k)
+		var k_dmg: float = float(aggro_map[pid_k])
+		var k_prof: PlayerProfile = net.server_players.get(k_pid) as PlayerProfile
+		if k_prof != null and k_prof.zone_id == zid and k_dmg > top_killer_dmg:
+			top_killer_dmg = k_dmg
+			top_killer_prof = k_prof
+
 	# Mở rộng danh sách nhận thưởng tới toàn bộ đồng đội Tổ Đội đang ở cùng Zone (+15% EXP & chia sẻ săn quái!)
 	var reward_pids: Dictionary = {}
-	for pid_v in (en["aggro"] as Dictionary).keys():
+	for pid_v in aggro_map.keys():
 		var c_pid: int = int(pid_v)
 		reward_pids[c_pid] = true
 		if net.economy_svc != null:
 			for m_v in net.economy_svc.get_party_members(c_pid):
 				reward_pids[int(m_v)] = true
 
+	var fallback_guild_prof: PlayerProfile = null
+	var fallback_killer_name: String = ""
+
 	for pid_v in reward_pids.keys():
 		var prof: PlayerProfile = net.server_players.get(int(pid_v)) as PlayerProfile
 		if prof == null or prof.zone_id != zid:
 			continue
+		if fallback_killer_name == "":
+			fallback_killer_name = prof.display_name
+		if fallback_guild_prof == null and prof.guild_id != "":
+			fallback_guild_prof = prof
 
 		# Tính thưởng EXP (Tổ Đội +15% khi có >= 2 thành viên cùng Zone + thưởng Dị Hỏa)
 		var party_same_zone: int = 0
@@ -1889,27 +1921,52 @@ func _handle_enemy_killed(en: Dictionary, allow_poison_chain: bool = true) -> vo
 			net._server_broadcast_system_chat("world", "", "Chúc mừng %s đã đột phá lên cảnh giới [%s]!" % [prof.display_name, prof.get_realm_label()])
 
 		_roll_personal_loot(prof, eid_str, is_boss, zid)
-		if is_boss and net.economy_svc != null:
-			net.economy_svc.on_boss_killed_flame_drop(prof, eid_str)
+		if is_boss:
+			if not is_instance_enemy:
+				prof.world_boss_kills_count += 1
+			if net.economy_svc != null:
+				net.economy_svc.on_boss_killed_flame_drop(prof, eid_str)
+			on_boss_killed_companion_unlock(prof, eid_str)
 		_advance_open_quest(prof, "kill_enemy", eid_str)
 		_advance_bounty_kill(prof, eid_str)
 		_advance_main_story_on_kill(prof, eid_str, bool(en.get("is_story_boss", false)), str(en.get("story_quest_id", "")))
 		_check_main_quest_realm_completion(prof)
 		if is_mem_boss and mem_ch_id != "":
 			_grant_memory_chapter_clear(prof, mem_ch_id)
+		evaluate_achievements(prof)
 
 		if leveled:
 			net._broadcast_player_appearance(prof)
 		net._send_profile_sync(prof.peer_id, prof)
 		net.persist_player_now(prof)
 
-	if is_boss and not bool(en.get("is_instance_enemy", false)):
+	var top_killer_name: String = top_killer_prof.display_name if top_killer_prof != null else fallback_killer_name
+	if is_boss and not is_instance_enemy:
+		_ensure_world_boss_catalog()
+		var wb_key: String = "%s::%s" % [zid, eid_str]
+		if world_boss_records.has(wb_key):
+			var rec: Dictionary = world_boss_records[wb_key] as Dictionary
+			rec["alive"] = false
+			rec["respawn_remaining"] = float(en["respawn_sec"])
+			rec["last_killer"] = top_killer_name
+			rec["killed_count"] = int(rec.get("killed_count", 0)) + 1
+			if net != null and net.has_method("_broadcast_world_boss_board"):
+				net._broadcast_world_boss_board(get_world_boss_board())
 		net._server_broadcast_system_chat("world", "", "Boss [%s] tại %s đã bị các Đấu Giả đánh bại!" % [str(en["name"]), MmoDatabase.get_zone_display_name(zid)])
 	(en["aggro"] as Dictionary).clear()
-	if bool(en.get("is_instance_enemy", false)) and net.endgame_svc != null:
+	if is_instance_enemy and net.endgame_svc != null:
 		net.endgame_svc.on_instance_enemy_killed(zid)
 	if bool(en.get("is_guild_boss", false)) and net.guild_svc != null:
 		net.guild_svc.on_guild_boss_killed(zid)
+	if bool(en.get("is_territory_boss", false)) and net.guild_svc != null and net.guild_svc.has_method("on_territory_boss_killed"):
+		var win_prof: PlayerProfile = null
+		if top_killer_prof != null and top_killer_prof.guild_id != "":
+			win_prof = top_killer_prof
+		elif fallback_guild_prof != null:
+			win_prof = fallback_guild_prof
+		var win_gid: String = win_prof.guild_id if win_prof != null else ""
+		var win_name: String = win_prof.display_name if win_prof != null else top_killer_name
+		net.guild_svc.on_territory_boss_killed(zid, win_gid, win_name)
 
 
 func _roll_personal_loot(prof: PlayerProfile, enemy_id: String, is_boss: bool, zid: String) -> void:
@@ -2119,8 +2176,11 @@ func handle_use_item(peer_id: int, item_id: String) -> bool:
 		used = true
 	elif itype == "consumable_exp":
 		var exp_v: int = maxi(120, int(idef.get("grant_exp", idef.get("exp_gain", 200))))
-		prof.grant_exp(exp_v)
+		var lv_pill: bool = prof.grant_exp(exp_v)
 		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -72), "+%d EXP" % exp_v, "#FFD166")
+		if lv_pill:
+			net._broadcast_player_appearance(prof)
+			evaluate_achievements(prof)
 		used = true
 	if not used:
 		return false
@@ -2313,6 +2373,7 @@ func _complete_current_main_quest(prof: PlayerProfile) -> void:
 	])
 	if leveled:
 		net._broadcast_player_appearance(prof)
+	evaluate_achievements(prof)
 	_check_main_quest_realm_completion(prof)
 
 
@@ -2388,14 +2449,29 @@ func _claim_active_bounty(prof: PlayerProfile) -> void:
 	net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -90), "TRẢ ỦY THÁC +%d EXP · +%d Vàng!" % [r_exp, r_gold], "#80ED99")
 	if lv:
 		net._broadcast_player_appearance(prof)
+	evaluate_achievements(prof)
 	_check_main_quest_realm_completion(prof)
 
 
 func on_player_entered_zone(prof: PlayerProfile, zone_id: String) -> void:
+	if prof == null:
+		return
+	var is_inst_zone: bool = (
+		zone_id.begins_with("mem_")
+		or zone_id.begins_with("story_")
+		or zone_id.begins_with("tower_inst_")
+		or zone_id.begins_with("bossrush_inst_")
+		or zone_id.begins_with("arena_inst_")
+		or zone_id.begins_with("guild_boss_")
+		or zone_id.begins_with("territory_war_")
+	)
+	if not is_inst_zone and zone_id != "":
+		prof.visited_zones[zone_id] = true
 	_advance_open_quest(prof, "visit_zone", zone_id)
 	var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
 	if not plan.is_empty() and str(plan.get("mode", "")) == "visit_zone" and str(plan.get("zone_id", "")) == zone_id:
 		_complete_current_main_quest(prof)
+	evaluate_achievements(prof)
 
 
 func _advance_open_quest(prof: PlayerProfile, ev_type: String, target_id: String) -> void:
@@ -2459,3 +2535,408 @@ func _grant_memory_chapter_clear(prof: PlayerProfile, chapter_id: String) -> voi
 		r_exp, r_gold, r_stones
 	])
 	_advance_open_quest(prof, "clear_memory_chapter", chapter_id)
+
+
+# ==============================================================================
+# v2.1 + v2.2: WORLD BOSS TRACKER, BOSS-ONLY COMPANIONS, VILLAGE SHOP & ACHIEVEMENTS
+# ==============================================================================
+
+func _revive_enemy_entry(en: Dictionary) -> void:
+	en["alive"] = true
+	en["hp"] = float(en["max_hp"])
+	en["poise"] = 0.0
+	en["phase"] = 1
+	en["pos"] = en["spawn_pos"] as Vector2
+	en["respawn_timer"] = 0.0
+	en["state_phase"] = "idle"
+	en["def_shred_timer"] = 0.0
+	en["def_shred_pct"] = 0.0
+	en["poison_timer"] = 0.0
+	en["poison_stacks"] = 0
+	en["poison_explode"] = false
+	en["burn_timer"] = 0.0
+	en["vuln_timer"] = 0.0
+	en["vuln_mult"] = 1.0
+	en["seal_mark_timer"] = 0.0
+	en["slow_timer"] = 0.0
+	en["root_timer"] = 0.0
+	(en["aggro"] as Dictionary).clear()
+
+
+func _ensure_world_boss_catalog() -> void:
+	if _world_boss_catalog_ready and not world_boss_records.is_empty():
+		return
+	if MmoDatabase == null or MmoDatabase.mmo_zones_by_id.is_empty():
+		return
+	_world_boss_catalog_ready = true
+	for zid_v in MmoDatabase.mmo_zones_by_id.keys():
+		var zid: String = str(zid_v)
+		if (
+			zid.begins_with("mem_")
+			or zid.begins_with("story_")
+			or zid.begins_with("tower_inst_")
+			or zid.begins_with("bossrush_inst_")
+			or zid.begins_with("arena_inst_")
+			or zid.begins_with("guild_boss_")
+			or zid.begins_with("territory_war_")
+		):
+			continue
+		var zdef: Dictionary = MmoDatabase.mmo_zones_by_id[zid] as Dictionary
+		if bool(zdef.get("is_memory_instance", false)) or bool(zdef.get("is_instanced_dungeon", false)):
+			continue
+		var zname: String = str(zdef.get("name", zid))
+		var z_vol: int = int(zdef.get("volume", 1))
+		for sp_v in zdef.get("spawns", []):
+			if not (sp_v is Dictionary):
+				continue
+			var sp: Dictionary = sp_v as Dictionary
+			if bool(sp.get("is_instance_enemy", false)) or bool(sp.get("is_city_guard", false)):
+				continue
+			var eid_str: String = str(sp.get("enemy_id", ""))
+			if eid_str == "":
+				continue
+			var edef: Dictionary = MmoDatabase.get_enemy_def(eid_str)
+			if edef.is_empty():
+				continue
+			var is_wb: bool = (
+				bool(sp.get("is_world_boss", false))
+				or bool(edef.get("is_boss", false))
+				or str(edef.get("tier", "")) == "world_boss"
+				or eid_str.ends_with("_boss")
+			)
+			if not is_wb:
+				continue
+			var rec_key: String = "%s::%s" % [zid, eid_str]
+			if world_boss_records.has(rec_key):
+				continue
+			var comp_drops: Array = []
+			for c_v in MmoDatabase.find_companions_for_boss(eid_str):
+				if c_v is Dictionary:
+					var cname: String = str((c_v as Dictionary).get("name", ""))
+					if cname != "" and not comp_drops.has(cname):
+						comp_drops.append(cname)
+			var vol_num: int = z_vol if z_vol > 0 else int(edef.get("volume", 1))
+			world_boss_records[rec_key] = {
+				"key": rec_key,
+				"zone_id": zid,
+				"zone_name": zname,
+				"volume": maxi(1, vol_num),
+				"enemy_id": eid_str,
+				"boss_name": str(sp.get("name_override", edef.get("name", eid_str))),
+				"realm_index": int(edef.get("realm_index", 1)),
+				"realm_label": str(edef.get("realm_label", "Đấu Chi Khí")),
+				"alive": true,
+				"respawn_remaining": 0.0,
+				"respawn_sec": float(sp.get("respawn_sec", 45.0)),
+				"last_killer": "",
+				"killed_count": 0,
+				"companion_drops": comp_drops
+			}
+
+
+func _tick_world_boss_timers(delta: float) -> void:
+	_ensure_world_boss_catalog()
+	var board_dirty: bool = false
+	for rkey_v in world_boss_records.keys():
+		var rec: Dictionary = world_boss_records[rkey_v] as Dictionary
+		if bool(rec.get("alive", true)):
+			continue
+		var rem: float = float(rec.get("respawn_remaining", 0.0)) - delta
+		rec["respawn_remaining"] = maxf(0.0, rem)
+		if rem <= 0.0:
+			rec["alive"] = true
+			rec["respawn_remaining"] = 0.0
+			var zid: String = str(rec.get("zone_id", ""))
+			var eid_str: String = str(rec.get("enemy_id", ""))
+			if zone_enemies.has(zid):
+				for en_v in zone_enemies[zid]:
+					var en: Dictionary = en_v as Dictionary
+					if str(en.get("enemy_id", "")) == eid_str and not bool(en.get("alive", true)) and not bool(en.get("is_instance_enemy", false)):
+						_revive_enemy_entry(en)
+			if net != null:
+				net._server_broadcast_system_chat("world", "", "☠ [World Boss Tái Xuất] [%s] vừa hồi sinh tại %s (Quyển %d)!" % [
+					str(rec.get("boss_name", eid_str)),
+					str(rec.get("zone_name", zid)),
+					int(rec.get("volume", 1))
+				])
+			board_dirty = true
+	if board_dirty and net != null and net.has_method("_broadcast_world_boss_board"):
+		net._broadcast_world_boss_board(get_world_boss_board())
+
+
+func get_world_boss_board() -> Array:
+	_ensure_world_boss_catalog()
+	var out: Array = []
+	for rec_v in world_boss_records.values():
+		if rec_v is Dictionary:
+			var d: Dictionary = (rec_v as Dictionary).duplicate(true)
+			d["respawn_remaining"] = snappedf(maxf(0.0, float(d.get("respawn_remaining", 0.0))), 0.1)
+			out.append(d)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var va: int = int(a.get("volume", 1))
+		var vb: int = int(b.get("volume", 1))
+		if va != vb:
+			return va < vb
+		var ra: int = int(a.get("realm_index", 1))
+		var rb: int = int(b.get("realm_index", 1))
+		if ra != rb:
+			return ra < rb
+		return str(a.get("boss_name", "")) < str(b.get("boss_name", ""))
+	)
+	return out
+
+
+func send_world_boss_board(peer_id: int) -> void:
+	if net != null and net.has_method("_send_world_boss_board"):
+		net._send_world_boss_board(peer_id, get_world_boss_board())
+
+
+func on_boss_killed_companion_unlock(prof: PlayerProfile, enemy_id: String) -> Array:
+	var unlocked_now: Array = []
+	if prof == null or enemy_id == "":
+		return unlocked_now
+	var matched_defs: Array = MmoDatabase.find_companions_for_boss(enemy_id)
+	for c_v in matched_defs:
+		if not (c_v is Dictionary):
+			continue
+		var cdef: Dictionary = c_v as Dictionary
+		var cid: String = str(cdef.get("id", ""))
+		if cid == "" or prof.owned_companions.has(cid):
+			continue
+		prof.owned_companions.append(cid)
+		unlocked_now.append(cid)
+		if prof.active_companion_id == "":
+			prof.active_companion_id = cid
+		prof.recalc_stats(false)
+		var cname: String = str(cdef.get("name", cid))
+		var col_hex: String = str(cdef.get("color_hex", "#FFD166"))
+		net._broadcast_player_appearance(prof)
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -132), "🐉 THU PHỤC ĐỒNG HÀNH: %s!" % cname, col_hex)
+		net._server_broadcast_system_chat("world", "", "🐉 [Thu Phục Bạn Đồng Hành] %s đã đánh thắng Boss và thu phục [%s]!" % [prof.display_name, cname])
+	return unlocked_now
+
+
+func handle_equip_companion(peer_id: int, companion_id: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null:
+		return false
+	if companion_id == "":
+		prof.active_companion_id = ""
+		prof.recalc_stats(false)
+		net._broadcast_player_appearance(prof)
+		net._send_profile_sync(peer_id, prof)
+		net.persist_player_now(prof)
+		return true
+	if not prof.owned_companions.has(companion_id):
+		var cdef_lock: Dictionary = MmoDatabase.get_companion_def(companion_id)
+		net._server_send_notice(peer_id, "🔒 Bạn phải đánh thắng Boss [%s] để thu phục [%s]!" % [
+			str(cdef_lock.get("unlock_boss_label", "Boss")),
+			str(cdef_lock.get("name", companion_id))
+		])
+		return false
+	var cdef: Dictionary = MmoDatabase.get_companion_def(companion_id)
+	if cdef.is_empty():
+		return false
+	prof.active_companion_id = companion_id
+	prof.recalc_stats(false)
+	net._broadcast_player_appearance(prof)
+	net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -88), "🐉 Triệu hồi: %s!" % str(cdef.get("name", companion_id)), str(cdef.get("color_hex", "#FFD166")))
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func _tick_companions(delta: float) -> void:
+	for pid_v in net.server_players.keys():
+		var pid: int = int(pid_v)
+		var prof: PlayerProfile = net.server_players[pid] as PlayerProfile
+		if prof == null or prof.is_dead:
+			continue
+		if prof.active_companion_id == "" or not prof.owned_companions.has(prof.active_companion_id):
+			continue
+		var cd: float = float(_companion_cds.get(pid, 0.0))
+		if cd > 0.0:
+			_companion_cds[pid] = maxf(0.0, cd - delta)
+			continue
+		if not zone_enemies.has(prof.zone_id):
+			continue
+		var cdef: Dictionary = MmoDatabase.get_companion_def(prof.active_companion_id)
+		if cdef.is_empty():
+			continue
+		var best_en: Dictionary = {}
+		var best_d: float = 320.0
+		for en_v in zone_enemies[prof.zone_id]:
+			var en: Dictionary = en_v as Dictionary
+			if not bool(en.get("alive", false)) or bool(en.get("is_city_guard", false)):
+				continue
+			var d: float = prof.pos.distance_to(en["pos"] as Vector2)
+			if d <= best_d:
+				best_d = d
+				best_en = en
+		if best_en.is_empty():
+			continue
+		_companion_cds[pid] = 2.2
+		var assist_ratio: float = float(cdef.get("assist_atk_ratio", 0.6))
+		var assist_dmg: float = maxf(8.0, roundf(prof.atk * assist_ratio - float(best_en.get("def", 0.0)) * 0.25))
+		best_en["hp"] = maxf(0.0, float(best_en["hp"]) - assist_dmg)
+		var agg: Dictionary = best_en["aggro"] as Dictionary
+		agg[pid] = float(agg.get(pid, 0.0)) + assist_dmg
+		var en_pos: Vector2 = best_en["pos"] as Vector2
+		var assist_name: String = str(cdef.get("assist_name", cdef.get("name", "Đồng Hành")))
+		var col_hex: String = str(cdef.get("color_hex", "#FFD166"))
+		net._broadcast_floating_text(prof.zone_id, en_pos + Vector2(0, -76), "🐉 %s -%d" % [assist_name, int(assist_dmg)], col_hex)
+		var dir_c: Vector2 = (en_pos - prof.pos).normalized() if en_pos.distance_to(prof.pos) > 1.0 else Vector2.RIGHT
+		net._broadcast_combat_vfx(prof.zone_id, {
+			"kind": "skill",
+			"peer_id": pid,
+			"vfx_type": "toai_thach",
+			"skill_name": "",
+			"x": en_pos.x,
+			"y": en_pos.y,
+			"dx": dir_c.x,
+			"dy": dir_c.y,
+			"radius": 72.0,
+			"color_hex": col_hex
+		})
+		if bool(best_en.get("is_boss", false)) and int(best_en.get("phase", 1)) == 1 and float(best_en["hp"]) > 0.0 and float(best_en["hp"]) <= float(best_en["max_hp"]) * 0.55:
+			best_en["phase"] = 2
+			net._broadcast_floating_text(prof.zone_id, en_pos + Vector2(0, -104), "GIAI ĐOẠN II — CUỒNG NỘ!", "#FF4D6D")
+			net._server_broadcast_system_chat("zone", prof.zone_id, "[%s] bộc phát Đấu Khí bước vào Giai Đoạn II!" % str(best_en["name"]))
+		if float(best_en["hp"]) <= 0.0:
+			_handle_enemy_killed(best_en)
+
+
+func handle_shop_buy(peer_id: int, item_id: String, qty: int = 1) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null:
+		return false
+	var q: int = clampi(qty, 1, 20)
+	var entry: Dictionary = MmoDatabase.get_village_shop_item(item_id)
+	if entry.is_empty():
+		return false
+	var total_cost: int = int(entry.get("price", 50)) * q
+	var total_cnt: int = maxi(1, int(entry.get("count", 1))) * q
+	if prof.gold < total_cost:
+		net._server_send_notice(peer_id, "Không đủ Vàng (%d / %d)!" % [prof.gold, total_cost])
+		return false
+	prof.gold -= total_cost
+	prof.add_inventory_item(item_id, total_cnt)
+	var idef: Dictionary = MmoDatabase.get_item_def(item_id)
+	var item_name: String = str(idef.get("name", item_id))
+	net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -76), "🛒 +%d %s (-%d Vàng)" % [total_cnt, item_name, total_cost], "#80ED99")
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func _get_achievement_metric_value(prof: PlayerProfile, metric: String) -> int:
+	if prof == null:
+		return 0
+	match metric:
+		"realm_index":
+			return prof.realm_index
+		"world_boss_kills", "world_boss_kills_count":
+			return prof.world_boss_kills_count
+		"owned_companions":
+			return prof.owned_companions.size()
+		"pills_crafted", "pills_crafted_count":
+			return prof.pills_crafted_count
+		"bounties_completed", "bounties_completed_count":
+			return prof.bounties_completed_count
+		"visited_zones":
+			return prof.visited_zones.size()
+		"main_quest_index":
+			return prof.main_quest_index
+		"territory_captures", "territory_captures_count":
+			return prof.territory_captures_count
+		"boss_rush_clears":
+			return prof.boss_rush_clears
+		"arena_wins":
+			return prof.arena_wins
+		"tower_best_floor":
+			return prof.tower_best_floor
+		"owned_flames":
+			return prof.owned_flames.size()
+		_:
+			return 0
+
+
+func evaluate_achievements(prof: PlayerProfile) -> Array:
+	var newly_unlocked: Array = []
+	if prof == null:
+		return newly_unlocked
+	for a_v in MmoDatabase.ACHIEVEMENT_DEFS:
+		if not (a_v is Dictionary):
+			continue
+		var adef: Dictionary = a_v as Dictionary
+		var aid: String = str(adef.get("id", ""))
+		if aid == "" or prof.unlocked_achievements.has(aid):
+			continue
+		var metric: String = str(adef.get("metric", ""))
+		var target: int = maxi(1, int(adef.get("target", 1)))
+		var cur_val: int = _get_achievement_metric_value(prof, metric)
+		if cur_val >= target:
+			prof.unlocked_achievements[aid] = int(Time.get_unix_time_from_system())
+			var r_gold: int = int(adef.get("reward_gold", 0))
+			var r_stones: int = int(adef.get("reward_stones", 0))
+			var t_rew: String = str(adef.get("title_reward", ""))
+			var f_rew: String = str(adef.get("frame_reward", ""))
+			prof.gold += r_gold
+			prof.enhance_stones += r_stones
+			if t_rew != "" and not prof.unlocked_titles.has(t_rew):
+				prof.unlocked_titles.append(t_rew)
+			if f_rew != "" and not prof.unlocked_frames.has(f_rew):
+				prof.unlocked_frames.append(f_rew)
+			newly_unlocked.append(aid)
+			var aname: String = str(adef.get("name", aid))
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -142), "🏆 THÀNH TỰU: %s!" % aname, "#FFD166")
+			var rew_parts: Array[String] = []
+			if r_gold > 0:
+				rew_parts.append("+%d Vàng" % r_gold)
+			if r_stones > 0:
+				rew_parts.append("+%d Đá" % r_stones)
+			if t_rew != "":
+				rew_parts.append("Danh hiệu [%s]" % t_rew)
+			if f_rew != "":
+				var fdef: Dictionary = MmoDatabase.get_avatar_frame_def(f_rew)
+				rew_parts.append("Khung [%s]" % str(fdef.get("name", f_rew)))
+			var rew_txt: String = (" (" + " · ".join(rew_parts) + ")") if not rew_parts.is_empty() else ""
+			net._server_send_notice(prof.peer_id, "🏆 Đạt Thành Tựu [%s]!%s" % [aname, rew_txt])
+	if not newly_unlocked.is_empty() and prof.peer_id > 0:
+		net._send_profile_sync(prof.peer_id, prof)
+	return newly_unlocked
+
+
+func handle_equip_title(peer_id: int, title_str: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null:
+		return false
+	if title_str != "" and not prof.unlocked_titles.has(title_str):
+		net._server_send_notice(peer_id, "🔒 Bạn chưa mở khóa danh hiệu [%s]!" % title_str)
+		return false
+	prof.active_title = title_str
+	net._broadcast_player_appearance(prof)
+	if title_str != "":
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -82), "🏅 Danh hiệu: [%s]" % title_str, "#FFD166")
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
+func handle_equip_frame(peer_id: int, frame_id: String) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null:
+		return false
+	if frame_id == "" or not prof.unlocked_frames.has(frame_id):
+		var fdef_lock: Dictionary = MmoDatabase.get_avatar_frame_def(frame_id)
+		net._server_send_notice(peer_id, "🔒 Bạn chưa mở khóa Khung Avatar [%s]!" % str(fdef_lock.get("name", frame_id)))
+		return false
+	var fdef: Dictionary = MmoDatabase.get_avatar_frame_def(frame_id)
+	if fdef.is_empty():
+		return false
+	prof.active_frame_id = frame_id
+	net._broadcast_player_appearance(prof)
+	net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -82), "🖼 Khung Avatar: %s" % str(fdef.get("name", frame_id)), str(fdef.get("border_hex", "#FFD166")))
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true

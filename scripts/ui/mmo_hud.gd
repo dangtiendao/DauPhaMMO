@@ -10,11 +10,15 @@ extends CanvasLayer
 signal leave_world_requested()
 
 # 1. Khung Chân Dung & Chỉ Số (Góc Trái Trên)
+var hero_portrait_frame: PanelContainer
 var hero_portrait_rect: TextureRect
 var hero_name_lbl: Label
 var hero_realm_lbl: Label
 var hero_currency_lbl: Label
 var pk_flag_btn: Button
+var auto_farm_btn: Button
+var _auto_farm_enabled_ui: bool = false
+var _is_grind_zone: bool = false
 var hp_trail_bar: ProgressBar
 var hp_bar: ProgressBar
 var shield_bar: ProgressBar
@@ -106,6 +110,8 @@ var alchemy_flames_modal: MmoAlchemyFlamesModal
 var social_market_modal: MmoSocialMarketModal
 var endgame_arena_modal: MmoEndgameArenaModal
 var guild_world_modal: MmoGuildWorldModal
+var village_shop_modal: MmoVillageShopModal
+var companion_achieve_modal: MmoCompanionAchieveModal
 var _current_profile: Dictionary = {}
 
 
@@ -126,6 +132,7 @@ func _ready() -> void:
 	NetworkManager.instance_state_updated.connect(_on_instance_state_updated)
 	NetworkManager.arena_invite_received.connect(_on_arena_invite_ping)
 	NetworkManager.guild_invite_received.connect(_on_guild_invite_ping)
+	NetworkManager.auto_farm_state_changed.connect(_on_auto_farm_state_changed)
 	if not NetworkManager.local_profile_cache.is_empty():
 		_on_profile_updated(NetworkManager.local_profile_cache)
 
@@ -294,11 +301,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not was_open:
 					guild_world_modal.open_tab(1, _current_profile)
 				get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_C:
+			if chat_input == null or not chat_input.has_focus():
+				var was_open: bool = companion_achieve_modal != null and companion_achieve_modal.visible
+				_close_all_modals()
+				if not was_open and companion_achieve_modal != null:
+					if sys_slots_ui.has("C"):
+						(sys_slots_ui["C"] as MmoSlotButton).set_notify_badge(false)
+					companion_achieve_modal.open_tab(0, _current_profile)
+				get_viewport().set_input_as_handled()
 
 
 func _close_all_modals() -> bool:
 	var any_closed: bool = false
-	for m in [quest_modal, gear_skills_modal, alchemy_flames_modal, social_market_modal, endgame_arena_modal, guild_world_modal]:
+	for m in [quest_modal, gear_skills_modal, alchemy_flames_modal, social_market_modal, endgame_arena_modal, guild_world_modal, village_shop_modal, companion_achieve_modal]:
 		if m != null and m.visible:
 			m.visible = false
 			any_closed = true
@@ -356,11 +372,17 @@ func _build_hud() -> void:
 	guild_world_modal = MmoGuildWorldModal.new()
 	root.add_child(guild_world_modal)
 
+	village_shop_modal = MmoVillageShopModal.new()
+	root.add_child(village_shop_modal)
+
+	companion_achieve_modal = MmoCompanionAchieveModal.new()
+	root.add_child(companion_achieve_modal)
+
 
 func _build_hero_unit_frame(root: Control) -> void:
 	var hero_panel := PanelContainer.new()
 	hero_panel.position = Vector2(12, 10)
-	hero_panel.custom_minimum_size = Vector2(342, 0)
+	hero_panel.custom_minimum_size = Vector2(380, 0)
 	hero_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 10, 8))
 	root.add_child(hero_panel)
 
@@ -369,16 +391,16 @@ func _build_hero_unit_frame(root: Control) -> void:
 	hero_panel.add_child(main_hb)
 
 	# Khung Chân Dung Đấu Giả
-	var p_frame := PanelContainer.new()
-	p_frame.custom_minimum_size = Vector2(62, 62)
-	p_frame.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("moba_slot", 3, 3))
-	main_hb.add_child(p_frame)
+	hero_portrait_frame = PanelContainer.new()
+	hero_portrait_frame.custom_minimum_size = Vector2(62, 62)
+	hero_portrait_frame.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("moba_slot", 3, 3))
+	main_hb.add_child(hero_portrait_frame)
 
 	hero_portrait_rect = TextureRect.new()
 	hero_portrait_rect.texture = MmoUiStyle.get_tex(MmoUiStyle.PORTRAIT_YOUTH)
 	hero_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hero_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	p_frame.add_child(hero_portrait_rect)
+	hero_portrait_frame.add_child(hero_portrait_rect)
 
 	var info_vb := VBoxContainer.new()
 	info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -407,6 +429,8 @@ func _build_hero_unit_frame(root: Control) -> void:
 	hero_realm_lbl = Label.new()
 	hero_realm_lbl.text = "Hỏa Hệ · Đấu Chi Khí 3 Đoạn"
 	hero_realm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_realm_lbl.clip_text = true
+	hero_realm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hero_realm_lbl.add_theme_font_size_override("font_size", 10)
 	hero_realm_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
 	sub_row.add_child(hero_realm_lbl)
@@ -416,6 +440,14 @@ func _build_hero_unit_frame(root: Control) -> void:
 	pk_flag_btn.add_theme_font_size_override("font_size", 9)
 	pk_flag_btn.pressed.connect(func() -> void: NetworkManager.request_toggle_pk_flag())
 	sub_row.add_child(pk_flag_btn)
+
+	auto_farm_btn = Button.new()
+	auto_farm_btn.text = "🤖 Auto [Z]: TẮT"
+	auto_farm_btn.add_theme_font_size_override("font_size", 9)
+	auto_farm_btn.focus_mode = Control.FOCUS_NONE
+	auto_farm_btn.pressed.connect(_on_auto_farm_btn_pressed)
+	sub_row.add_child(auto_farm_btn)
+	_update_auto_farm_btn_visual()
 
 	# Thanh Sinh Lực (HP) + Delayed Trail + Hộ Thuẫn Overlay
 	var hp_wrap := Control.new()
@@ -712,7 +744,7 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 	srv_btn.add_theme_font_size_override("font_size", 10)
 	srv_btn.pressed.connect(func() -> void:
 		_close_all_modals()
-		guild_world_modal.open_tab(2, _current_profile)
+		guild_world_modal.open_tab(3, _current_profile)
 	)
 	ch_hb.add_child(srv_btn)
 
@@ -760,7 +792,7 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 func _build_bottom_center_moba_dock(root: Control) -> void:
 	var dock := PanelContainer.new()
 	dock.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	dock.offset_left = -850
+	dock.offset_left = -895
 	dock.offset_top = -82
 	dock.offset_right = -12
 	dock.offset_bottom = -10
@@ -829,7 +861,7 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 
 	hb.add_child(VSeparator.new())
 
-	# 8 Nút Hệ Thống: [I] Đồ, [K] Kỹ, [J] NV, [L] Đan, [H] Hỏa, [P] Đội, [U] Đấu Giá, [T] Tháp & Lôi Đài
+	# 10 Nút Hệ Thống: [I] Đồ, [K] Kỹ, [J] NV, [L] Đan, [H] Hỏa, [P] Đội, [U] Đấu Giá, [T] Tháp & Lôi Đài, [G] Tông, [C] Đồng Hành
 	var sys_defs: Array = [
 		{ "k": "I", "lbl": "ĐỒ", "ic": "res://assets/sprites/icons/icon_armor.png", "title": "Trang Bị 10 Ô & Nạp Giới [I]", "desc": "Mặc/tháo 10 ô trang bị đồng bộ ngoại hình live, Cường hóa +0→+15 & Khảm 3 Ma Hạch." },
 		{ "k": "K", "lbl": "KỸ", "ic": "res://assets/sprites/icons/skill_toai_thach.png", "title": "Kho 37 Đấu Kỹ [K]", "desc": "Xem toàn bộ 37 Đấu Kỹ và gắn tùy ý vào 4 phím Q / E / R / F." },
@@ -839,13 +871,17 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 		{ "k": "P", "lbl": "ĐỘI", "ic": "res://assets/sprites/icons/icon_wings.png", "title": "Tổ Đội 2-4 Người & Giao Dịch 1-1 [P]", "desc": "Mời đồng đội (+15% EXP & chia sẻ săn quái cùng Zone) và Giao Dịch 1-1 khóa 2 chiều an toàn." },
 		{ "k": "U", "lbl": "CHỢ", "ic": "res://assets/sprites/icons/icon_ring.png", "title": "Phòng Đấu Giá Online & Hộp Thư [U]", "desc": "Đăng bán/Mua Đứt Đan Dược, Ma Hạch, Trang Bị (Thuế 6%) & nhận tiền qua Hộp Thư kể cả khi offline." },
 		{ "k": "T", "lbl": "THÁP", "ic": "res://assets/sprites/icons/skill_tam_bien.png", "title": "Thiên Phần Tháp, Boss Rush, Lôi Đài 1v1 & Cường Bảng [T]", "desc": "Phó bản Co-op tách phòng, chấm hạng C→SSS, Thách đấu 1v1 ELO cân bằng & Bảng Xếp Hạng Toàn Server!" },
-		{ "k": "G", "lbl": "TÔNG", "ic": "res://assets/sprites/icons/icon_cloak.png", "title": "Tông Môn [G] · Bản Đồ 15 Vùng [M] · Âm Thanh", "desc": "Khai tông lập phái, nâng cấp 3 Phân Đường, đánh Boss Tông Môn, truyền tống 15 vùng Quyển I & chỉnh âm thanh." }
+		{ "k": "G", "lbl": "TÔNG", "ic": "res://assets/sprites/icons/icon_cloak.png", "title": "Tông Môn & Công Thành [G] · Bản Đồ 5 Quyển [M] · World Boss", "desc": "Khai tông lập phái, Công Thành Chiến, truyền tống 5 Quyển, theo dõi World Boss & cài đặt hệ thống." },
+		{ "k": "C", "lbl": "ĐỒNG", "ic": "res://assets/sprites/icons/skill_kim_khoi.png", "title": "Bạn Đồng Hành (Đánh Boss) & Thành Tựu [C]", "desc": "Triệu hồi Bạn Đồng Hành / Khôi Lỗi thu phục từ Boss, xem 12 Thành Tựu, Danh Hiệu & Khung Avatar." }
 	]
 	for sd in sys_defs:
 		var sb := MmoSlotButton.new()
 		var sk: String = str(sd["k"])
 		sb.configure_slot(sk, 38, Color("#FFD166"))
-		sb.set_slot_visual(MmoUiStyle.get_tex(str(sd["ic"])), str(sd["lbl"]), false, false, false, Color("#FFD166"))
+		var sb_tex: Texture2D = MmoUiStyle.get_tex(str(sd["ic"]))
+		if sb_tex == null and sk == "C":
+			sb_tex = MmoUiStyle.get_tex("res://assets/sprites/icons/skill_thap_tuyet_kim_khoi_tran.png")
+		sb.set_slot_visual(sb_tex, str(sd["lbl"]), false, false, false, Color("#FFD166"))
 		sb.set_tooltip_info(str(sd["title"]), "Bảng Hệ Thống", str(sd["desc"]), Color("#FFD166"))
 		sb.pressed.connect(func() -> void: _on_system_slot_pressed(sk))
 		_bind_slot_tooltip(sb)
@@ -879,6 +915,18 @@ func _on_system_slot_pressed(k: String) -> void:
 		if sys_slots_ui.has("G"):
 			(sys_slots_ui["G"] as MmoSlotButton).set_notify_badge(false)
 		guild_world_modal.open_tab(0, _current_profile)
+	elif k == "C":
+		if sys_slots_ui.has("C"):
+			(sys_slots_ui["C"] as MmoSlotButton).set_notify_badge(false)
+		if companion_achieve_modal != null:
+			companion_achieve_modal.open_tab(0, _current_profile)
+	elif k == "SHOP":
+		if village_shop_modal != null:
+			var cur_vol: int = clampi(int(MmoDatabase.get_zone_def(NetworkManager.local_zone_id).get("volume", 1)), 1, 5)
+			village_shop_modal.open_shop(_current_profile, cur_vol)
+	elif k == "WBOSS":
+		if guild_world_modal != null:
+			guild_world_modal.open_tab(2, _current_profile)
 
 
 func _build_bottom_left_chat(root: Control) -> void:
@@ -1499,6 +1547,80 @@ func _show_memory_chapter_preview(chapter_id: String) -> void:
 		route_b_preview_rtl.append_text("• %s\n" % str(lines[i]))
 
 
+func _make_pill_style(bg: Color, border: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 6.0
+	sb.content_margin_right = 6.0
+	sb.content_margin_top = 2.0
+	sb.content_margin_bottom = 2.0
+	return sb
+
+
+func _get_local_player_node() -> Node:
+	if not is_inside_tree():
+		return null
+	var stage: Node = get_tree().get_first_node_in_group("mmo_world_stage")
+	if stage == null:
+		return null
+	var pnodes_raw: Variant = stage.get("player_nodes")
+	if pnodes_raw is Dictionary:
+		var p_nd: Variant = (pnodes_raw as Dictionary).get(NetworkManager.local_peer_id, null)
+		if p_nd is Node and is_instance_valid(p_nd):
+			return p_nd as Node
+	return null
+
+
+func _on_auto_farm_btn_pressed() -> void:
+	var local_pl: Node = _get_local_player_node()
+	if local_pl != null and local_pl.has_method("set_auto_farm_enabled"):
+		var cur_on: bool = bool(local_pl.get("auto_farm_enabled"))
+		local_pl.call("set_auto_farm_enabled", not cur_on)
+	else:
+		_on_auto_farm_state_changed(false, "Chỉ bật [Z] được tại Map Up Quái (Bãi Cày Cấp)!")
+
+
+func _update_auto_farm_btn_visual() -> void:
+	if auto_farm_btn == null:
+		return
+	if _auto_farm_enabled_ui:
+		auto_farm_btn.text = "🤖 Auto [Z]: BẬT"
+		auto_farm_btn.tooltip_text = "Đang Treo Máy Cày Cấp [Z] — Bấm nút này, phím [Z] hoặc di chuyển WASD để dừng."
+		auto_farm_btn.add_theme_color_override("font_color", Color("#80ED99"))
+		auto_farm_btn.add_theme_color_override("font_hover_color", Color("#A7F3D0"))
+		auto_farm_btn.add_theme_stylebox_override("normal", _make_pill_style(Color(0.06, 0.22, 0.14, 0.94), Color("#52B788")))
+		auto_farm_btn.add_theme_stylebox_override("hover", _make_pill_style(Color(0.09, 0.29, 0.19, 0.96), Color("#80ED99")))
+		auto_farm_btn.add_theme_stylebox_override("pressed", _make_pill_style(Color(0.05, 0.18, 0.11, 0.96), Color("#52B788")))
+	elif _is_grind_zone:
+		auto_farm_btn.text = "🤖 Auto [Z]: TẮT"
+		auto_farm_btn.tooltip_text = "Bật Treo Máy Cày Cấp [Z] tại Map Up Quái (tự săn quái, tung chiêu & uống Đan HP/QI)."
+		auto_farm_btn.add_theme_color_override("font_color", Color("#E2E8F0"))
+		auto_farm_btn.add_theme_color_override("font_hover_color", Color("#FFD166"))
+		auto_farm_btn.add_theme_stylebox_override("normal", _make_pill_style(Color(0.08, 0.11, 0.17, 0.92), Color("#475569")))
+		auto_farm_btn.add_theme_stylebox_override("hover", _make_pill_style(Color(0.12, 0.16, 0.24, 0.96), Color("#70D6FF")))
+		auto_farm_btn.add_theme_stylebox_override("pressed", _make_pill_style(Color(0.06, 0.09, 0.14, 0.96), Color("#475569")))
+	else:
+		auto_farm_btn.text = "🤖 Auto [Z]: TẮT"
+		auto_farm_btn.tooltip_text = "Chỉ bật Auto Farm [Z] được tại Map Up Quái (Bãi Cày Cấp). Hiện tại không ở Map Up Quái."
+		auto_farm_btn.add_theme_color_override("font_color", Color("#F4A261"))
+		auto_farm_btn.add_theme_color_override("font_hover_color", Color("#FFD166"))
+		auto_farm_btn.add_theme_stylebox_override("normal", _make_pill_style(Color(0.18, 0.12, 0.05, 0.88), Color("#D97706")))
+		auto_farm_btn.add_theme_stylebox_override("hover", _make_pill_style(Color(0.24, 0.16, 0.07, 0.92), Color("#F59E0B")))
+		auto_farm_btn.add_theme_stylebox_override("pressed", _make_pill_style(Color(0.14, 0.09, 0.04, 0.92), Color("#D97706")))
+
+
+func _on_auto_farm_state_changed(enabled: bool, status_text: String) -> void:
+	_auto_farm_enabled_ui = enabled
+	_is_grind_zone = (str(MmoDatabase.get_zone_def(NetworkManager.local_zone_id).get("map_role", "")) == "grind")
+	_update_auto_farm_btn_visual()
+	if chat_log_rtl != null and status_text != "":
+		var col_hex: String = "#80ED99" if enabled else "#FFD166"
+		chat_log_rtl.append_text("[color=#70D6FF][Auto][/color] [color=%s]%s[/color]\n" % [col_hex, status_text])
+
+
 func set_zone_info(zone_id: String) -> void:
 	var zdef: Dictionary = MmoDatabase.get_zone_def(zone_id)
 	if zone_title_lbl != null:
@@ -1516,6 +1638,10 @@ func set_zone_info(zone_id: String) -> void:
 		zone_rule_lbl.add_theme_color_override("font_color", c)
 	if channel_opt != null:
 		channel_opt.select(ch_num - 1)
+	_is_grind_zone = (str(zdef.get("map_role", "")) == "grind")
+	if not _is_grind_zone:
+		_auto_farm_enabled_ui = false
+	_update_auto_farm_btn_visual()
 
 
 func _on_profile_updated(prof_dict: Dictionary) -> void:
@@ -1527,6 +1653,23 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 
 	if hero_portrait_rect != null:
 		hero_portrait_rect.texture = MmoUiStyle.get_hero_portrait_tex(prof)
+	if hero_portrait_frame != null:
+		var fid: String = prof.active_frame_id
+		if fid != "" and fid != "frame_default":
+			var fdef: Dictionary = MmoDatabase.get_avatar_frame_def(fid)
+			if not fdef.is_empty():
+				var b_hex: String = str(fdef.get("border_hex", "#FFD166"))
+				var bg_hex: String = str(fdef.get("bg_hex", "#1B2234"))
+				var b_col: Color = Color(b_hex) if Color.html_is_valid(b_hex) else Color("#FFD166")
+				var bg_col: Color = Color(bg_hex) if Color.html_is_valid(bg_hex) else Color("#1B2234")
+				hero_portrait_frame.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(bg_col, b_col, 2, 5, 3))
+				hero_portrait_frame.tooltip_text = "Khung Avatar: %s %s" % [str(fdef.get("badge", "")), str(fdef.get("name", fid))]
+			else:
+				hero_portrait_frame.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("moba_slot", 3, 3))
+				hero_portrait_frame.tooltip_text = ""
+		else:
+			hero_portrait_frame.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("moba_slot", 3, 3))
+			hero_portrait_frame.tooltip_text = ""
 	if hero_name_lbl != null:
 		var title_s: String = (" «%s»" % prof.active_title) if prof.active_title != "" else ""
 		hero_name_lbl.text = "%s%s" % [prof.display_name, title_s]
@@ -1671,6 +1814,10 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		endgame_arena_modal.update_profile(_current_profile)
 	if guild_world_modal != null and guild_world_modal.visible:
 		guild_world_modal.update_profile(_current_profile)
+	if village_shop_modal != null and village_shop_modal.visible:
+		village_shop_modal.refresh_content(_current_profile)
+	if companion_achieve_modal != null and companion_achieve_modal.visible:
+		companion_achieve_modal.refresh_content(_current_profile)
 
 
 func _on_guild_invite_ping(_inv: Dictionary) -> void:

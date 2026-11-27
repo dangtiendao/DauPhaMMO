@@ -12,6 +12,7 @@ var accounts: Dictionary = {}          # username_lower -> { "username", "salt",
 var auction_listings: Array = []       # Array[Dictionary] (Phòng Đấu Giá Liên Server)
 var mailboxes: Dictionary = {}         # username_lower -> Array[Dictionary] (Hộp Thư nhận tiền/đồ kể cả khi offline)
 var guilds: Dictionary = {}            # guild_id -> Dictionary (Tông Môn, 3 Phân Đường, Quỹ & Boss Bang — Sprint 5)
+var territories: Dictionary = {}       # territory_id -> { "territory_id", "guild_id", "guild_name", "captured_by", "captured_at" }
 var banned_accounts: Dictionary = {}   # username_lower -> { "reason", "banned_by", "at" } (Sprint 6)
 var gm_accounts: Dictionary = {}       # username_lower -> true (Sprint 6)
 var _next_uid_seq: int = 1
@@ -95,6 +96,7 @@ func load_all() -> void:
 	auction_listings.clear()
 	mailboxes.clear()
 	guilds.clear()
+	territories.clear()
 	var p: String = _accounts_path()
 	if not FileAccess.file_exists(p) and FileAccess.file_exists(_backup_path()):
 		p = _backup_path()
@@ -125,8 +127,11 @@ func load_all() -> void:
 		var gf := FileAccess.open(gp, FileAccess.READ)
 		if gf != null:
 			var gparsed: Variant = JSON.parse_string(gf.get_as_text())
-			if gparsed is Dictionary and gparsed.get("guilds") is Dictionary:
-				guilds = (gparsed["guilds"] as Dictionary).duplicate(true)
+			if gparsed is Dictionary:
+				if gparsed.get("guilds") is Dictionary:
+					guilds = (gparsed["guilds"] as Dictionary).duplicate(true)
+				if gparsed.get("territories") is Dictionary:
+					territories = (gparsed["territories"] as Dictionary).duplicate(true)
 
 	banned_accounts.clear()
 	gm_accounts.clear()
@@ -191,9 +196,10 @@ func save_market() -> bool:
 
 func save_guilds() -> bool:
 	return _atomic_write_json(_guilds_path(), _guilds_backup_path(), {
-		"version": "1.0-mmo-guilds",
+		"version": "1.1-mmo-guilds",
 		"updated_at": int(Time.get_unix_time_from_system()),
-		"guilds": guilds
+		"guilds": guilds,
+		"territories": territories
 	})
 
 

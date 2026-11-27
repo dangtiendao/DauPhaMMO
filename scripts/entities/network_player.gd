@@ -6,6 +6,7 @@ extends Node2D
 
 const BASE_FOOT_Y: float = 11.0
 const INPUT_SEND_INTERVAL: float = 1.0 / 30.0
+const AF_SKILL_KEYS: Array[String] = ["Q", "E", "R", "F"]
 
 var profile: PlayerProfile = null
 var is_local: bool = false
@@ -42,6 +43,14 @@ var back_weapon_sprite: Sprite2D = null
 var wing_left_sprite: Sprite2D = null
 var wing_right_sprite: Sprite2D = null
 var char_motion_mat: ShaderMaterial = null
+var companion_node: MmoCompanionNode = null
+
+var auto_farm_enabled: bool = false
+var _af_attack_cd: float = 0.0
+var _af_skill_idx: int = 0
+var _af_skill_cd: float = 0.0
+var _af_potion_cd: float = 0.0
+var _af_zone_guard: String = ""
 
 var _input_send_accum: float = 0.0
 var _last_sent_input: Vector2 = Vector2.ZERO
@@ -84,6 +93,8 @@ func refresh_profile_header(prof_dict: Dictionary) -> void:
 	profile = PlayerProfile.from_dict(prof_dict)
 	_update_name_and_realm_labels()
 	refresh_equipment_appearance()
+	if companion_node != null:
+		companion_node.configure(profile.active_companion_id)
 
 
 func apply_appearance_update(app_dict: Dictionary) -> void:
@@ -99,6 +110,10 @@ func apply_appearance_update(app_dict: Dictionary) -> void:
 		profile.stage = int(app_dict["stage"])
 	if app_dict.has("active_title"):
 		profile.active_title = str(app_dict["active_title"])
+	if app_dict.has("active_companion_id"):
+		profile.active_companion_id = str(app_dict["active_companion_id"])
+	if app_dict.has("active_frame_id"):
+		profile.active_frame_id = str(app_dict["active_frame_id"])
 	if app_dict.has("pk_flag_enabled"):
 		profile.pk_flag_enabled = bool(app_dict["pk_flag_enabled"])
 	if app_dict.has("pk_karma"):
@@ -111,11 +126,18 @@ func apply_appearance_update(app_dict: Dictionary) -> void:
 		profile.guild_name = str(app_dict["guild_name"])
 	_update_name_and_realm_labels()
 	refresh_equipment_appearance()
+	if companion_node != null:
+		companion_node.configure(profile.active_companion_id)
 
 
 func _ready() -> void:
 	if profile != null:
 		_build_visuals()
+
+
+func _exit_tree() -> void:
+	if is_local and auto_farm_enabled and NetworkManager != null:
+		set_auto_farm_enabled(false, true)
 
 
 func _build_visuals() -> void:
@@ -192,6 +214,13 @@ func _build_visuals() -> void:
 		chat_bubble_panel.add_child(chat_bubble_label)
 		add_child(chat_bubble_panel)
 
+	if companion_node == null:
+		companion_node = MmoCompanionNode.new()
+		companion_node.name = "CompanionFollower"
+		add_child(companion_node)
+	if profile != null:
+		companion_node.configure(profile.active_companion_id)
+
 	_update_name_and_realm_labels()
 	refresh_equipment_appearance()
 
@@ -214,9 +243,27 @@ func _update_name_and_realm_labels() -> void:
 			pk_prefix = "☠[SÁT KHÍ x%d] " % profile.pk_karma
 		elif profile.pk_flag_enabled:
 			pk_prefix = "⚔[PK] "
-		name_label.text = "%s%s%s%s%s" % [pk_prefix, guild_s, "★ " if is_local else "", profile.display_name, title_s]
+		var is_pk_state: bool = (profile.pk_karma > 0) or profile.pk_flag_enabled
+		var frame_badge: String = ""
+		var outline_col: Color = Color("#05060A")
+		var border_tint: Color = Color(0.0, 0.0, 0.0, 0.0)
+		if profile.active_frame_id != "" and profile.active_frame_id != "frame_default":
+			var fdef: Dictionary = MmoDatabase.get_avatar_frame_def(profile.active_frame_id)
+			if not fdef.is_empty():
+				if not is_pk_state:
+					var badge_raw: String = str(fdef.get("badge", "")).strip_edges()
+					if badge_raw != "":
+						frame_badge = badge_raw + " "
+				var bhex: String = str(fdef.get("border_hex", "")).strip_edges()
+				if bhex != "" and Color.html_is_valid(bhex):
+					border_tint = Color(bhex)
+					outline_col = Color("#05060A").lerp(border_tint, 0.42)
+		name_label.text = "%s%s%s%s%s%s" % [pk_prefix, guild_s, "★ " if is_local else "", frame_badge, profile.display_name, title_s]
 		var name_col: Color = Color("#FF3355") if profile.pk_karma > 0 else (Color("#FF8C42") if profile.pk_flag_enabled else (Color("#FFE599") if is_local else Color("#F1F5F9")))
+		if not is_pk_state and border_tint.a > 0.0:
+			name_col = name_col.lerp(border_tint, 0.28)
 		name_label.add_theme_color_override("font_color", name_col)
+		name_label.add_theme_color_override("font_outline_color", outline_col)
 	if realm_label != null:
 		realm_label.text = "[%s · %s]" % [el_name, profile.get_realm_label()]
 		realm_label.add_theme_color_override("font_color", Color("#FF6B6B") if profile.pk_karma > 0 else _element_color)
@@ -353,9 +400,177 @@ func _process(delta: float) -> void:
 	_update_animation_and_gear(delta)
 
 
+func set_auto_farm_enabled(enable: bool, silent: bool = false) -> bool:
+	if not is_local:
+		return false
+	if enable:
+		var cur_zid: String = NetworkManager.local_zone_id
+		var zdef: Dictionary = MmoDatabase.get_zone_def(cur_zid)
+		var mrole: String = str(zdef.get("map_role", ""))
+		if mrole != "grind" or is_dead:
+			auto_farm_enabled = false
+			_af_zone_guard = ""
+			NetworkManager.auto_farm_state_changed.emit(false, "Chỉ bật [Z] được tại Map Up Quái (Bãi Cày Cấp)!")
+			return false
+		auto_farm_enabled = true
+		_af_zone_guard = cur_zid
+		NetworkManager.auto_farm_state_changed.emit(true, "🤖 Đang Treo Máy Cày Cấp [Z] (Bấm WASD / Z để dừng)")
+		return true
+	var was_on: bool = auto_farm_enabled
+	auto_farm_enabled = false
+	_af_zone_guard = ""
+	if was_on or not silent:
+		NetworkManager.auto_farm_state_changed.emit(false, "Treo Máy [Z]: Đã Tắt")
+	return false
+
+
+func _find_best_owned_pill(inv: Dictionary, want_type: String, fallback_id: String) -> String:
+	var best_id: String = ""
+	var best_power: float = -1.0
+	for iid_v in inv.keys():
+		var iid: String = str(iid_v)
+		if int(inv.get(iid_v, 0)) <= 0:
+			continue
+		var idef: Dictionary = MmoDatabase.get_item_def(iid)
+		var itype: String = str(idef.get("type", ""))
+		if itype == want_type or iid == fallback_id:
+			var power: float = 0.0
+			if want_type == "consumable_hp":
+				power = float(idef.get("heal_hp", 75.0))
+			else:
+				power = float(idef.get("restore_qi", idef.get("heal_qi", 55.0)))
+			if power > best_power:
+				best_power = power
+				best_id = iid
+	return best_id
+
+
+func _step_auto_farm(delta: float) -> Vector2:
+	_af_attack_cd = maxf(0.0, _af_attack_cd - delta)
+	_af_skill_cd = maxf(0.0, _af_skill_cd - delta)
+	_af_potion_cd = maxf(0.0, _af_potion_cd - delta)
+
+	# 1. Tự động uống Đan Hồi HP (< 40%) / Đan Hồi Đấu Khí (< 35%)
+	if _af_potion_cd <= 0.0:
+		var inv_raw: Variant = NetworkManager.local_profile_cache.get("inventory", {})
+		var inv: Dictionary = inv_raw as Dictionary if inv_raw is Dictionary else {}
+		var used_pill: bool = false
+		if cur_hp / maxf(1.0, cur_max_hp) < 0.40:
+			var hp_pid: String = _find_best_owned_pill(inv, "consumable_hp", "pill_ngung_huyet_tan")
+			if hp_pid != "":
+				NetworkManager.request_use_item(hp_pid)
+				_af_potion_cd = 2.5
+				used_pill = true
+		if not used_pill and cur_qi / maxf(1.0, cur_max_qi) < 0.35:
+			var qi_pid: String = _find_best_owned_pill(inv, "consumable_qi", "pill_hoi_khi_dan")
+			if qi_pid != "":
+				NetworkManager.request_use_item(qi_pid)
+				_af_potion_cd = 2.5
+
+	# 2. Tìm quái sống gần nhất trên bản đồ (ưu tiên NV Chính kill_mobs -> Ủy Thác -> bất kỳ quái nào)
+	var stage: Node = get_tree().get_first_node_in_group("mmo_world_stage")
+	if stage == null:
+		return Vector2.ZERO
+	var en_map_raw: Variant = stage.get("enemy_nodes")
+	if not (en_map_raw is Dictionary):
+		return Vector2.ZERO
+	var en_map: Dictionary = en_map_raw as Dictionary
+
+	var priority_main_eid: String = ""
+	var priority_bounty_eid: String = ""
+	var prof_d: Dictionary = NetworkManager.local_profile_cache
+	if not prof_d.is_empty():
+		var main_idx: int = int(prof_d.get("main_quest_index", 0))
+		var plan: Dictionary = StoryQuestDirector.get_quest_plan(main_idx)
+		if not plan.is_empty() and str(plan.get("mode", "")) == "kill_mobs":
+			var q_prog: int = int(prof_d.get("main_quest_progress", 0))
+			var q_req: int = maxi(1, int(plan.get("target_count", 1)))
+			if q_prog < q_req:
+				priority_main_eid = str(plan.get("target_enemy_id", ""))
+		var active_bid: String = str(prof_d.get("active_bounty_id", ""))
+		if active_bid != "":
+			var bdef: Dictionary = StoryQuestDirector.get_bounty_def(active_bid)
+			if not bdef.is_empty():
+				var b_prog: int = int(prof_d.get("bounty_progress", 0))
+				var b_req: int = maxi(1, int(bdef.get("target_count", 1)))
+				if b_prog < b_req:
+					priority_bounty_eid = str(bdef.get("enemy_id", ""))
+
+	var has_main: bool = false
+	var best_main_pos: Vector2 = Vector2.ZERO
+	var best_main_d2: float = INF
+	var has_bounty: bool = false
+	var best_bounty_pos: Vector2 = Vector2.ZERO
+	var best_bounty_d2: float = INF
+	var has_any: bool = false
+	var best_any_pos: Vector2 = Vector2.ZERO
+	var best_any_d2: float = INF
+
+	for euid in en_map.keys():
+		var en_nd: Node2D = en_map[euid] as Node2D
+		if en_nd == null or not is_instance_valid(en_nd) or not en_nd.visible:
+			continue
+		var alive_v: Variant = en_nd.get("alive")
+		if alive_v is bool and not bool(alive_v):
+			continue
+		var e_pos: Vector2 = en_nd.global_position
+		var d2: float = global_position.distance_squared_to(e_pos)
+		var e_id: String = str(en_nd.get("enemy_id"))
+		if priority_main_eid != "" and e_id == priority_main_eid:
+			if d2 < best_main_d2:
+				best_main_d2 = d2
+				best_main_pos = e_pos
+				has_main = true
+		if priority_bounty_eid != "" and e_id == priority_bounty_eid:
+			if d2 < best_bounty_d2:
+				best_bounty_d2 = d2
+				best_bounty_pos = e_pos
+				has_bounty = true
+		if d2 < best_any_d2:
+			best_any_d2 = d2
+			best_any_pos = e_pos
+			has_any = true
+
+	var target_pos: Vector2 = Vector2.ZERO
+	var has_target: bool = false
+	if has_main:
+		target_pos = best_main_pos
+		has_target = true
+	elif has_bounty:
+		target_pos = best_bounty_pos
+		has_target = true
+	elif has_any:
+		target_pos = best_any_pos
+		has_target = true
+
+	if not has_target:
+		return Vector2.ZERO
+
+	var to_t: Vector2 = target_pos - global_position
+	var dist: float = to_t.length()
+	var aim: Vector2 = to_t.normalized() if dist > 1.0 else Vector2.RIGHT
+	if dist > 92.0:
+		return aim
+
+	if _af_skill_cd <= 0.0 and cur_qi >= 20.0:
+		var slot_k: String = AF_SKILL_KEYS[_af_skill_idx % 4]
+		trigger_attack_pose(aim)
+		NetworkManager.submit_skill_cast(slot_k, aim)
+		_af_skill_idx = (_af_skill_idx + 1) % 4
+		_af_skill_cd = 1.15
+	elif _af_attack_cd <= 0.0:
+		trigger_attack_pose(aim)
+		NetworkManager.submit_basic_attack(aim)
+		_af_attack_cd = 0.36
+	return Vector2.ZERO
+
+
 func _process_local_input_and_prediction(delta: float) -> void:
 	var move_input: Vector2 = Vector2.ZERO
 	var dash_pressed: bool = false
+	if not _is_text_input_focused() and InputMap.has_action("toggle_auto_farm") and Input.is_action_just_pressed("toggle_auto_farm"):
+		set_auto_farm_enabled(not auto_farm_enabled)
+
 	if not _is_text_input_focused() and not is_dead:
 		move_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		dash_pressed = Input.is_action_just_pressed("dash")
@@ -383,6 +598,14 @@ func _process_local_input_and_prediction(delta: float) -> void:
 			NetworkManager.request_use_item("pill_ngung_huyet_tan")
 		elif Input.is_action_just_pressed("quick_qi"):
 			NetworkManager.request_use_item("pill_hoi_khi_dan")
+
+	if auto_farm_enabled:
+		var cur_zid: String = NetworkManager.local_zone_id
+		var cur_role: String = str(MmoDatabase.get_zone_def(cur_zid).get("map_role", ""))
+		if is_dead or cur_zid != _af_zone_guard or cur_role != "grind" or move_input.length() > 0.1:
+			set_auto_farm_enabled(false)
+		else:
+			move_input = _step_auto_farm(delta)
 
 	_input_send_accum += delta
 	var changed: bool = move_input.distance_to(_last_sent_input) > 0.02
@@ -420,6 +643,8 @@ func _update_animation_and_gear(delta: float) -> void:
 	if is_local and not _is_text_input_focused() and not is_dead:
 		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.05:
 			moving = true
+	if is_local and auto_farm_enabled and not is_dead and _last_sent_input.length() > 0.05:
+		moving = true
 
 	var is_atk: bool = attack_pose_timer > 0.0
 	var desired_state: String = "attack" if is_atk else ("run" if moving else "idle")

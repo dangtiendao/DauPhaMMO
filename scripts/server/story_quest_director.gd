@@ -633,6 +633,7 @@ static func _append_village_service_choices(choices: Array, npc_def: Dictionary,
 		_append_unique_choice(choices, "🏯 Mở Quản Lý Tông Môn [G]", "client_open_modal:G")
 
 	if add_supply_pack:
+		_append_unique_choice(choices, "🏪 Mở Thương Điểm Làng (Đan · Thảo Dược · Ma Hạch Q1–Q5)", "client_open_modal:SHOP")
 		_append_unique_choice(choices, "🛒 Mua Túi Đan Tiếp Tế (60 Vàng → +2 HP · +2 QI)", "npc_buy_supply_pack")
 
 

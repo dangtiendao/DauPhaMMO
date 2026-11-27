@@ -90,7 +90,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v2.0 — FULL SUITE 1..13 (CANON 5 VOLUMES · 61 MAPS · 180 QUESTS · P1-P3)")
+	print("  DAUPHAMMO v2.2 — FULL SUITE 1..15 (CANON 5 VOLUMES · v2.1 MMO UX · v2.2 COMPANIONS · TERRITORY · ACHIEVEMENTS)")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B / Canon v2.0
@@ -759,9 +759,9 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(MmoRegionalWeather.classify_weather_preset("tower_inst_1", {}) == "tower_embers" and MmoRegionalWeather.classify_weather_preset("mmo_hac_giac_vuc", {}) == "blood_rain" and MmoRegionalWeather.classify_weather_preset("ch03_thach_mac_thanh", {}) == "desert_sandstorm" and MmoRegionalWeather.classify_weather_preset("ch04_dinh_van_lam_son", {}) == "yunlan_clouds", "Bộ Thời Tiết Động phải phân loại chính xác hiệu ứng khí quyển từng vùng")
 	_assert(world_inst.screen_fx != null, "MmoZoneWorld phải tích hợp lớp hậu kỳ MmoScreenFxOverlay (Post-FX 3.0)")
 	_assert(hud_inst.guild_world_modal != null, "HUD phải khởi tạo cửa sổ Sprint 5 MmoGuildWorldModal ([G]/[M])")
-	for gw_tab in range(3):
+	for gw_tab in range(hud_inst.guild_world_modal.tabs.get_tab_count()):
 		hud_inst.guild_world_modal.open_tab(gw_tab, host.to_dict())
-	_assert(hud_inst.guild_world_modal.tabs.get_tab_count() == 3 and hud_inst.guild_world_modal.world_map_vb.get_child_count() >= 64, "Cửa sổ [G]/[M] phải đủ 3 Tab & liệt kê trọn 64 Bản Đồ Thế Giới 5 Quyển (%d)" % hud_inst.guild_world_modal.world_map_vb.get_child_count())
+	_assert(hud_inst.guild_world_modal.tabs.get_tab_count() >= 3 and hud_inst.guild_world_modal.world_map_vb.get_child_count() >= 64, "Cửa sổ [G]/[M] phải đủ >= 3 Tab & liệt kê trọn 64 Bản Đồ Thế Giới 5 Quyển (%d)" % hud_inst.guild_world_modal.world_map_vb.get_child_count())
 
 	# Suite 10: Sprint 6 (v1.0) — AOI Spatial Hash 512×512, Phân Kênh 1/2/3, Rate-Limit, GM Tools & Release Presets
 	print("[Suite 10] Sprint 6 — AOI 512×512, Channels 1/2/3, Anti-Spam Rate-Limit, GM Tools & Release...")
@@ -1206,6 +1206,10 @@ func _run_offline_and_unit_suites() -> void:
 	)
 	_assert(MmoDatabase.open_world_zones_order.size() >= 76, "P3 Tổng danh sách bản đồ open_world_zones_order phải >= 76 (%d)" % MmoDatabase.open_world_zones_order.size())
 
+	# Suite 14 (v2.1) & Suite 15 (v2.2)
+	await _suite_14_v21_mmo_ux(host)
+	await _suite_15_v22_companions_territory_achievements(host, tmp_db)
+
 	NetworkManager.stop_network()
 	world_inst.queue_free()
 	hud_inst.queue_free()
@@ -1227,6 +1231,493 @@ func _run_offline_and_unit_suites() -> void:
 	print("  RESULT: %d PASSED | %d FAILED" % [passed, failed])
 	print("============================================================")
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+func _cleanup_temp_peer(pid: int) -> void:
+	NetworkManager.server_players.erase(pid)
+	NetworkManager.server_inputs.erase(pid)
+	NetworkManager.server_dash_timers.erase(pid)
+	NetworkManager.server_dash_cds.erase(pid)
+	NetworkManager.server_dash_dirs.erase(pid)
+	NetworkManager.server_chat_cds.erase(pid)
+	NetworkManager.server_portal_cds.erase(pid)
+	if NetworkManager.combat_sim != null:
+		NetworkManager.combat_sim.remove_player(pid)
+	if NetworkManager.ops_svc != null:
+		NetworkManager.ops_svc.on_player_disconnected(pid)
+	if NetworkManager.guild_svc != null:
+		NetworkManager.guild_svc.on_player_disconnected(pid)
+
+
+func _suite_14_v21_mmo_ux(host: PlayerProfile) -> void:
+	print("[Suite 14] v2.1 — Trải Nghiệm MMO Thực Chiến (Shop Q1-Q5 · Discovery/Gate · World Boss Tracker · Auto-Farm [Z])...")
+
+	# 14.1 Input Bindings & Cửa Hàng Làng 5 Quyển (Q1..Q5)
+	_assert(
+		InputMap.has_action("toggle_auto_farm") and InputMap.has_action("toggle_companion_achieve"),
+		"v2.1/v2.2 phải đăng ký đủ phím tắt toggle_auto_farm [Z] và toggle_companion_achieve [C]"
+	)
+	var shop_tiers_ok: bool = true
+	var missing_shop_items: PackedStringArray = PackedStringArray()
+	for vol_i in range(1, 6):
+		var tier_list: Array = MmoDatabase.get_village_shop_catalog(vol_i)
+		if tier_list.size() < 8:
+			shop_tiers_ok = false
+		for entry_v in tier_list:
+			var entry_d: Dictionary = entry_v as Dictionary
+			var iid: String = str(entry_d.get("item_id", ""))
+			if iid == "" or not MmoDatabase.items_by_id.has(iid) or int(entry_d.get("price", 0)) <= 0:
+				missing_shop_items.append("Q%d:%s" % [vol_i, iid])
+	_assert(
+		shop_tiers_ok and missing_shop_items.is_empty(),
+		"Thương Điểm Làng Q1–Q5 phải có >= 8 vật phẩm/quyển & 100%% item_id tồn tại trong MmoDatabase.items_by_id (thiếu: %s)" % ", ".join(missing_shop_items)
+	)
+
+	host.gold = 200
+	var s14_pill_before: int = int(host.inventory.get("pill_ngung_huyet_tan", 0))
+	var buy_q1_ok: bool = NetworkManager.combat_sim.handle_shop_buy(1, "pill_ngung_huyet_tan", 2)
+	_assert(
+		buy_q1_ok and host.gold == 150 and int(host.inventory.get("pill_ngung_huyet_tan", 0)) == s14_pill_before + 2,
+		"Mua x2 Ngưng Huyết Tán tại Thương Điểm phải trừ đúng 50 Vàng (còn %d) & cộng +2 vật phẩm" % host.gold
+	)
+
+	var s14_q5_before: int = int(host.inventory.get("pill_de_pham_so_dan", 0))
+	var buy_q5_ok: bool = NetworkManager.combat_sim.handle_shop_buy(1, "pill_de_pham_so_dan", 1)
+	_assert(
+		not buy_q5_ok and host.gold == 150 and int(host.inventory.get("pill_de_pham_so_dan", 0)) == s14_q5_before,
+		"Server phải từ chối mua Đế Phẩm Sơ Đan (Q5) khi không đủ Vàng và giữ nguyên số dư (%d)" % host.gold
+	)
+
+	# 14.2 Khám Phá Bản Đồ (visited_zones) & Cổng Giới Hạn Cảnh Giới/Quyển
+	var v5_target_zid: String = "v5_lang_da_xa_co_de" if MmoDatabase.has_zone("v5_lang_da_xa_co_de") else "v5_lang_duoc_gioi"
+	_assert(
+		MmoDatabase.has_zone(v5_target_zid) and int(MmoDatabase.get_zone_def(v5_target_zid).get("volume", 0)) == 5,
+		"Bản đồ đích kiểm thử Quyển V (%s) phải tồn tại và thuộc volume=5" % v5_target_zid
+	)
+
+	var rookie_pid: int = 31
+	var fresh := PlayerProfile.new()
+	fresh.peer_id = rookie_pid
+	fresh.account_name = "s14_rookie_gate"
+	fresh.display_name = "TanThuS14"
+	fresh.element_id = "hoa"
+	fresh.realm_index = 1
+	fresh.stage = 1
+	fresh.main_quest_index = 0
+	fresh.zone_id = "mmo_o_than_thanh"
+	fresh.visited_zones = { "mmo_o_than_thanh": true }
+	fresh.grant_starter_kit()
+	NetworkManager.server_players[rookie_pid] = fresh
+	NetworkManager.combat_sim.init_player(rookie_pid)
+
+	var gate_v1: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "v1_lang_tieu_gia")
+	var gate_v5: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, v5_target_zid)
+	_assert(bool(gate_v1.get("unlocked", false)) == true, "Bản đồ Quyển I (v1_lang_tieu_gia) phải mở miễn phí cho Tân Thủ Lv1")
+	_assert(
+		bool(gate_v5.get("unlocked", true)) == false and str(gate_v5.get("reason", "")) != "",
+		"Bản đồ Quyển V (%s) phải bị khóa với Tân Thủ Cảnh giới 1 / Mốc 0" % v5_target_zid
+	)
+	_assert(not NetworkManager.ops_svc.is_peer_gm(rookie_pid), "Peer kiểm thử cổng tiến trình (31) không được có quyền GM")
+
+	var blocked_v5: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, false)
+	_assert(
+		not blocked_v5 and fresh.zone_id == "mmo_o_than_thanh",
+		"Server phải chặn dịch chuyển trực tiếp sang Quyển V (%s) với người chơi thường cảnh giới thấp" % v5_target_zid
+	)
+
+	# Mở khóa qua visited_zones
+	fresh.visited_zones[v5_target_zid] = true
+	var ok_v5_visited: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, false)
+	_assert(ok_v5_visited and fresh.zone_id == v5_target_zid, "Khi đã có trong visited_zones thì phải cho dịch chuyển thẳng tới %s" % v5_target_zid)
+	NetworkManager._server_move_player_to_zone(rookie_pid, "mmo_o_than_thanh", Vector2.ZERO, true)
+	fresh.visited_zones.erase(v5_target_zid)
+
+	# Mở khóa qua realm_index >= 11
+	fresh.realm_index = 11
+	var ok_v5_realm: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, false)
+	_assert(ok_v5_realm and fresh.zone_id == v5_target_zid, "Khi đạt Đấu Thánh (realm_index >= 11) phải cho dịch chuyển thẳng tới %s" % v5_target_zid)
+	NetworkManager._server_move_player_to_zone(rookie_pid, "mmo_o_than_thanh", Vector2.ZERO, true)
+	fresh.realm_index = 1
+	fresh.visited_zones.erase(v5_target_zid)
+
+	# Mở khóa qua bypass_progression_gate = true (Cổng Không Gian / Cốt Truyện / GM)
+	var ok_v5_bypass: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, true)
+	_assert(ok_v5_bypass and fresh.zone_id == v5_target_zid, "bypass_progression_gate=true phải cho phép dịch chuyển kể cả khi chưa mở khóa")
+	NetworkManager._server_move_player_to_zone(rookie_pid, "mmo_o_than_thanh", Vector2.ZERO, true)
+
+	# Bước vào v1_grind_rung_thiet_moc tự ghi visited_zones
+	fresh.visited_zones.erase("v1_grind_rung_thiet_moc")
+	var ok_enter_grind: bool = NetworkManager._server_move_player_to_zone(rookie_pid, "v1_grind_rung_thiet_moc", Vector2.ZERO, false)
+	_assert(
+		ok_enter_grind and bool(fresh.visited_zones.get("v1_grind_rung_thiet_moc", false)) == true,
+		"Đặt chân vào v1_grind_rung_thiet_moc phải tự ghi nhận visited_zones['v1_grind_rung_thiet_moc'] == true"
+	)
+	_cleanup_temp_peer(rookie_pid)
+
+	# 14.3 World Boss Tracker & Broadcast Hồi Sinh (5 Quyển)
+	var wb_board: Array = NetworkManager.combat_sim.get_world_boss_board()
+	var wb_vols: Dictionary = {}
+	var chosen_wb: Dictionary = {}
+	for rec_v in wb_board:
+		var rec_d: Dictionary = rec_v as Dictionary
+		wb_vols[int(rec_d.get("volume", 0))] = true
+		if chosen_wb.is_empty() and bool(rec_d.get("alive", false)):
+			chosen_wb = rec_d
+	_assert(
+		wb_board.size() >= 10 and wb_vols.has(1) and wb_vols.has(2) and wb_vols.has(3) and wb_vols.has(4) and wb_vols.has(5),
+		"Bảng World Boss phải có >= 10 Boss trải khắp đủ 5 Quyển 1..5 (count=%d, vols=%s)" % [wb_board.size(), str(wb_vols.keys())]
+	)
+
+	if not chosen_wb.is_empty():
+		var wb_zid: String = str(chosen_wb.get("zone_id", ""))
+		var wb_eid: String = str(chosen_wb.get("enemy_id", ""))
+		var wb_key: String = str(chosen_wb.get("key", "%s::%s" % [wb_zid, wb_eid]))
+		var wb_respawn_sec: float = maxf(5.0, float(chosen_wb.get("respawn_sec", 45.0)))
+
+		host.is_dead = false
+		host.hp = host.max_hp
+		NetworkManager._server_move_player_to_zone(1, wb_zid, Vector2.ZERO, true)
+		var wb_en: Dictionary = {}
+		for en_v in NetworkManager.combat_sim.zone_enemies.get(wb_zid, []):
+			var en_d: Dictionary = en_v as Dictionary
+			if str(en_d.get("enemy_id", "")) == wb_eid and not bool(en_d.get("is_instance_enemy", false)):
+				wb_en = en_d
+				break
+		_assert(not wb_en.is_empty() and bool(wb_en.get("alive", false)), "Phải tìm thấy World Boss đang sống [%s] tại [%s]" % [wb_eid, wb_zid])
+		if not wb_en.is_empty():
+			wb_en["hp"] = 1.0
+			host.pos = (wb_en["pos"] as Vector2) + Vector2(-42.0, 0.0)
+			NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+			NetworkManager.submit_basic_attack(Vector2.RIGHT)
+			var rec_dead: Dictionary = {}
+			for b_v in NetworkManager.combat_sim.get_world_boss_board():
+				var bd: Dictionary = b_v as Dictionary
+				if str(bd.get("key", "")) == wb_key:
+					rec_dead = bd
+					break
+			_assert(
+				not bool(wb_en.get("alive", true)) and not bool(rec_dead.get("alive", true)) and float(rec_dead.get("respawn_remaining", 0.0)) > 0.0,
+				"Hạ World Boss [%s] phải chuyển alive=false và respawn_remaining > 0 (rem=%.1f)" % [wb_eid, float(rec_dead.get("respawn_remaining", 0.0))]
+			)
+
+			# Đưa host về thành an toàn rồi mô phỏng trôi hết thời gian hồi sinh
+			NetworkManager._server_move_player_to_zone(1, "mmo_o_than_thanh", Vector2.ZERO, true)
+			NetworkManager.combat_sim.tick(wb_respawn_sec + 1.0)
+			var rec_alive: Dictionary = {}
+			for b_v2 in NetworkManager.combat_sim.get_world_boss_board():
+				var bd2: Dictionary = b_v2 as Dictionary
+				if str(bd2.get("key", "")) == wb_key:
+					rec_alive = bd2
+					break
+			_assert(
+				bool(rec_alive.get("alive", false)) and float(rec_alive.get("respawn_remaining", 99.0)) <= 0.0 and bool(wb_en.get("alive", false)),
+				"Sau combat_sim.tick(respawn_sec + 1.0), World Boss [%s] phải hồi sinh (alive=true, rem=%.1f)" % [wb_eid, float(rec_alive.get("respawn_remaining", 99.0))]
+			)
+			_assert(not NetworkManager.local_world_boss_cache.is_empty(), "Broadcast World Boss phải đồng bộ vào NetworkManager.local_world_boss_cache")
+
+	# 14.4 Chốt An Toàn Treo Máy Cày Cấp Auto-Farm [Z]
+	var prev_local_zid: String = NetworkManager.local_zone_id
+	var np_scene: PackedScene = load("res://scenes/entities/network_player.tscn") as PackedScene
+	var np_af: Node2D = np_scene.instantiate() as Node2D
+	add_child(np_af)
+	np_af.setup_from_profile(host.to_dict(), true)
+	np_af.is_dead = false
+
+	NetworkManager.local_zone_id = "mmo_o_than_thanh"
+	var af_othan: bool = np_af.set_auto_farm_enabled(true)
+	NetworkManager.local_zone_id = "v1_lang_tieu_gia"
+	var af_village: bool = np_af.set_auto_farm_enabled(true)
+	_assert(
+		not af_othan and not af_village and not bool(np_af.auto_farm_enabled),
+		"Auto-Farm [Z] phải TỪ CHỐI bật tại Map Làng an toàn (mmo_o_than_thanh & v1_lang_tieu_gia)"
+	)
+
+	NetworkManager.local_zone_id = "v1_grind_rung_thiet_moc"
+	var af_grind: bool = np_af.set_auto_farm_enabled(true)
+	_assert(af_grind and bool(np_af.auto_farm_enabled), "Auto-Farm [Z] phải BẬT THÀNH CÔNG tại Map Up Quái (v1_grind_rung_thiet_moc)")
+
+	var af_off: bool = np_af.set_auto_farm_enabled(false)
+	_assert(not af_off and not bool(np_af.auto_farm_enabled), "Tắt Auto-Farm [Z] phải trả trạng thái auto_farm_enabled == false sạch sẽ")
+
+	NetworkManager.local_zone_id = prev_local_zid
+	remove_child(np_af)
+	np_af.free()
+	await get_tree().process_frame
+
+
+func _suite_15_v22_companions_territory_achievements(host: PlayerProfile, tmp_db: String) -> void:
+	print("[Suite 15] v2.2 — Bạn Đồng Hành Đánh Boss, Công Thành Chiến, Thành Tựu & Khung Avatar...")
+
+	# 15.1 QUY TẮC TUYỆT ĐỐI: 8 Bạn Đồng Hành CHỈ mở khóa khi đánh thắng Boss (KHÔNG bán bằng Vàng!)
+	_assert(MmoDatabase.COMPANION_DEFS.size() == 8, "MmoDatabase.COMPANION_DEFS phải có đủ 8 Bạn Đồng Hành nguyên tác (%d)" % MmoDatabase.COMPANION_DEFS.size())
+	var comp_id_set: Dictionary = {}
+	var all_comps_boss_only: bool = true
+	for c_v in MmoDatabase.COMPANION_DEFS:
+		var cd: Dictionary = c_v as Dictionary
+		var cid: String = str(cd.get("id", ""))
+		comp_id_set[cid] = true
+		var boss_ids: Array = cd.get("unlock_boss_ids", []) as Array
+		if cid == "" or boss_ids.is_empty() or cd.has("price") or cd.has("gold_cost"):
+			all_comps_boss_only = false
+	var shop_has_companion: bool = false
+	for vol_i in range(1, 6):
+		for se_v in MmoDatabase.get_village_shop_catalog(vol_i):
+			var siid: String = str((se_v as Dictionary).get("item_id", ""))
+			if comp_id_set.has(siid) or siid.begins_with("comp_"):
+				shop_has_companion = true
+	_assert(all_comps_boss_only and not shop_has_companion, "Cả 8 Đồng Hành phải có unlock_boss_ids khác rỗng, không có giá Vàng & không bán trong Thương Điểm")
+
+	# Tạo Đấu Giả sạch (peer 32) lưu trong PersistenceStore để kiểm tra quy tắc Boss-Only + Persist DB
+	var comp_pid: int = 32
+	var comp_prof := PlayerProfile.new()
+	comp_prof.peer_id = comp_pid
+	comp_prof.account_name = "s15_comp_tester"
+	comp_prof.display_name = "NguThuS15"
+	comp_prof.element_id = "hoa"
+	comp_prof.realm_index = 4
+	comp_prof.stage = 5
+	comp_prof.zone_id = "mmo_ma_thu_son_mach"
+	comp_prof.grant_starter_kit()
+	var reg_c: Dictionary = NetworkManager.persistence.register_account("s15_comp_tester", "pass1515", comp_prof)
+	_assert(bool(reg_c.get("ok", false)), "Đăng ký tài khoản test Đồng Hành (s15_comp_tester) phải thành công")
+	NetworkManager.server_players[comp_pid] = comp_prof
+	NetworkManager.combat_sim.init_player(comp_pid)
+
+	_assert(comp_prof.owned_companions.is_empty() and comp_prof.active_companion_id == "", "Đấu Giả mới phải chưa sở hữu Đồng Hành nào")
+	var equip_before_boss: bool = NetworkManager.combat_sim.handle_equip_companion(comp_pid, "comp_tieu_tu_tinh_su")
+	_assert(not equip_before_boss and comp_prof.active_companion_id == "", "Server PHẢI TỪ CHỐI triệu hồi comp_tieu_tu_tinh_su trước khi đánh thắng Boss!")
+
+	# Kiểm tra mở khóa trực tiếp qua on_boss_killed_companion_unlock (trên hồ sơ thăm dò)
+	var probe_prof := PlayerProfile.new()
+	var direct_unlock: Array = NetworkManager.combat_sim.on_boss_killed_companion_unlock(probe_prof, "v1_boss_tieu_tu_tinh_su")
+	_assert(
+		direct_unlock.has("comp_tieu_tu_tinh_su") and probe_prof.owned_companions.has("comp_tieu_tu_tinh_su"),
+		"combat_sim.on_boss_killed_companion_unlock('v1_boss_tieu_tu_tinh_su') phải mở khóa comp_tieu_tu_tinh_su"
+	)
+
+	# Kiểm tra mở khóa qua hạ Boss THẬT trong Zone (real enemy kill)
+	NetworkManager.combat_sim.ensure_zone_populated("mmo_ma_thu_son_mach")
+	var lion_boss: Dictionary = NetworkManager.combat_sim.spawn_custom_enemy(
+		"mmo_ma_thu_son_mach",
+		"v1_boss_tieu_tu_tinh_su",
+		Vector2(1100.0, 620.0),
+		{ "is_boss": true, "is_instance_enemy": true, "hp_override": 1.0 }
+	)
+	comp_prof.pos = Vector2(1058.0, 620.0)
+	NetworkManager.combat_sim.player_atk_cds[comp_pid] = 0.0
+	NetworkManager.combat_sim.handle_player_attack(comp_pid, Vector2.RIGHT)
+	_assert(
+		not bool(lion_boss.get("alive", true)) and comp_prof.owned_companions.has("comp_tieu_tu_tinh_su"),
+		"Hạ Boss v1_boss_tieu_tu_tinh_su thực tế trong Zone phải thu phục comp_tieu_tu_tinh_su"
+	)
+	(NetworkManager.combat_sim.zone_enemies["mmo_ma_thu_son_mach"] as Array).erase(lion_boss)
+
+	# So sánh chỉ số HP & DEF khi chưa triệu hồi vs khi đã triệu hồi + appearance + DB roundtrip
+	_assert(NetworkManager.combat_sim.handle_equip_companion(comp_pid, "") and comp_prof.active_companion_id == "", "Thu hồi Đồng Hành (id rỗng) phải thành công")
+	var hp_no_comp: float = comp_prof.max_hp
+	var def_no_comp: float = comp_prof.def
+	var eq_comp_ok: bool = NetworkManager.combat_sim.handle_equip_companion(comp_pid, "comp_tieu_tu_tinh_su")
+	_assert(
+		eq_comp_ok and comp_prof.active_companion_id == "comp_tieu_tu_tinh_su",
+		"Triệu hồi comp_tieu_tu_tinh_su sau khi đã đánh Boss phải trả về true"
+	)
+	_assert(
+		comp_prof.max_hp > hp_no_comp and comp_prof.def > def_no_comp,
+		"Triệu hồi Tiểu Tử Tinh Dực Sư phải tăng thực sự max_hp (%.0f->%.0f) và def (%.0f->%.0f)" % [hp_no_comp, comp_prof.max_hp, def_no_comp, comp_prof.def]
+	)
+	_assert(
+		str(comp_prof.to_appearance_dict().get("active_companion_id", "")) == "comp_tieu_tu_tinh_su",
+		"to_appearance_dict() phải chứa đúng active_companion_id == 'comp_tieu_tu_tinh_su'"
+	)
+
+	_assert(NetworkManager.persistence.save_character(comp_prof, true), "Lưu nhân vật cùng Đồng Hành xuống DB phải thành công")
+	var store_comp := PersistenceStore.new(tmp_db)
+	var auth_comp: Dictionary = store_comp.authenticate_account("s15_comp_tester", "pass1515")
+	var loaded_comp := PlayerProfile.from_dict(auth_comp.get("character", {}) as Dictionary)
+	_assert(
+		bool(auth_comp.get("ok", false)) and loaded_comp.owned_companions.has("comp_tieu_tu_tinh_su") and loaded_comp.active_companion_id == "comp_tieu_tu_tinh_su",
+		"Tải lại DB từ đĩa (PlayerProfile.from_dict) phải giữ nguyên owned_companions & active_companion_id"
+	)
+
+	# Kiểm tra sát thương trợ chiến Authoritative từ _tick_companions(3.0)
+	comp_prof.pos = Vector2(260.0, 260.0)
+	var assist_dummy: Dictionary = NetworkManager.combat_sim.spawn_custom_enemy(
+		"mmo_ma_thu_son_mach",
+		"hoang_da_son_lang",
+		comp_prof.pos + Vector2(24.0, 0.0),
+		{ "is_instance_enemy": true, "hp_override": 50000.0 }
+	)
+	var hp_before_assist: float = float(assist_dummy["hp"])
+	NetworkManager.combat_sim._companion_cds[comp_pid] = 0.0
+	NetworkManager.combat_sim._tick_companions(3.0)
+	_assert(
+		float(assist_dummy["hp"]) < hp_before_assist and float((assist_dummy["aggro"] as Dictionary).get(comp_pid, 0.0)) > 0.0,
+		"combat_sim._tick_companions(3.0) phải gây sát thương trợ chiến Authoritative thực sự lên quái gần kề"
+	)
+	(NetworkManager.combat_sim.zone_enemies["mmo_ma_thu_son_mach"] as Array).erase(assist_dummy)
+
+	# 15.2 Công Thành Chiến Tông Môn (Guild Territory War)
+	_assert(
+		MmoDatabase.TERRITORY_DEFS.size() == 4 and MmoDatabase.has_zone("territory_war_terr_gia_ma_thanh"),
+		"Phải nạp đủ 4 Thành Trì Công Thành Chiến & nhận diện được bản đồ territory_war_terr_gia_ma_thanh"
+	)
+	if host.guild_id == "":
+		host.gold = maxi(host.gold, 500)
+		NetworkManager.guild_svc.handle_create_guild(1, "ViemMinhS15")
+	host.is_dead = false
+	host.hp = host.max_hp
+	NetworkManager._server_move_player_to_zone(1, "mmo_o_than_thanh", Vector2.ZERO, true)
+
+	var fund_before_tw: int = int((NetworkManager.persistence.guilds.get(host.guild_id, {}) as Dictionary).get("fund_gold", 0))
+	var exp_b_before_tw: float = float(NetworkManager.guild_svc.get_member_guild_bonuses(host).get("exp_pct", 0.0))
+	var twar_res: Dictionary = NetworkManager.guild_svc.handle_enter_territory_war(1, "terr_gia_ma_thanh")
+	var twar_zid: String = str(twar_res.get("zone_id", ""))
+	_assert(
+		bool(twar_res.get("ok", false)) and twar_zid == "territory_war_terr_gia_ma_thanh" and host.zone_id == "territory_war_terr_gia_ma_thanh",
+		"Vào Công Thành Chiến (terr_gia_ma_thanh) phải trả về ok=true và đưa vào territory_war_terr_gia_ma_thanh"
+	)
+
+	var twar_enemies: Array = NetworkManager.combat_sim.zone_enemies.get("territory_war_terr_gia_ma_thanh", [])
+	var twar_boss: Dictionary = (twar_enemies[0] as Dictionary) if not twar_enemies.is_empty() else {}
+	_assert(
+		not twar_boss.is_empty() and bool(twar_boss.get("is_territory_boss", false)) and str(twar_boss.get("name", "")).begins_with("[THỦ THÀNH"),
+		"Công Thành Chiến phải triệu hồi Thủ Thành Hộ Thú mang tên '[THỦ THÀNH ...]' (got: %s)" % str(twar_boss.get("name", ""))
+	)
+	if not twar_boss.is_empty():
+		twar_boss["hp"] = 1.0
+		host.pos = (twar_boss["pos"] as Vector2) + Vector2(-42.0, 0.0)
+		NetworkManager.combat_sim.player_atk_cds[1] = 0.0
+		NetworkManager.submit_basic_attack(Vector2.RIGHT)
+
+	var owned_terr_rec: Dictionary = NetworkManager.persistence.territories.get("terr_gia_ma_thanh", {}) as Dictionary
+	var fund_after_tw: int = int((NetworkManager.persistence.guilds.get(host.guild_id, {}) as Dictionary).get("fund_gold", 0))
+	var exp_b_after_tw: float = float(NetworkManager.guild_svc.get_member_guild_bonuses(host).get("exp_pct", 0.0))
+	_assert(
+		not bool(twar_boss.get("alive", true)) and str(owned_terr_rec.get("guild_id", "")) == host.guild_id,
+		"Hạ Thủ Thành Hộ Thú phải ghi chủ quyền terr_gia_ma_thanh thuộc về Tông Môn của người hạ"
+	)
+	_assert(
+		fund_after_tw >= fund_before_tw + 300,
+		"Chiếm thành Gia Mã Thánh Thành phải thưởng >= +300 Quỹ Tông Môn (%d -> %d)" % [fund_before_tw, fund_after_tw]
+	)
+	_assert(
+		exp_b_after_tw >= exp_b_before_tw + 0.075,
+		"get_member_guild_bonuses(host)['exp_pct'] phải cộng thêm buff Thành Trì (%.3f -> %.3f)" % [exp_b_before_tw, exp_b_after_tw]
+	)
+	var store_terr := PersistenceStore.new(tmp_db)
+	var persisted_terr: Dictionary = store_terr.territories.get("terr_gia_ma_thanh", {}) as Dictionary
+	_assert(
+		not persisted_terr.is_empty() and str(persisted_terr.get("guild_id", "")) == host.guild_id,
+		"Tải lại PersistenceStore mới từ đĩa phải bảo toàn nguyên vẹn territories['terr_gia_ma_thanh'] trong guilds.json"
+	)
+
+	NetworkManager._server_move_player_to_zone(1, "mmo_o_than_thanh", Vector2.ZERO, true)
+	NetworkManager.combat_sim.zone_enemies.erase("territory_war_terr_gia_ma_thanh")
+	NetworkManager.combat_sim.zone_hazards.erase("territory_war_terr_gia_ma_thanh")
+
+	# 15.3 Thành Tựu (12), Danh Hiệu Động & Khung Avatar (6) + Kiểm Chứng Headless UI v2.1/v2.2
+	_assert(
+		MmoDatabase.AVATAR_FRAME_DEFS.size() == 6 and MmoDatabase.ACHIEVEMENT_DEFS.size() == 12,
+		"Phải đủ 6 Khung Avatar & 12 Thành Tựu (frames=%d, ach=%d)" % [MmoDatabase.AVATAR_FRAME_DEFS.size(), MmoDatabase.ACHIEVEMENT_DEFS.size()]
+	)
+	_assert(
+		not NetworkManager.combat_sim.handle_equip_frame(comp_pid, "frame_viem_de"),
+		"Chưa mở khóa frame_viem_de thì handle_equip_frame phải từ chối (trả false)"
+	)
+
+	# Đạt đồng thời 4 mốc Thành Tựu: Cảnh giới Đấu Vương, 5 World Boss, 3 Đồng Hành (đánh thêm 2 Boss), 1 Công Thành
+	comp_prof.realm_index = 6
+	comp_prof.world_boss_kills_count = 5
+	comp_prof.territory_captures_count = 1
+	NetworkManager.combat_sim.on_boss_killed_companion_unlock(comp_prof, "v1_boss_my_do_toa")
+	NetworkManager.combat_sim.on_boss_killed_companion_unlock(comp_prof, "v2_boss_han_phong")
+	var ach_unlocked: Array = NetworkManager.combat_sim.evaluate_achievements(comp_prof)
+	_assert(
+		ach_unlocked.size() >= 4
+		and comp_prof.unlocked_achievements.has("ach_realm_dau_vuong")
+		and comp_prof.unlocked_achievements.has("ach_world_boss_5")
+		and comp_prof.unlocked_achievements.has("ach_companions_3")
+		and comp_prof.unlocked_achievements.has("ach_territory_1"),
+		"evaluate_achievements() phải tự mở khóa đủ 4 mốc Thành Tựu (realm_index, world_boss_kills, owned_companions, territory_captures)"
+	)
+	_assert(
+		comp_prof.unlocked_frames.has("frame_dau_vuong")
+		and comp_prof.unlocked_frames.has("frame_boss_hunter")
+		and comp_prof.unlocked_frames.has("frame_companion_master")
+		and comp_prof.unlocked_frames.has("frame_guild_conqueror")
+		and not comp_prof.unlocked_frames.has("frame_viem_de"),
+		"Thành Tựu phải cấp đúng Khung Avatar tương ứng (frame_companion_master, frame_guild_conqueror...) và không cấp nhầm frame_viem_de"
+	)
+
+	var eq_frame_denied: bool = NetworkManager.combat_sim.handle_equip_frame(comp_pid, "frame_viem_de")
+	var eq_frame_ok: bool = NetworkManager.combat_sim.handle_equip_frame(comp_pid, "frame_companion_master")
+	_assert(
+		not eq_frame_denied and eq_frame_ok and comp_prof.active_frame_id == "frame_companion_master"
+		and str(comp_prof.to_appearance_dict().get("active_frame_id", "")) == "frame_companion_master",
+		"handle_equip_frame phải chặn khung chưa mở, cho đeo frame_companion_master & đồng bộ qua to_appearance_dict()"
+	)
+
+	var eq_title_denied: bool = NetworkManager.combat_sim.handle_equip_title(comp_pid, "DanhHieuChuaMo")
+	var eq_title_ok: bool = NetworkManager.combat_sim.handle_equip_title(comp_pid, "Ngự Thú Tôn Sư")
+	_assert(
+		not eq_title_denied and eq_title_ok and comp_prof.active_title == "Ngự Thú Tôn Sư"
+		and str(comp_prof.to_appearance_dict().get("active_title", "")) == "Ngự Thú Tôn Sư",
+		"handle_equip_title phải chặn danh hiệu chưa mở, cho đeo danh hiệu đã mở & đồng bộ qua to_appearance_dict()"
+	)
+
+	# Khởi tạo Headless 3 thành phần UI/Entity mới (MmoVillageShopModal, MmoCompanionAchieveModal, MmoCompanionNode) -> 0 lỗi -> free() sạch
+	var shop_script: GDScript = load("res://scripts/ui/mmo_village_shop_modal.gd") as GDScript
+	_assert(shop_script != null, "Phải nạp được script res://scripts/ui/mmo_village_shop_modal.gd")
+	if shop_script != null:
+		var shop_modal: PanelContainer = shop_script.new() as PanelContainer
+		add_child(shop_modal)
+		shop_modal.call("open_shop", comp_prof.to_dict(), 1)
+		shop_modal.call("open_shop", comp_prof.to_dict(), 5)
+		shop_modal.call("refresh_content", comp_prof.to_dict())
+		var shop_items_vb: VBoxContainer = shop_modal.get("items_vb") as VBoxContainer
+		_assert(
+			shop_modal.visible and shop_items_vb != null and shop_items_vb.get_child_count() >= 8,
+			"MmoVillageShopModal khởi tạo headless phải hiển thị sạch danh mục Q1..Q5 (%d dòng)" % (shop_items_vb.get_child_count() if shop_items_vb != null else 0)
+		)
+		remove_child(shop_modal)
+		shop_modal.free()
+
+	var comp_modal_script: GDScript = load("res://scripts/ui/mmo_companion_achieve_modal.gd") as GDScript
+	_assert(comp_modal_script != null, "Phải nạp được script res://scripts/ui/mmo_companion_achieve_modal.gd")
+	if comp_modal_script != null:
+		var comp_modal: PanelContainer = comp_modal_script.new() as PanelContainer
+		add_child(comp_modal)
+		comp_modal.call("open_tab", 0, comp_prof.to_dict())
+		comp_modal.call("open_tab", 1, comp_prof.to_dict())
+		comp_modal.call("refresh_content", comp_prof.to_dict())
+		var cm_tabs: TabContainer = comp_modal.get("tabs") as TabContainer
+		var cm_comps_vb: VBoxContainer = comp_modal.get("companions_vb") as VBoxContainer
+		var cm_ach_vb: VBoxContainer = comp_modal.get("achievements_vb") as VBoxContainer
+		_assert(
+			comp_modal.visible and cm_tabs != null and cm_tabs.get_tab_count() == 2
+			and cm_comps_vb != null and cm_comps_vb.get_child_count() == 8
+			and cm_ach_vb != null and cm_ach_vb.get_child_count() == 12,
+			"MmoCompanionAchieveModal khởi tạo headless phải dựng đủ 2 Tab, 8 Đồng Hành & 12 Thành Tựu"
+		)
+		remove_child(comp_modal)
+		comp_modal.free()
+
+	var comp_node_script: GDScript = load("res://scripts/entities/mmo_companion_node.gd") as GDScript
+	_assert(comp_node_script != null, "Phải nạp được script res://scripts/entities/mmo_companion_node.gd")
+	if comp_node_script != null:
+		var comp_node: Node2D = comp_node_script.new() as Node2D
+		add_child(comp_node)
+		comp_node.call("configure", "comp_tieu_tu_tinh_su")
+		comp_node.call("trigger_assist_lunge", Vector2.RIGHT)
+		comp_node.call("_process", 0.05)
+		var comp_node_ok: bool = comp_node.visible and str(comp_node.get("companion_id")) == "comp_tieu_tu_tinh_su"
+		comp_node.call("configure", "")
+		_assert(comp_node_ok and not comp_node.visible, "MmoCompanionNode khởi tạo headless phải hiển thị, chạy assist lunge & ẩn sạch khi thu hồi")
+		remove_child(comp_node)
+		comp_node.free()
+
+	_cleanup_temp_peer(comp_pid)
+	await get_tree().process_frame
 
 
 func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_other_chat: String, role: String, auth_mode: String, username: String, password: String) -> void:

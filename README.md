@@ -1,11 +1,11 @@
-# Đấu Phá Thương Khung Online — `DauPhaMMO` (v2.0 Canon Expansion — Godot 4.7 Dedicated Server + Client)
+# Đấu Phá Thương Khung Online — `DauPhaMMO` (v2.2 Canon Expansion · MMO UX & Endgame Liên Tông — Godot 4.7 Dedicated Server + Client)
 
-Dự án **MMORPG Thế Giới Mở** độc lập hoàn chỉnh (**`mmo-v2.0 Canon Expansion`** — trọn bộ Sprint 1 → Sprint 7: **5 Quyển · 20 Arc · 61 Bản Đồ Canon · 130 Quái/Boss · 180 Nhiệm Vụ Chính · 35 Ủy Thác · 57 Đấu Kỹ 6 Hệ**), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
+Dự án **MMORPG Thế Giới Mở** độc lập hoàn chỉnh (**`mmo-v2.2`** — trọn bộ Sprint 1 → Sprint 7 + **`v2.1` MMO UX** + **`v2.2` Endgame Liên Tông**: **5 Quyển · 20 Arc · 61 Bản Đồ Canon · 130 Quái/Boss · 180 Nhiệm Vụ Chính · 35 Ủy Thác · 57 Đấu Kỹ 6 Hệ · 8 Bạn Đồng Hành/Khôi Lỗi · 4 Thành Trì Công Thành · 12 Thành Tựu & 6 Khung Chân Dung**), tách hoàn toàn khỏi bản Offline Story RPG (`DauPhaThuongKhung` tag `v1.4.0`):
 
 * **Bản Mở Rộng Nguyên Tác `v2.0 Canon Expansion` (Sprint 7 — 5 Quyển · 20 Arc · 1.648 Chương)**:
   * **61 Bản Đồ Thế Giới Mở Canon (`[M]` — 5 Quyển · 20 Arc)** chia 3 tầng rõ rệt từ *Gia Mã Đế Quốc → Hắc Giác Vực & Già Nam → Trung Châu Phong Vân → Viễn Cổ Bát Tộc & Bồ Đề Hóa Thánh → Cổ Đế Động Phủ & Song Đế Chi Chiến*:
-    * **22 Map Làng An Toàn (`0 quái` · Safe Zone)**: Tích hợp đầy đủ **Dịch vụ NPC Làng** (Hồi Phục HP/Đấu Khí, Thương Nhân/Đan Dược, Lò Luyện Đan, Phòng Đấu Giá & Hộp Thư, Bảng Ủy Thác, Truyền Tống & NPC cốt truyện) đảm bảo khu vực an toàn tuyệt đối cho giao thương và hồi sức.
-    * **20 Map Up Quái (Dã Ngoại / Contest)**: Phân tầng cảnh giới liên hoàn xuyên suốt 5 Quyển cho luyện cấp, săn Ma Hạch, hái dược và hoàn thành chuỗi nhiệm vụ săn quái.
+    * **22 Map Làng An Toàn (`0 quái` · Safe Zone)**: Tích hợp đầy đủ **Dịch vụ NPC Làng** (Hồi Phục HP/Đấu Khí, Cửa Hàng Làng phân tầng Q1–Q5, Lò Luyện Đan, Phòng Đấu Giá & Hộp Thư, Bảng Ủy Thác, Truyền Tống & NPC cốt truyện) đảm bảo khu vực an toàn tuyệt đối cho giao thương và hồi sức.
+    * **20 Map Up Quái (Dã Ngoại / Contest)**: Phân tầng cảnh giới liên hoàn xuyên suốt 5 Quyển cho luyện cấp, săn Ma Hạch, hái dược, hoàn thành chuỗi nhiệm vụ săn quái và hỗ trợ **Auto-Farm `[Z]`** độc quyền.
     * **19 Map Boss / PK (World Boss · Chiến Trường · Free PK)**: Nơi xuất hiện Boss nguyên tác, chiến trường tranh đoạt tài nguyên và khu vực PvP/PK căng thẳng.
   * **130 Quái & Boss Canon** (`data/canon_expansion/enemies/vol1_enemies.json` → `vol5_enemies.json`): Đồng bộ đầy đủ quái thường, Tinh Anh, World Boss & Boss Cốt Truyện (4×2 animation sheet, Aggro, Poise/Stagger, đa Phase & Boss Hazard trên Dedicated Server Authoritative).
   * **180 Nhiệm Vụ Chính Nguyên Tác (52 Bước Cày Cấp `kill_mobs`) & 35 Ủy Thác (`[J]` / `[V]`)**:
@@ -14,8 +14,19 @@ Dự án **MMORPG Thế Giới Mở** độc lập hoàn chỉnh (**`mmo-v2.0 Ca
     * Song song **35 Hợp Đồng Ủy Thác** trải đều 5 Quyển giúp cày Vàng, EXP, Đá Cường Hóa và chia sẻ tiến độ khi đi Tổ Đội.
   * **Mũi Tên Dẫn Đường Minimap & Dịch Vụ NPC Làng**:
     * **Mũi tên dẫn đường trên Tiểu Bản Đồ (`MmoMinimapWidget`)** tự động chỉ hướng tới NPC nhiệm vụ, bãi quái `kill_mobs` hoặc Cổng Không Gian mục tiêu của mốc cốt truyện hiện tại.
-    * **Dịch vụ NPC Làng** chuẩn hóa trên toàn bộ 22 Map Làng giúp Đấu Giả hồi phục nhanh, mua sắm, luyện đan, giao dịch, nhận/trả Ủy Thác và bám sát mạch truyện chỉ với phím `[V]`.
-  * **Sổ Theo Dõi Tài Nguyên Mỹ Thuật (`PENDING_ART_ASSETS.md`)**: Toàn bộ thực thể mở rộng v2.0 đã có sprite fallback 100% hợp lệ trên đĩa (kèm tint/scale phân biệt) để vận hành ổn định không lỗi ảnh; danh sách quái/Boss & NPC chờ vẽ pixel-art riêng được quản lý tập trung tại [docs/story_canon/PENDING_ART_ASSETS.md](docs/story_canon/PENDING_ART_ASSETS.md) và `data/canon_expansion/pending_art_manifest.json`.
+    * **Dịch vụ NPC Làng** chuẩn hóa trên toàn bộ 22 Map Làng giúp Đấu Giả hồi phục nhanh, mua sắm theo tầng Quyển, luyện đan, giao dịch, nhận/trả Ủy Thác và bám sát mạch truyện chỉ với phím `[V]`.
+  * **Tiến Độ Tài Nguyên Mỹ Thuật P2 (`PENDING_ART_ASSETS.md`)**: Đã hoàn thiện **`65/86` thực thể (`ready`: `43/43` NPC + `22/43` Quái/Boss)**; **`21` Quái thường/Tinh Anh còn lại** đang vận hành mượt bằng sprite fallback 100% hợp lệ trên đĩa (kèm tint/scale phân biệt) và đã lên lịch tự động tạo tiếp khi mở lại quota, theo dõi tập trung tại [docs/story_canon/PENDING_ART_ASSETS.md](docs/story_canon/PENDING_ART_ASSETS.md) và `data/canon_expansion/pending_art_manifest.json`.
+
+* **Nâng Cấp Trải Nghiệm MMO UX `v2.1` (Nhóm 2)**:
+  * **Cửa Hàng Làng Phân Tầng Quyển 1–5 (`MmoVillageShopModal`)**: NPC Thương Nhân trên 22 Map Làng bán Đan Dược, nguyên liệu và vật phẩm phân cấp theo 5 Quyển (`VILLAGE_SHOP_TIERS` Q1–Q5), xác thực số lượng & trừ Vàng authoritative trên Dedicated Server.
+  * **Khám Phá Bản Đồ (`visited_zones`) & Cổng Tiến Độ `[M]`**: Tự động lưu các vùng đất đã đặt chân (khởi đầu từ Ô Thản Thành); truyền tống nhanh trên Bản Đồ Thế Giới `[M]` được Server kiểm soát điều kiện mở khóa/tiến độ (`is_zone_unlocked_for_profile`), trong khi đi qua Cổng Không Gian, Phó Bản, Story Warp & lệnh GM `/tp` vẫn thông suốt.
+  * **Bảng Theo Dõi World Boss 5 Quyển & Thông Báo Hồi Sinh**: Tab **`☠ World Boss 5 Quyển`** cập nhật trực tiếp trạng thái sống/đếm ngược hồi sinh của World Boss 5 Quyển và tự động phát **Respawn Broadcast** toàn máy chủ khi World Boss xuất hiện.
+  * **Treo Máy Auto-Farm Thông Minh (`[Z]`)**: Tự động tìm quái, tung đánh thường & Đấu Kỹ duy trì cày cấp — **độc quyền chỉ hoạt động trên 20 Map Up Quái** (tự khóa tại Map Làng an toàn & Map Boss/PK để giữ cân bằng PvP và săn Boss).
+
+* **Endgame Liên Tông, Bạn Đồng Hành & Thành Tựu `v2.2` (Nhóm 3)**:
+  * **8 Bạn Đồng Hành & Khôi Lỗi Mở Khóa Từ Boss (`[C]` · 100% Không Bán Vàng)**: Chỉ mở khóa bằng cách đánh bại Boss nguyên tác tương ứng xuyên suốt 5 Quyển (*Thất Thải Thôn Thiên Mãng, Tiểu Tử Tinh Dực Sư, Địa Yêu Khôi, Kim Sắc Thiên Yêu Khôi, Ách Nan Độc Linh, Bắc Vương Khôi Lỗi, Tịnh Liên Hỏa Linh, Thái Hư Cổ Long Hoàng · Tử Nghiên*); trang bị cộng **Buff chỉ số bị động** (ATK/HP/DEF/SOUL/Crit), tự động tung **đòn hỗ trợ chiến đấu authoritative phía Server** và **đồng bộ ngoại hình đi theo nhân vật live** toàn Zone.
+  * **Công Thành Lãnh Địa Tông Môn (`[G]` · 4 Thành Trì Q1–Q5)**: Tông Môn tham chiến Phó Bản Công Thành (`territory_war_<id>`) tranh đoạt **4 Thành Trì biểu tượng** (*Gia Mã Thành · Hắc Ấn Thành · Tinh Vẫn Giới · Thiên Phủ Thành*); quyền chiếm hữu lưu bền vững trên Server (`guilds.json`), thưởng Quỹ Tông Môn và cộng **Buff Lãnh Địa toàn Tông Môn**.
+  * **12 Thành Tựu, Danh Hiệu Động & 6 Khung Chân Dung (`[C]` · `MmoCompanionAchieveModal`)**: Tự động chấm tiến độ trên Server, trao thưởng Vàng, Đá Cường Hóa, **Danh Hiệu Động** tùy chọn đeo và **6 Khung Chân Dung** đồng bộ ngoại hình toàn Zone (*Mặc Định, Đấu Vương, Thợ Săn Boss, Bậc Thầy Đồng Hành, Bá Chủ Công Thành, Viêm Đế*).
 
 * **Hệ Thống 57 Đấu Kỹ Phân Tách 6 Hệ (`v1.1 → v2.0`)**:
   * **27 Đấu Kỹ Dùng Chung (`shared`)**: Thể Thuật, Âm Ba, Cổ Tộc Đế Ấn Quyết, Quyền Năng Không Gian, Linh Hồn Kỹ, Bí Pháp Phần Viêm Cốc & trọn bộ **Tuyệt Kỹ Đế Giai / 23 Dị Hỏa**.
@@ -58,24 +69,26 @@ Dự án **MMORPG Thế Giới Mở** độc lập hoàn chỉnh (**`mmo-v2.0 Ca
    * `I`: Mở bảng **Túi Đồ & Trang Bị 10 Ô** (mặc/tháo 10 ô, cường hóa `+0→+15`, khảm **3 Ma Hạch** vào Vũ Khí, phân rã đồ lấy Đá Cường Hóa, uống đan dược) — Vũ Khí, Cánh, Giáp, Áo Choàng, Đỉnh Lô đồng bộ ngoại hình tức thì tới mọi người chơi cùng khu vực!
    * `K`: Mở bảng **Đấu Kỹ (57 chiêu · 6 Hệ)** để lọc kỹ năng Dùng Chung / Riêng Hệ & gán vào 4 phím `Q / E / R / F`
    * `1 / 2`: Phím nhanh uống **Hồi Khí Đan** (HP) / **Tụ Khí Tán** (Đấu Khí)
-   * `J` (hoặc `V` gần NPC Làng / NPC có dấu `!`/`?`/`✦`): Mở bảng **Nhiệm Vụ Chính 180 Mốc (5 Quyển · 20 Arc · 52 bước `kill_mobs`) · 35 Ủy Thác · Tái Đấu Boss**, sử dụng **Dịch vụ NPC Làng** hoặc theo **Mũi tên dẫn đường trên Minimap** tới mục tiêu kế tiếp
+   * `J` (hoặc `V` gần NPC Làng / NPC có dấu `!`/`?`/`✦`): Mở bảng **Nhiệm Vụ Chính 180 Mốc (5 Quyển · 20 Arc · 52 bước `kill_mobs`) · 35 Ủy Thác · Tái Đấu Boss**, sử dụng **Dịch vụ NPC Làng & Cửa Hàng Làng phân tầng Q1–Q5** hoặc theo **Mũi tên dẫn đường trên Minimap** tới mục tiêu kế tiếp
+   * `Z`: Bật/tắt **Auto-Farm Treo Máy** (độc quyền chỉ hoạt động trên **20 Map Up Quái**)
+   * `C`: Mở bảng **Bạn Đồng Hành & Thành Tựu** (8 Đồng Hành/Khôi Lỗi mở khóa từ Boss · 12 Thành Tựu · Danh Hiệu Động · 6 Khung Chân Dung)
    * `L`: Mở **Lò Luyện Đan Sư** (Mini-game Khống Hỏa — nhấn `Space` đẩy nhiệt giữ trong vùng xanh chế 36 Đan Phương Phẩm 1–10)
    * `H`: Mở bảng **28 Dị Hỏa / Thú Hỏa** (tinh luyện Thú Hỏa từ Ma Hạch, chuyển đổi Hỏa Chủng tăng chỉ số & màu chiêu thức)
    * `P`: Mở bảng **Tổ Đội (2–4 người)** & **Giao Dịch 1-1** (mời Đấu Giả online, khóa đồ 2 chiều chống dupe)
    * `U`: Mở **Phòng Đấu Giá Mễ Đặc Nhĩ** (thuế 6%) & **Hộp Thư Offline** (nhận vàng bán hàng kể cả khi đã thoát game)
    * `T`: Mở bảng **Thiên Phần Tháp Co-op · Tâm Ma Boss Rush (C→SSS) · Lôi Đài 1v1 ELO · Cường Bảng Toàn Server**
    * `B`: Bật/tắt nhanh **Cờ PK** tại vùng Tranh Đoạt (hạ người không bật PK sẽ tăng Sát Khí / Tên Đỏ)
-   * `G`: Mở bảng **Tông Môn** (thành lập/mời, phân cấp, Quỹ & 3 Phân Đường, Boss Tông Môn)
-   * `M`: Mở **Bản Đồ Thế Giới 61 Vùng Canon (5 Quyển: 22 Làng · 20 Up Quái · 19 Boss/PK)** (truyền tống nhanh) & Cài đặt **Âm Thanh / Post-FX**
+   * `G`: Mở bảng **Tông Môn & Công Thành** (thành lập/mời, phân cấp, Quỹ & 3 Phân Đường, Boss Tông Môn & **Công Thành 4 Thành Trì Q1–Q5**)
+   * `M`: Mở **Bản Đồ Thế Giới 61 Vùng Canon (5 Quyển: 22 Làng · 20 Up Quái · 19 Boss/PK)** kèm **Khám Phá Bản Đồ (`visited_zones`) & Cổng Tiến Độ**, Tab **World Boss 5 Quyển** & Cài đặt **Âm Thanh / Post-FX**
    * `Enter`: Mở / gửi Chat (`[Khu]`, `[Đội]`, `[Tông]` hoặc `[TG]`, có bong bóng chat trên đầu)
 
 ## 2. Kiểm Thử Tự Động
-* **`tests\run_mmo_smoke_test.bat`**: Kiểm thử headless toàn bộ dữ liệu **Canon Expansion v2.0** (61 Bản Đồ Canon gồm 22 Làng / 20 Up Quái / 19 Boss/PK, 130 Quái/Boss, 180 Nhiệm Vụ Chính với 52 bước `kill_mobs`, 35 Ủy Thác, 57 Đấu Kỹ 6 Hệ), Persistence/Auth, Trang bị 10 ô + Cường hóa + Khảm Ma Hạch + Đồng bộ ngoại hình, Combat Authoritative, Boss Phase/Poise, PK & Bí Cảnh Hồi Ức.
-* **`tests\run_mmo_live_test.bat`**: Kiểm thử tích hợp live Dedicated Server + Client (kết nối ENet thực tế, chuyển vùng giữa Map Làng / Up Quái / Boss, tương tác Dịch vụ NPC Làng, tiến độ `kill_mobs` & đồng bộ mạng thời gian thực).
+* **`tests\run_mmo_smoke_test.bat`**: Kiểm thử tự động headless trọn bộ **Suites 1–15** phủ toàn diện **Canon Expansion v2.0** (61 Bản Đồ Canon gồm 22 Làng / 20 Up Quái / 19 Boss/PK, 130 Quái/Boss, 180 Nhiệm Vụ Chính với 52 bước `kill_mobs`, 35 Ủy Thác, 57 Đấu Kỹ 6 Hệ), Persistence/Auth, Trang bị 10 ô + Cường hóa + Khảm Ma Hạch + Đồng bộ ngoại hình, Combat Authoritative, Boss Phase/Poise, Kinh tế/Tổ đội/Phó bản/PK/Lôi đài/Tông môn/AOI, toàn bộ **MMO UX v2.1** (Cửa Hàng Làng Q1–Q5, `visited_zones` & Cổng tiến độ `[M]`, World Boss Tracker, Auto-Farm 20 Map Up Quái) và **Endgame Liên Tông v2.2** (8 Bạn Đồng Hành mở khóa từ Boss, Công Thành 4 Thành Trì lưu vĩnh viễn, 12 Thành Tựu / Danh Hiệu Động / 6 Khung Chân Dung).
+* **`tests\run_mmo_live_test.bat`**: Kiểm thử tích hợp **Live Multi-Process ENet** (Dedicated Server + nhiều Client kết nối thực tế: kiểm chứng chuyển vùng, Cổng tiến độ, Dịch vụ NPC Làng, tiến độ `kill_mobs`, đồng bộ Đồng Hành/Khung Chân Dung & tương tác mạng thời gian thực).
 
 Xem tài liệu kỹ thuật, Kinh Thánh Cốt Truyện, checklist & hướng dẫn triển khai VPS tại:
 * [docs/01_Kien_Truc_MMORPG_DauPhaMMO.md](docs/01_Kien_Truc_MMORPG_DauPhaMMO.md) — Kiến trúc Client–Server, hợp đồng RPC, AOI & quy tắc Zone/PK
-* [docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md](docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md) — Toàn bộ Checklist Sprint 1 → Sprint 7 (**`v2.0 Canon Expansion`**)
-* [docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md](docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md) — Hướng dẫn đóng gói Client/Server `v2.0` (`export_presets.cfg`), chạy VPS `systemd` & lệnh GM
+* [docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md](docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md) — Toàn bộ Checklist Sprint 1 → Sprint 7 + **`v2.1` MMO UX** & **`v2.2` Endgame Liên Tông**
+* [docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md](docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md) — Hướng dẫn đóng gói Client/Server (`export_presets.cfg`), chạy VPS `systemd` & lệnh GM
 * [docs/story_canon/00_Master_Index_Va_Timeline_1648_Chuong.md](docs/story_canon/00_Master_Index_Va_Timeline_1648_Chuong.md) — Kinh Thánh Cốt Truyện **5 Quyển · 20 Arc · 1.648 Chương**
-* [docs/story_canon/PENDING_ART_ASSETS.md](docs/story_canon/PENDING_ART_ASSETS.md) — Sổ theo dõi tài nguyên mỹ thuật chờ bổ sung (`data/canon_expansion/pending_art_manifest.json`)
+* [docs/story_canon/PENDING_ART_ASSETS.md](docs/story_canon/PENDING_ART_ASSETS.md) — Tiến độ Mỹ Thuật P2 (**`65/86` ready**: `43/43` NPC + `22/43` Quái/Boss; **`21` Quái/Tinh Anh còn lại** chờ tự động retry khi mở lại quota) (`data/canon_expansion/pending_art_manifest.json`)

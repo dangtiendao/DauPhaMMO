@@ -1,14 +1,15 @@
 class_name MmoGuildWorldModal
 extends PanelContainer
-## Cửa Sổ Tông Môn [G], Bản Đồ Thế Giới 15 Vùng Quyển I [M] & Cài Đặt Âm Thanh / Post-FX (Sprint 5 — v0.7):
-## - Tab 0: 🏯 Tông Môn [G] (Thành lập, Phân cấp Tông Chủ/Trưởng Lão/Đệ Tử, Quỹ Bang, 3 Phân Đường & Boss Tông Môn).
-## - Tab 1: 🗺 Bản Đồ Thế Giới 15 Vùng Quyển I [M] (Truyền tống nhanh 15 bản đồ Gia Mã Đế Quốc -> Hắc Giác Vực).
-## - Tab 2: ⚙ Âm Thanh & Post-FX 3.0 (Nhạc nền 22 bài Ngũ Cung, SFX, Tắt tiếng, Post-FX & Độ rung).
+## Cửa Sổ Tông Môn & Công Thành [G], Bản Đồ 5 Quyển [M], World Boss 5 Quyển & Hệ Thống (v2.1 + v2.2):
+## - Tab 0: 🏯 Tông Môn & Công Thành [G] (Thành lập, Phân cấp, Quỹ Bang, 3 Phân Đường, Boss Bang & Công Thành 4 Thành Trì).
+## - Tab 1: 🗺 Bản Đồ 5 Quyển [M] (Truyền tống 64 bản đồ 5 Quyển · Tiến trình mở khóa · Huy hiệu chiếm thành Tông Môn).
+## - Tab 2: ☠ World Boss 5 Quyển (Theo dõi trạng thái sống/hồi sinh live, rơi Bạn Đồng Hành / Khôi Lỗi & Tới Săn nhanh).
+## - Tab 3: ⚙ Âm Thanh & Hệ Thống (Nhạc nền 22 bài Ngũ Cung, SFX, Post-FX & Giám Sát Máy Chủ Real-Time).
 
 var tabs: TabContainer
 var status_lbl: Label
 
-# Tab 0: Tông Môn
+# Tab 0: Tông Môn & Công Thành
 var guild_invite_bar: PanelContainer
 var guild_invite_lbl: Label
 var _pending_guild_id: String = ""
@@ -19,6 +20,7 @@ var in_guild_box: HBoxContainer
 var guild_header_lbl: Label
 var guild_halls_vb: VBoxContainer
 var guild_members_vb: VBoxContainer
+var guild_territories_vb: VBoxContainer
 var guild_invite_online_vb: VBoxContainer
 var guild_boss_btn: Button
 
@@ -40,7 +42,24 @@ var _map_role_filter: String = "all" # all | village | grind | boss_pk
 var _map_vol_btns: Dictionary = {}
 var _map_role_btns: Dictionary = {}
 
-# Tab 2: Âm Thanh, Hiển Thị & Giám Sát Máy Chủ (v1.0)
+# Tab 2: World Boss 5 Quyển (v2.1 + v2.2)
+const _BOSS_VOL_LABELS: Dictionary = {
+	0: "Tất cả",
+	1: "Q1",
+	2: "Q2",
+	3: "Q3",
+	4: "Q4",
+	5: "Q5"
+}
+var world_boss_vb: VBoxContainer
+var world_boss_summary_lbl: Label
+var _boss_vol_filter: int = 0
+var _boss_vol_btns: Dictionary = {}
+var _wb_elapsed_since_update: float = 0.0
+var _wb_tick_accum: float = 0.0
+var _wb_has_respawning: bool = false
+
+# Tab 3: Âm Thanh, Hiển Thị & Giám Sát Máy Chủ (v1.0)
 var bgm_slider: HSlider
 var sfx_slider: HSlider
 var mute_chk: CheckBox
@@ -55,21 +74,33 @@ var _profile: Dictionary = {}
 func _ready() -> void:
 	visible = false
 	set_anchors_preset(Control.PRESET_CENTER)
-	offset_left = -505
+	offset_left = -515
 	offset_top = -310
-	offset_right = 505
+	offset_right = 515
 	offset_bottom = 310
 	add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 14, 12))
 	_build_layout()
 
 	NetworkManager.guild_state_updated.connect(func(_d: Dictionary) -> void: _refresh_guild_tab())
 	NetworkManager.guild_invite_received.connect(_on_guild_invite_received)
+	NetworkManager.territories_updated.connect(_on_territories_updated)
+	NetworkManager.world_boss_board_updated.connect(_on_world_boss_board_updated)
 	NetworkManager.online_roster_updated.connect(func(_r: Array) -> void:
 		_refresh_guild_tab()
 		if visible and tabs != null and tabs.current_tab == 1:
 			_refresh_world_map_tab()
 	)
 	NetworkManager.server_stats_updated.connect(_on_server_stats_updated)
+
+
+func _process(delta: float) -> void:
+	if not visible or tabs == null or tabs.current_tab != 2 or not _wb_has_respawning:
+		return
+	_wb_elapsed_since_update += delta
+	_wb_tick_accum += delta
+	if _wb_tick_accum >= 1.0:
+		_wb_tick_accum -= 1.0
+		_refresh_world_boss_tab()
 
 
 func _build_layout() -> void:
@@ -80,7 +111,7 @@ func _build_layout() -> void:
 	var hdr := HBoxContainer.new()
 	root_vb.add_child(hdr)
 	var title := Label.new()
-	title.text = "🏯 TÔNG MÔN [G] · BẢN ĐỒ THẾ GIỚI 5 QUYỂN [M] · ÂM THANH & HIỆU ỨNG"
+	title.text = "🏯 TÔNG MÔN & CÔNG THÀNH [G] · BẢN ĐỒ 5 QUYỂN [M] · WORLD BOSS · HỆ THỐNG"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 14)
 	title.add_theme_color_override("font_color", Color("#FFD166"))
@@ -101,12 +132,13 @@ func _build_layout() -> void:
 
 	_build_guild_tab()
 	_build_world_map_tab()
+	_build_world_boss_tab()
 	_build_audio_settings_tab()
 
 
 func _build_guild_tab() -> void:
 	var tab := VBoxContainer.new()
-	tab.name = "🏯 Tông Môn [G]"
+	tab.name = "🏯 Tông Môn & Công Thành [G]"
 	tab.add_theme_constant_override("separation", 7)
 	tabs.add_child(tab)
 
@@ -248,11 +280,28 @@ func _build_guild_tab() -> void:
 	guild_members_vb.add_theme_constant_override("separation", 4)
 	sc_mem.add_child(guild_members_vb)
 
-	# Cột phải: Mời Đấu Giả Online
+	# Cột phải: Công Thành Chiến (4 Thành Trì) + Mời Đấu Giả Online
 	var right_g := VBoxContainer.new()
-	right_g.custom_minimum_size = Vector2(275, 0)
+	right_g.custom_minimum_size = Vector2(345, 0)
 	right_g.add_theme_constant_override("separation", 5)
 	in_guild_box.add_child(right_g)
+
+	var terr_hdr := Label.new()
+	terr_hdr.text = "⚔ CÔNG THÀNH CHIẾN — 4 THÀNH TRÌ (BUFF TOÀN TÔNG)"
+	terr_hdr.add_theme_font_size_override("font_size", 10)
+	terr_hdr.add_theme_color_override("font_color", Color("#FFD166"))
+	right_g.add_child(terr_hdr)
+
+	var sc_terr := ScrollContainer.new()
+	sc_terr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc_terr.size_flags_stretch_ratio = 1.9
+	sc_terr.custom_minimum_size = Vector2(0, 230)
+	right_g.add_child(sc_terr)
+	guild_territories_vb = VBoxContainer.new()
+	guild_territories_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	guild_territories_vb.add_theme_constant_override("separation", 5)
+	sc_terr.add_child(guild_territories_vb)
+
 	var inv_hdr := Label.new()
 	inv_hdr.text = "MỜI ĐẤU GIẢ ONLINE VÀO TÔNG MÔN"
 	inv_hdr.add_theme_font_size_override("font_size", 10)
@@ -260,6 +309,8 @@ func _build_guild_tab() -> void:
 	right_g.add_child(inv_hdr)
 	var sc_ol := ScrollContainer.new()
 	sc_ol.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc_ol.size_flags_stretch_ratio = 1.0
+	sc_ol.custom_minimum_size = Vector2(0, 100)
 	right_g.add_child(sc_ol)
 	guild_invite_online_vb = VBoxContainer.new()
 	guild_invite_online_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -360,6 +411,62 @@ func _build_world_map_tab() -> void:
 	world_map_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	world_map_vb.add_theme_constant_override("separation", 5)
 	sc.add_child(world_map_vb)
+
+
+func _build_world_boss_tab() -> void:
+	var tab := VBoxContainer.new()
+	tab.name = "☠ World Boss 5 Quyển"
+	tab.add_theme_constant_override("separation", 6)
+	tabs.add_child(tab)
+
+	var boss_hdr_hb := HBoxContainer.new()
+	boss_hdr_hb.add_theme_constant_override("separation", 8)
+	tab.add_child(boss_hdr_hb)
+
+	world_boss_summary_lbl = Label.new()
+	world_boss_summary_lbl.text = "Bảng Săn World Boss 5 Quyển — Theo dõi trạng thái sống / hồi sinh trực tiếp & Bạn Đồng Hành rơi từ Boss"
+	world_boss_summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_boss_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	world_boss_summary_lbl.add_theme_font_size_override("font_size", 11)
+	world_boss_summary_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
+	boss_hdr_hb.add_child(world_boss_summary_lbl)
+
+	var ref_boss_btn := Button.new()
+	ref_boss_btn.text = "↻ Làm Mới"
+	ref_boss_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ref_boss_btn.add_theme_font_size_override("font_size", 10)
+	ref_boss_btn.add_theme_color_override("font_color", Color("#70D6FF"))
+	ref_boss_btn.pressed.connect(func() -> void:
+		NetworkManager.request_world_boss_board()
+		_refresh_world_boss_tab()
+	)
+	boss_hdr_hb.add_child(ref_boss_btn)
+
+	# Thanh Lọc Quyển World Boss (Tất cả / Q1..Q5)
+	var bvol_hb := HBoxContainer.new()
+	bvol_hb.add_theme_constant_override("separation", 5)
+	tab.add_child(bvol_hb)
+	_boss_vol_btns.clear()
+	for cap_v in [0, 1, 2, 3, 4, 5]:
+		var vol_i: int = int(cap_v)
+		var vb_btn := Button.new()
+		vb_btn.text = str(_BOSS_VOL_LABELS[vol_i])
+		vb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vb_btn.add_theme_font_size_override("font_size", 11)
+		vb_btn.pressed.connect(func() -> void:
+			_boss_vol_filter = vol_i
+			_refresh_world_boss_tab()
+		)
+		bvol_hb.add_child(vb_btn)
+		_boss_vol_btns[vol_i] = vb_btn
+
+	var sc_boss := ScrollContainer.new()
+	sc_boss.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tab.add_child(sc_boss)
+	world_boss_vb = VBoxContainer.new()
+	world_boss_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_boss_vb.add_theme_constant_override("separation", 6)
+	sc_boss.add_child(world_boss_vb)
 
 
 func _build_audio_settings_tab() -> void:
@@ -476,10 +583,13 @@ func _build_audio_settings_tab() -> void:
 
 func open_tab(tab_idx: int, profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
+	_wb_elapsed_since_update = 0.0
+	_wb_tick_accum = 0.0
 	tabs.current_tab = clampi(tab_idx, 0, tabs.get_tab_count() - 1)
 	visible = true
 	refresh_all()
 	NetworkManager.request_guild_refresh()
+	NetworkManager.request_world_boss_board()
 	NetworkManager.request_server_stats()
 
 
@@ -492,10 +602,40 @@ func update_profile(profile_dict: Dictionary) -> void:
 func refresh_all() -> void:
 	_refresh_guild_tab()
 	_refresh_world_map_tab()
+	_refresh_world_boss_tab()
 	_refresh_audio_tab()
 
 
+func _get_territories_list(gd: Dictionary = {}) -> Array:
+	if not NetworkManager.local_territories_cache.is_empty():
+		return NetworkManager.local_territories_cache
+	var from_gd: Variant = gd.get("territories", NetworkManager.local_guild_cache.get("territories", []))
+	if from_gd is Array and not (from_gd as Array).is_empty():
+		return from_gd as Array
+	return MmoDatabase.TERRITORY_DEFS
+
+
+func _build_local_profile_obj() -> PlayerProfile:
+	var prof_src: Dictionary = _profile if not _profile.is_empty() else NetworkManager.local_profile_cache
+	if prof_src.is_empty():
+		return null
+	return PlayerProfile.from_dict(prof_src)
+
+
+func _on_territories_updated(_territories: Array) -> void:
+	_refresh_guild_tab()
+	_refresh_world_map_tab()
+
+
+func _on_world_boss_board_updated(_board: Array) -> void:
+	_wb_elapsed_since_update = 0.0
+	_wb_tick_accum = 0.0
+	_refresh_world_boss_tab()
+
+
 func _refresh_guild_tab() -> void:
+	if no_guild_box == null or in_guild_box == null:
+		return
 	var gd: Dictionary = NetworkManager.local_guild_cache
 	var in_g: bool = bool(gd.get("in_guild", false))
 	no_guild_box.visible = not in_g
@@ -590,6 +730,88 @@ func _refresh_guild_tab() -> void:
 			kick_b.pressed.connect(func() -> void: NetworkManager.request_guild_kick(cap_k2))
 			hb2.add_child(kick_b)
 
+	# Công Thành Chiến — 4 Thành Trì Đại Lục
+	if guild_territories_vb != null:
+		for ch in guild_territories_vb.get_children():
+			guild_territories_vb.remove_child(ch)
+			ch.queue_free()
+		var my_gid: String = str(gd.get("id", _profile.get("guild_id", "")))
+		var terr_list: Array = _get_territories_list(gd)
+		for t_v in terr_list:
+			if not (t_v is Dictionary):
+				continue
+			var td: Dictionary = t_v as Dictionary
+			var tid: String = str(td.get("id", ""))
+			if tid == "":
+				continue
+			var tname: String = str(td.get("name", tid))
+			var vol_n: int = int(td.get("volume", 1))
+			var buff_desc: String = str(td.get("buff_desc", ""))
+			var col_hex: String = str(td.get("color_hex", "#FFD166"))
+			var fund_rew: int = int(td.get("fund_reward", 500))
+			var owner_gid: String = str(td.get("owner_guild_id", ""))
+			var owner_gname: String = str(td.get("owner_guild_name", ""))
+			var war_active: bool = bool(td.get("war_active", false))
+			var is_mine: bool = (my_gid != "" and owner_gid == my_gid)
+
+			var t_bg: Color = Color(0.14, 0.12, 0.05, 0.94) if is_mine else Color(0.07, 0.09, 0.14, 0.92)
+			var t_border: Color = Color("#FFD166") if is_mine else Color(col_hex)
+			var t_card := PanelContainer.new()
+			t_card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(t_bg, t_border, 2 if is_mine else 1, 4, 5))
+			guild_territories_vb.add_child(t_card)
+
+			var t_vb := VBoxContainer.new()
+			t_vb.add_theme_constant_override("separation", 2)
+			t_card.add_child(t_vb)
+
+			var t_top := HBoxContainer.new()
+			t_top.add_theme_constant_override("separation", 6)
+			t_vb.add_child(t_top)
+
+			var t_name_lbl := Label.new()
+			t_name_lbl.text = "[Q%d] %s" % [vol_n, tname]
+			t_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			t_name_lbl.clip_text = true
+			t_name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			t_name_lbl.tooltip_text = "%s (Quyển %d)\nBuff toàn Tông: %s\nThưởng Quỹ Bang: +%d Vàng" % [tname, vol_n, buff_desc, fund_rew]
+			t_name_lbl.add_theme_font_size_override("font_size", 11)
+			t_name_lbl.add_theme_color_override("font_color", Color(col_hex))
+			t_top.add_child(t_name_lbl)
+
+			var war_b := Button.new()
+			war_b.text = "⚔ Công Thành"
+			war_b.add_theme_font_size_override("font_size", 10)
+			war_b.add_theme_color_override("font_color", Color("#FF6B6B") if war_active else Color("#FFD166"))
+			war_b.tooltip_text = "Đưa đội hình Tông Môn vào Đấu Trường Công Thành [%s]" % tname
+			var cap_tid: String = tid
+			war_b.pressed.connect(func() -> void:
+				NetworkManager.request_enter_territory_war(cap_tid)
+				visible = false
+			)
+			t_top.add_child(war_b)
+
+			var owner_txt: String = "Vô Chủ"
+			var owner_col: Color = Color("#94A3B8")
+			if owner_gname != "":
+				owner_txt = "【%s】%s" % [owner_gname, " (Bang Ta)" if is_mine else ""]
+				owner_col = Color("#80ED99") if is_mine else Color("#FFD166")
+			if war_active:
+				owner_txt += " · 🔥 Đang Chiến!"
+			var t_owner_lbl := Label.new()
+			t_owner_lbl.text = "🏯 Chiếm giữ: %s" % owner_txt
+			t_owner_lbl.clip_text = true
+			t_owner_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			t_owner_lbl.add_theme_font_size_override("font_size", 10)
+			t_owner_lbl.add_theme_color_override("font_color", owner_col)
+			t_vb.add_child(t_owner_lbl)
+
+			var t_buff_lbl := Label.new()
+			t_buff_lbl.text = "✦ %s · +%d Quỹ" % [buff_desc, fund_rew]
+			t_buff_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			t_buff_lbl.add_theme_font_size_override("font_size", 9)
+			t_buff_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
+			t_vb.add_child(t_buff_lbl)
+
 	# Mời Đấu Giả Online
 	for ch in guild_invite_online_vb.get_children():
 		guild_invite_online_vb.remove_child(ch)
@@ -683,6 +905,18 @@ func _count_online_players_in_zone(zid: String, zname: String) -> int:
 
 
 func _refresh_world_map_tab() -> void:
+	if world_map_vb == null:
+		return
+	var prof_obj: PlayerProfile = _build_local_profile_obj()
+	var terr_owner_by_id: Dictionary = {}
+	for tv in _get_territories_list():
+		if tv is Dictionary:
+			var td: Dictionary = tv as Dictionary
+			var tid_k: String = str(td.get("id", ""))
+			var og_name: String = str(td.get("owner_guild_name", ""))
+			if tid_k != "" and og_name != "":
+				terr_owner_by_id[tid_k] = og_name
+
 	var q_info: Dictionary = _get_active_main_quest_info()
 	var active_quest_zone_id: String = str(q_info.get("zone_id", ""))
 	var active_quest_vol: int = int(q_info.get("volume", 0))
@@ -781,15 +1015,24 @@ func _refresh_world_map_tab() -> void:
 		var is_here: bool = (zid == NetworkManager.local_zone_id)
 		var is_quest_map: bool = (active_quest_zone_id != "" and zid == active_quest_zone_id)
 		var online_cnt: int = _count_online_players_in_zone(zid, zname)
+		var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof_obj, zid)
+		var is_unlocked: bool = bool(gate.get("unlocked", true))
+		var is_visited: bool = bool(gate.get("visited", false))
+		var lock_reason: String = str(gate.get("reason", ""))
 
-		var card_bg: Color = Color(0.14, 0.12, 0.05, 0.95) if is_quest_map else Color(0.08, 0.10, 0.15, 0.92)
-		var card_border: Color = Color("#FFD166") if is_quest_map else (Color("#70D6FF") if is_here else bcol)
+		var terr_def: Dictionary = MmoDatabase.get_territory_for_zone(zid)
+		var terr_owner_name: String = ""
+		if not terr_def.is_empty():
+			terr_owner_name = str(terr_owner_by_id.get(str(terr_def.get("id", "")), ""))
+
+		var card_bg: Color = Color(0.14, 0.12, 0.05, 0.95) if is_quest_map else (Color(0.08, 0.07, 0.09, 0.86) if not is_unlocked else Color(0.08, 0.10, 0.15, 0.92))
+		var card_border: Color = Color("#FFD166") if is_quest_map else (Color("#70D6FF") if is_here else (Color("#8B434B") if not is_unlocked else bcol))
 		var card_border_w: int = 2 if (is_quest_map or is_here) else 1
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(card_bg, card_border, card_border_w, 4, 6))
 		world_map_vb.add_child(card)
 		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 8)
+		hb.add_theme_constant_override("separation", 7)
 		card.add_child(hb)
 
 		var info := Label.new()
@@ -799,8 +1042,9 @@ func _refresh_world_map_tab() -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.clip_text = true
 		info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		info.tooltip_text = "%s (%s · %s)" % [zname, str(zdef.get("region", "")), str(zdef.get("recommended_realm", ""))]
 		info.add_theme_font_size_override("font_size", 11)
-		info.add_theme_color_override("font_color", Color("#70D6FF") if is_here else (Color("#FFE599") if is_quest_map else Color("#F1F5F9")))
+		info.add_theme_color_override("font_color", Color("#70D6FF") if is_here else (Color("#FFE599") if is_quest_map else (Color("#94A3B8") if not is_unlocked else Color("#F1F5F9"))))
 		hb.add_child(info)
 
 		if is_quest_map:
@@ -815,6 +1059,42 @@ func _refresh_world_map_tab() -> void:
 			q_badge_lbl.add_theme_color_override("font_color", Color("#FFD166"))
 			q_badge_panel.add_child(q_badge_lbl)
 			hb.add_child(q_badge_panel)
+
+		if terr_owner_name != "":
+			var terr_badge_panel := PanelContainer.new()
+			terr_badge_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			terr_badge_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.25, 0.18, 0.04, 0.96), Color("#FFD166"), 1, 4, 3))
+			terr_badge_panel.tooltip_text = "Thành Trì [%s] do Tông Môn 【%s】 chiếm giữ (%s)" % [
+				str(terr_def.get("name", "")), terr_owner_name, str(terr_def.get("buff_desc", ""))
+			]
+			var terr_badge_lbl := Label.new()
+			terr_badge_lbl.text = "🏯 【%s】" % terr_owner_name
+			terr_badge_lbl.add_theme_font_size_override("font_size", 10)
+			terr_badge_lbl.add_theme_color_override("font_color", Color("#FFD166"))
+			terr_badge_panel.add_child(terr_badge_lbl)
+			hb.add_child(terr_badge_panel)
+
+		if is_visited:
+			var vis_badge := PanelContainer.new()
+			vis_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			vis_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.06, 0.19, 0.12, 0.95), Color("#52B788"), 1, 4, 3))
+			var vis_lbl := Label.new()
+			vis_lbl.text = "✔ Đã Khám Phá"
+			vis_lbl.add_theme_font_size_override("font_size", 10)
+			vis_lbl.add_theme_color_override("font_color", Color("#80ED99"))
+			vis_badge.add_child(vis_lbl)
+			hb.add_child(vis_badge)
+		elif not is_unlocked:
+			var lock_badge := PanelContainer.new()
+			lock_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			lock_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.24, 0.08, 0.09, 0.95), Color("#FF6B6B"), 1, 4, 3))
+			lock_badge.tooltip_text = lock_reason
+			var lock_lbl := Label.new()
+			lock_lbl.text = "🔒 Khóa"
+			lock_lbl.add_theme_font_size_override("font_size", 10)
+			lock_lbl.add_theme_color_override("font_color", Color("#FF9F1C"))
+			lock_badge.add_child(lock_lbl)
+			hb.add_child(lock_badge)
 
 		if online_cnt > 0:
 			var ol_lbl := Label.new()
@@ -831,8 +1111,16 @@ func _refresh_world_map_tab() -> void:
 		hb.add_child(tag_l)
 
 		var warp_b := Button.new()
-		warp_b.text = "Đang ở đây" if is_here else "✦ Truyền Tống"
-		warp_b.disabled = is_here
+		if is_here:
+			warp_b.text = "Đang ở đây"
+			warp_b.disabled = true
+		elif not is_unlocked:
+			warp_b.text = "🔒 Chưa Mở"
+			warp_b.disabled = true
+			warp_b.tooltip_text = lock_reason
+		else:
+			warp_b.text = "✦ Truyền Tống"
+			warp_b.disabled = false
 		var cap_z: String = zid
 		warp_b.pressed.connect(func() -> void:
 			NetworkManager.request_zone_change(cap_z)
@@ -845,6 +1133,191 @@ func _refresh_world_map_tab() -> void:
 		var ol_suffix: String = (" · 👥 %d Online" % total_ol) if total_ol > 0 else ""
 		world_map_summary_lbl.text = "Đại Lục Đấu Khí 5 Quyển (%d Bản Đồ hiển thị · %d Làng · %d Up Quái · %d Boss/PK%s)" % [
 			shown_idx, cnt_village, cnt_grind, cnt_boss, ol_suffix
+		]
+
+
+func _refresh_world_boss_tab() -> void:
+	if world_boss_vb == null:
+		return
+
+	for k_v in _boss_vol_btns.keys():
+		var v_num: int = int(k_v)
+		var b_btn: Button = _boss_vol_btns[k_v] as Button
+		var is_sel: bool = (v_num == _boss_vol_filter)
+		b_btn.disabled = is_sel
+		if is_sel:
+			b_btn.add_theme_color_override("font_color", Color("#FFD166"))
+		elif b_btn.has_theme_color_override("font_color"):
+			b_btn.remove_theme_color_override("font_color")
+
+	for ch in world_boss_vb.get_children():
+		world_boss_vb.remove_child(ch)
+		ch.queue_free()
+
+	var prof_obj: PlayerProfile = _build_local_profile_obj()
+	var board: Array = NetworkManager.local_world_boss_cache
+	var total_all: int = 0
+	var alive_all: int = 0
+	var shown_cnt: int = 0
+	var alive_shown: int = 0
+	_wb_has_respawning = false
+
+	for wb_v in board:
+		if not (wb_v is Dictionary):
+			continue
+		var wb: Dictionary = wb_v as Dictionary
+		var vol_n: int = clampi(int(wb.get("volume", 1)), 1, 5)
+		var is_alive: bool = bool(wb.get("alive", true))
+		total_all += 1
+		if is_alive:
+			alive_all += 1
+		else:
+			_wb_has_respawning = true
+
+		if _boss_vol_filter > 0 and vol_n != _boss_vol_filter:
+			continue
+
+		shown_cnt += 1
+		if is_alive:
+			alive_shown += 1
+
+		var boss_name: String = str(wb.get("boss_name", wb.get("enemy_id", "World Boss")))
+		var realm_lbl: String = str(wb.get("realm_label", "Đấu Chi Khí"))
+		var boss_zone_id: String = str(wb.get("zone_id", ""))
+		var boss_zone_name: String = str(wb.get("zone_name", boss_zone_id))
+		var last_killer: String = str(wb.get("last_killer", ""))
+		var raw_rem: float = maxf(0.0, float(wb.get("respawn_remaining", 0.0)))
+		var rem_sec: int = int(ceil(maxf(0.0, raw_rem - _wb_elapsed_since_update)))
+		if not is_alive and raw_rem > 0.0 and rem_sec <= 0:
+			rem_sec = 1
+
+		var comp_drops_raw: Variant = wb.get("companion_drops", [])
+		var drop_names: PackedStringArray = PackedStringArray()
+		if comp_drops_raw is Array:
+			for cd_v in (comp_drops_raw as Array):
+				var cd_s: String = str(cd_v)
+				if cd_s != "":
+					drop_names.append(cd_s)
+		var has_comp_drop: bool = not drop_names.is_empty()
+
+		var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof_obj, boss_zone_id)
+		var is_unlocked: bool = bool(gate.get("unlocked", true))
+		var lock_reason: String = str(gate.get("reason", ""))
+		var is_here: bool = (boss_zone_id != "" and boss_zone_id == NetworkManager.local_zone_id)
+
+		var card_bg: Color = Color(0.08, 0.12, 0.13, 0.94) if is_alive else Color(0.10, 0.09, 0.11, 0.90)
+		var card_border: Color = Color("#FFD166") if (is_alive and has_comp_drop) else (Color("#52B788") if is_alive else Color("#FF9F1C"))
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(card_bg, card_border, 2 if (is_alive and has_comp_drop) else 1, 5, 7))
+		world_boss_vb.add_child(card)
+
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		card.add_child(hb)
+
+		var left_vb := VBoxContainer.new()
+		left_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		left_vb.add_theme_constant_override("separation", 3)
+		hb.add_child(left_vb)
+
+		var line1 := HBoxContainer.new()
+		line1.add_theme_constant_override("separation", 8)
+		left_vb.add_child(line1)
+
+		var bname_lbl := Label.new()
+		bname_lbl.text = "[Q%d] %s" % [vol_n, boss_name]
+		bname_lbl.add_theme_font_size_override("font_size", 12)
+		bname_lbl.add_theme_color_override("font_color", Color("#FFD166") if is_alive else Color("#CBD5E1"))
+		line1.add_child(bname_lbl)
+
+		var rlm_lbl := Label.new()
+		rlm_lbl.text = "·  %s" % realm_lbl
+		rlm_lbl.add_theme_font_size_override("font_size", 11)
+		rlm_lbl.add_theme_color_override("font_color", Color("#C77DFF"))
+		line1.add_child(rlm_lbl)
+
+		var line2 := HBoxContainer.new()
+		line2.add_theme_constant_override("separation", 10)
+		left_vb.add_child(line2)
+
+		var z_lbl := Label.new()
+		z_lbl.text = "📍 %s (Q%d)" % [boss_zone_name, vol_n]
+		z_lbl.add_theme_font_size_override("font_size", 10)
+		z_lbl.add_theme_color_override("font_color", Color("#70D6FF"))
+		line2.add_child(z_lbl)
+
+		if last_killer != "":
+			var kill_lbl := Label.new()
+			kill_lbl.text = "·  Hạ gần nhất: %s" % last_killer
+			kill_lbl.add_theme_font_size_override("font_size", 10)
+			kill_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
+			line2.add_child(kill_lbl)
+
+		if has_comp_drop:
+			var drop_row := HBoxContainer.new()
+			left_vb.add_child(drop_row)
+			var drop_badge := PanelContainer.new()
+			drop_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.18, 0.08, 0.26, 0.96), Color("#FFD166"), 1, 4, 4))
+			var drop_lbl := Label.new()
+			drop_lbl.text = "🐉 Rơi Đồng Hành: %s" % ", ".join(drop_names)
+			drop_lbl.add_theme_font_size_override("font_size", 10)
+			drop_lbl.add_theme_color_override("font_color", Color("#F3D5FF"))
+			drop_badge.add_child(drop_lbl)
+			drop_row.add_child(drop_badge)
+
+		# Trạng thái sống / đếm ngược hồi sinh
+		var st_badge := PanelContainer.new()
+		st_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var st_lbl := Label.new()
+		st_lbl.add_theme_font_size_override("font_size", 11)
+		if is_alive:
+			st_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.06, 0.21, 0.12, 0.96), Color("#80ED99"), 1, 4, 5))
+			st_lbl.text = "🟢 ĐANG SỐNG"
+			st_lbl.add_theme_color_override("font_color", Color("#80ED99"))
+		else:
+			st_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.25, 0.15, 0.04, 0.96), Color("#FF9F1C"), 1, 4, 5))
+			st_lbl.text = "⏳ Hồi sinh: %ds" % rem_sec
+			st_lbl.add_theme_color_override("font_color", Color("#FFD166"))
+		st_badge.add_child(st_lbl)
+		hb.add_child(st_badge)
+
+		# Nút tới săn World Boss (có kiểm tra điều kiện mở khóa vùng)
+		var hunt_b := Button.new()
+		hunt_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hunt_b.custom_minimum_size = Vector2(106, 30)
+		if not is_unlocked:
+			hunt_b.text = "🔒 Chưa Mở"
+			hunt_b.disabled = true
+			hunt_b.tooltip_text = lock_reason
+		elif is_here:
+			hunt_b.text = "Đang ở đây"
+			hunt_b.disabled = true
+			hunt_b.tooltip_text = "Bạn đang có mặt tại bản đồ của World Boss này."
+		else:
+			hunt_b.text = "⚔ Tới Săn"
+			hunt_b.disabled = (boss_zone_id == "" or not MmoDatabase.has_zone(boss_zone_id))
+			hunt_b.add_theme_color_override("font_color", Color("#FFD166") if is_alive else Color("#CBD5E1"))
+			hunt_b.tooltip_text = "Dịch chuyển tới %s để săn %s" % [boss_zone_name, boss_name]
+			var cap_bz: String = boss_zone_id
+			hunt_b.pressed.connect(func() -> void:
+				NetworkManager.request_zone_change(cap_bz)
+				visible = false
+			)
+		hb.add_child(hunt_b)
+
+	if shown_cnt == 0:
+		var empty_lbl := Label.new()
+		if board.is_empty():
+			empty_lbl.text = "Đang tải dữ liệu World Boss 5 Quyển từ máy chủ... (Bấm '↻ Làm Mới' để cập nhật)"
+		else:
+			empty_lbl.text = "Không có World Boss nào trong bộ lọc Quyển %d." % _boss_vol_filter
+		empty_lbl.add_theme_font_size_override("font_size", 11)
+		empty_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
+		world_boss_vb.add_child(empty_lbl)
+
+	if world_boss_summary_lbl != null:
+		world_boss_summary_lbl.text = "World Boss 5 Quyển: 🟢 Đang sống %d/%d (Hiển thị: %d/%d) · Hạ Boss tương ứng để thu phục Bạn Đồng Hành / Khôi Lỗi!" % [
+			alive_all, total_all, alive_shown, shown_cnt
 		]
 
 

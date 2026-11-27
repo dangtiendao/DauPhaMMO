@@ -79,6 +79,8 @@ func _setup_input_map() -> void:
 	_bind_key("toggle_pk_flag", KEY_B)
 	_bind_key("toggle_guild", KEY_G)
 	_bind_key("toggle_world_map", KEY_M)
+	_bind_key("toggle_auto_farm", KEY_Z)
+	_bind_key("toggle_companion_achieve", KEY_C)
 	_bind_key("quick_heal", KEY_1)
 	_bind_key("quick_qi", KEY_2)
 
@@ -990,6 +992,8 @@ func get_zone_def(zone_id: String) -> Dictionary:
 		return build_arena_instance_zone_def(zone_id)
 	if zone_id.begins_with("guild_boss_"):
 		return build_guild_boss_zone_def(zone_id)
+	if zone_id.begins_with("territory_war_"):
+		return build_territory_war_zone_def(zone_id)
 	if mmo_zones_by_id.has(zone_id):
 		return mmo_zones_by_id[zone_id] as Dictionary
 	if world_maps_by_id.has(zone_id):
@@ -1299,6 +1303,8 @@ func has_zone(zone_id: String) -> bool:
 		return not get_memory_chapter_def(zone_id.substr(4)).is_empty()
 	if zone_id.begins_with("story_"):
 		return find_story_quest_index(zone_id.substr(6)) >= 0
+	if zone_id.begins_with("territory_war_"):
+		return not get_territory_def(zone_id.substr(14)).is_empty()
 	if zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_"):
 		return true
 	return mmo_zones_by_id.has(zone_id) or world_maps_by_id.has(zone_id)
@@ -1323,3 +1329,708 @@ func get_zone_spawn(zone_id: String) -> Vector2:
 func get_zone_display_name(zone_id: String) -> String:
 	var zdef: Dictionary = get_zone_def(zone_id)
 	return str(zdef.get("name", zone_id))
+
+
+# ==============================================================================
+# v2.1 + v2.2: CỬA HÀNG LÀNG 5 QUYỂN · ĐỒNG HÀNH BOSS-UNLOCK · CÔNG THÀNH CHIẾN
+#              KHUNG AVATAR · THÀNH TỰU · MỞ KHÓA VÙNG THEO TIẾN TRÌNH
+# ==============================================================================
+
+const VILLAGE_SHOP_TIERS: Dictionary = {
+	1: [
+		{ "item_id": "pill_ngung_huyet_tan", "price": 25, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_hoi_khi_dan", "price": 25, "count": 1, "category": "Đan Hồi Khí" },
+		{ "item_id": "herb_ngung_huyet_thao", "price": 18, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "herb_tu_diep_lan", "price": 20, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "herb_tay_cot_hoa", "price": 22, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "core_hoa_1", "price": 45, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "pill_truc_co_linh_dich", "price": 90, "count": 1, "category": "Đan Tu Luyện" },
+		{ "item_id": "pill_bang_tam_dan", "price": 110, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_thanh_lien_tu", "price": 110, "count": 1, "category": "Đan Hồi Khí" },
+		{ "item_id": "pill_tu_khi_tan", "price": 180, "count": 1, "category": "Đan Đột Phá" }
+	],
+	2: [
+		{ "item_id": "pill_huyet_ngung_dan", "price": 160, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_dan_hoan_ngot", "price": 140, "count": 1, "category": "Đan Hồi Khí" },
+		{ "item_id": "pill_hoa_lien_dan", "price": 220, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "herb_huyet_tinh_thao", "price": 95, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "herb_thanh_moc_tien_dang", "price": 120, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "core_loi_5", "price": 280, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "core_huyet_5", "price": 280, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "pill_dau_linh_dan", "price": 420, "count": 1, "category": "Đan Đột Phá" },
+		{ "item_id": "pill_hoang_cuc_dan", "price": 580, "count": 1, "category": "Đan Đột Phá" }
+	],
+	3: [
+		{ "item_id": "pill_viem_minh_linh_dan", "price": 380, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_thanh_hon_dan", "price": 360, "count": 1, "category": "Đan Hồi Khí" },
+		{ "item_id": "pill_thang_linh_dan", "price": 550, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_hoa_bo_dan", "price": 680, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "herb_thanh_tam_thao", "price": 220, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "herb_tuyet_cot_hoa", "price": 280, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "core_doc_6", "price": 520, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "core_loi_7", "price": 780, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "pill_pha_tong_dan", "price": 850, "count": 1, "category": "Đan Đột Phá" },
+		{ "item_id": "pill_sinh_cot_dung_huyet", "price": 1200, "count": 1, "category": "Đan Đột Phá" }
+	],
+	4: [
+		{ "item_id": "pill_kim_cuong_bat_hoai", "price": 1100, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_phuc_hon_thanh_dan", "price": 980, "count": 1, "category": "Đan Hồi Khí" },
+		{ "item_id": "pill_cuu_duong_hoan_cot", "price": 1650, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_thanh_linh_phuc_nguyen", "price": 2100, "count": 1, "category": "Đan Hồi Khí" },
+		{ "item_id": "herb_hon_anh_yeu_qua", "price": 680, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "herb_long_huyet_qua", "price": 720, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "core_nang_luong_8", "price": 1450, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "core_nang_luong_9", "price": 2200, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "item_bo_de_tu", "price": 2400, "count": 1, "category": "Đan Đột Phá" },
+		{ "item_id": "item_bo_de_tam", "price": 3200, "count": 1, "category": "Đan Đột Phá" }
+	],
+	5: [
+		{ "item_id": "pill_tru_nhan_thanh_dan", "price": 2800, "count": 1, "category": "Đan Hồi HP" },
+		{ "item_id": "pill_bo_de_cuu_pham_kim_dan", "price": 3600, "count": 1, "category": "Đan Hồi Khí" },
+		{ "item_id": "pill_loi_kiep_huyen_dan", "price": 4800, "count": 1, "category": "Đan Tu Luyện" },
+		{ "item_id": "herb_sinh_linh_thao", "price": 1400, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "item_hu_vo_am_tinh", "price": 1650, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "item_co_de_thach_tam", "price": 1900, "count": 1, "category": "Dược Thảo" },
+		{ "item_id": "core_kim_loi_9", "price": 3500, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "core_de_viem_10", "price": 6200, "count": 1, "category": "Ma Hạch" },
+		{ "item_id": "pill_de_pham_so_dan", "price": 7500, "count": 1, "category": "Đan Đột Phá" }
+	]
+}
+
+const COMPANION_DEFS: Array = [
+	{
+		"id": "comp_that_thai_mang",
+		"name": "Thất Thải Thôn Thiên Mãng",
+		"volume": 1,
+		"grade": "Huyền Giai",
+		"color_hex": "#F472B6",
+		"icon_path": "res://assets/sprites/enemies/pet_thai_lan.png",
+		"unlock_boss_ids": ["v1_boss_song_dau_hoa_linh_xa", "hoa_linh_xa_boss", "v1_boss_my_do_toa"],
+		"unlock_boss_label": "Hạ Song Đầu Hỏa Linh Xà / Nữ Vương Mỹ Đỗ Toa (Q1)",
+		"atk_pct": 0.06,
+		"hp_pct": 0.05,
+		"def_pct": 0.04,
+		"soul_pct": 0.06,
+		"crit_add": 0.02,
+		"assist_name": "Thất Thải Thôn Phệ",
+		"assist_atk_ratio": 0.65,
+		"desc": "Tiểu linh xà tiến hóa từ huyết mạch Mỹ Đỗ Toa, ẩn giấu uy năng Thôn Thiên cổ đại."
+	},
+	{
+		"id": "comp_tieu_tu_tinh_su",
+		"name": "Tiểu Tử Tinh Dực Sư",
+		"volume": 1,
+		"grade": "Huyền Giai",
+		"color_hex": "#C77DFF",
+		"icon_path": "res://assets/sprites/enemies/tieu_tu_tinh_su_boss.png",
+		"unlock_boss_ids": ["v1_boss_tieu_tu_tinh_su", "tieu_tu_tinh_su_boss"],
+		"unlock_boss_label": "Hạ World Boss Tiểu Tử Tinh Dực Sư Vương (Q1)",
+		"atk_pct": 0.07,
+		"hp_pct": 0.06,
+		"def_pct": 0.05,
+		"soul_pct": 0.03,
+		"crit_add": 0.02,
+		"assist_name": "Tử Hỏa Sư Hống",
+		"assist_atk_ratio": 0.70,
+		"desc": "Ấu thú Tử Tinh Dực Sư mang Tử Hỏa thiên phú, gầm vang chấn nhiếp Ma Thú Sơn Mạch."
+	},
+	{
+		"id": "comp_dia_yeu_khoi",
+		"name": "Địa Yêu Khôi",
+		"volume": 2,
+		"grade": "Địa Giai",
+		"color_hex": "#90E0EF",
+		"icon_path": "res://assets/sprites/npcs/npc_dia_yeu_khoi.png",
+		"unlock_boss_ids": ["v2_boss_dia_ma_lao_quy", "v2_boss_han_phong", "pham_lang_boss"],
+		"unlock_boss_label": "Hạ Địa Ma Lão Quỷ / Hàn Phong / Phạm Lăng (Q2)",
+		"atk_pct": 0.09,
+		"hp_pct": 0.10,
+		"def_pct": 0.12,
+		"soul_pct": 0.04,
+		"crit_add": 0.03,
+		"assist_name": "Yêu Khôi Bạo Quyền",
+		"assist_atk_ratio": 0.85,
+		"desc": "Khôi lỗi bất tử luyện từ thi cốt Đấu Tông cùng Thiên Thiết Hàn Tinh, mình đồng da sắt."
+	},
+	{
+		"id": "comp_thien_yeu_khoi",
+		"name": "Kim Sắc Thiên Yêu Khôi",
+		"volume": 3,
+		"grade": "Địa Giai Đỉnh",
+		"color_hex": "#FFD166",
+		"icon_path": "res://assets/sprites/icons/skill_thap_tuyet_kim_khoi_tran.png",
+		"unlock_boss_ids": ["v3_boss_tan_hon_tao_hoa", "v3_boss_mo_cot_lao_nhan", "trich_tinh_lao_quy_boss"],
+		"unlock_boss_label": "Hạ Tàn Hồn Tạo Hóa / Mộ Cốt Lão Nhân / Trích Tinh Lão Quỷ (Q3)",
+		"atk_pct": 0.12,
+		"hp_pct": 0.12,
+		"def_pct": 0.14,
+		"soul_pct": 0.06,
+		"crit_add": 0.04,
+		"assist_name": "Thiên Lôi Kim Thân Trảm",
+		"assist_atk_ratio": 1.00,
+		"desc": "Địa Yêu Khôi hấp thu Đan Lôi Cửu Sắc tiến giai Kim Sắc Thiên Yêu Khôi, chiến lực bậc Đấu Tôn."
+	},
+	{
+		"id": "comp_tieu_y_tien_doc",
+		"name": "Ách Nan Độc Linh",
+		"volume": 3,
+		"grade": "Thiên Giai Sơ",
+		"color_hex": "#9EF01A",
+		"icon_path": "res://assets/sprites/icons/skill_ach_nan_doc_the.png",
+		"unlock_boss_ids": ["v3_boss_bang_ha_ton_gia", "v2_boss_hat_tat_bi_tu"],
+		"unlock_boss_label": "Hạ Băng Hà Tôn Giả / Lão Tổ Vạn Hạt Môn (Q3)",
+		"atk_pct": 0.13,
+		"hp_pct": 0.09,
+		"def_pct": 0.08,
+		"soul_pct": 0.12,
+		"crit_add": 0.05,
+		"assist_name": "Ách Nan Độc Bạo",
+		"assist_atk_ratio": 1.08,
+		"desc": "Tinh linh Độc Đan ngưng tụ từ Ách Nan Độc Thể của Thiên Độc Nữ, phun trào độc chướng phá giáp."
+	},
+	{
+		"id": "comp_bac_vuong_khoi",
+		"name": "Bắc Vương Khôi Lỗi",
+		"volume": 4,
+		"grade": "Thiên Giai Trung",
+		"color_hex": "#FBBF24",
+		"icon_path": "res://assets/sprites/npcs/npc_bac_vuong.png",
+		"unlock_boss_ids": ["v4_boss_ac_niem_dau_de", "ac_niem_dau_de_boss", "v4_boss_hon_diet_sinh"],
+		"unlock_boss_label": "Hạ Ác Niệm Đấu Đế / Hồn Diệt Sinh (Q4)",
+		"atk_pct": 0.15,
+		"hp_pct": 0.16,
+		"def_pct": 0.18,
+		"soul_pct": 0.08,
+		"crit_add": 0.05,
+		"assist_name": "Bắc Vương Cửu Lôi Chấn",
+		"assist_atk_ratio": 1.20,
+		"desc": "Thánh Khôi rèn từ di hài Bắc Long Vương hấp thu Cửu Huyền Kim Lôi, hộ vệ tối cường bậc Đấu Thánh."
+	},
+	{
+		"id": "comp_tinh_lien_hoa_linh",
+		"name": "Tịnh Liên Hỏa Linh",
+		"volume": 4,
+		"grade": "Thiên Giai Cao",
+		"color_hex": "#FFAFCC",
+		"icon_path": "res://assets/sprites/icons/skill_tinh_lien_yeu_tran.png",
+		"unlock_boss_ids": ["v4_boss_tinh_lien_yeu_hoa", "v3_boss_tam_thien_diem_viem"],
+		"unlock_boss_label": "Hạ Tịnh Liên Yêu Hỏa #3 / Tam Thiên Diễm Viêm Hỏa (Q4)",
+		"atk_pct": 0.18,
+		"hp_pct": 0.14,
+		"def_pct": 0.12,
+		"soul_pct": 0.18,
+		"crit_add": 0.06,
+		"assist_name": "Tịnh Liên Hỏa Vũ",
+		"assist_atk_ratio": 1.32,
+		"desc": "Tiểu Hỏa Linh sinh ra từ bản nguyên Dị Hỏa #3 Tịnh Liên Yêu Hỏa, thanh tẩy vạn vật bằng sen hồng."
+	},
+	{
+		"id": "comp_tu_nghien_co_long",
+		"name": "Thái Hư Cổ Long Hoàng · Tử Nghiên",
+		"volume": 5,
+		"grade": "Đế Giai",
+		"color_hex": "#E0AAFF",
+		"icon_path": "res://assets/sprites/npcs/npc_tu_nghien_long_hoang.png",
+		"unlock_boss_ids": ["v5_boss_bac_long_vuong", "v5_boss_hon_thien_de", "hon_thien_de_boss"],
+		"unlock_boss_label": "Hạ Bắc Long Vương / Hồn Thiên Đế (Q5)",
+		"atk_pct": 0.22,
+		"hp_pct": 0.20,
+		"def_pct": 0.16,
+		"soul_pct": 0.16,
+		"crit_add": 0.08,
+		"assist_name": "Long Hoàng Đồ Long Kiếm",
+		"assist_atk_ratio": 1.50,
+		"desc": "Nữ Hoàng Thái Hư Cổ Long nhất tộc, xé rách hư không bằng long uy tối thượng trợ chiến chủ nhân."
+	}
+]
+
+# Ánh xạ bí danh Boss thực tế trong JSON sang mã chuẩn để mọi Boss tương đương đều mở khóa Đồng Hành chuẩn xác
+const _COMPANION_BOSS_ALIASES: Dictionary = {
+	"dia_ma_lao_quy_boss": "v2_boss_dia_ma_lao_quy",
+	"han_phong_boss": "v2_boss_han_phong",
+	"han_phong_dau_tong_boss": "v2_boss_han_phong",
+	"v2_boss_pham_lang": "pham_lang_boss",
+	"tan_hon_tao_hoa_boss": "v3_boss_tan_hon_tao_hoa",
+	"mo_cot_lao_nhan_boss": "v3_boss_mo_cot_lao_nhan",
+	"v4_boss_mo_cot_lao_nhan": "v3_boss_mo_cot_lao_nhan",
+	"v3_boss_trich_tinh_lao_quy": "trich_tinh_lao_quy_boss",
+	"v3_boss_bang_ha_thanh_hai": "v3_boss_bang_ha_ton_gia",
+	"bang_ha_thanh_hai_boss": "v3_boss_bang_ha_ton_gia",
+	"v2_boss_hat_tat_nham": "v2_boss_hat_tat_bi_tu",
+	"hat_tat_nham_boss": "v2_boss_hat_tat_bi_tu",
+	"hon_diet_sinh_boss": "v4_boss_hon_diet_sinh",
+	"v5_wb_hon_diet_sinh": "v4_boss_hon_diet_sinh",
+	"tinh_lien_yeu_hoa_boss": "v4_boss_tinh_lien_yeu_hoa",
+	"tam_thien_diem_viem_boss": "v3_boss_tam_thien_diem_viem",
+	"bac_long_vuong_boss": "v5_boss_bac_long_vuong"
+}
+
+const TERRITORY_DEFS: Array = [
+	{
+		"id": "terr_gia_ma_thanh",
+		"name": "Gia Mã Thánh Thành",
+		"volume": 1,
+		"zone_id": "v1_lang_gia_ma_thanh_thanh",
+		"boss_id": "v1_boss_van_lang",
+		"fallback_boss_id": "van_lang_boss",
+		"boss_hp": 6500.0,
+		"boss_atk": 36.0,
+		"fund_reward": 500,
+		"atk_pct": 0.04,
+		"def_pct": 0.04,
+		"hp_pct": 0.05,
+		"exp_pct": 0.08,
+		"crit_add": 0.01,
+		"buff_desc": "+4% ATK · +4% DEF · +5% HP · +8% EXP · +1% Bạo Kích",
+		"color_hex": "#FFD166"
+	},
+	{
+		"id": "terr_hac_an_thanh",
+		"name": "Hắc Ấn Thành (Hắc Giác Vực)",
+		"volume": 2,
+		"zone_id": "v2_pk_hac_an_thanh",
+		"boss_id": "v2_boss_han_phong",
+		"fallback_boss_id": "pham_lang_boss",
+		"boss_hp": 12000.0,
+		"boss_atk": 54.0,
+		"fund_reward": 800,
+		"atk_pct": 0.07,
+		"def_pct": 0.03,
+		"hp_pct": 0.05,
+		"exp_pct": 0.06,
+		"crit_add": 0.03,
+		"buff_desc": "+7% ATK · +3% DEF · +5% HP · +6% EXP · +3% Bạo Kích",
+		"color_hex": "#FF4D6D"
+	},
+	{
+		"id": "terr_tinh_van_gioi",
+		"name": "Tinh Vẫn Giới (Trung Châu)",
+		"volume": 3,
+		"zone_id": "v3_lang_tinh_van_gioi",
+		"boss_id": "v3_boss_trich_tinh_lao_quy",
+		"fallback_boss_id": "trich_tinh_lao_quy_boss",
+		"boss_hp": 20000.0,
+		"boss_atk": 78.0,
+		"fund_reward": 1200,
+		"atk_pct": 0.06,
+		"def_pct": 0.07,
+		"hp_pct": 0.08,
+		"exp_pct": 0.10,
+		"crit_add": 0.03,
+		"buff_desc": "+6% ATK · +7% DEF · +8% HP · +10% EXP · +3% Bạo Kích",
+		"color_hex": "#70D6FF"
+	},
+	{
+		"id": "terr_thien_phu_thanh",
+		"name": "Thiên Phủ Liên Minh Thành",
+		"volume": 4,
+		"zone_id": "v4_lang_thien_phu_thanh",
+		"boss_id": "v4_boss_hon_diet_sinh",
+		"fallback_boss_id": "hon_diet_sinh_boss",
+		"boss_hp": 32000.0,
+		"boss_atk": 110.0,
+		"fund_reward": 1800,
+		"atk_pct": 0.10,
+		"def_pct": 0.08,
+		"hp_pct": 0.10,
+		"exp_pct": 0.12,
+		"crit_add": 0.05,
+		"buff_desc": "+10% ATK · +8% DEF · +10% HP · +12% EXP · +5% Bạo Kích",
+		"color_hex": "#C77DFF"
+	}
+]
+
+const AVATAR_FRAME_DEFS: Array = [
+	{
+		"id": "frame_default",
+		"name": "Thanh Sam Sơ Khởi",
+		"border_hex": "#8D99AE",
+		"bg_hex": "#1B2234",
+		"badge": "⚔",
+		"unlock_desc": "Khung mặc định dành cho mọi Đấu Giả."
+	},
+	{
+		"id": "frame_dau_vuong",
+		"name": "Đấu Vương Hóa Dực",
+		"border_hex": "#C77DFF",
+		"bg_hex": "#241638",
+		"badge": "🪽",
+		"unlock_desc": "Đạt cảnh giới Đấu Vương (Thành Tựu Cảnh Giới)."
+	},
+	{
+		"id": "frame_boss_hunter",
+		"name": "Thợ Săn Hung Thú",
+		"border_hex": "#FF4D6D",
+		"bg_hex": "#341422",
+		"badge": "☠",
+		"unlock_desc": "Tiêu diệt 5 World Boss trên Đấu Khí Đại Lục."
+	},
+	{
+		"id": "frame_companion_master",
+		"name": "Ngự Thú Tôn Giả",
+		"border_hex": "#2EC4B6",
+		"bg_hex": "#122B2D",
+		"badge": "🐉",
+		"unlock_desc": "Mở khóa 3 Linh Thú / Khôi Lỗi Đồng Hành từ Boss."
+	},
+	{
+		"id": "frame_guild_conqueror",
+		"name": "Bá Chủ Công Thành",
+		"border_hex": "#FFD166",
+		"bg_hex": "#332610",
+		"badge": "🏯",
+		"unlock_desc": "Cùng Tông Môn chiếm lĩnh Thành Trì trong Công Thành Chiến."
+	},
+	{
+		"id": "frame_viem_de",
+		"name": "Viêm Đế Chi Tôn",
+		"border_hex": "#FF9F1C",
+		"bg_hex": "#3B170E",
+		"badge": "🔥",
+		"unlock_desc": "Sở hữu 4 Dị Hỏa / Thú Hỏa thiên địa."
+	}
+]
+
+const ACHIEVEMENT_DEFS: Array = [
+	{
+		"id": "ach_realm_dau_vuong",
+		"name": "Đấu Khí Hóa Dực",
+		"desc": "Đột phá đạt Đại Cảnh Giới Đấu Vương (Cảnh giới 6).",
+		"metric": "realm_index",
+		"target": 6,
+		"reward_gold": 600,
+		"reward_stones": 8,
+		"title_reward": "Đấu Vương Ngự Không",
+		"frame_reward": "frame_dau_vuong"
+	},
+	{
+		"id": "ach_world_boss_5",
+		"name": "Thợ Săn World Boss",
+		"desc": "Tham gia tiêu diệt 5 World Boss trên toàn Đại Lục.",
+		"metric": "world_boss_kills",
+		"target": 5,
+		"reward_gold": 800,
+		"reward_stones": 10,
+		"title_reward": "Diệt Boss Cường Giả",
+		"frame_reward": "frame_boss_hunter"
+	},
+	{
+		"id": "ach_companions_3",
+		"name": "Ngự Thú Tông Sư",
+		"desc": "Thu phục 3 Đồng Hành Linh Thú / Khôi Lỗi từ Boss.",
+		"metric": "owned_companions",
+		"target": 3,
+		"reward_gold": 750,
+		"reward_stones": 10,
+		"title_reward": "Ngự Thú Tôn Sư",
+		"frame_reward": "frame_companion_master"
+	},
+	{
+		"id": "ach_alchemy_10",
+		"name": "Diệu Thủ Luyện Đan",
+		"desc": "Luyện chế thành công 10 lò Đan Dược.",
+		"metric": "pills_crafted",
+		"target": 10,
+		"reward_gold": 500,
+		"reward_stones": 6,
+		"title_reward": "Diệu Thủ Đan Sư",
+		"frame_reward": ""
+	},
+	{
+		"id": "ach_bounty_5",
+		"name": "Truy Nã Lệnh Hành Giả",
+		"desc": "Hoàn thành 5 nhiệm vụ Ủy Thác Thế Giới Mở.",
+		"metric": "bounties_completed",
+		"target": 5,
+		"reward_gold": 550,
+		"reward_stones": 7,
+		"title_reward": "Hành Hiệp Trượng Nghĩa",
+		"frame_reward": ""
+	},
+	{
+		"id": "ach_explorer_12",
+		"name": "Du Lịch Đấu Khí Đại Lục",
+		"desc": "Đặt chân khám phá 12 bản đồ khác nhau trên thế giới.",
+		"metric": "visited_zones",
+		"target": 12,
+		"reward_gold": 650,
+		"reward_stones": 8,
+		"title_reward": "Hành Giả Đại Lục",
+		"frame_reward": ""
+	},
+	{
+		"id": "ach_story_36",
+		"name": "Khắc Dấu Quyển I",
+		"desc": "Hoàn thành 36 mốc Nhiệm Vụ Cốt Truyện Chính.",
+		"metric": "main_quest_index",
+		"target": 36,
+		"reward_gold": 900,
+		"reward_stones": 12,
+		"title_reward": "Kẻ Kế Thừa Viêm Đế",
+		"frame_reward": ""
+	},
+	{
+		"id": "ach_territory_1",
+		"name": "Bá Chủ Công Thành",
+		"desc": "Cùng Tông Môn giành thắng lợi chiếm lĩnh 1 Thành Trì.",
+		"metric": "territory_captures",
+		"target": 1,
+		"reward_gold": 1200,
+		"reward_stones": 15,
+		"title_reward": "Bá Chủ Công Thành",
+		"frame_reward": "frame_guild_conqueror"
+	},
+	{
+		"id": "ach_boss_rush_3",
+		"name": "Trảm Phá Tâm Ma",
+		"desc": "Hoàn tất Phó Bản Tâm Ma Boss Rush 3 lần.",
+		"metric": "boss_rush_clears",
+		"target": 3,
+		"reward_gold": 950,
+		"reward_stones": 12,
+		"title_reward": "Trảm Phá Tâm Ma",
+		"frame_reward": ""
+	},
+	{
+		"id": "ach_arena_5",
+		"name": "Chiến Thần Lôi Đài",
+		"desc": "Giành 5 chiến thắng trên Lôi Đài Tỷ Thí 1v1 ELO.",
+		"metric": "arena_wins",
+		"target": 5,
+		"reward_gold": 700,
+		"reward_stones": 9,
+		"title_reward": "Chiến Thần Lôi Đài",
+		"frame_reward": ""
+	},
+	{
+		"id": "ach_tower_5",
+		"name": "Chinh Phục Thiên Phần Tháp",
+		"desc": "Vượt tới Tầng 5 Thiên Phần Luyện Khí Tháp.",
+		"metric": "tower_best_floor",
+		"target": 5,
+		"reward_gold": 850,
+		"reward_stones": 10,
+		"title_reward": "Luyện Khí Tháp Đỉnh Phong",
+		"frame_reward": ""
+	},
+	{
+		"id": "ach_flames_4",
+		"name": "Vạn Hỏa Chí Tôn",
+		"desc": "Thôn phệ và sở hữu 4 loại Dị Hỏa / Thú Hỏa.",
+		"metric": "owned_flames",
+		"target": 4,
+		"reward_gold": 2000,
+		"reward_stones": 25,
+		"title_reward": "Vạn Hỏa Chí Tôn",
+		"frame_reward": "frame_viem_de"
+	}
+]
+
+
+func get_village_shop_catalog(vol: int) -> Array:
+	var v: int = clampi(vol, 1, 5)
+	var raw: Array = VILLAGE_SHOP_TIERS.get(v, []) as Array
+	var out: Array = []
+	for entry_v in raw:
+		if entry_v is Dictionary:
+			var d: Dictionary = (entry_v as Dictionary).duplicate(true)
+			d["volume"] = v
+			out.append(d)
+	return out
+
+
+func get_village_shop_item(item_id: String) -> Dictionary:
+	if item_id == "":
+		return {}
+	for v in range(1, 6):
+		var arr: Array = VILLAGE_SHOP_TIERS.get(v, []) as Array
+		for entry_v in arr:
+			if entry_v is Dictionary and str((entry_v as Dictionary).get("item_id", "")) == item_id:
+				var d: Dictionary = (entry_v as Dictionary).duplicate(true)
+				d["volume"] = v
+				return d
+	return {}
+
+
+func get_companion_def(comp_id: String) -> Dictionary:
+	if comp_id == "":
+		return {}
+	for c_v in COMPANION_DEFS:
+		if c_v is Dictionary and str((c_v as Dictionary).get("id", "")) == comp_id:
+			return (c_v as Dictionary).duplicate(true)
+	return {}
+
+
+func find_companions_for_boss(boss_id: String) -> Array:
+	if boss_id == "":
+		return []
+	var aliased: String = str(_COMPANION_BOSS_ALIASES.get(boss_id, ""))
+	var out: Array = []
+	for c_v in COMPANION_DEFS:
+		if not (c_v is Dictionary):
+			continue
+		var c: Dictionary = c_v as Dictionary
+		var bosses: Array = c.get("unlock_boss_ids", []) as Array
+		if bosses.has(boss_id) or (aliased != "" and bosses.has(aliased)):
+			out.append(c.duplicate(true))
+	return out
+
+
+func get_territory_def(terr_id: String) -> Dictionary:
+	if terr_id == "":
+		return {}
+	for t_v in TERRITORY_DEFS:
+		if t_v is Dictionary and str((t_v as Dictionary).get("id", "")) == terr_id:
+			return (t_v as Dictionary).duplicate(true)
+	return {}
+
+
+func get_territory_for_zone(zone_id: String) -> Dictionary:
+	if zone_id == "":
+		return {}
+	if zone_id.begins_with("territory_war_"):
+		return get_territory_def(zone_id.substr(14))
+	for t_v in TERRITORY_DEFS:
+		if t_v is Dictionary and str((t_v as Dictionary).get("zone_id", "")) == zone_id:
+			return (t_v as Dictionary).duplicate(true)
+	return {}
+
+
+func build_territory_war_zone_def(zone_id: String) -> Dictionary:
+	var tid: String = zone_id.substr(14) if zone_id.begins_with("territory_war_") else zone_id
+	var tdef: Dictionary = get_territory_def(tid)
+	if tdef.is_empty() and not TERRITORY_DEFS.is_empty():
+		tdef = (TERRITORY_DEFS[0] as Dictionary).duplicate(true)
+		tid = str(tdef.get("id", "terr_gia_ma_thanh"))
+	var tname: String = str(tdef.get("name", tid))
+	var vol_n: int = int(tdef.get("volume", 1))
+	var col_hex: String = str(tdef.get("color_hex", "#FFD166"))
+	var linked_zid: String = str(tdef.get("zone_id", ""))
+	var tile_path: String = "res://assets/sprites/tiles/viem_minh_siege_wall.png"
+	if linked_zid != "" and mmo_zones_by_id.has(linked_zid):
+		var lz: Dictionary = mmo_zones_by_id[linked_zid] as Dictionary
+		var cand_tile: String = str(lz.get("base_tile", ""))
+		if cand_tile != "":
+			tile_path = cand_tile
+	return {
+		"id": zone_id,
+		"territory_id": str(tdef.get("id", tid)),
+		"volume": vol_n,
+		"is_instanced_dungeon": true,
+		"is_territory_war_instance": true,
+		"name": "Công Thành Chiến · %s" % tname,
+		"region": "Lãnh Địa Tông Môn · Quyển %d" % vol_n,
+		"zone_type": "contest",
+		"zone_badge": "⚔ CÔNG THÀNH CHIẾN · Hạ Thủ Thành Hộ Thú Để Chiếm Thành!",
+		"bgm": "bgm_boss",
+		"max_players_per_channel": 40,
+		"size": [1440, 960],
+		"ambient_hex": "#d8c8e8",
+		"base_tile": tile_path,
+		"default_spawn": [320, 480],
+		"sub_zones": [
+			{
+				"rect": [200, 140, 1040, 680],
+				"tile": "res://assets/sprites/tiles/arena_violet.png",
+				"border_hex": col_hex,
+				"arena_circle": true
+			}
+		],
+		"signs": [
+			{
+				"pos": [420, 78],
+				"text": "CÔNG THÀNH CHIẾN — %s\n(Hạ Thủ Thành Hộ Thú để Tông Môn chiếm lĩnh Thành Trì · +%d Quỹ Bang!)" % [tname.to_upper(), int(tdef.get("fund_reward", 500))],
+				"color": col_hex
+			}
+		],
+		"props": [
+			{ "type": "ancient_altar", "pos": [720, 155] },
+			{ "type": "pillar", "pos": [190, 180] },
+			{ "type": "pillar", "pos": [1250, 180] },
+			{ "type": "lantern", "pos": [190, 780] },
+			{ "type": "lantern", "pos": [1250, 780] }
+		],
+		"spawns": [],
+		"portals": [
+			{
+				"id": "portal_exit_territory_war",
+				"label": "Rời Công Thành Về Ô Thản Thành",
+				"pos": [140, 480],
+				"radius": 72,
+				"target_zone": "mmo_o_than_thanh",
+				"target_spawn": [1280, 860],
+				"color_hex": col_hex
+			}
+		]
+	}
+
+
+func get_avatar_frame_def(frame_id: String) -> Dictionary:
+	if frame_id == "":
+		return {}
+	for f_v in AVATAR_FRAME_DEFS:
+		if f_v is Dictionary and str((f_v as Dictionary).get("id", "")) == frame_id:
+			return (f_v as Dictionary).duplicate(true)
+	return {}
+
+
+func get_achievement_def(ach_id: String) -> Dictionary:
+	if ach_id == "":
+		return {}
+	for a_v in ACHIEVEMENT_DEFS:
+		if a_v is Dictionary and str((a_v as Dictionary).get("id", "")) == ach_id:
+			return (a_v as Dictionary).duplicate(true)
+	return {}
+
+
+func is_zone_unlocked_for_profile(prof: PlayerProfile, zone_id: String) -> Dictionary:
+	if prof == null:
+		return { "unlocked": true, "visited": false, "reason": "" }
+
+	var visited_val: Variant = prof.get("visited_zones")
+	var visited_map: Dictionary = visited_val as Dictionary if visited_val is Dictionary else {}
+	var is_visited: bool = visited_map.has(zone_id)
+
+	# 1. Các Phó Bản / Bí Cảnh / Đấu Trường luôn mở
+	if zone_id.begins_with("mem_") or zone_id.begins_with("story_") or zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_") or zone_id.begins_with("territory_war_"):
+		return { "unlocked": true, "visited": is_visited, "reason": "" }
+
+	# 2. Khu Trung Tâm & các bản đồ Thế Giới Mở Quyển I / Legacy luôn mở
+	if zone_id in ["mmo_o_than_thanh", "mmo_ma_thu_son_mach", "mmo_hac_giac_vuc"]:
+		return { "unlocked": true, "visited": is_visited, "reason": "" }
+	if zone_id.begins_with("ch01_") or zone_id.begins_with("ch02_") or zone_id.begins_with("ch03_") or zone_id.begins_with("ch04_"):
+		return { "unlocked": true, "visited": is_visited, "reason": "" }
+
+	# 3. Đã từng đặt chân tới bản đồ này -> cho phép dịch chuyển tự do
+	if is_visited:
+		return { "unlocked": true, "visited": true, "reason": "" }
+
+	# 4. Bản đồ Quyển I (volume <= 1) luôn mở
+	var zdef: Dictionary = get_zone_def(zone_id)
+	var vol: int = int(zdef.get("volume", 1))
+	if vol <= 1:
+		return { "unlocked": true, "visited": false, "reason": "" }
+
+	# 5. Bản đồ đích của Nhiệm Vụ Chính hiện tại luôn được mở khóa để không kẹt mạch cốt truyện
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
+	if not plan.is_empty():
+		if str(plan.get("zone_id", "")) == zone_id or str(plan.get("grind_zone_id", "")) == zone_id or str(plan.get("turnin_zone_id", "")) == zone_id:
+			return { "unlocked": true, "visited": false, "reason": "" }
+
+	# 6. Cổng tiến trình theo Quyển II -> V
+	if vol == 2:
+		if prof.realm_index >= 4 or prof.main_quest_index >= 36:
+			return { "unlocked": true, "visited": false, "reason": "" }
+		return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển II yêu cầu đạt Đại Đấu Sư (Cảnh giới 4) hoặc Mốc Cốt Truyện 36." }
+	if vol == 3:
+		if prof.realm_index >= 7 or prof.main_quest_index >= 72:
+			return { "unlocked": true, "visited": false, "reason": "" }
+		return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển III yêu cầu đạt Đấu Hoàng (Cảnh giới 7) hoặc Mốc Cốt Truyện 72." }
+	if vol == 4:
+		if prof.realm_index >= 9 or prof.main_quest_index >= 108:
+			return { "unlocked": true, "visited": false, "reason": "" }
+		return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển IV yêu cầu đạt Đấu Tôn (Cảnh giới 9) hoặc Mốc Cốt Truyện 108." }
+
+	if prof.realm_index >= 11 or prof.main_quest_index >= 144:
+		return { "unlocked": true, "visited": false, "reason": "" }
+	return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển V yêu cầu đạt Đấu Thánh (Cảnh giới 11) hoặc Mốc Cốt Truyện 144." }

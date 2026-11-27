@@ -186,6 +186,16 @@ var completed_memory_chapters: Dictionary = {}
 var unlocked_titles: Array = []
 var active_title: String = ""
 
+# Hành Trình 5 Quyển, Linh Sủng / Khôi Lỗi, Thành Tựu & Khung Ảnh (v2.1 + v2.2)
+var visited_zones: Dictionary = { "mmo_o_than_thanh": true }
+var owned_companions: Array = []
+var active_companion_id: String = ""
+var world_boss_kills_count: int = 0
+var territory_captures_count: int = 0
+var unlocked_achievements: Dictionary = {}
+var unlocked_frames: Array = ["frame_default"]
+var active_frame_id: String = "frame_default"
+
 
 static func sanitize_name(raw_name: String, fallback_peer_id: int = 0) -> String:
 	var cleaned: String = raw_name.strip_edges().replace("\n", "").replace("\r", "").replace("\t", " ")
@@ -250,6 +260,11 @@ func grant_starter_kit() -> void:
 		owned_flames = ["pham_hoa"]
 	if active_flame_id == "":
 		active_flame_id = "pham_hoa"
+	visited_zones["mmo_o_than_thanh"] = true
+	if not unlocked_frames.has("frame_default"):
+		unlocked_frames.append("frame_default")
+	if active_frame_id == "" or not unlocked_frames.has(active_frame_id):
+		active_frame_id = "frame_default"
 	skill_slots = get_starter_skill_slots(element_id)
 	sync_unlocked_skills_for_realm()
 	recalc_stats(true)
@@ -341,11 +356,25 @@ func recalc_stats(refill_vitals: bool = false) -> void:
 	cooldown_red = clampf(float(gear_b.get("cooldown_red", 0.0)) * 0.01, 0.0, 0.45)
 	active_set_lines = gear_b.get("_active_sets", []) as Array
 
-	max_hp = roundf(total_hp * hp_mult)
+	# Hiệu ứng Linh Sủng / Khôi Lỗi đang xuất chiến (chỉ áp dụng khi đã sở hữu)
+	var comp_atk_mult: float = 1.0
+	var comp_hp_mult: float = 1.0
+	var comp_def_mult: float = 1.0
+	var comp_soul_mult: float = 1.0
+	if active_companion_id != "" and owned_companions.has(active_companion_id) and MmoDatabase != null:
+		var cdef: Dictionary = MmoDatabase.get_companion_def(active_companion_id)
+		if not cdef.is_empty():
+			comp_atk_mult = 1.0 + float(cdef.get("atk_pct", 0.0))
+			comp_hp_mult = 1.0 + float(cdef.get("hp_pct", 0.0))
+			comp_def_mult = 1.0 + float(cdef.get("def_pct", 0.0))
+			comp_soul_mult = 1.0 + float(cdef.get("soul_pct", 0.0))
+			crit_chance = clampf(crit_chance + float(cdef.get("crit_add", 0.0)), 0.05, 0.85)
+
+	max_hp = roundf(total_hp * hp_mult * comp_hp_mult)
 	max_qi = roundf(total_qi)
-	atk = roundf(total_atk * atk_mult * flame_atk_mult)
-	def = roundf(total_def)
-	soul = roundf(total_soul)
+	atk = roundf(total_atk * atk_mult * flame_atk_mult * comp_atk_mult)
+	def = roundf(total_def * comp_def_mult)
+	soul = roundf(total_soul * comp_soul_mult)
 	exp_required = cur_req
 
 	if refill_vitals:
@@ -443,6 +472,8 @@ func to_appearance_dict() -> Dictionary:
 		"stage": stage,
 		"active_title": active_title,
 		"active_flame_id": active_flame_id,
+		"active_companion_id": active_companion_id,
+		"active_frame_id": active_frame_id,
 		"pk_flag_enabled": pk_flag_enabled,
 		"pk_karma": pk_karma,
 		"arena_elo": arena_elo,
@@ -525,7 +556,15 @@ func to_dict() -> Dictionary:
 		"completed_open_quests": completed_open_quests.duplicate(true),
 		"completed_memory_chapters": completed_memory_chapters.duplicate(true),
 		"unlocked_titles": unlocked_titles.duplicate(),
-		"active_title": active_title
+		"active_title": active_title,
+		"visited_zones": visited_zones.duplicate(true),
+		"owned_companions": owned_companions.duplicate(),
+		"active_companion_id": active_companion_id,
+		"world_boss_kills_count": world_boss_kills_count,
+		"territory_captures_count": territory_captures_count,
+		"unlocked_achievements": unlocked_achievements.duplicate(true),
+		"unlocked_frames": unlocked_frames.duplicate(),
+		"active_frame_id": active_frame_id
 	}
 
 
@@ -563,6 +602,18 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.active_flame_id = str(d.get("active_flame_id", "pham_hoa"))
 	if not p.owned_flames.has(p.active_flame_id):
 		p.active_flame_id = str(p.owned_flames[0])
+	if d.get("owned_companions") is Array:
+		var cleaned_comps: Array = []
+		for comp_v in (d["owned_companions"] as Array):
+			var cid: String = str(comp_v)
+			if cid != "" and not cleaned_comps.has(cid):
+				cleaned_comps.append(cid)
+		p.owned_companions = cleaned_comps
+	else:
+		p.owned_companions = []
+	p.active_companion_id = str(d.get("active_companion_id", ""))
+	if p.active_companion_id != "" and not p.owned_companions.has(p.active_companion_id):
+		p.active_companion_id = ""
 	p.party_id = str(d.get("party_id", ""))
 	p.party_leader_id = int(d.get("party_leader_id", 0))
 	p.tower_best_floor = maxi(0, int(d.get("tower_best_floor", 0)))
@@ -621,4 +672,29 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	if d.get("unlocked_titles") is Array:
 		p.unlocked_titles = (d["unlocked_titles"] as Array).duplicate()
 	p.active_title = str(d.get("active_title", ""))
+	if d.get("visited_zones") is Dictionary:
+		p.visited_zones = (d["visited_zones"] as Dictionary).duplicate(true)
+	else:
+		p.visited_zones = {}
+	p.visited_zones["mmo_o_than_thanh"] = true
+	p.world_boss_kills_count = maxi(0, int(d.get("world_boss_kills_count", 0)))
+	p.territory_captures_count = maxi(0, int(d.get("territory_captures_count", 0)))
+	if d.get("unlocked_achievements") is Dictionary:
+		p.unlocked_achievements = (d["unlocked_achievements"] as Dictionary).duplicate(true)
+	else:
+		p.unlocked_achievements = {}
+	if d.get("unlocked_frames") is Array:
+		var cleaned_frames: Array = []
+		for fr_v in (d["unlocked_frames"] as Array):
+			var fid: String = str(fr_v)
+			if fid != "" and not cleaned_frames.has(fid):
+				cleaned_frames.append(fid)
+		p.unlocked_frames = cleaned_frames
+	else:
+		p.unlocked_frames = []
+	if not p.unlocked_frames.has("frame_default"):
+		p.unlocked_frames.insert(0, "frame_default")
+	p.active_frame_id = str(d.get("active_frame_id", "frame_default"))
+	if not p.unlocked_frames.has(p.active_frame_id):
+		p.active_frame_id = "frame_default"
 	return p

@@ -8,6 +8,7 @@ extends RefCounted
 ##     • Ám Đường (am_duong)  : +3% Bạo Kích & +6% EXP mỗi cấp.
 ## - Kênh Chat [Tông] riêng cho thành viên Tông Môn.
 ## - Boss Tông Môn (guild_boss_<guild_id>): Phòng riêng cho thành viên Bang cùng hạ Boss nhận Quỹ Bang + Vàng + Đá Cường Hóa!
+## - Công Thành Chiến (territory_war_<territory_id>): 4 Thành Trì Đại Lục tranh đoạt Buff toàn Tông Môn & Quỹ Bang!
 
 const CREATE_GUILD_COST: int = 200
 const MAX_GUILD_MEMBERS: int = 30
@@ -31,6 +32,7 @@ const GUILD_BOSS_CYCLE: Array = [
 var net: Node = null
 var pending_guild_invites: Dictionary = {}   # target_pid -> { "guild_id", "guild_name", "inviter_name" }
 var active_guild_bosses: Dictionary = {}     # zone_id -> { "guild_id", "boss_id", "started_ms" }
+var active_territory_wars: Dictionary = {}   # "territory_war_<tid>" -> { "territory_id", "boss_id", "started_ms" }
 
 
 func _init(network_mgr: Node) -> void:
@@ -40,6 +42,7 @@ func _init(network_mgr: Node) -> void:
 func clear_all() -> void:
 	pending_guild_invites.clear()
 	active_guild_bosses.clear()
+	active_territory_wars.clear()
 
 
 func on_player_disconnected(peer_id: int) -> void:
@@ -66,24 +69,36 @@ static func get_hall_upgrade_cost(cur_level: int) -> int:
 
 
 func get_member_guild_bonuses(prof: PlayerProfile) -> Dictionary:
-	var empty_b: Dictionary = { "atk_pct": 0.0, "def_pct": 0.0, "hp_pct": 0.0, "crit_add": 0.0, "exp_pct": 0.0, "alchemy_pct": 0.0 }
-	if prof == null or prof.guild_id == "" or net.persistence == null:
-		return empty_b
+	var out: Dictionary = { "atk_pct": 0.0, "def_pct": 0.0, "hp_pct": 0.0, "crit_add": 0.0, "exp_pct": 0.0, "alchemy_pct": 0.0 }
+	if prof == null or prof.guild_id == "" or net == null or net.persistence == null:
+		return out
 	if not net.persistence.guilds.has(prof.guild_id):
-		return empty_b
+		return out
 	var g: Dictionary = net.persistence.guilds[prof.guild_id] as Dictionary
 	var halls: Dictionary = g.get("halls", {}) as Dictionary
 	var lv_dan: int = int(halls.get("dan_duong", 0))
 	var lv_vo: int = int(halls.get("vo_duong", 0))
 	var lv_am: int = int(halls.get("am_duong", 0))
-	return {
-		"atk_pct": float(lv_vo) * 0.05,
-		"def_pct": float(lv_vo) * 0.04,
-		"hp_pct": float(lv_dan) * 0.06,
-		"alchemy_pct": float(lv_dan) * 0.04,
-		"crit_add": float(lv_am) * 0.03,
-		"exp_pct": float(lv_am) * 0.06
-	}
+	out["atk_pct"] = float(lv_vo) * 0.05
+	out["def_pct"] = float(lv_vo) * 0.04
+	out["hp_pct"] = float(lv_dan) * 0.06
+	out["alchemy_pct"] = float(lv_dan) * 0.04
+	out["crit_add"] = float(lv_am) * 0.03
+	out["exp_pct"] = float(lv_am) * 0.06
+	for td_v in MmoDatabase.TERRITORY_DEFS:
+		if not (td_v is Dictionary):
+			continue
+		var td: Dictionary = td_v as Dictionary
+		var tid: String = str(td.get("id", ""))
+		if tid != "" and net.persistence.territories.has(tid):
+			var owner_rec: Dictionary = net.persistence.territories[tid] as Dictionary
+			if str(owner_rec.get("guild_id", "")) == prof.guild_id:
+				out["atk_pct"] = float(out["atk_pct"]) + float(td.get("atk_pct", 0.0))
+				out["def_pct"] = float(out["def_pct"]) + float(td.get("def_pct", 0.0))
+				out["hp_pct"] = float(out["hp_pct"]) + float(td.get("hp_pct", 0.0))
+				out["exp_pct"] = float(out["exp_pct"]) + float(td.get("exp_pct", 0.0))
+				out["crit_add"] = float(out["crit_add"]) + float(td.get("crit_add", 0.0))
+	return out
 
 
 func sync_player_guild_on_login(prof: PlayerProfile) -> void:
@@ -256,6 +271,14 @@ func handle_leave_guild(peer_id: int) -> bool:
 
 	if members.is_empty():
 		net.persistence.guilds.erase(gid)
+		var removed_terr: bool = false
+		for tk_v in net.persistence.territories.keys().duplicate():
+			var tk: String = str(tk_v)
+			if str((net.persistence.territories[tk] as Dictionary).get("guild_id", "")) == gid:
+				net.persistence.territories.erase(tk)
+				removed_terr = true
+		if removed_terr:
+			net._broadcast_territories_state(build_territories_snapshot())
 	elif str(g.get("leader_key", "")) == mkey:
 		# Chuyển ngôi Tông Chủ cho Trưởng Lão ưu tiên, hoặc thành viên đầu tiên
 		var next_leader: String = ""
@@ -484,6 +507,164 @@ func on_guild_boss_killed(zid: String) -> void:
 	])
 
 
+func handle_enter_territory_war(peer_id: int, territory_id: String) -> Dictionary:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile if net != null else null
+	if prof == null or net.persistence == null:
+		return { "ok": false, "msg": "Server DB chưa sẵn sàng." }
+	if prof.guild_id == "" or not net.persistence.guilds.has(prof.guild_id):
+		net._server_send_notice(peer_id, "Cần gia nhập Tông Môn để tham gia Công Thành Chiến!")
+		return { "ok": false, "msg": "Chưa có Tông Môn." }
+	var tdef: Dictionary = MmoDatabase.get_territory_def(territory_id)
+	if tdef.is_empty():
+		net._server_send_notice(peer_id, "Thành Trì không tồn tại!")
+		return { "ok": false, "msg": "Thành Trì không hợp lệ." }
+	if prof.is_dead:
+		net._server_send_notice(peer_id, "Bạn đang trọng thương, hãy hồi sinh trước khi tham gia Công Thành Chiến!")
+		return { "ok": false, "msg": "Nhân vật đang trọng thương." }
+
+	var gid: String = prof.guild_id
+	var zid: String = "territory_war_" + territory_id
+	var has_alive_enemy: bool = false
+	if net.combat_sim != null and net.combat_sim.zone_enemies.has(zid):
+		for en_v in (net.combat_sim.zone_enemies[zid] as Array):
+			if en_v is Dictionary and bool((en_v as Dictionary).get("alive", false)):
+				has_alive_enemy = true
+				break
+
+	if (not active_territory_wars.has(zid) or not has_alive_enemy) and net.combat_sim != null:
+		var boss_id: String = str(tdef["boss_id"])
+		if MmoDatabase.get_enemy_def(boss_id).is_empty():
+			boss_id = str(tdef.get("fallback_boss_id", "van_son_boss"))
+		if MmoDatabase.get_enemy_def(boss_id).is_empty():
+			boss_id = "van_son_boss"
+		net.combat_sim.zone_enemies[zid] = []
+		net.combat_sim.zone_hazards[zid] = []
+		net.combat_sim.spawn_custom_enemy(zid, boss_id, Vector2(1040.0, 480.0), {
+			"is_boss": true,
+			"is_instance_enemy": true,
+			"is_territory_boss": true,
+			"territory_id": territory_id,
+			"name_override": "[THỦ THÀNH %s] %s" % [str(tdef["name"]).to_upper(), str(MmoDatabase.get_enemy_def(boss_id).get("name", boss_id))],
+			"hp_override": float(tdef.get("boss_hp", 4200.0)),
+			"atk_override": float(tdef.get("boss_atk", 36.0)),
+			"respawn_sec": 9999.0,
+			"exp_reward": 600,
+			"gold_reward": 320
+		})
+		active_territory_wars[zid] = {
+			"territory_id": territory_id,
+			"boss_id": boss_id,
+			"started_ms": Time.get_ticks_msec()
+		}
+		net._server_broadcast_system_chat("world", "", "⚔ [Công Thành Chiến] Tông Môn 【%s】 đang phát động công phá [%s]!" % [prof.guild_name, str(tdef["name"])])
+		net._broadcast_territories_state(build_territories_snapshot())
+
+	var origin_zone: String = prof.zone_id
+	var moved: int = 0
+	for pid_v in net.server_players.keys():
+		var op: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
+		if op != null and op.guild_id == gid and not op.is_dead and (op.peer_id == peer_id or op.zone_id == origin_zone):
+			var sp := Vector2(310.0 + float(moved % 3) * 60.0, 400.0 + float(floori(float(moved) / 3.0)) * 80.0)
+			net._server_move_player_to_zone(op.peer_id, zid, sp, true)
+			moved += 1
+	return { "ok": true, "zone_id": zid, "territory_id": territory_id, "members_entered": moved }
+
+
+func on_territory_boss_killed(zid: String, winner_guild_id: String, winner_player_name: String) -> void:
+	var fallback_tid: String = zid.substr(14) if zid.begins_with("territory_war_") else zid
+	var tid: String = str((active_territory_wars.get(zid, {}) as Dictionary).get("territory_id", fallback_tid))
+	active_territory_wars.erase(zid)
+	var tdef: Dictionary = MmoDatabase.get_territory_def(tid)
+	if tdef.is_empty() or net == null or net.persistence == null or winner_guild_id == "" or not net.persistence.guilds.has(winner_guild_id):
+		if net != null:
+			net._broadcast_territories_state(build_territories_snapshot())
+		return
+
+	var prev_owner_gid: String = ""
+	if net.persistence.territories.has(tid):
+		prev_owner_gid = str((net.persistence.territories[tid] as Dictionary).get("guild_id", ""))
+
+	var g: Dictionary = net.persistence.guilds[winner_guild_id] as Dictionary
+	var gname: String = str(g.get("name", ""))
+	var tname: String = str(tdef.get("name", tid))
+	var fund_rew: int = int(tdef.get("fund_reward", 300))
+
+	net.persistence.territories[tid] = {
+		"territory_id": tid,
+		"guild_id": winner_guild_id,
+		"guild_name": gname,
+		"captured_by": winner_player_name,
+		"captured_at": int(Time.get_unix_time_from_system())
+	}
+	g["fund_gold"] = int(g.get("fund_gold", 0)) + fund_rew
+	net.persistence.save_guilds()
+
+	for pid_v in net.server_players.keys():
+		var op: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
+		if op == null:
+			continue
+		if op.guild_id == winner_guild_id and op.zone_id == zid:
+			op.gold += 320
+			op.enhance_stones += 5
+			op.grant_exp(600)
+			op.territory_captures_count += 1
+			net._broadcast_floating_text(zid, op.pos + Vector2(0, -112), "🏯 CHIẾM LĨNH %s! +%d Quỹ Tông Môn" % [tname, fund_rew], "#FFD166")
+			if net.combat_sim != null:
+				net.combat_sim.evaluate_achievements(op)
+			op.recalc_stats(false)
+			net._broadcast_player_appearance(op)
+			net._send_profile_sync(op.peer_id, op)
+			net.persist_player_now(op)
+		elif op.guild_id == winner_guild_id:
+			op.recalc_stats(false)
+			net._send_profile_sync(op.peer_id, op)
+		elif prev_owner_gid != "" and prev_owner_gid != winner_guild_id and op.guild_id == prev_owner_gid:
+			op.recalc_stats(false)
+			net._send_profile_sync(op.peer_id, op)
+
+	_broadcast_guild_state(winner_guild_id)
+	if prev_owner_gid != "" and prev_owner_gid != winner_guild_id and net.persistence.guilds.has(prev_owner_gid):
+		_broadcast_guild_state(prev_owner_gid)
+	net._broadcast_territories_state(build_territories_snapshot())
+	net._server_broadcast_system_chat("world", "", "🏯 [Công Thành Chiến] Tông Môn 【%s】 đã chiếm lĩnh thành công [%s] (+%d Quỹ Bang · Buff toàn tông)!" % [
+		gname, tname, fund_rew
+	])
+
+
+func build_territories_snapshot() -> Array:
+	var out: Array = []
+	for td_v in MmoDatabase.TERRITORY_DEFS:
+		if not (td_v is Dictionary):
+			continue
+		var entry: Dictionary = (td_v as Dictionary).duplicate(true)
+		var tid: String = str(entry.get("id", ""))
+		var owner_gid: String = ""
+		var owner_gname: String = ""
+		var captured_by: String = ""
+		var captured_at: int = 0
+		if net != null and net.persistence != null and net.persistence.territories.has(tid):
+			var rec: Dictionary = net.persistence.territories[tid] as Dictionary
+			owner_gid = str(rec.get("guild_id", ""))
+			owner_gname = str(rec.get("guild_name", ""))
+			if owner_gid != "" and net.persistence.guilds.has(owner_gid):
+				owner_gname = str((net.persistence.guilds[owner_gid] as Dictionary).get("name", owner_gname))
+			captured_by = str(rec.get("captured_by", ""))
+			captured_at = int(rec.get("captured_at", 0))
+		entry["owner_guild_id"] = owner_gid
+		entry["owner_guild_name"] = owner_gname
+		entry["captured_by"] = captured_by
+		entry["captured_at"] = captured_at
+		entry["war_active"] = active_territory_wars.has("territory_war_" + tid)
+		out.append(entry)
+	return out
+
+
+func send_territories_state(peer_id: int) -> void:
+	if net == null:
+		return
+	net._send_territories_state(peer_id, build_territories_snapshot())
+
+
 func broadcast_guild_chat(sender_prof: PlayerProfile, text: String) -> void:
 	if sender_prof == null or sender_prof.guild_id == "":
 		return
@@ -534,7 +715,7 @@ func build_guild_payload(guild_id: String) -> Dictionary:
 					"member_count": (gd.get("members", {}) as Dictionary).size(),
 					"boss_clears": int(gd.get("boss_clears", 0))
 				})
-		return { "in_guild": false, "directory": all_guilds }
+		return { "in_guild": false, "directory": all_guilds, "territories": build_territories_snapshot() }
 
 	var g: Dictionary = net.persistence.guilds[guild_id] as Dictionary
 	var online_keys: Dictionary = {}
@@ -564,7 +745,8 @@ func build_guild_payload(guild_id: String) -> Dictionary:
 		"boss_clears": int(g.get("boss_clears", 0)),
 		"boss_active": active_guild_bosses.has("guild_boss_" + guild_id),
 		"halls": (g.get("halls", {}) as Dictionary).duplicate(true),
-		"members": m_arr
+		"members": m_arr,
+		"territories": build_territories_snapshot()
 	}
 
 

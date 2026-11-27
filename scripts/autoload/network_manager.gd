@@ -44,6 +44,9 @@ signal guild_invite_received(invite: Dictionary)
 signal server_stats_updated(stats: Dictionary)
 signal chat_received(payload: Dictionary)
 signal online_roster_updated(roster: Array)
+signal world_boss_board_updated(board: Array)
+signal territories_updated(territories: Array)
+signal auto_farm_state_changed(enabled: bool, status_text: String)
 
 var is_dedicated_server: bool = false
 var is_running_server: bool = false
@@ -59,6 +62,8 @@ var local_instance_cache: Dictionary = {}
 var local_leaderboards_cache: Dictionary = {}
 var local_guild_cache: Dictionary = {}
 var local_server_stats_cache: Dictionary = {}
+var local_world_boss_cache: Array = []
+var local_territories_cache: Array = []
 var local_zone_id: String = "mmo_o_than_thanh"
 var current_port: int = DEFAULT_PORT
 var custom_db_dir: String = ""
@@ -217,6 +222,8 @@ func stop_network(is_intentional: bool = true) -> void:
 	local_leaderboards_cache.clear()
 	local_guild_cache.clear()
 	local_server_stats_cache.clear()
+	local_world_boss_cache.clear()
+	local_territories_cache.clear()
 	server_players.clear()
 	server_inputs.clear()
 	server_dash_timers.clear()
@@ -338,7 +345,7 @@ func _server_check_portals(prof: PlayerProfile) -> void:
 			if target_zone != "" and MmoDatabase.has_zone(target_zone):
 				var tsp_arr: Array = pt.get("target_spawn", [])
 				var tsp: Vector2 = Vector2(float(tsp_arr[0]), float(tsp_arr[1])) if tsp_arr.size() >= 2 else MmoDatabase.get_zone_spawn(target_zone)
-				_server_move_player_to_zone(prof.peer_id, target_zone, tsp)
+				_server_move_player_to_zone(prof.peer_id, target_zone, tsp, true)
 				return
 
 
@@ -1008,6 +1015,68 @@ func request_server_stats() -> void:
 		rpc_server_get_server_stats.rpc_id(1)
 
 
+# --- v2.1 + v2.2 APIs: Tiệm Làng 5 Quyển, World Boss Board, Linh Sủng/Khôi Lỗi, Công Thành, Danh Hiệu & Khung Ảnh ---
+
+func request_shop_buy(item_id: String, qty: int = 1) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if combat_sim != null:
+			combat_sim.handle_shop_buy(1, item_id, qty)
+	else:
+		rpc_server_shop_buy.rpc_id(1, item_id, qty)
+
+
+func request_world_boss_board() -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if combat_sim != null:
+			combat_sim.send_world_boss_board(1)
+	else:
+		rpc_server_world_boss_board.rpc_id(1)
+
+
+func request_equip_companion(companion_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if combat_sim != null:
+			combat_sim.handle_equip_companion(1, companion_id)
+	else:
+		rpc_server_equip_companion.rpc_id(1, companion_id)
+
+
+func request_enter_territory_war(territory_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if guild_svc != null:
+			guild_svc.handle_enter_territory_war(1, territory_id)
+	else:
+		rpc_server_enter_territory_war.rpc_id(1, territory_id)
+
+
+func request_equip_title(title_str: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if combat_sim != null:
+			combat_sim.handle_equip_title(1, title_str)
+	else:
+		rpc_server_equip_title.rpc_id(1, title_str)
+
+
+func request_equip_frame(frame_id: String) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		if combat_sim != null:
+			combat_sim.handle_equip_frame(1, frame_id)
+	else:
+		rpc_server_equip_frame.rpc_id(1, frame_id)
+
+
 @rpc("any_peer", "reliable")
 func rpc_server_auth(auth_payload: Dictionary) -> void:
 	if not is_running_server:
@@ -1465,6 +1534,54 @@ func rpc_server_get_server_stats() -> void:
 			ops_svc.send_server_stats(sid)
 
 
+@rpc("any_peer", "reliable")
+func rpc_server_shop_buy(item_id: String, qty: int) -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.handle_shop_buy(sid, item_id, qty)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_world_boss_board() -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.send_world_boss_board(sid)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_equip_companion(companion_id: String) -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.handle_equip_companion(sid, companion_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_enter_territory_war(territory_id: String) -> void:
+	if is_running_server and guild_svc != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			guild_svc.handle_enter_territory_war(sid, territory_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_equip_title(title_str: String) -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.handle_equip_title(sid, title_str)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_equip_frame(frame_id: String) -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.handle_equip_frame(sid, frame_id)
+
+
 # ==============================================================================
 # SERVER AUTH & SESSION LIFECYCLE
 # ==============================================================================
@@ -1497,7 +1614,7 @@ func _server_handle_auth(peer_id: int, payload: Dictionary) -> void:
 		prof = PlayerProfile.from_dict(res.get("character", {}) as Dictionary)
 		prof.peer_id = peer_id
 		prof.account_name = clean_u
-		if prof.zone_id.begins_with("mem_") or prof.zone_id.begins_with("story_") or prof.zone_id.begins_with("tower_inst_") or prof.zone_id.begins_with("bossrush_inst_") or prof.zone_id.begins_with("arena_inst_") or prof.zone_id.begins_with("guild_boss_") or not MmoDatabase.has_zone(prof.zone_id):
+		if prof.zone_id.begins_with("mem_") or prof.zone_id.begins_with("story_") or prof.zone_id.begins_with("tower_inst_") or prof.zone_id.begins_with("bossrush_inst_") or prof.zone_id.begins_with("arena_inst_") or prof.zone_id.begins_with("guild_boss_") or prof.zone_id.begins_with("territory_war_") or not MmoDatabase.has_zone(prof.zone_id):
 			prof.zone_id = MmoDatabase.default_zone_id
 			prof.pos = MmoDatabase.get_zone_spawn(prof.zone_id)
 		if prof.is_dead:
@@ -1566,6 +1683,8 @@ func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
 	server_portal_cds[peer_id] = 1.0
 	combat_sim.init_player(peer_id)
 	combat_sim.ensure_zone_populated(prof.zone_id)
+	if prof.zone_id != "":
+		prof.visited_zones[prof.zone_id] = true
 
 	var prof_dict: Dictionary = prof.to_dict()
 	print("[DauPhaMMO Server] Đấu Giả [%s] (acc=%s, peer=%d, %s) vào %s [Kênh %d]" % [
@@ -1590,6 +1709,10 @@ func _server_finalize_peer_entry(peer_id: int, prof: PlayerProfile) -> void:
 		economy_svc.send_market_and_mail_sync(peer_id)
 	if guild_svc != null:
 		guild_svc.sync_player_guild_on_login(prof)
+	if combat_sim != null:
+		combat_sim.send_world_boss_board(peer_id)
+	if guild_svc != null:
+		guild_svc.send_territories_state(peer_id)
 	_server_broadcast_system_chat("world", "", "%s (%s) đã giáng lâm %s [Kênh %d]!" % [
 		prof.display_name, prof.get_realm_label(), MmoDatabase.get_zone_display_name(prof.zone_id), prof.channel_id
 	])
@@ -1614,14 +1737,24 @@ func _server_apply_input(peer_id: int, input_vec: Vector2, dash_pressed: bool) -
 		server_dash_cds[peer_id] = PLAYER_DASH_COOLDOWN
 
 
-func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_spawn: Vector2) -> void:
+func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_spawn: Vector2, bypass_progression_gate: bool = false) -> bool:
 	if not server_players.has(peer_id) or not MmoDatabase.has_zone(target_zone_id):
-		return
+		return false
 	var prof: PlayerProfile = server_players[peer_id] as PlayerProfile
+	if prof == null:
+		return false
 	var old_zone: String = prof.zone_id
 	var old_ch: int = prof.channel_id
 	if old_zone == target_zone_id:
-		return
+		return true
+
+	if not bypass_progression_gate:
+		var is_gm_p: bool = (ops_svc != null and ops_svc.has_method("is_peer_gm") and ops_svc.is_peer_gm(peer_id))
+		if not is_gm_p:
+			var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof, target_zone_id)
+			if not bool(gate.get("unlocked", true)):
+				_server_send_notice(peer_id, "🔒 " + str(gate.get("reason", "Khu vực chưa mở khóa!")))
+				return false
 
 	var target_is_empty: bool = true
 	for other_v in server_players.keys():
@@ -1675,6 +1808,7 @@ func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_sp
 	_server_broadcast_system_chat("zone", target_zone_id, "%s đã tiến vào %s [Kênh %d]." % [
 		prof.display_name, MmoDatabase.get_zone_display_name(target_zone_id), prof.channel_id
 	])
+	return true
 
 
 func _server_handle_chat(peer_id: int, channel: String, raw_text: String) -> void:
@@ -1958,6 +2092,34 @@ func _send_server_stats(peer_id: int, stats: Dictionary) -> void:
 		rpc_client_server_stats.rpc_id(peer_id, stats)
 
 
+func _send_world_boss_board(peer_id: int, board: Array) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_world_boss_cache = board.duplicate(true)
+		world_boss_board_updated.emit(board)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_world_boss_board.rpc_id(peer_id, board)
+
+
+func _broadcast_world_boss_board(board: Array) -> void:
+	for pid_v in server_players.keys():
+		var r_pid: int = int(pid_v)
+		_send_world_boss_board(r_pid, board)
+
+
+func _send_territories_state(peer_id: int, territories: Array) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		local_territories_cache = territories.duplicate(true)
+		territories_updated.emit(territories)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_territories_state.rpc_id(peer_id, territories)
+
+
+func _broadcast_territories_state(territories: Array) -> void:
+	for pid_v in server_players.keys():
+		var r_pid: int = int(pid_v)
+		_send_territories_state(r_pid, territories)
+
+
 func _broadcast_combat_vfx(zone_id: String, payload: Dictionary) -> void:
 	for pid_v in server_players.keys():
 		var r_pid: int = int(pid_v)
@@ -2153,3 +2315,15 @@ func rpc_client_roster_updated(roster: Array) -> void:
 func rpc_client_server_stats(stats: Dictionary) -> void:
 	local_server_stats_cache = stats.duplicate(true)
 	server_stats_updated.emit(stats)
+
+
+@rpc("authority", "reliable")
+func rpc_client_world_boss_board(board: Array) -> void:
+	local_world_boss_cache = board.duplicate(true)
+	world_boss_board_updated.emit(board)
+
+
+@rpc("authority", "reliable")
+func rpc_client_territories_state(territories: Array) -> void:
+	local_territories_cache = territories.duplicate(true)
+	territories_updated.emit(territories)
