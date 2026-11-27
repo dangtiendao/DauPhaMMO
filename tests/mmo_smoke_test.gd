@@ -244,7 +244,8 @@ func _run_offline_and_unit_suites() -> void:
 	host.recalc_stats(true)
 	_assert(host.unlocked_skills.size() == 32, "Đấu Đế Hỏa Hệ phải mở đủ 32 Đấu Kỹ (27 Chung + 5 Hỏa, hiện có %d)" % host.unlocked_skills.size())
 
-	# 5.1 Combo 3 nhịp đánh thường [LMB]
+	# 5.1 Combo 3 nhịp đánh thường [LMB] (tạm bật cờ GM mở map riêng cho cụm test chiến đấu không theo mạch truyện)
+	host.story_flags["gm_unlock_all_maps"] = true
 	NetworkManager.request_zone_change("mmo_ma_thu_son_mach")
 	await get_tree().process_frame
 	NetworkManager.combat_sim.player_combo_step[1] = 0
@@ -351,6 +352,8 @@ func _run_offline_and_unit_suites() -> void:
 		total_npcs += (MmoDatabase.get_zone_def(z_id_c).get("npcs", []) as Array).size()
 	_assert(total_npcs == 13, "3 khu vực MMO trụ cột phải giữ nguyên 13 NPC (%d)" % total_npcs)
 
+	# Tắt cờ gm_unlock_all_maps để Suite 6 kiểm chứng mạch mở map tự nhiên theo 180 Mốc NV Chính (Phương án 1)!
+	host.story_flags.erase("gm_unlock_all_maps")
 	# Chuyển sang Map Làng Tiêu Gia Trạch Viện (v1_lang_tieu_gia): PHẢI có 0 quái & NPC Nạp Lan hiện dấu [!] vàng
 	NetworkManager.request_zone_change("v1_lang_tieu_gia")
 	await get_tree().process_frame
@@ -432,6 +435,7 @@ func _run_offline_and_unit_suites() -> void:
 
 	# Suite 7: Sprint 3 — Lò Luyện Đan [L], 28 Dị Hỏa [H], Tổ Đội 2–4 [P], Giao Dịch 1-1 & Đấu Giá / Hộp Thư Offline [U]
 	print("[Suite 7] Sprint 3 Alchemy [L], 28 Flames [H], Party 2-4, 1-1 Trade & Auction/Offline Mail...")
+	host.story_flags["gm_unlock_all_maps"] = true
 	_assert(MmoDatabase.recipes_list.size() == 36, "Phải nạp đủ 36 công thức Luyện Đan Phẩm 1-10 (%d)" % MmoDatabase.recipes_list.size())
 	_assert(MmoDatabase.flames_ordered.size() == 28, "Phải nạp đủ 28 Hỏa Chủng (Thú Hỏa + 23 Bản Nguyên Dị Hỏa) (%d)" % MmoDatabase.flames_ordered.size())
 
@@ -1310,48 +1314,99 @@ func _suite_14_v21_mmo_ux(host: PlayerProfile) -> void:
 	NetworkManager.server_players[rookie_pid] = fresh
 	NetworkManager.combat_sim.init_player(rookie_pid)
 
-	var gate_v1: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "v1_lang_tieu_gia")
+	# 14.2 Khám Phá Bản Đồ (visited_zones) & Phương Án 1 — Mở Chặt 61 Map Theo 180 Mốc NV Chính (chặn cả Cổng Vật Lý & Host Listen Server!)
+	_assert(MmoDatabase.zone_unlock_quest_index.size() >= 64, "Bảng ánh xạ mở khóa theo 180 Mốc NV phải phủ đủ >= 64 bản đồ (%d)" % MmoDatabase.zone_unlock_quest_index.size())
+	var gate_v1_start: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "v1_lang_tieu_gia")
+	var gate_v1_grind: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "v1_grind_rung_thiet_moc")
+	var gate_v1_late: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "v1_boss_van_lam_son")
+	var gate_hac_giac: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "mmo_hac_giac_vuc")
 	var gate_v5: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, v5_target_zid)
-	_assert(bool(gate_v1.get("unlocked", false)) == true, "Bản đồ Quyển I (v1_lang_tieu_gia) phải mở miễn phí cho Tân Thủ Lv1")
+	_assert(bool(gate_v1_start.get("unlocked", false)) == true, "Bản đồ khởi đầu Mốc 1 (v1_lang_tieu_gia) phải mở ngay cho Tân Thủ")
+	_assert(
+		bool(gate_v1_grind.get("unlocked", true)) == false and int(gate_v1_grind.get("req_quest_num", 0)) == 3,
+		"Rừng Thiết Mộc (Mốc 3) phải bị KHÓA khi nhân vật mới ở Mốc 1 (req=%d)" % int(gate_v1_grind.get("req_quest_num", 0))
+	)
+	_assert(
+		bool(gate_v1_late.get("unlocked", true)) == false and bool(gate_hac_giac.get("unlocked", true)) == false,
+		"Vân Lam Sơn (Mốc 31) và Hắc Giác Vực (Mốc 37) phải bị KHÓA với nhân vật mới lập"
+	)
 	_assert(
 		bool(gate_v5.get("unlocked", true)) == false and str(gate_v5.get("reason", "")) != "",
-		"Bản đồ Quyển V (%s) phải bị khóa với Tân Thủ Cảnh giới 1 / Mốc 0" % v5_target_zid
+		"Bản đồ Quyển V (%s) phải bị khóa với Tân Thủ Mốc 0" % v5_target_zid
 	)
 	_assert(not NetworkManager.ops_svc.is_peer_gm(rookie_pid), "Peer kiểm thử cổng tiến trình (31) không được có quyền GM")
 
 	var blocked_v5: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, false)
 	_assert(
 		not blocked_v5 and fresh.zone_id == "mmo_o_than_thanh",
-		"Server phải chặn dịch chuyển trực tiếp sang Quyển V (%s) với người chơi thường cảnh giới thấp" % v5_target_zid
+		"Server phải chặn dịch chuyển trực tiếp sang Quyển V (%s) với người chơi chưa tới mốc NV" % v5_target_zid
 	)
 
-	# Mở khóa qua visited_zones
+	# Ngay cả khi nâng lên Đấu Đế (realm_index=12) nhưng chưa làm NV Chính -> vẫn phải KHÓA (không cho nhảy cóc qua cảnh giới!)
+	fresh.realm_index = 12
+	var blocked_v5_realm: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, false)
+	_assert(not blocked_v5_realm and fresh.zone_id == "mmo_o_than_thanh", "Chỉ tăng Cảnh Giới (Đấu Đế) nhưng chưa làm NV Chính vẫn không được nhảy cóc sang %s" % v5_target_zid)
+	fresh.realm_index = 1
+
+	# Kiểm chứng Host Listen Server (peer 1) khi tắt gm_unlock_all_maps cũng KHÔNG tự bypass khóa bản đồ!
+	var prev_host_gm_flag: bool = bool(host.story_flags.get("gm_unlock_all_maps", false))
+	var prev_host_qidx: int = host.main_quest_index
+	var prev_host_zone: String = host.zone_id
+	host.story_flags.erase("gm_unlock_all_maps")
+	host.visited_zones.erase(v5_target_zid)
+	host.main_quest_index = 0
+	var blocked_host_v5: bool = NetworkManager._server_move_player_to_zone(1, v5_target_zid, Vector2.ZERO, false)
+	_assert(not blocked_host_v5 and host.zone_id != v5_target_zid, "Host Listen Server (peer 1) chơi thường không được tự miễn khóa sang bản đồ Quyển V")
+	# GM chủ động gõ lệnh /unlock_maps -> mở tự do cho peer 1, gõ lại lần nữa -> khóa lại!
+	var gm_unlock_res: Dictionary = NetworkManager.ops_svc.handle_gm_command(1, "/unlock_maps")
+	_assert(bool(gm_unlock_res.get("ok", false)) and bool(gm_unlock_res.get("unlocked_all", false)) and bool(MmoDatabase.is_zone_unlocked_for_profile(host, v5_target_zid).get("unlocked", false)), "Lệnh GM /unlock_maps phải mở khóa toàn bộ bản đồ theo yêu cầu chủ động")
+	NetworkManager.ops_svc.handle_gm_command(1, "/unlock_maps")
+	host.main_quest_index = prev_host_qidx
+	if prev_host_gm_flag:
+		host.story_flags["gm_unlock_all_maps"] = true
+	if host.zone_id != prev_host_zone:
+		NetworkManager._server_move_player_to_zone(1, prev_host_zone, Vector2.ZERO, true)
+
+	# Kiểm chứng CỔNG KHÔNG GIAN VẬT LÝ chặn nhân vật đi tắt từ Tiêu Gia Trạch Viện sang Gia Mã Thánh Thành khi mới Mốc 0!
+	NetworkManager._server_move_player_to_zone(rookie_pid, "v1_lang_tieu_gia", Vector2.ZERO, false)
+	var tg_def: Dictionary = MmoDatabase.get_zone_def("v1_lang_tieu_gia")
+	var locked_portal_pos: Vector2 = Vector2.ZERO
+	for pt_v in tg_def.get("portals", []):
+		if pt_v is Dictionary and str((pt_v as Dictionary).get("target_zone", "")) == "v1_lang_gia_ma_thanh_thanh":
+			var pa: Array = (pt_v as Dictionary).get("pos", [])
+			if pa.size() >= 2:
+				locked_portal_pos = Vector2(float(pa[0]), float(pa[1]))
+				break
+	if locked_portal_pos != Vector2.ZERO:
+		fresh.pos = locked_portal_pos
+		NetworkManager.server_portal_cds[rookie_pid] = 0.0
+		NetworkManager._server_check_portals(fresh)
+		_assert(
+			fresh.zone_id == "v1_lang_tieu_gia" and fresh.pos.distance_to(locked_portal_pos) > 40.0,
+			"Cổng Không Gian vật lý dẫn sang Gia Mã Thánh Thành phải CHẶN và đẩy nhẹ Tân Thủ Mốc 0 ra ngoài mép cổng"
+		)
+	NetworkManager._server_move_player_to_zone(rookie_pid, "mmo_o_than_thanh", Vector2.ZERO, true)
+
+	# Mở khóa chính thống bằng tiến độ Nhiệm Vụ Chính (main_quest_index = 2 -> Mốc 3 mở Rừng Thiết Mộc) & ghi nhận visited_zones
+	fresh.visited_zones.erase("v1_grind_rung_thiet_moc")
+	fresh.main_quest_index = 2
+	var ok_enter_grind: bool = NetworkManager._server_move_player_to_zone(rookie_pid, "v1_grind_rung_thiet_moc", Vector2.ZERO, false)
+	_assert(
+		ok_enter_grind and bool(fresh.visited_zones.get("v1_grind_rung_thiet_moc", false)) == true,
+		"Đạt đúng Mốc 3 (main_quest_index=2) phải mở khóa v1_grind_rung_thiet_moc và tự ghi visited_zones == true"
+	)
+
+	# Mở khóa qua visited_zones (khi đã từng khám phá -> cho phép quay lại vĩnh viễn)
 	fresh.visited_zones[v5_target_zid] = true
 	var ok_v5_visited: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, false)
 	_assert(ok_v5_visited and fresh.zone_id == v5_target_zid, "Khi đã có trong visited_zones thì phải cho dịch chuyển thẳng tới %s" % v5_target_zid)
 	NetworkManager._server_move_player_to_zone(rookie_pid, "mmo_o_than_thanh", Vector2.ZERO, true)
 	fresh.visited_zones.erase(v5_target_zid)
 
-	# Mở khóa qua realm_index >= 11
-	fresh.realm_index = 11
-	var ok_v5_realm: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, false)
-	_assert(ok_v5_realm and fresh.zone_id == v5_target_zid, "Khi đạt Đấu Thánh (realm_index >= 11) phải cho dịch chuyển thẳng tới %s" % v5_target_zid)
-	NetworkManager._server_move_player_to_zone(rookie_pid, "mmo_o_than_thanh", Vector2.ZERO, true)
-	fresh.realm_index = 1
-	fresh.visited_zones.erase(v5_target_zid)
-
-	# Mở khóa qua bypass_progression_gate = true (Cổng Không Gian / Cốt Truyện / GM)
+	# Mở khóa qua bypass_progression_gate = true (Lệnh GM /tp hoặc Phó bản / Cốt truyện)
 	var ok_v5_bypass: bool = NetworkManager._server_move_player_to_zone(rookie_pid, v5_target_zid, Vector2.ZERO, true)
-	_assert(ok_v5_bypass and fresh.zone_id == v5_target_zid, "bypass_progression_gate=true phải cho phép dịch chuyển kể cả khi chưa mở khóa")
+	_assert(ok_v5_bypass and fresh.zone_id == v5_target_zid, "bypass_progression_gate=true (/tp, cốt truyện) phải cho phép dịch chuyển")
 	NetworkManager._server_move_player_to_zone(rookie_pid, "mmo_o_than_thanh", Vector2.ZERO, true)
-
-	# Bước vào v1_grind_rung_thiet_moc tự ghi visited_zones
-	fresh.visited_zones.erase("v1_grind_rung_thiet_moc")
-	var ok_enter_grind: bool = NetworkManager._server_move_player_to_zone(rookie_pid, "v1_grind_rung_thiet_moc", Vector2.ZERO, false)
-	_assert(
-		ok_enter_grind and bool(fresh.visited_zones.get("v1_grind_rung_thiet_moc", false)) == true,
-		"Đặt chân vào v1_grind_rung_thiet_moc phải tự ghi nhận visited_zones['v1_grind_rung_thiet_moc'] == true"
-	)
 	_cleanup_temp_peer(rookie_pid)
 
 	# 14.3 World Boss Tracker & Broadcast Hồi Sinh (5 Quyển)
@@ -1929,7 +1984,19 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		_assert(_live_bought_auction, "Client B phải thấy & mua được vật phẩm Đấu Giá của Client A qua ENet")
 		_assert(_live_guild_joined and _live_got_guild_chat, "Client B phải lập Tông Môn ViemMinhS5 & nhận chat kênh [Tông] từ Client A")
 
-	# Pha 2: Sang Hắc Giác Vực (free_pk) kiểm chứng PvP & Hồi Ức Ch.01
+	# Pha 2: Kiểm chứng khóa map theo Nhiệm Vụ Chính qua ENet thật -> rồi dùng lệnh GM /unlock_maps để test PvP Hắc Giác Vực!
+	if role == "A":
+		NetworkManager.request_zone_change("v1_boss_van_lam_son")
+		for _lk in range(12):
+			await get_tree().create_timer(0.05).timeout
+		_assert(NetworkManager.local_zone_id == "mmo_o_than_thanh", "Client A (Mốc 0) phải bị Dedicated Server CHẶN khi truyền tống sớm sang Vân Lam Sơn qua ENet")
+	NetworkManager.send_chat_message("zone", "/unlock_maps")
+	for _um in range(20):
+		var sf_d: Dictionary = NetworkManager.local_profile_cache.get("story_flags", {}) as Dictionary
+		if bool(sf_d.get("gm_unlock_all_maps", false)):
+			break
+		await get_tree().create_timer(0.05).timeout
+
 	NetworkManager.request_zone_change("mmo_hac_giac_vuc")
 	for _w in range(40):
 		if _live_warped_ok:

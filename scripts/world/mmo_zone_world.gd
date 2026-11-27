@@ -364,6 +364,7 @@ func load_zone(zone_id: String, players_in_zone: Array, enemies_in_zone: Array =
 	_sync_enemies_from_snapshots(enemies_in_zone)
 	if not NetworkManager.local_profile_cache.is_empty():
 		_refresh_npc_markers(NetworkManager.local_profile_cache)
+		_refresh_portal_lock_states(NetworkManager.local_profile_cache)
 	queue_redraw()
 
 
@@ -540,23 +541,54 @@ func _build_portals(zdef: Dictionary) -> void:
 		var p_pos := Vector2(float(p_arr[0]), float(p_arr[1])) if p_arr.size() >= 2 else Vector2(200.0, 200.0)
 		var col := Color(str(pt.get("color_hex", "#4CC9F0")))
 		var rad: float = float(pt.get("radius", 74.0))
-		portal_specs.append({
-			"pos": p_pos,
-			"radius": rad,
-			"color": col,
-			"label": str(pt.get("label", "Cổng Không Gian")),
-			"target_zone": str(pt.get("target_zone", ""))
-		})
+		var base_lbl_txt: String = str(pt.get("label", "Cổng Không Gian"))
+		var target_zid: String = str(pt.get("target_zone", ""))
 		var lbl := Label.new()
-		lbl.text = "✦ %s ✦" % str(pt.get("label", "Cổng Không Gian"))
+		lbl.text = "✦ %s ✦" % base_lbl_txt
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.custom_minimum_size = Vector2(260.0, 0.0)
-		lbl.position = p_pos + Vector2(-130.0, -rad - 24.0)
+		lbl.custom_minimum_size = Vector2(280.0, 0.0)
+		lbl.position = p_pos + Vector2(-140.0, -rad - 24.0)
 		lbl.add_theme_font_size_override("font_size", 13)
 		lbl.add_theme_color_override("font_color", col)
 		lbl.add_theme_color_override("font_outline_color", Color("#05060A"))
 		lbl.add_theme_constant_override("outline_size", 4)
 		overlay_root.add_child(lbl)
+		portal_specs.append({
+			"pos": p_pos,
+			"radius": rad,
+			"color": col,
+			"base_color": col,
+			"label": base_lbl_txt,
+			"target_zone": target_zid,
+			"label_node": lbl,
+			"is_locked": false,
+			"req_quest_num": 1
+		})
+
+
+func _refresh_portal_lock_states(prof_dict: Dictionary) -> void:
+	if portal_specs.is_empty():
+		return
+	var prof_obj: PlayerProfile = PlayerProfile.from_dict(prof_dict) if not prof_dict.is_empty() else null
+	for pt_v in portal_specs:
+		if not (pt_v is Dictionary):
+			continue
+		var pt: Dictionary = pt_v as Dictionary
+		var tz: String = str(pt.get("target_zone", ""))
+		var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof_obj, tz)
+		var locked: bool = not bool(gate.get("unlocked", true))
+		var req_num: int = int(gate.get("req_quest_num", 1))
+		pt["is_locked"] = locked
+		pt["req_quest_num"] = req_num
+		var base_col: Color = pt.get("base_color", Color("#4CC9F0")) as Color
+		var draw_col: Color = Color("#FF4D6D") if locked else base_col
+		pt["color"] = draw_col
+		var lbl_nd: Label = pt.get("label_node", null) as Label
+		if lbl_nd != null and is_instance_valid(lbl_nd):
+			var base_l: String = str(pt.get("label", "Cổng Không Gian"))
+			lbl_nd.text = ("🔒 %s (Mốc NV %d)" % [base_l, req_num]) if locked else ("✦ %s ✦" % base_l)
+			lbl_nd.add_theme_color_override("font_color", Color("#FF8FA3") if locked else base_col)
+	queue_redraw()
 
 
 func _spawn_or_update_player(prof_dict: Dictionary) -> void:
@@ -607,6 +639,7 @@ func _on_local_profile_updated(prof_dict: Dictionary) -> void:
 	if player_nodes.has(pid) and is_instance_valid(player_nodes[pid]):
 		player_nodes[pid].refresh_profile_header(prof_dict)
 	_refresh_npc_markers(prof_dict)
+	_refresh_portal_lock_states(prof_dict)
 
 
 func _on_player_appearance_updated(app_dict: Dictionary) -> void:

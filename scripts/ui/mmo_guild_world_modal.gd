@@ -966,6 +966,8 @@ func _refresh_world_map_tab() -> void:
 			display_zones.append(cz)
 
 	var shown_idx: int = 0
+	var unlocked_total: int = 0
+	var total_all_maps: int = 0
 	var cnt_village: int = 0
 	var cnt_grind: int = 0
 	var cnt_boss: int = 0
@@ -974,6 +976,10 @@ func _refresh_world_map_tab() -> void:
 		var zdef: Dictionary = MmoDatabase.get_zone_def(zid)
 		if zdef.is_empty():
 			continue
+		total_all_maps += 1
+		var gate_all: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof_obj, zid)
+		if bool(gate_all.get("unlocked", true)):
+			unlocked_total += 1
 		var z_vol: int = int(zdef.get("volume", 1))
 		var mrole: String = str(zdef.get("map_role", "village" if str(zdef.get("zone_type", "")) == "safe" else "grind"))
 		if mrole == "village":
@@ -1015,9 +1021,10 @@ func _refresh_world_map_tab() -> void:
 		var is_here: bool = (zid == NetworkManager.local_zone_id)
 		var is_quest_map: bool = (active_quest_zone_id != "" and zid == active_quest_zone_id)
 		var online_cnt: int = _count_online_players_in_zone(zid, zname)
-		var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof_obj, zid)
+		var gate: Dictionary = gate_all
 		var is_unlocked: bool = bool(gate.get("unlocked", true))
 		var is_visited: bool = bool(gate.get("visited", false))
+		var req_q_num: int = int(gate.get("req_quest_num", 1))
 		var lock_reason: String = str(gate.get("reason", ""))
 
 		var terr_def: Dictionary = MmoDatabase.get_territory_for_zone(zid)
@@ -1090,7 +1097,7 @@ func _refresh_world_map_tab() -> void:
 			lock_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.24, 0.08, 0.09, 0.95), Color("#FF6B6B"), 1, 4, 3))
 			lock_badge.tooltip_text = lock_reason
 			var lock_lbl := Label.new()
-			lock_lbl.text = "🔒 Khóa"
+			lock_lbl.text = "🔒 Mốc %d" % req_q_num
 			lock_lbl.add_theme_font_size_override("font_size", 10)
 			lock_lbl.add_theme_color_override("font_color", Color("#FF9F1C"))
 			lock_badge.add_child(lock_lbl)
@@ -1115,7 +1122,7 @@ func _refresh_world_map_tab() -> void:
 			warp_b.text = "Đang ở đây"
 			warp_b.disabled = true
 		elif not is_unlocked:
-			warp_b.text = "🔒 Chưa Mở"
+			warp_b.text = "🔒 Mốc %d" % req_q_num
 			warp_b.disabled = true
 			warp_b.tooltip_text = lock_reason
 		else:
@@ -1131,8 +1138,8 @@ func _refresh_world_map_tab() -> void:
 	if world_map_summary_lbl != null:
 		var total_ol: int = NetworkManager.local_roster_cache.size()
 		var ol_suffix: String = (" · 👥 %d Online" % total_ol) if total_ol > 0 else ""
-		world_map_summary_lbl.text = "Đại Lục Đấu Khí 5 Quyển (%d Bản Đồ hiển thị · %d Làng · %d Up Quái · %d Boss/PK%s)" % [
-			shown_idx, cnt_village, cnt_grind, cnt_boss, ol_suffix
+		world_map_summary_lbl.text = "Đại Lục 5 Quyển (Đã mở: %d/%d · Hiển thị: %d · %d Làng · %d Up Quái · %d Boss/PK%s)" % [
+			unlocked_total, total_all_maps, shown_idx, cnt_village, cnt_grind, cnt_boss, ol_suffix
 		]
 
 
@@ -1202,6 +1209,7 @@ func _refresh_world_boss_tab() -> void:
 
 		var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof_obj, boss_zone_id)
 		var is_unlocked: bool = bool(gate.get("unlocked", true))
+		var req_wb_num: int = int(gate.get("req_quest_num", 1))
 		var lock_reason: String = str(gate.get("reason", ""))
 		var is_here: bool = (boss_zone_id != "" and boss_zone_id == NetworkManager.local_zone_id)
 
@@ -1286,7 +1294,7 @@ func _refresh_world_boss_tab() -> void:
 		hunt_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		hunt_b.custom_minimum_size = Vector2(106, 30)
 		if not is_unlocked:
-			hunt_b.text = "🔒 Chưa Mở"
+			hunt_b.text = "🔒 Mốc %d" % req_wb_num
 			hunt_b.disabled = true
 			hunt_b.tooltip_text = lock_reason
 		elif is_here:
@@ -1354,7 +1362,7 @@ func _on_server_stats_updated(st: Dictionary) -> void:
 			int(st.get("aoi_cell_size", 512)), int(st.get("aoi_cell_size", 512)), int(st.get("aoi_culled", 0)),
 			int(st.get("total_accounts", 0)), int(st.get("total_guilds", 0)), int(st.get("banned_count", 0))
 		])
-	server_stats_rtl.append_text("\n[color=#CBD5E1][b]Lệnh GM (nhập trên Chat — chỉ Host / admin / gm / --gm=):[/b]\n  /stats · /announce <tin> · /spawn_boss [boss_id] · /tp <zone_id> [tên] · /kick <tên> [lý do] · /ban <tên> [lý do] · /unban <tài_khoản>[/color]")
+	server_stats_rtl.append_text("\n[color=#CBD5E1][b]Lệnh GM (nhập trên Chat — chỉ Host / admin / gm / --gm=):[/b]\n  /stats · /announce <tin> · /spawn_boss [boss_id] · /tp <zone_id> [tên] · /unlock_maps [tên] · /kick <tên> [lý do] · /ban <tên> [lý do] · /unban <tài_khoản>[/color]")
 
 
 func _on_guild_invite_received(inv: Dictionary) -> void:

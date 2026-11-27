@@ -134,6 +134,7 @@ try {
         "--server",
         "--port=$port",
         "--max-players=16",
+        "--gm=live_a,live_b",
         "`"--db-dir=$dbDir`""
     )
     $srvProc = Start-GodotProcess -ArgList $srvArgs -OutFile $srvOut -ErrFile $srvErr

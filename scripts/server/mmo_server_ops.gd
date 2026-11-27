@@ -352,10 +352,35 @@ func handle_gm_command(peer_id: int, raw_cmd: String) -> Dictionary:
 			if target_pid <= 0:
 				net._server_send_notice(peer_id, "Không tìm thấy Đấu Giả '%s' đang online." % parts[2])
 				return { "ok": false, "msg": "Không tìm thấy mục tiêu." }
-		net._server_move_player_to_zone(target_pid, tz, Vector2.ZERO)
+		net._server_move_player_to_zone(target_pid, tz, Vector2.ZERO, true)
 		if net.persistence != null:
 			net.persistence.append_admin_audit("TP by=%s target_peer=%d zone=%s" % [gm_tag, target_pid, tz])
 		return { "ok": true, "cmd": "tp", "zone_id": tz, "target_pid": target_pid }
+
+	if cmd == "/unlock_maps":
+		var u_pid: int = peer_id
+		if parts.size() >= 2:
+			u_pid = _find_online_peer_by_query(parts[1])
+			if u_pid <= 0:
+				net._server_send_notice(peer_id, "Không tìm thấy Đấu Giả '%s' đang online." % parts[1])
+				return { "ok": false, "msg": "Không tìm thấy mục tiêu." }
+		var u_prof: PlayerProfile = net.server_players.get(u_pid) as PlayerProfile
+		if u_prof == null:
+			return { "ok": false, "msg": "Không tìm thấy hồ sơ mục tiêu." }
+		var enable_unlock: bool = not bool(u_prof.story_flags.get("gm_unlock_all_maps", false))
+		if enable_unlock:
+			u_prof.story_flags["gm_unlock_all_maps"] = true
+		else:
+			u_prof.story_flags.erase("gm_unlock_all_maps")
+		net._send_profile_sync(u_pid, u_prof)
+		net.persist_player_now(u_prof)
+		var state_txt: String = "ĐÃ MỞ KHÓA TẤT CẢ 64 BẢN ĐỒ" if enable_unlock else "ĐÃ BẬT LẠI LUẬT MỞ MAP THEO NHIỆM VỤ"
+		net._server_send_notice(u_pid, "🗺 [GM] %s cho %s." % [state_txt, u_prof.display_name])
+		if u_pid != peer_id:
+			net._server_send_notice(peer_id, "✔ %s cho %s." % [state_txt, u_prof.display_name])
+		if net.persistence != null:
+			net.persistence.append_admin_audit("UNLOCK_MAPS by=%s target_peer=%d enabled=%s" % [gm_tag, u_pid, str(enable_unlock)])
+		return { "ok": true, "cmd": "unlock_maps", "target_pid": u_pid, "unlocked_all": enable_unlock }
 
 	if cmd == "/kick":
 		if parts.size() < 2:
@@ -407,7 +432,7 @@ func handle_gm_command(peer_id: int, raw_cmd: String) -> Dictionary:
 		net._server_send_notice(peer_id, ("✔ Đã mở khóa tài khoản '%s'." % parts[1]) if ok_ub else ("Tài khoản '%s' không nằm trong danh sách khóa." % parts[1]))
 		return { "ok": ok_ub, "cmd": "unban" }
 
-	net._server_send_notice(peer_id, "Lệnh không hợp lệ. Các lệnh GM: /stats, /announce, /spawn_boss, /tp, /kick, /ban, /unban")
+	net._server_send_notice(peer_id, "Lệnh không hợp lệ. Các lệnh GM: /stats, /announce, /spawn_boss, /tp, /unlock_maps, /kick, /ban, /unban")
 	return { "ok": false, "msg": "Lệnh không hợp lệ." }
 
 

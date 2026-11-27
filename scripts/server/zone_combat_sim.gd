@@ -2276,12 +2276,12 @@ func handle_dialogue_choice(peer_id: int, _npc_id: String, action_id: String) ->
 	elif action_id.begins_with("story_enter_boss:"):
 		var qid: String = action_id.substr(17)
 		if MmoDatabase.has_zone("story_" + qid):
-			net._server_move_player_to_zone(peer_id, "story_" + qid, Vector2.ZERO)
+			net._server_move_player_to_zone(peer_id, "story_" + qid, Vector2.ZERO, true)
 			return
 	elif action_id.begins_with("story_warp_zone:"):
 		var zid: String = action_id.substr(16)
 		if MmoDatabase.has_zone(zid):
-			net._server_move_player_to_zone(peer_id, zid, Vector2.ZERO)
+			net._server_move_player_to_zone(peer_id, zid, Vector2.ZERO, true)
 			return
 	elif action_id.begins_with("story_complete_current:"):
 		var qid2: String = action_id.substr(23)
@@ -2352,6 +2352,14 @@ func _complete_current_main_quest(prof: PlayerProfile) -> void:
 	var finished_num: int = prof.main_quest_index + 1
 	prof.main_quest_index = mini(total_q, prof.main_quest_index + 1)
 	prof.main_quest_progress = 0
+
+	# Thông báo khai mở Bản Đồ Mới khi tiến tới Mốc Nhiệm Vụ Chính tương ứng (Phương án 1)
+	var newly_unlocked_zones: Array = MmoDatabase.get_newly_unlocked_zones_at_quest(prof.main_quest_index)
+	for uz_v in newly_unlocked_zones:
+		var uz_id: String = str(uz_v)
+		var uz_name: String = MmoDatabase.get_zone_display_name(uz_id).split(" —")[0]
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -120), "🗺 KHAI MỞ BẢN ĐỒ MỚI: %s!" % uz_name, "#70D6FF")
+		net._server_send_notice(prof.peer_id, "🗺 [Khai Mở Đại Lục] Tiến độ Nhiệm Vụ Chính đã mở khóa bản đồ mới: [%s]!" % uz_name)
 
 	# Khi chuyển sang Arc / Chương mới -> trao thêm Danh Hiệu Arc & thông báo toàn server!
 	var next_plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)

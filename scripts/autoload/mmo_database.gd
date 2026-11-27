@@ -27,6 +27,8 @@ var mmo_zones_by_id: Dictionary = {}
 var mmo_zone_order: Array = []
 var open_world_zones_order: Array = []
 var canon_zones_order: Array = []
+var zone_unlock_quest_index: Dictionary = {}   # zone_id -> minimum main_quest_index (0-based)
+var zone_unlock_quest_title: Dictionary = {}   # zone_id -> quest title that unlocks this zone
 var _zone_colliders_cache: Dictionary = {}
 var default_zone_id: String = "mmo_o_than_thanh"
 var world_maps_by_id: Dictionary = {}
@@ -360,6 +362,92 @@ func _load_canon_expansion() -> void:
 		memory_chapters = canon_arcs
 	if not canon_quests.is_empty():
 		memory_quests_list = canon_quests
+	_rebuild_zone_unlock_quest_map()
+
+
+func _rebuild_zone_unlock_quest_map() -> void:
+	zone_unlock_quest_index.clear()
+	zone_unlock_quest_title.clear()
+
+	# Hub trung tâm khởi đầu luôn mở từ Mốc 0
+	zone_unlock_quest_index["mmo_o_than_thanh"] = 0
+	zone_unlock_quest_title["mmo_o_than_thanh"] = "Khởi Hành Đại Lục Đấu Khí"
+
+	# Quét chính xác 180 Nhiệm Vụ Chính để gắn Mốc NV đầu tiên khai mở từng bản đồ trong 61 bản đồ Canon
+	for q_idx in range(memory_quests_list.size()):
+		var q_v: Variant = memory_quests_list[q_idx]
+		if not (q_v is Dictionary):
+			continue
+		var qd: Dictionary = q_v as Dictionary
+		var q_title: String = str(qd.get("title", "Mốc %d" % (q_idx + 1)))
+		for key_z in ["zone_id", "grind_zone_id", "turnin_zone_id"]:
+			var zid: String = str(qd.get(key_z, ""))
+			if zid != "" and not zone_unlock_quest_index.has(zid):
+				zone_unlock_quest_index[zid] = q_idx
+				zone_unlock_quest_title[zid] = q_title
+
+	# Các bản đồ Thế Giới Mở Legacy gắn đúng chặng cốt truyện tương ứng
+	var legacy_milestones: Dictionary = {
+		"mmo_ma_thu_son_mach": { "idx": 10, "title": "Arc 02 — Tiến Vào Ma Thú Sơn Mạch" },
+		"mmo_hac_giac_vuc": { "idx": 36, "title": "Quyển II — Tiến Vào Hắc Giác Vực" }
+	}
+	for lzid in legacy_milestones.keys():
+		if not zone_unlock_quest_index.has(lzid):
+			var lm: Dictionary = legacy_milestones[lzid] as Dictionary
+			zone_unlock_quest_index[lzid] = int(lm["idx"])
+			zone_unlock_quest_title[lzid] = str(lm["title"])
+
+	for zid_v in mmo_zones_by_id.keys():
+		var zid: String = str(zid_v)
+		if zone_unlock_quest_index.has(zid):
+			continue
+		if zid.begins_with("ch01_"):
+			zone_unlock_quest_index[zid] = 0
+			zone_unlock_quest_title[zid] = "Arc 01 — Ô Thản Thành"
+		elif zid.begins_with("ch02_"):
+			zone_unlock_quest_index[zid] = 10
+			zone_unlock_quest_title[zid] = "Arc 02 — Ma Thú Sơn Mạch"
+		elif zid.begins_with("ch03_"):
+			zone_unlock_quest_index[zid] = 18
+			zone_unlock_quest_title[zid] = "Arc 03 — Sa Mạc Tháp Qua Nhĩ"
+		elif zid.begins_with("ch04_"):
+			zone_unlock_quest_index[zid] = 24
+			zone_unlock_quest_title[zid] = "Arc 04 — Gia Mã Đế Đô & Vân Lam Sơn"
+		else:
+			var zdef_fb: Dictionary = mmo_zones_by_id[zid] as Dictionary
+			var vol_fb: int = clampi(int(zdef_fb.get("volume", 1)), 1, 5)
+			zone_unlock_quest_index[zid] = (vol_fb - 1) * 36
+			zone_unlock_quest_title[zid] = "Quyển %d" % vol_fb
+
+
+func get_zone_unlock_quest_index(zone_id: String) -> int:
+	if zone_id == "" or zone_id == "mmo_o_than_thanh":
+		return 0
+	if zone_unlock_quest_index.has(zone_id):
+		return int(zone_unlock_quest_index[zone_id])
+	var zdef: Dictionary = get_zone_def(zone_id)
+	var vol: int = clampi(int(zdef.get("volume", 1)), 1, 5)
+	return (vol - 1) * 36
+
+
+func get_zone_unlock_quest_title(zone_id: String) -> String:
+	if zone_unlock_quest_title.has(zone_id):
+		return str(zone_unlock_quest_title[zone_id])
+	var req_idx: int = get_zone_unlock_quest_index(zone_id)
+	if req_idx >= 0 and req_idx < memory_quests_list.size():
+		return str((memory_quests_list[req_idx] as Dictionary).get("title", "Mốc %d" % (req_idx + 1)))
+	return "Mốc %d" % (req_idx + 1)
+
+
+func get_newly_unlocked_zones_at_quest(q_idx: int) -> Array:
+	var out: Array = []
+	if q_idx <= 0:
+		return out
+	for zid_v in zone_unlock_quest_index.keys():
+		var zid: String = str(zid_v)
+		if int(zone_unlock_quest_index[zid]) == q_idx and mmo_zones_by_id.has(zid):
+			out.append(zid)
+	return out
 
 
 func _register_volume1_open_world_zones() -> void:
@@ -1984,53 +2072,48 @@ func get_achievement_def(ach_id: String) -> Dictionary:
 
 
 func is_zone_unlocked_for_profile(prof: PlayerProfile, zone_id: String) -> Dictionary:
+	var req_idx: int = get_zone_unlock_quest_index(zone_id)
+	var req_num: int = req_idx + 1
 	if prof == null:
-		return { "unlocked": true, "visited": false, "reason": "" }
+		return { "unlocked": true, "visited": false, "req_quest_index": req_idx, "req_quest_num": req_num, "reason": "" }
 
 	var visited_val: Variant = prof.get("visited_zones")
 	var visited_map: Dictionary = visited_val as Dictionary if visited_val is Dictionary else {}
 	var is_visited: bool = visited_map.has(zone_id)
 
-	# 1. Các Phó Bản / Bí Cảnh / Đấu Trường luôn mở
+	# 1. Các Phó Bản / Bí Cảnh / Đấu Trường / Công Thành Chiến luôn mở theo cơ chế riêng
 	if zone_id.begins_with("mem_") or zone_id.begins_with("story_") or zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_") or zone_id.begins_with("territory_war_"):
-		return { "unlocked": true, "visited": is_visited, "reason": "" }
+		return { "unlocked": true, "visited": is_visited, "req_quest_index": 0, "req_quest_num": 1, "reason": "" }
 
-	# 2. Khu Trung Tâm & các bản đồ Thế Giới Mở Quyển I / Legacy luôn mở
-	if zone_id in ["mmo_o_than_thanh", "mmo_ma_thu_son_mach", "mmo_hac_giac_vuc"]:
-		return { "unlocked": true, "visited": is_visited, "reason": "" }
-	if zone_id.begins_with("ch01_") or zone_id.begins_with("ch02_") or zone_id.begins_with("ch03_") or zone_id.begins_with("ch04_"):
-		return { "unlocked": true, "visited": is_visited, "reason": "" }
+	# 2. Khu Trung Tâm Ô Thản Thành (Hub khởi đầu) luôn mở
+	if zone_id == "mmo_o_than_thanh":
+		return { "unlocked": true, "visited": is_visited, "req_quest_index": 0, "req_quest_num": 1, "reason": "" }
 
-	# 3. Đã từng đặt chân tới bản đồ này -> cho phép dịch chuyển tự do
+	# 3. Cờ GM chủ động (/unlock_maps) mở tự do toàn bộ bản đồ
+	if bool(prof.story_flags.get("gm_unlock_all_maps", false)):
+		return { "unlocked": true, "visited": is_visited, "req_quest_index": req_idx, "req_quest_num": req_num, "reason": "" }
+
+	# 4. Đã từng đặt chân tới bản đồ này -> cho phép quay lại tự do vĩnh viễn
 	if is_visited:
-		return { "unlocked": true, "visited": true, "reason": "" }
-
-	# 4. Bản đồ Quyển I (volume <= 1) luôn mở
-	var zdef: Dictionary = get_zone_def(zone_id)
-	var vol: int = int(zdef.get("volume", 1))
-	if vol <= 1:
-		return { "unlocked": true, "visited": false, "reason": "" }
+		return { "unlocked": true, "visited": true, "req_quest_index": req_idx, "req_quest_num": req_num, "reason": "" }
 
 	# 5. Bản đồ đích của Nhiệm Vụ Chính hiện tại luôn được mở khóa để không kẹt mạch cốt truyện
 	var plan: Dictionary = StoryQuestDirector.get_quest_plan(prof.main_quest_index)
 	if not plan.is_empty():
 		if str(plan.get("zone_id", "")) == zone_id or str(plan.get("grind_zone_id", "")) == zone_id or str(plan.get("turnin_zone_id", "")) == zone_id:
-			return { "unlocked": true, "visited": false, "reason": "" }
+			return { "unlocked": true, "visited": false, "req_quest_index": req_idx, "req_quest_num": req_num, "reason": "" }
 
-	# 6. Cổng tiến trình theo Quyển II -> V
-	if vol == 2:
-		if prof.realm_index >= 4 or prof.main_quest_index >= 36:
-			return { "unlocked": true, "visited": false, "reason": "" }
-		return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển II yêu cầu đạt Đại Đấu Sư (Cảnh giới 4) hoặc Mốc Cốt Truyện 36." }
-	if vol == 3:
-		if prof.realm_index >= 7 or prof.main_quest_index >= 72:
-			return { "unlocked": true, "visited": false, "reason": "" }
-		return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển III yêu cầu đạt Đấu Hoàng (Cảnh giới 7) hoặc Mốc Cốt Truyện 72." }
-	if vol == 4:
-		if prof.realm_index >= 9 or prof.main_quest_index >= 108:
-			return { "unlocked": true, "visited": false, "reason": "" }
-		return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển IV yêu cầu đạt Đấu Tôn (Cảnh giới 9) hoặc Mốc Cốt Truyện 108." }
+	# 6. Phương án 1 — Mở chặt theo đúng từng Mốc Nhiệm Vụ Chính (0..179)
+	if prof.main_quest_index >= req_idx:
+		return { "unlocked": true, "visited": false, "req_quest_index": req_idx, "req_quest_num": req_num, "reason": "" }
 
-	if prof.realm_index >= 11 or prof.main_quest_index >= 144:
-		return { "unlocked": true, "visited": false, "reason": "" }
-	return { "unlocked": false, "visited": false, "reason": "Bản đồ Quyển V yêu cầu đạt Đấu Thánh (Cảnh giới 11) hoặc Mốc Cốt Truyện 144." }
+	var total_q: int = maxi(1, memory_quests_list.size())
+	var q_title: String = get_zone_unlock_quest_title(zone_id)
+	var zname: String = get_zone_display_name(zone_id).split(" —")[0]
+	return {
+		"unlocked": false,
+		"visited": false,
+		"req_quest_index": req_idx,
+		"req_quest_num": req_num,
+		"reason": "Cần đạt Nhiệm Vụ Chính Mốc %d/%d (%s) để khai mở %s!" % [req_num, total_q, q_title, zname]
+	}

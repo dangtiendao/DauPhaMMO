@@ -340,12 +340,28 @@ func _server_check_portals(prof: PlayerProfile) -> void:
 		if p_arr.size() < 2:
 			continue
 		var p_pos := Vector2(float(p_arr[0]), float(p_arr[1]))
-		if prof.pos.distance_to(p_pos) <= float(pt.get("radius", 72.0)):
+		var rad: float = float(pt.get("radius", 72.0))
+		if prof.pos.distance_to(p_pos) <= rad:
 			var target_zone: String = str(pt.get("target_zone", ""))
 			if target_zone != "" and MmoDatabase.has_zone(target_zone):
 				var tsp_arr: Array = pt.get("target_spawn", [])
 				var tsp: Vector2 = Vector2(float(tsp_arr[0]), float(tsp_arr[1])) if tsp_arr.size() >= 2 else MmoDatabase.get_zone_spawn(target_zone)
-				_server_move_player_to_zone(prof.peer_id, target_zone, tsp, true)
+				var moved_ok: bool = _server_move_player_to_zone(prof.peer_id, target_zone, tsp, false)
+				if not moved_ok:
+					# Cổng bị khóa theo Nhiệm Vụ Chính -> đặt cooldown chống spam và đẩy nhẹ ra ngoài rìa cổng
+					server_portal_cds[prof.peer_id] = 1.8
+					var push_dir: Vector2 = (prof.pos - p_pos).normalized()
+					if push_dir.length() < 0.05:
+						push_dir = (MmoDatabase.get_zone_spawn(prof.zone_id) - p_pos).normalized()
+					if push_dir.length() < 0.05:
+						push_dir = Vector2.RIGHT
+					var bounds: Rect2 = MmoDatabase.get_zone_bounds(prof.zone_id)
+					var pushed: Vector2 = p_pos + push_dir * (rad + 14.0)
+					prof.pos = Vector2(
+						clampf(pushed.x, bounds.position.x, bounds.end.x),
+						clampf(pushed.y, bounds.position.y, bounds.end.y)
+					)
+					_broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -82), "🔒 CỔNG CHƯA MỞ KHÓA!", "#FF6B6B")
 				return
 
 
@@ -1749,12 +1765,10 @@ func _server_move_player_to_zone(peer_id: int, target_zone_id: String, custom_sp
 		return true
 
 	if not bypass_progression_gate:
-		var is_gm_p: bool = (ops_svc != null and ops_svc.has_method("is_peer_gm") and ops_svc.is_peer_gm(peer_id))
-		if not is_gm_p:
-			var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof, target_zone_id)
-			if not bool(gate.get("unlocked", true)):
-				_server_send_notice(peer_id, "🔒 " + str(gate.get("reason", "Khu vực chưa mở khóa!")))
-				return false
+		var gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof, target_zone_id)
+		if not bool(gate.get("unlocked", true)):
+			_server_send_notice(peer_id, "🔒 " + str(gate.get("reason", "Khu vực chưa mở khóa!")))
+			return false
 
 	var target_is_empty: bool = true
 	for other_v in server_players.keys():

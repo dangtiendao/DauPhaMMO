@@ -56,6 +56,7 @@ var _target_boss_hp: float = 0.0
 
 # 3. Góc Phải Trên: Minimap + Phân Kênh 1/2/3 + Quest Tracker + Đấu Giả Online
 var minimap_widget: MmoMinimapWidget
+var quick_warp_btns: Dictionary = {}   # zone_id -> { "btn": Button, "label": String }
 var channel_opt: OptionButton
 var quest_tracker_lbl: RichTextLabel
 var quest_quick_btn: Button
@@ -692,18 +693,21 @@ func _build_top_right_minimap_and_roster(root: Control) -> void:
 	var warp_hb := HBoxContainer.new()
 	warp_hb.add_theme_constant_override("separation", 3)
 	tr_vb.add_child(warp_hb)
+	quick_warp_btns.clear()
 	for z_btn_def in [
 		{ "id": "mmo_o_than_thanh", "label": "Ô Thản" },
 		{ "id": "mmo_ma_thu_son_mach", "label": "Ma Thú" },
 		{ "id": "mmo_hac_giac_vuc", "label": "Hắc Giác" }
 	]:
 		var b := Button.new()
-		b.text = str(z_btn_def["label"])
+		var base_l: String = str(z_btn_def["label"])
+		b.text = base_l
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 10)
 		var tz: String = str(z_btn_def["id"])
 		b.pressed.connect(func() -> void: NetworkManager.request_zone_change(tz))
 		warp_hb.add_child(b)
+		quick_warp_btns[tz] = { "btn": b, "label": base_l }
 	var atlas_btn := Button.new()
 	atlas_btn.text = "🗺5Q"
 	atlas_btn.tooltip_text = "Mở Bản Đồ Thế Giới 5 Quyển (Làng · Up Quái · Boss) [M]"
@@ -1649,6 +1653,17 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 	var prof: PlayerProfile = PlayerProfile.from_dict(prof_dict)
 	if channel_opt != null:
 		channel_opt.select(clampi(prof.channel_id - 1, 0, MmoServerOpsService.MAX_CHANNELS - 1))
+	for qw_zid in quick_warp_btns.keys():
+		var qw_entry: Dictionary = quick_warp_btns[qw_zid] as Dictionary
+		var qw_btn: Button = qw_entry.get("btn", null) as Button
+		var qw_lbl: String = str(qw_entry.get("label", ""))
+		if qw_btn == null:
+			continue
+		var qw_gate: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(prof, str(qw_zid))
+		var qw_ok: bool = bool(qw_gate.get("unlocked", true))
+		qw_btn.disabled = not qw_ok
+		qw_btn.text = qw_lbl if qw_ok else ("🔒" + qw_lbl)
+		qw_btn.tooltip_text = ("Dịch chuyển nhanh tới %s" % MmoDatabase.get_zone_display_name(str(qw_zid))) if qw_ok else str(qw_gate.get("reason", "Chưa mở khóa theo Nhiệm Vụ Chính"))
 	set_zone_info(NetworkManager.local_zone_id)
 
 	if hero_portrait_rect != null:
