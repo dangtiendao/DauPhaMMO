@@ -164,9 +164,9 @@ var skill_slots: Array[String] = DEFAULT_SKILL_SLOTS.duplicate()
 var unlocked_skills: Array = []
 
 # Vị trí & Trạng thái Zone
-var zone_id: String = "mmo_o_than_thanh"
+var zone_id: String = "v1_lang_tieu_gia"
 var channel_id: int = 1
-var pos: Vector2 = Vector2(1280.0, 860.0)
+var pos: Vector2 = Vector2(1120.0, 920.0)
 var velocity: Vector2 = Vector2.ZERO
 var facing_left: bool = false
 
@@ -187,7 +187,7 @@ var unlocked_titles: Array = []
 var active_title: String = ""
 
 # Hành Trình 5 Quyển, Linh Sủng / Khôi Lỗi, Thành Tựu & Khung Ảnh (v2.1 + v2.2)
-var visited_zones: Dictionary = { "mmo_o_than_thanh": true }
+var visited_zones: Dictionary = { "v1_lang_tieu_gia": true, "mmo_o_than_thanh": true }
 var owned_companions: Array = []
 var active_companion_id: String = ""
 var world_boss_kills_count: int = 0
@@ -260,6 +260,7 @@ func grant_starter_kit() -> void:
 		owned_flames = ["pham_hoa"]
 	if active_flame_id == "":
 		active_flame_id = "pham_hoa"
+	visited_zones["v1_lang_tieu_gia"] = true
 	visited_zones["mmo_o_than_thanh"] = true
 	if not unlocked_frames.has("frame_default"):
 		unlocked_frames.append("frame_default")
@@ -649,9 +650,9 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	if d.get("active_buffs") is Array:
 		p.active_buffs = (d["active_buffs"] as Array).duplicate(true)
 
-	p.zone_id = str(d.get("zone_id", "mmo_o_than_thanh"))
+	p.zone_id = str(d.get("zone_id", "v1_lang_tieu_gia"))
 	p.channel_id = maxi(1, int(d.get("channel_id", 1)))
-	p.pos = Vector2(float(d.get("pos_x", 1280.0)), float(d.get("pos_y", 860.0)))
+	p.pos = Vector2(float(d.get("pos_x", 1120.0)), float(d.get("pos_y", 920.0)))
 	p.velocity = Vector2(float(d.get("vel_x", 0.0)), float(d.get("vel_y", 0.0)))
 	p.facing_left = bool(d.get("facing_left", false))
 	p.main_quest_index = clampi(int(d.get("main_quest_index", 0)), 0, maxi(96, MmoDatabase.memory_quests_list.size()))
@@ -676,6 +677,7 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 		p.visited_zones = (d["visited_zones"] as Dictionary).duplicate(true)
 	else:
 		p.visited_zones = {}
+	p.visited_zones["v1_lang_tieu_gia"] = true
 	p.visited_zones["mmo_o_than_thanh"] = true
 	p.world_boss_kills_count = maxi(0, int(d.get("world_boss_kills_count", 0)))
 	p.territory_captures_count = maxi(0, int(d.get("territory_captures_count", 0)))

@@ -64,7 +64,7 @@ var local_guild_cache: Dictionary = {}
 var local_server_stats_cache: Dictionary = {}
 var local_world_boss_cache: Array = []
 var local_territories_cache: Array = []
-var local_zone_id: String = "mmo_o_than_thanh"
+var local_zone_id: String = "v1_lang_tieu_gia"
 var current_port: int = DEFAULT_PORT
 var custom_db_dir: String = ""
 var last_connect_host: String = "127.0.0.1"
@@ -1652,16 +1652,18 @@ func _create_fresh_profile(peer_id: int, raw_profile: Dictionary) -> PlayerProfi
 	prof.outfit_id = PlayerProfile.sanitize_outfit(str(raw_profile.get("outfit_id", "tieu_viem_default")))
 	prof.realm_index = 1
 	prof.stage = 3
-	prof.zone_id = MmoDatabase.default_zone_id
+	prof.zone_id = MmoDatabase.get_starter_zone_id()
 	prof.channel_id = 1
 	var base_spawn: Vector2 = MmoDatabase.get_zone_spawn(prof.zone_id)
 	var scatter := Vector2(randf_range(-90.0, 90.0), randf_range(-60.0, 60.0))
 	var bounds: Rect2 = MmoDatabase.get_zone_bounds(prof.zone_id)
-	prof.pos = Vector2(
+	var raw_spawn := Vector2(
 		clampf(base_spawn.x + scatter.x, bounds.position.x, bounds.end.x),
 		clampf(base_spawn.y + scatter.y, bounds.position.y, bounds.end.y)
 	)
+	prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, raw_spawn, 20.0)
 	prof.grant_starter_kit()
+	prof.visited_zones[prof.zone_id] = true
 	return prof
 
 

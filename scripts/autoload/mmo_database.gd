@@ -31,6 +31,7 @@ var zone_unlock_quest_index: Dictionary = {}   # zone_id -> minimum main_quest_i
 var zone_unlock_quest_title: Dictionary = {}   # zone_id -> quest title that unlocks this zone
 var _zone_colliders_cache: Dictionary = {}
 var default_zone_id: String = "mmo_o_than_thanh"
+var starter_zone_id: String = "v1_lang_tieu_gia"
 var world_maps_by_id: Dictionary = {}
 
 # Tuyến A: Nhiệm vụ Thế Giới Mở cho Đấu Giả Tự Do
@@ -362,7 +363,19 @@ func _load_canon_expansion() -> void:
 		memory_chapters = canon_arcs
 	if not canon_quests.is_empty():
 		memory_quests_list = canon_quests
+	if mmo_zones_by_id.has("v1_lang_tieu_gia"):
+		starter_zone_id = "v1_lang_tieu_gia"
+	elif not canon_zones_order.is_empty():
+		starter_zone_id = str(canon_zones_order[0])
+	else:
+		starter_zone_id = default_zone_id
 	_rebuild_zone_unlock_quest_map()
+
+
+func get_starter_zone_id() -> String:
+	if starter_zone_id != "" and mmo_zones_by_id.has(starter_zone_id):
+		return starter_zone_id
+	return default_zone_id
 
 
 func _rebuild_zone_unlock_quest_map() -> void:

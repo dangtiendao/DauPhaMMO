@@ -959,11 +959,19 @@ func _refresh_world_map_tab() -> void:
 		world_map_vb.remove_child(ch)
 		ch.queue_free()
 
-	# Thứ tự chuẩn: 3 Khu Hub/MMO trụ cột + 61 Bản Đồ Canon 5 Quyển
-	var display_zones: Array = ["mmo_o_than_thanh", "mmo_ma_thu_son_mach", "mmo_hac_giac_vuc"]
+	# Thứ tự chuẩn: Map #1 khởi đầu (Tiêu Gia Trạch Viện) -> Hub Ô Thản Thành -> 60 Bản Đồ Canon còn lại -> Ma Thú & Hắc Giác trụ cột
+	var display_zones: Array = []
+	var start_zid: String = MmoDatabase.get_starter_zone_id()
+	if start_zid != "" and MmoDatabase.has_zone(start_zid):
+		display_zones.append(start_zid)
+	if MmoDatabase.has_zone("mmo_o_than_thanh") and not display_zones.has("mmo_o_than_thanh"):
+		display_zones.append("mmo_o_than_thanh")
 	for cz in MmoDatabase.canon_zones_order:
 		if not display_zones.has(cz):
 			display_zones.append(cz)
+	for extra_z in ["mmo_ma_thu_son_mach", "mmo_hac_giac_vuc"]:
+		if MmoDatabase.has_zone(extra_z) and not display_zones.has(extra_z):
+			display_zones.append(extra_z)
 
 	var shown_idx: int = 0
 	var unlocked_total: int = 0

@@ -186,6 +186,7 @@ func _run_offline_and_unit_suites() -> void:
 
 	var host: PlayerProfile = NetworkManager.server_players.get(1)
 	_assert(host != null and host.equipped_gear.has("weapon"), "Đấu Giả đăng ký mới phải được cấp sẵn Vũ Khí khởi đầu")
+	_assert(host != null and host.zone_id == "v1_lang_tieu_gia", "Tài khoản đăng ký mới phải xuất phát ngay tại Map #1 Tiêu Gia Trạch Viện (v1_lang_tieu_gia), thực tế=%s" % (host.zone_id if host != null else ""))
 
 	# Kiểm thử Cường Hóa + Khảm Ma Hạch + Dùng Đan + Gắn Đấu Kỹ trên Server
 	var atk_before_enh: float = host.atk
@@ -1315,6 +1316,8 @@ func _suite_14_v21_mmo_ux(host: PlayerProfile) -> void:
 	NetworkManager.combat_sim.init_player(rookie_pid)
 
 	# 14.2 Khám Phá Bản Đồ (visited_zones) & Phương Án 1 — Mở Chặt 61 Map Theo 180 Mốc NV Chính (chặn cả Cổng Vật Lý & Host Listen Server!)
+	var spawn_probe: PlayerProfile = NetworkManager._create_fresh_profile(99, { "display_name": "ProbeStarter" })
+	_assert(spawn_probe.zone_id == "v1_lang_tieu_gia", "_create_fresh_profile() phải đặt tài khoản mới ngay tại Map #1 Tiêu Gia Trạch Viện (v1_lang_tieu_gia)")
 	_assert(MmoDatabase.zone_unlock_quest_index.size() >= 64, "Bảng ánh xạ mở khóa theo 180 Mốc NV phải phủ đủ >= 64 bản đồ (%d)" % MmoDatabase.zone_unlock_quest_index.size())
 	var gate_v1_start: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "v1_lang_tieu_gia")
 	var gate_v1_grind: Dictionary = MmoDatabase.is_zone_unlocked_for_profile(fresh, "v1_grind_rung_thiet_moc")
@@ -1968,7 +1971,8 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		await get_tree().create_timer(0.06).timeout
 
 	_assert(_live_peer_seen_other, "Client %s thấy Đấu Giả kia trong Zone" % cname)
-	_assert(_live_got_snapshot and _live_got_enemies, "Client %s nhận Snapshot 20Hz của cả Người Chơi & Quái" % cname)
+	_assert(NetworkManager.local_zone_id == "v1_lang_tieu_gia" and _live_canon_village_warped and _live_canon_village_zero_mobs, "Client %s đăng ký mới phải vào thẳng Map #1 Tiêu Gia Trạch Viện (v1_lang_tieu_gia · 0 quái)" % cname)
+	_assert(_live_got_snapshot, "Client %s nhận Snapshot 20Hz từ Server tại Map khởi đầu" % cname)
 	_assert(_live_got_vfx, "Client %s nhận được VFX Đấu Kỹ từ Server" % cname)
 	_assert(_live_party_joined, "Client %s phải lập Tổ Đội 2 người thành công qua ENet" % cname)
 	if expect_other_chat != "":
@@ -1989,7 +1993,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		NetworkManager.request_zone_change("v1_boss_van_lam_son")
 		for _lk in range(12):
 			await get_tree().create_timer(0.05).timeout
-		_assert(NetworkManager.local_zone_id == "mmo_o_than_thanh", "Client A (Mốc 0) phải bị Dedicated Server CHẶN khi truyền tống sớm sang Vân Lam Sơn qua ENet")
+		_assert(NetworkManager.local_zone_id == "v1_lang_tieu_gia", "Client A (Mốc 0) tại v1_lang_tieu_gia phải bị Dedicated Server CHẶN khi truyền tống sớm sang Vân Lam Sơn qua ENet")
 	NetworkManager.send_chat_message("zone", "/unlock_maps")
 	for _um in range(20):
 		var sf_d: Dictionary = NetworkManager.local_profile_cache.get("story_flags", {}) as Dictionary
@@ -2002,7 +2006,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 		if _live_warped_ok:
 			break
 		await get_tree().create_timer(0.05).timeout
-	_assert(_live_warped_ok, "Client %s sang Hắc Giác Vực thành công" % cname)
+	_assert(_live_warped_ok and _live_got_enemies, "Client %s sang Hắc Giác Vực & nhận Snapshot Quái/Boss thành công" % cname)
 
 	for t2 in range(30):
 		if role == "A" and t2 == 14:
