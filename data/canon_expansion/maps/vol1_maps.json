@@ -1,0 +1,1884 @@
+{
+  "version": "2.0-canon",
+  "volume": 1,
+  "title": "Quyển I — Gia Mã Đế Quốc (Arc 01–05)",
+  "map_order": [
+    "v1_lang_tieu_gia",
+    "v1_lang_o_than_cho",
+    "v1_grind_rung_thiet_moc",
+    "v1_grind_hau_son_truc",
+    "v1_lang_thanh_son_tran",
+    "v1_grind_ma_thu_ngoai_vi",
+    "v1_grind_ma_thu_noi_vi",
+    "v1_lang_hac_nham_thanh",
+    "v1_lang_thach_mac_thanh",
+    "v1_grind_sa_mac_xa_nhan",
+    "v1_boss_thanh_thanh_xa_nhan",
+    "v1_lang_gia_ma_thanh_thanh",
+    "v1_boss_van_lam_son",
+    "v1_pk_tran_quy_quan"
+  ],
+  "maps": {
+    "v1_lang_tieu_gia": {
+      "id": "v1_lang_tieu_gia",
+      "volume": 1,
+      "arc_id": "arc01",
+      "map_role": "village",
+      "name": "Tiêu Gia Trạch Viện — Ô Thản Thành",
+      "region": "Gia Mã Đế Quốc · Ô Thản Thành",
+      "zone_type": "safe",
+      "zone_badge": "Làng An Toàn · Không Có Quái (Chỉ Đối Thoại NPC)",
+      "recommended_realm": "Đấu Chi Khí (1–9 Đoạn)",
+      "bgm": "bgm_peaceful",
+      "max_players_per_channel": 60,
+      "size": [2240, 1440],
+      "ambient_hex": "#cfd8ea",
+      "base_tile": "res://assets/sprites/tiles/courtyard_stone.png",
+      "default_spawn": [1120, 920],
+      "sub_zones": [
+        {
+          "rect": [740, 420, 760, 460],
+          "tile": "res://assets/sprites/tiles/arena_violet.png",
+          "border_hex": "#E6A234",
+          "arena_circle": true
+        },
+        {
+          "rect": [160, 660, 1920, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1060, 180, 120, 1080],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1120, 355],
+          "text": "ĐẠI SẢNH NGHỊ SỰ & QUẢNG TRƯỜNG MA THẠCH BI TIÊU GIA\n(Làng An Toàn · Nói Chuyện NPC [V] · Tam Thập Niên Hà Đông)",
+          "color": "#FFE599"
+        },
+        {
+          "pos": [340, 610],
+          "text": "← QUẢNG TRƯỜNG Ô THẢN (HUB MMO)",
+          "color": "#70D6FF"
+        },
+        {
+          "pos": [1120, 260],
+          "text": "↑ HẬU SƠN RỪNG TRÚC TIÊU GIA (Up 5–9 Đoạn)",
+          "color": "#80ED99"
+        },
+        {
+          "pos": [1120, 1170],
+          "text": "↓ PHỐ CHỢ Ô THẢN & PHÒNG ĐẤU GIÁ MỄ ĐẶC NHĨ",
+          "color": "#FFD166"
+        },
+        {
+          "pos": [1880, 610],
+          "text": "TRẠM DỊCH CHUYỂN → GIA MÃ THÁNH THÀNH (HOÀNG ĐÔ)",
+          "color": "#F9C74F"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1120, 300] },
+        { "type": "stele", "pos": [820, 640] },
+        { "type": "forge_cauldron", "pos": [1420, 640] },
+        { "type": "pine", "pos": [440, 360] },
+        { "type": "pine", "pos": [1800, 360] },
+        { "type": "pine", "pos": [440, 1080] },
+        { "type": "pine", "pos": [1800, 1080] },
+        { "type": "bamboo", "pos": [620, 300] },
+        { "type": "bamboo", "pos": [1620, 300] },
+        { "type": "lantern", "pos": [730, 440] },
+        { "type": "lantern", "pos": [1510, 440] },
+        { "type": "lantern", "pos": [730, 880] },
+        { "type": "lantern", "pos": [1510, 880] },
+        { "type": "lantern", "pos": [520, 640] },
+        { "type": "lantern", "pos": [1720, 640] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_tieu_chien",
+          "name": "Tộc Trưởng Tiêu Chiến",
+          "title": "Ngũ Tinh Đại Đấu Sư · Tiêu Gia",
+          "sprite": "res://assets/sprites/npcs/npc_tieu_chien.png",
+          "pos": [1120, 470],
+          "default_role": "v1_dlg_tieu_chien",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_huan_nhi",
+          "name": "Tiêu Huân Nhi",
+          "title": "Cửu Đoạn Đấu Chi Khí · Thanh Mai Trúc Mã",
+          "sprite": "res://assets/sprites/npcs/npc_huan_nhi.png",
+          "pos": [940, 560],
+          "default_role": "v1_dlg_huan_nhi",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_nap_lan_yen_nhien",
+          "name": "Nạp Lan Yên Nhiên",
+          "title": "Thiếu Tông Chủ Vân Lam Tông · Đại Sảnh Từ Hôn",
+          "sprite": "res://assets/sprites/npcs/npc_nap_lan_yen_nhien.png",
+          "pos": [1300, 560],
+          "default_role": "v1_dlg_nap_lan_tu_hon",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_cat_diep",
+          "name": "Chấp Sự Cát Diệp",
+          "title": "Thất Tinh Đại Đấu Sư · Sứ Giả Vân Lam Tông",
+          "sprite": "res://assets/sprites/npcs/npc_van_son.png",
+          "pos": [1460, 510],
+          "default_role": "v1_dlg_cat_diep",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Elder Ge Ye (Cat Diep), outer deacon of Misty Cloud Sect in Battle Through the Heavens, dignified middle-aged Daoist swordsman wearing moon-white robes embroidered with a silver crescent moon and seven golden stars on the chest, stroking his short beard, carrying a jade box containing Ju Qi San, transparent background, crisp 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_duoc_lao",
+          "name": "Sư Tôn Dược Lão",
+          "title": "Tàn Hồn Hắc Giới Chỉ · Luyện Dược Tông Sư",
+          "sprite": "res://assets/sprites/npcs/npc_duoc_lao.png",
+          "pos": [1550, 790],
+          "default_role": "v1_dlg_duoc_lao",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_nhuoc_lam",
+          "name": "Nhược Lâm Đạo Sư",
+          "title": "Ngũ Tinh Đại Đấu Sư · Chiêu Sinh Học Viện Già Nam",
+          "sprite": "res://assets/sprites/npcs/npc_nhuoc_lam.png",
+          "pos": [820, 820],
+          "default_role": "v1_dlg_nhuoc_lam",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [],
+      "portals": [
+        {
+          "id": "pt_v1_tieu_gia_to_hub",
+          "label": "Về Quảng Trường Ô Thản Thành (Hub MMO)",
+          "pos": [170, 720],
+          "radius": 76,
+          "target_zone": "mmo_o_than_thanh",
+          "target_spawn": [1280, 860],
+          "color_hex": "#70D6FF"
+        },
+        {
+          "id": "pt_v1_tieu_gia_to_hau_son",
+          "label": "Lên Hậu Sơn Rừng Trúc Tiêu Gia (Up 5–9 Đoạn)",
+          "pos": [1120, 170],
+          "radius": 76,
+          "target_zone": "v1_grind_hau_son_truc",
+          "target_spawn": [1120, 1060],
+          "color_hex": "#80ED99"
+        },
+        {
+          "id": "pt_v1_tieu_gia_to_o_than_cho",
+          "label": "Ra Phố Chợ Ô Thản & Phòng Đấu Giá Mễ Đặc Nhĩ",
+          "pos": [1120, 1270],
+          "radius": 76,
+          "target_zone": "v1_lang_o_than_cho",
+          "target_spawn": [1120, 380],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "pt_v1_tieu_gia_to_gia_ma",
+          "label": "Trạm Dịch Chuyển → Gia Mã Thánh Thành (Hoàng Đô)",
+          "pos": [2070, 720],
+          "radius": 76,
+          "target_zone": "v1_lang_gia_ma_thanh_thanh",
+          "target_spawn": [380, 800],
+          "color_hex": "#F9C74F"
+        }
+      ]
+    },
+    "v1_lang_o_than_cho": {
+      "id": "v1_lang_o_than_cho",
+      "volume": 1,
+      "arc_id": "arc01",
+      "map_role": "village",
+      "name": "Phố Chợ Ô Thản & Phòng Đấu Giá Mễ Đặc Nhĩ",
+      "region": "Gia Mã Đế Quốc · Ô Thản Thành",
+      "zone_type": "safe",
+      "zone_badge": "Làng An Toàn · Khu Thương Mại & Đấu Giá (0 Quái)",
+      "recommended_realm": "Đấu Chi Khí (1–9 Đoạn)",
+      "bgm": "bgm_peaceful",
+      "max_players_per_channel": 60,
+      "size": [2240, 1440],
+      "ambient_hex": "#e4d7c2",
+      "base_tile": "res://assets/sprites/tiles/o_than_wedding_plaza.png",
+      "default_spawn": [1120, 880],
+      "sub_zones": [
+        {
+          "rect": [700, 440, 840, 440],
+          "tile": "res://assets/sprites/tiles/courtyard_stone.png",
+          "border_hex": "#F4A261",
+          "arena_circle": false
+        },
+        {
+          "rect": [1060, 180, 120, 1080],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1120, 660, 960, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1120, 405],
+          "text": "PHÒNG ĐẤU GIÁ MỄ ĐẶC NHĨ — PHƯỜNG THỊ Ô THẢN\n(Làng An Toàn · Đấu Giá, Giám Bảo & Ủy Thác Thương Chiến)",
+          "color": "#FFD166"
+        },
+        {
+          "pos": [1860, 610],
+          "text": "ĐÔNG MÔN → RỪNG THIẾT MỘC NGOẠI Ô (Up 1–5 Đoạn)",
+          "color": "#80ED99"
+        },
+        {
+          "pos": [1120, 1170],
+          "text": "NAM MÔN QUAN ĐẠO → THANH SƠN TRẤN (Arc 02)",
+          "color": "#90E0EF"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1120, 290] },
+        { "type": "forge_cauldron", "pos": [1520, 520] },
+        { "type": "stele", "pos": [720, 520] },
+        { "type": "chest_closed", "pos": [540, 660] },
+        { "type": "chest_open", "pos": [540, 820] },
+        { "type": "pine", "pos": [380, 360] },
+        { "type": "pine", "pos": [1860, 360] },
+        { "type": "pine", "pos": [380, 1080] },
+        { "type": "pine", "pos": [1860, 1080] },
+        { "type": "lantern", "pos": [700, 440] },
+        { "type": "lantern", "pos": [1540, 440] },
+        { "type": "lantern", "pos": [700, 880] },
+        { "type": "lantern", "pos": [1540, 880] },
+        { "type": "lantern", "pos": [1680, 640] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_nha_phi_o_than",
+          "name": "Đấu Giá Sư Nhã Phi",
+          "title": "Thủ Tịch Chi Nhánh Mễ Đặc Nhĩ · Ô Thản Thành",
+          "sprite": "res://assets/sprites/npcs/npc_nha_phi.png",
+          "pos": [1120, 560],
+          "default_role": "v1_dlg_nha_phi_o_than",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_coc_ni",
+          "name": "Cốc Ni Đại Sư",
+          "title": "Nhị Phẩm Luyện Dược Sư · Giám Bảo Sư Mễ Đặc Nhĩ",
+          "sprite": "res://assets/sprites/npcs/npc_phap_ma.png",
+          "pos": [1380, 600],
+          "default_role": "v1_dlg_coc_ni",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Master Gu Ni (Coc Ni Dai Su), 2nd-tier alchemist appraiser of Mittel Auction House in Wu Tan City, composed middle-aged scholar in teal-and-white alchemist robes with two silver cauldron wave insignia, examining a glowing jade elixir bottle, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_truong_lao_uy_thac",
+          "name": "Trưởng Lão Ủy Thác Ô Thản",
+          "title": "Bảng Truy Nã & Thương Chiến Phường Thị",
+          "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+          "pos": [920, 760],
+          "default_role": "v1_dlg_uy_thac_o_than",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_chu_sap_do_co",
+          "name": "Lão Chủ Sạp Đồ Cổ",
+          "title": "Phường Thị Tiêu Gia · Hắc Thiết Phiến Hấp Chưởng",
+          "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+          "pos": [660, 740],
+          "default_role": "v1_dlg_chu_sap_do_co",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Old Antique Stall Vendor in Wu Tan City market, hunched bearded merchant wearing patched brown robes sitting beside antique scrolls and a mysterious black iron shard, holding a brass magnifier, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_lang_anh_o_than",
+          "name": "Ám Vệ Lăng Ảnh",
+          "title": "Bát Tinh Đấu Hoàng · Hộ Vệ Bóng Tối Cổ Tộc",
+          "sprite": "res://assets/sprites/npcs/npc_lang_anh.png",
+          "pos": [440, 480],
+          "default_role": "v1_dlg_lang_anh_o_than",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [],
+      "portals": [
+        {
+          "id": "pt_v1_o_than_cho_to_tieu_gia",
+          "label": "Về Tiêu Gia Trạch Viện (Trung Tâm Ô Thản)",
+          "pos": [1120, 170],
+          "radius": 76,
+          "target_zone": "v1_lang_tieu_gia",
+          "target_spawn": [1120, 1060],
+          "color_hex": "#70D6FF"
+        },
+        {
+          "id": "pt_v1_o_than_cho_to_thiet_moc",
+          "label": "Ra Rừng Thiết Mộc Ngoại Ô (Up Đấu Chi Khí 1–5 Đoạn)",
+          "pos": [2070, 720],
+          "radius": 76,
+          "target_zone": "v1_grind_rung_thiet_moc",
+          "target_spawn": [380, 720],
+          "color_hex": "#80ED99"
+        },
+        {
+          "id": "pt_v1_o_than_cho_to_thanh_son",
+          "label": "Quan Đạo Thương Hội → Thanh Sơn Trấn (Arc 02)",
+          "pos": [1120, 1270],
+          "radius": 76,
+          "target_zone": "v1_lang_thanh_son_tran",
+          "target_spawn": [1120, 380],
+          "color_hex": "#90E0EF"
+        }
+      ]
+    },
+    "v1_grind_rung_thiet_moc": {
+      "id": "v1_grind_rung_thiet_moc",
+      "volume": 1,
+      "arc_id": "arc01",
+      "map_role": "grind",
+      "name": "Rừng Thiết Mộc Ngoại Ô — Ô Thản Thành",
+      "region": "Gia Mã Đế Quốc · Ngoại Ô Ô Thản Thành",
+      "zone_type": "contest",
+      "zone_badge": "Bãi Train Mật Độ Cao · Đấu Chi Khí 1–5 Đoạn",
+      "recommended_realm": "Đấu Chi Khí (1–5 Đoạn)",
+      "bgm": "bgm_wild",
+      "max_players_per_channel": 45,
+      "size": [2240, 1440],
+      "ambient_hex": "#bcd6bc",
+      "base_tile": "res://assets/sprites/tiles/bamboo_grass.png",
+      "default_spawn": [380, 720],
+      "sub_zones": [
+        {
+          "rect": [160, 660, 1920, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1060, 180, 120, 540],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1340, 860, 620, 400],
+          "tile": "res://assets/sprites/tiles/mang_hoang_ancient_jungle.png",
+          "border_hex": "#80ED99",
+          "arena_circle": false
+        }
+      ],
+      "signs": [
+        {
+          "pos": [380, 590],
+          "text": "RỪNG THIẾT MỘC NGOẠI Ô (BÃI TRAIN TÂN THỦ)\n(Sơn Lang · Thiết Bối Sơn Trư · Chốt Hộ Tống Gia Liệt)",
+          "color": "#80ED99"
+        },
+        {
+          "pos": [1580, 820],
+          "text": "QUAN ĐẠO DƯỢC LIỆU GIA LIỆT\n(Tinh Anh Gia Liệt Nộ Trấn Giữ)",
+          "color": "#FF9770"
+        }
+      ],
+      "props": [
+        { "type": "lantern", "pos": [340, 640] },
+        { "type": "lantern", "pos": [340, 800] },
+        { "type": "pine", "pos": [620, 260] },
+        { "type": "pine", "pos": [1460, 260] },
+        { "type": "pine", "pos": [1920, 340] },
+        { "type": "pine", "pos": [620, 1200] },
+        { "type": "bamboo", "pos": [860, 560] },
+        { "type": "bamboo", "pos": [1320, 560] },
+        { "type": "boulder", "pos": [960, 960] },
+        { "type": "boulder", "pos": [1820, 1220] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_trinh_sat_thiet_moc",
+          "name": "Hộ Vệ Tiêu Gia (Trinh Sát)",
+          "title": "Dẫn Đường Ngoại Ô & Cảnh Báo Sơn Thú",
+          "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+          "pos": [460, 620],
+          "default_role": "v1_dlg_trinh_sat_thiet_moc",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [700, 380], "respawn_sec": 7.0 },
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [860, 320], "respawn_sec": 7.0 },
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [760, 500], "respawn_sec": 7.0 },
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [680, 960], "respawn_sec": 7.0 },
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [820, 1080], "respawn_sec": 7.5 },
+        { "enemy_id": "v1_mob_thiet_boi_son_tru", "pos": [1340, 360], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_thiet_boi_son_tru", "pos": [1560, 420], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_thiet_boi_son_tru", "pos": [1740, 320], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_thiet_boi_son_tru", "pos": [1680, 540], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_elite_gia_liet_no", "pos": [1500, 980], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_elite_gia_liet_no", "pos": [1760, 1060], "respawn_sec": 14.0 }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_thiet_moc_to_o_than_cho",
+          "label": "Về Phố Chợ Ô Thản (Khu An Toàn)",
+          "pos": [170, 720],
+          "radius": 76,
+          "target_zone": "v1_lang_o_than_cho",
+          "target_spawn": [1860, 720],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "pt_v1_thiet_moc_to_hau_son",
+          "label": "Lên Hậu Sơn Rừng Trúc Tiêu Gia (Up 5–9 Đoạn)",
+          "pos": [1120, 170],
+          "radius": 76,
+          "target_zone": "v1_grind_hau_son_truc",
+          "target_spawn": [1860, 720],
+          "color_hex": "#80ED99"
+        },
+        {
+          "id": "pt_v1_thiet_moc_to_thanh_son",
+          "label": "Tiến Tới Thanh Sơn Trấn — Vạn Dược Trai (Arc 02)",
+          "pos": [2070, 720],
+          "radius": 76,
+          "target_zone": "v1_lang_thanh_son_tran",
+          "target_spawn": [380, 720],
+          "color_hex": "#90E0EF"
+        }
+      ]
+    },
+    "v1_grind_hau_son_truc": {
+      "id": "v1_grind_hau_son_truc",
+      "volume": 1,
+      "arc_id": "arc01",
+      "map_role": "grind",
+      "name": "Hậu Sơn Rừng Trúc Tiêu Gia",
+      "region": "Gia Mã Đế Quốc · Hậu Sơn Ô Thản Thành",
+      "zone_type": "contest",
+      "zone_badge": "Bãi Train Mật Độ Cao · Đấu Chi Khí 5–9 Đoạn",
+      "recommended_realm": "Đấu Chi Khí (5–9 Đoạn)",
+      "bgm": "bgm_wild",
+      "max_players_per_channel": 45,
+      "size": [2240, 1440],
+      "ambient_hex": "#b5d4c5",
+      "base_tile": "res://assets/sprites/tiles/bamboo_grass.png",
+      "default_spawn": [1120, 1060],
+      "sub_zones": [
+        {
+          "rect": [1060, 680, 120, 600],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1120, 660, 960, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1460, 220, 560, 380],
+          "tile": "res://assets/sprites/tiles/courtyard_stone.png",
+          "border_hex": "#FF9770",
+          "arena_circle": true
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1120, 960],
+          "text": "HẬU SƠN RỪNG TRÚC TIÊU GIA — VÁCH ĐÁ THỨC TỈNH\n(Bãi Train 5–9 Đoạn · Cẩn Thận Phục Kích Gia Liệt Gia)",
+          "color": "#80ED99"
+        },
+        {
+          "pos": [1740, 200],
+          "text": "ĐIỂM HẸN GIA LIỆT ÁO (MINI-BOSS)\n(Thiếu Gia Gia Liệt Gia · Nhất Tinh Đấu Giả)",
+          "color": "#FF6B6B"
+        }
+      ],
+      "props": [
+        { "type": "stele", "pos": [940, 980] },
+        { "type": "lantern", "pos": [1040, 1140] },
+        { "type": "lantern", "pos": [1200, 1140] },
+        { "type": "bamboo", "pos": [340, 300] },
+        { "type": "bamboo", "pos": [580, 240] },
+        { "type": "bamboo", "pos": [360, 880] },
+        { "type": "bamboo", "pos": [640, 1180] },
+        { "type": "pine", "pos": [1320, 260] },
+        { "type": "boulder", "pos": [840, 540] },
+        { "type": "boulder", "pos": [1560, 1120] },
+        { "type": "ancient_altar", "pos": [1740, 290] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_duoc_lao_hau_son",
+          "name": "Dược Lão (Vách Đá Hậu Sơn)",
+          "title": "Truyền Thụ Phần Quyết & Rèn Bát Cực Băng",
+          "sprite": "res://assets/sprites/npcs/npc_duoc_lao.png",
+          "pos": [1260, 1020],
+          "default_role": "v1_dlg_duoc_lao_hau_son",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [440, 440], "respawn_sec": 7.5 },
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [620, 380], "respawn_sec": 7.5 },
+        { "enemy_id": "v1_mob_hoang_da_son_lang", "pos": [520, 620], "respawn_sec": 7.5 },
+        { "enemy_id": "v1_mob_thiet_boi_son_tru", "pos": [860, 320], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_thiet_boi_son_tru", "pos": [1080, 360], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_thiet_boi_son_tru", "pos": [980, 500], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_gia_dinh_gia_liet", "pos": [560, 960], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_gia_dinh_gia_liet", "pos": [740, 860], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_gia_dinh_gia_liet", "pos": [1460, 940], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_elite_gia_liet_no", "pos": [1560, 520], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_elite_gia_liet_no", "pos": [1900, 520], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_boss_gia_liet_ao", "pos": [1740, 410], "respawn_sec": 45.0, "is_world_boss": true }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_hau_son_to_tieu_gia",
+          "label": "Về Tiêu Gia Trạch Viện (Khu An Toàn)",
+          "pos": [1120, 1270],
+          "radius": 76,
+          "target_zone": "v1_lang_tieu_gia",
+          "target_spawn": [1120, 380],
+          "color_hex": "#70D6FF"
+        },
+        {
+          "id": "pt_v1_hau_son_to_thiet_moc",
+          "label": "Xuống Rừng Thiết Mộc Ngoại Ô (Up 1–5 Đoạn)",
+          "pos": [2070, 720],
+          "radius": 76,
+          "target_zone": "v1_grind_rung_thiet_moc",
+          "target_spawn": [1120, 380],
+          "color_hex": "#80ED99"
+        }
+      ]
+    },
+    "v1_lang_thanh_son_tran": {
+      "id": "v1_lang_thanh_son_tran",
+      "volume": 1,
+      "arc_id": "arc02",
+      "map_role": "village",
+      "name": "Thanh Sơn Trấn — Vạn Dược Trai",
+      "region": "Gia Mã Đế Quốc · Rìa Đông Ma Thú Sơn Mạch",
+      "zone_type": "safe",
+      "zone_badge": "Làng An Toàn · Trấn Dong Binh & Vạn Dược Trai (0 Quái)",
+      "recommended_realm": "Đấu Giả (1–9 Tinh)",
+      "bgm": "bgm_peaceful",
+      "max_players_per_channel": 60,
+      "size": [2240, 1440],
+      "ambient_hex": "#c8dccb",
+      "base_tile": "res://assets/sprites/tiles/courtyard_stone.png",
+      "default_spawn": [1120, 900],
+      "sub_zones": [
+        {
+          "rect": [740, 400, 760, 440],
+          "tile": "res://assets/sprites/tiles/bamboo_grass.png",
+          "border_hex": "#52B788",
+          "arena_circle": false
+        },
+        {
+          "rect": [160, 660, 1920, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1060, 180, 120, 1080],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1120, 355],
+          "text": "VẠN DƯỢC TRAI — THANH SƠN TRẤN\n(Làng An Toàn · Tập Kết Dong Binh Trước Khi Vào Ma Thú Sơn Mạch)",
+          "color": "#95D5B2"
+        },
+        {
+          "pos": [1860, 610],
+          "text": "ĐÔNG MÔN → MA THÚ SƠN MẠCH NGOẠI VI (Đấu Giả 1–6 Tinh)",
+          "color": "#80ED99"
+        },
+        {
+          "pos": [1120, 1170],
+          "text": "THƯƠNG ĐẠO → HẮC NHAM THÀNH (Công Hội Luyện Dược Sư)",
+          "color": "#FFD166"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1120, 290] },
+        { "type": "forge_cauldron", "pos": [1460, 500] },
+        { "type": "stele", "pos": [780, 500] },
+        { "type": "bamboo", "pos": [440, 360] },
+        { "type": "bamboo", "pos": [1800, 360] },
+        { "type": "pine", "pos": [440, 1080] },
+        { "type": "pine", "pos": [1800, 1080] },
+        { "type": "chest_closed", "pos": [1580, 880] },
+        { "type": "lantern", "pos": [740, 420] },
+        { "type": "lantern", "pos": [1500, 420] },
+        { "type": "lantern", "pos": [740, 840] },
+        { "type": "lantern", "pos": [1500, 840] },
+        { "type": "lantern", "pos": [520, 640] },
+        { "type": "lantern", "pos": [1720, 640] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_tieu_y_tien",
+          "name": "Tiểu Y Tiên",
+          "title": "Y Sư Vạn Dược Trai · Ách Nan Độc Thể",
+          "sprite": "res://assets/sprites/npcs/npc_tieu_y_tien.png",
+          "pos": [1120, 510],
+          "default_role": "v1_dlg_tieu_y_tien",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_dieu_tien_sinh",
+          "name": "Trai Chủ Diêu Tiên Sinh",
+          "title": "Chủ Hiệu Vạn Dược Trai · Tuyển Hộ Tống Hái Thuốc",
+          "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+          "pos": [1330, 560],
+          "default_role": "v1_dlg_dieu_tien_sinh",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Master Yao (Dieu Tien Sinh), shrewd apothecary owner of Myriad Medicine Pavilion in Qingshan Town, wearing dark-green merchant silk robes with gold embroidery, holding an herb ledger and jade abacus, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_tap_cuong",
+          "name": "Thợ Săn Tạp Cương",
+          "title": "Huyết Chiến Dong Binh Đoàn · Hộ Tống Sơn Mạch",
+          "sprite": "res://assets/sprites/npcs/npc_hung_chien.png",
+          "pos": [880, 600],
+          "default_role": "v1_dlg_tap_cuong",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Ka Gang (Tap Cuong), hearty veteran captain of Blood Battle Mercenary Company in Qingshan Town, tanned scarred mercenary wearing reinforced leather armor and crimson shoulder cape, resting a broad iron hunting sabre on his shoulder, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_uy_thac_thanh_son",
+          "name": "Quản Sự Ủy Thác Thanh Sơn",
+          "title": "Bảng Treo Thưởng Ma Hạch & Dược Thảo",
+          "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+          "pos": [940, 840],
+          "default_role": "v1_dlg_uy_thac_thanh_son",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_muc_luc_tran",
+          "name": "Thiếu Đoàn Trưởng Mục Lực",
+          "title": "Lang Đầu Dong Binh Đoàn · Nhị Tinh Đấu Giả",
+          "sprite": "res://assets/sprites/npcs/npc_muc_luc.png",
+          "pos": [1380, 840],
+          "default_role": "v1_dlg_muc_luc",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [],
+      "portals": [
+        {
+          "id": "pt_v1_thanh_son_to_thiet_moc",
+          "label": "Về Rừng Thiết Mộc Ngoại Ô (Hướng Ô Thản)",
+          "pos": [170, 720],
+          "radius": 76,
+          "target_zone": "v1_grind_rung_thiet_moc",
+          "target_spawn": [1860, 720],
+          "color_hex": "#80ED99"
+        },
+        {
+          "id": "pt_v1_thanh_son_to_o_than_cho",
+          "label": "Quan Đạo Về Phố Chợ Ô Thản (Trung Tâm Vùng)",
+          "pos": [1120, 170],
+          "radius": 76,
+          "target_zone": "v1_lang_o_than_cho",
+          "target_spawn": [1120, 1060],
+          "color_hex": "#70D6FF"
+        },
+        {
+          "id": "pt_v1_thanh_son_to_ngoai_vi",
+          "label": "Tiến Vào Ma Thú Sơn Mạch — Ngoại Vi & Huyền Nhai",
+          "pos": [2070, 720],
+          "radius": 76,
+          "target_zone": "v1_grind_ma_thu_ngoai_vi",
+          "target_spawn": [380, 800],
+          "color_hex": "#52B788"
+        },
+        {
+          "id": "pt_v1_thanh_son_to_hac_nham",
+          "label": "Thương Đạo → Hắc Nham Thành (Công Hội Luyện Dược Sư)",
+          "pos": [1120, 1270],
+          "radius": 76,
+          "target_zone": "v1_lang_hac_nham_thanh",
+          "target_spawn": [1120, 1060],
+          "color_hex": "#FFD166"
+        }
+      ]
+    },
+    "v1_grind_ma_thu_ngoai_vi": {
+      "id": "v1_grind_ma_thu_ngoai_vi",
+      "volume": 1,
+      "arc_id": "arc02",
+      "map_role": "grind",
+      "name": "Ma Thú Sơn Mạch — Ngoại Vi & Huyền Nhai",
+      "region": "Gia Mã Đế Quốc · Ma Thú Sơn Mạch",
+      "zone_type": "contest",
+      "zone_badge": "Bãi Train Mật Độ Cao · Đấu Giả 1–6 Tinh",
+      "recommended_realm": "Đấu Giả (1–6 Tinh)",
+      "bgm": "bgm_wild",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#a8ccb8",
+      "base_tile": "res://assets/sprites/tiles/mang_hoang_ancient_jungle.png",
+      "default_spawn": [380, 800],
+      "sub_zones": [
+        {
+          "rect": [160, 740, 2240, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [660, 240, 760, 420],
+          "tile": "res://assets/sprites/tiles/bamboo_grass.png",
+          "border_hex": "#52B788",
+          "arena_circle": false
+        },
+        {
+          "rect": [1520, 960, 680, 440],
+          "tile": "res://assets/sprites/tiles/courtyard_stone.png",
+          "border_hex": "#FF9770",
+          "arena_circle": true
+        }
+      ],
+      "signs": [
+        {
+          "pos": [380, 670],
+          "text": "MA THÚ SƠN MẠCH — NGOẠI VI & HUYỀN NHAI SƠN ĐỘNG\n(Bãi Train Đấu Giả 1–6 Tinh · Độc Giác Ma Lang · Hỏa Tinh Viên)",
+          "color": "#80ED99"
+        },
+        {
+          "pos": [1860, 920],
+          "text": "DOANH TRẠI TRUY SÁT LANG ĐẦU ĐOÀN\n(Tam Đoàn Trưởng Hách Mông & Đoàn Trưởng Mục Xà)",
+          "color": "#FF6B6B"
+        }
+      ],
+      "props": [
+        { "type": "lantern", "pos": [340, 720] },
+        { "type": "lantern", "pos": [340, 880] },
+        { "type": "pine", "pos": [520, 300] },
+        { "type": "pine", "pos": [1520, 260] },
+        { "type": "pine", "pos": [2240, 340] },
+        { "type": "bamboo", "pos": [820, 1240] },
+        { "type": "bamboo", "pos": [1160, 1340] },
+        { "type": "boulder", "pos": [1280, 620] },
+        { "type": "boulder", "pos": [1960, 640] },
+        { "type": "chest_closed", "pos": [1040, 260] },
+        { "type": "poison_totem", "pos": [700, 280] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_tieu_y_tien_ngoai_vi",
+          "name": "Tiểu Y Tiên (Đoàn Hái Thuốc)",
+          "title": "Phát Hiện Huyền Nhai Sơn Động & Băng Linh Diễm Thảo",
+          "sprite": "res://assets/sprites/npcs/npc_tieu_y_tien.png",
+          "pos": [480, 690],
+          "default_role": "v1_dlg_tieu_y_tien_huyen_nhai",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_mob_doc_giac_ma_lang", "pos": [760, 420], "respawn_sec": 7.5 },
+        { "enemy_id": "v1_mob_doc_giac_ma_lang", "pos": [960, 360], "respawn_sec": 7.5 },
+        { "enemy_id": "v1_mob_doc_giac_ma_lang", "pos": [1160, 440], "respawn_sec": 7.5 },
+        { "enemy_id": "v1_mob_doc_giac_ma_lang", "pos": [860, 560], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_hoa_tinh_vien", "pos": [1620, 420], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_hoa_tinh_vien", "pos": [1860, 380], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_hoa_tinh_vien", "pos": [2060, 500], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_lang_dau_dong_binh", "pos": [760, 1020], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_lang_dau_dong_binh", "pos": [1020, 1080], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_lang_dau_dong_binh", "pos": [1280, 1040], "respawn_sec": 9.0 },
+        { "enemy_id": "v1_elite_hach_mong", "pos": [1640, 1100], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_elite_hach_mong", "pos": [1960, 1280], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_boss_muc_xa", "pos": [1880, 1140], "respawn_sec": 45.0, "is_world_boss": true }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_ngoai_vi_to_thanh_son",
+          "label": "Về Thanh Sơn Trấn — Vạn Dược Trai (An Toàn)",
+          "pos": [170, 800],
+          "radius": 78,
+          "target_zone": "v1_lang_thanh_son_tran",
+          "target_spawn": [1860, 720],
+          "color_hex": "#95D5B2"
+        },
+        {
+          "id": "pt_v1_ngoai_vi_to_noi_vi",
+          "label": "Tiến Sâu Nội Vi Ma Thú & Hang Sư Vương",
+          "pos": [2390, 800],
+          "radius": 78,
+          "target_zone": "v1_grind_ma_thu_noi_vi",
+          "target_spawn": [380, 800],
+          "color_hex": "#C77DFF"
+        }
+      ]
+    },
+    "v1_grind_ma_thu_noi_vi": {
+      "id": "v1_grind_ma_thu_noi_vi",
+      "volume": 1,
+      "arc_id": "arc02",
+      "map_role": "grind",
+      "name": "Nội Vi Ma Thú & Hang Sư Vương",
+      "region": "Gia Mã Đế Quốc · Thâm Sơn Ma Thú Sơn Mạch",
+      "zone_type": "contest",
+      "zone_badge": "Bãi Train Cao Cấp & World Boss · Đấu Giả 7–9 → Đấu Sư",
+      "recommended_realm": "Đấu Giả 7–9 Tinh → Đấu Sư 1–3 Tinh",
+      "bgm": "bgm_wild",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#b3aacf",
+      "base_tile": "res://assets/sprites/tiles/mang_hoang_ancient_jungle.png",
+      "default_spawn": [380, 800],
+      "sub_zones": [
+        {
+          "rect": [160, 740, 2240, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [360, 260, 520, 380],
+          "tile": "res://assets/sprites/tiles/oasis_turquoise.png",
+          "border_hex": "#4CC9F0",
+          "arena_circle": false
+        },
+        {
+          "rect": [1540, 220, 680, 460],
+          "tile": "res://assets/sprites/tiles/arena_violet.png",
+          "border_hex": "#C77DFF",
+          "arena_circle": true
+        }
+      ],
+      "signs": [
+        {
+          "pos": [580, 230],
+          "text": "SƠN ĐỘNG BỜ SUỐI — NƠI CỨU MỸ NHÂN VÂN CHI\n(Khu Nghỉ An Toàn Nhỏ · Gặp Vân Chi [V])",
+          "color": "#90E0EF"
+        },
+        {
+          "pos": [1880, 200],
+          "text": "SÀO HUYỆT TỬ TINH — WORLD BOSS TIỂU TỬ TINH DỰC SƯ VƯƠNG\n(Đoạt Bán Sinh Tử Tinh Nguyên & Tử Linh Tinh)",
+          "color": "#E0AAFF"
+        }
+      ],
+      "props": [
+        { "type": "lantern", "pos": [340, 720] },
+        { "type": "lantern", "pos": [340, 880] },
+        { "type": "pine", "pos": [340, 360] },
+        { "type": "pine", "pos": [1320, 260] },
+        { "type": "pine", "pos": [2280, 1280] },
+        { "type": "boulder", "pos": [960, 560] },
+        { "type": "boulder", "pos": [1460, 960] },
+        { "type": "lava_crystal", "pos": [1600, 280] },
+        { "type": "lava_crystal", "pos": [2160, 280] },
+        { "type": "lava_crystal", "pos": [1600, 620] },
+        { "type": "lava_crystal", "pos": [2160, 620] },
+        { "type": "ancient_altar", "pos": [1880, 310] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_van_chi_suoi",
+          "name": "Mỹ Nhân Vân Chi (Vân Vận)",
+          "title": "Tam Tinh Đấu Hoàng Ẩn Danh · Sơn Động Bờ Suối",
+          "sprite": "res://assets/sprites/npcs/npc_van_chi.png",
+          "pos": [560, 440],
+          "default_role": "v1_dlg_van_chi_noi_vi",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_mob_doc_giac_ma_lang", "pos": [1040, 340], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_doc_giac_ma_lang", "pos": [1220, 440], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_doc_giac_ma_lang", "pos": [1120, 620], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_hoa_tinh_vien", "pos": [660, 1020], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_hoa_tinh_vien", "pos": [880, 1180], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_hoa_tinh_vien", "pos": [1120, 1060], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_lang_dau_dong_binh", "pos": [1480, 1160], "respawn_sec": 9.0 },
+        { "enemy_id": "v1_mob_lang_dau_dong_binh", "pos": [1740, 1100], "respawn_sec": 9.0 },
+        { "enemy_id": "v1_mob_lang_dau_dong_binh", "pos": [1960, 1240], "respawn_sec": 9.0 },
+        { "enemy_id": "v1_elite_hach_mong", "pos": [1680, 1320], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_elite_hach_mong", "pos": [2100, 1040], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_boss_tieu_tu_tinh_su", "pos": [1880, 460], "respawn_sec": 45.0, "is_world_boss": true }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_noi_vi_to_ngoai_vi",
+          "label": "Về Ma Thú Sơn Mạch — Ngoại Vi",
+          "pos": [170, 800],
+          "radius": 78,
+          "target_zone": "v1_grind_ma_thu_ngoai_vi",
+          "target_spawn": [2180, 800],
+          "color_hex": "#80ED99"
+        },
+        {
+          "id": "pt_v1_noi_vi_to_hac_nham",
+          "label": "Ra Hắc Nham Thành — Công Hội Luyện Dược Sư",
+          "pos": [2390, 800],
+          "radius": 78,
+          "target_zone": "v1_lang_hac_nham_thanh",
+          "target_spawn": [380, 720],
+          "color_hex": "#FFD166"
+        }
+      ]
+    },
+    "v1_lang_hac_nham_thanh": {
+      "id": "v1_lang_hac_nham_thanh",
+      "volume": 1,
+      "arc_id": "arc04",
+      "map_role": "village",
+      "name": "Hắc Nham Thành — Công Hội Luyện Dược Sư",
+      "region": "Gia Mã Đế Quốc · Trọng Trấn Miền Đông",
+      "zone_type": "safe",
+      "zone_badge": "Làng An Toàn · Phân Hội Luyện Dược Sư Hắc Nham (0 Quái)",
+      "recommended_realm": "Đấu Sư (1–9 Tinh)",
+      "bgm": "bgm_capital",
+      "max_players_per_channel": 60,
+      "size": [2240, 1440],
+      "ambient_hex": "#d2d6e6",
+      "base_tile": "res://assets/sprites/tiles/thanh_dan_white_marble.png",
+      "default_spawn": [1120, 900],
+      "sub_zones": [
+        {
+          "rect": [700, 400, 840, 440],
+          "tile": "res://assets/sprites/tiles/courtyard_stone.png",
+          "border_hex": "#90E0EF",
+          "arena_circle": true
+        },
+        {
+          "rect": [160, 660, 1920, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1060, 180, 120, 1080],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1120, 355],
+          "text": "PHÂN HỘI LUYỆN DƯỢC SƯ HẮC NHAM THÀNH\n(Làng An Toàn · Khảo Hạch Nhị Phẩm Nham Kiêu & Đổi Băng Linh Hàn Tuyền)",
+          "color": "#90E0EF"
+        },
+        {
+          "pos": [1860, 610],
+          "text": "ĐÔNG MÔN → THẠCH MẠC THÀNH (Rìa Sa Mạc Tháp Qua Nhĩ)",
+          "color": "#F4A261"
+        },
+        {
+          "pos": [1120, 260],
+          "text": "BẮC MÔN → GIA MÃ THÁNH THÀNH (Hoàng Đô Đan Hội)",
+          "color": "#FFD166"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1120, 280] },
+        { "type": "forge_cauldron", "pos": [840, 580] },
+        { "type": "forge_cauldron", "pos": [1400, 580] },
+        { "type": "stele", "pos": [600, 480] },
+        { "type": "ice_pillar", "pos": [1680, 480] },
+        { "type": "pine", "pos": [440, 340] },
+        { "type": "pine", "pos": [1820, 340] },
+        { "type": "pine", "pos": [440, 1080] },
+        { "type": "pine", "pos": [1820, 1080] },
+        { "type": "lantern", "pos": [700, 420] },
+        { "type": "lantern", "pos": [1540, 420] },
+        { "type": "lantern", "pos": [700, 840] },
+        { "type": "lantern", "pos": [1540, 840] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_phat_lan_khac",
+          "name": "Hội Trưởng Phất Lan Khắc",
+          "title": "Tứ Phẩm Luyện Dược Sư · Phân Hội Hắc Nham",
+          "sprite": "res://assets/sprites/npcs/npc_phap_ma.png",
+          "pos": [1010, 550],
+          "default_role": "v1_dlg_phat_lan_khac",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Guild Master Frank (Phat Lan Khac), 4th-tier alchemist head of Black Rock City Alchemist Guild, jovial silver-bearded elder wearing white and crimson alchemist robes adorned with four golden wave cauldron crest, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_ao_thac",
+          "name": "Đại Sư Áo Thác",
+          "title": "Tứ Phẩm Luyện Dược Sư · Phó Hội Trưởng Hắc Nham",
+          "sprite": "res://assets/sprites/npcs/npc_dan_thap_lao_to.png",
+          "pos": [1230, 550],
+          "default_role": "v1_dlg_ao_thac",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Master Otto (Ao Thac), 4th-tier alchemist vice-head of Black Rock City Guild, stern dignified elder in dark-indigo and silver trimmed alchemist robes with a 4th-tier pill cauldron emblem, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_lam_phi",
+          "name": "Lâm Phi",
+          "title": "Nhất Phẩm Luyện Dược Sư · Đệ Tử Phất Lan Khắc",
+          "sprite": "res://assets/sprites/npcs/npc_han_tuyet.png",
+          "pos": [890, 770],
+          "default_role": "v1_dlg_lam_phi",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Lin Fei (Lam Phi), fiery spirited young female alchemist disciple of Black Rock City wearing crimson-trimmed white alchemist dress with a 1st-tier silver cauldron badge, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_tuyet_mi",
+          "name": "Tuyết Mị",
+          "title": "Nhất Phẩm Luyện Dược Sư · Đệ Tử Áo Thác",
+          "sprite": "res://assets/sprites/npcs/npc_tieu_y.png",
+          "pos": [1350, 770],
+          "default_role": "v1_dlg_tuyet_mi",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Xue Mei (Tuyet Mi), proud elegant young female alchemist of Black Rock City in pure snow-white silk alchemist robes with jade ornament and 1st-tier alchemist emblem, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_co_dac",
+          "name": "Lão Quái Cổ Đặc",
+          "title": "Tam Phẩm Luyện Dược Sư · Chủ Nhân Băng Linh Hàn Tuyền",
+          "sprite": "res://assets/sprites/npcs/npc_thien_hoa_ton_gia.png",
+          "pos": [1620, 580],
+          "default_role": "v1_dlg_co_dac",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of eccentric old collector alchemist Gu Te (Co Dac) in Black Rock City, wearing quirky patchwork grey alchemist robes, holding an icy steaming jade vial of Ice Spirit Cold Spring and rolled ancient pill formulas, transparent background, 16-bit xianxia pixel art."
+        }
+      ],
+      "spawns": [],
+      "portals": [
+        {
+          "id": "pt_v1_hac_nham_to_noi_vi",
+          "label": "Về Nội Vi Ma Thú & Hang Sư Vương",
+          "pos": [170, 720],
+          "radius": 76,
+          "target_zone": "v1_grind_ma_thu_noi_vi",
+          "target_spawn": [2180, 800],
+          "color_hex": "#C77DFF"
+        },
+        {
+          "id": "pt_v1_hac_nham_to_thach_mac",
+          "label": "Sang Thạch Mạc Thành — Mạc Thiết Đoàn (Rìa Sa Mạc)",
+          "pos": [2070, 720],
+          "radius": 76,
+          "target_zone": "v1_lang_thach_mac_thanh",
+          "target_spawn": [380, 720],
+          "color_hex": "#F4A261"
+        },
+        {
+          "id": "pt_v1_hac_nham_to_gia_ma",
+          "label": "Lên Gia Mã Thánh Thành — Hoàng Đô (Arc 04–05)",
+          "pos": [1120, 170],
+          "radius": 76,
+          "target_zone": "v1_lang_gia_ma_thanh_thanh",
+          "target_spawn": [1280, 1220],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "pt_v1_hac_nham_to_thanh_son",
+          "label": "Thương Đạo Về Thanh Sơn Trấn",
+          "pos": [1120, 1270],
+          "radius": 76,
+          "target_zone": "v1_lang_thanh_son_tran",
+          "target_spawn": [1120, 1060],
+          "color_hex": "#95D5B2"
+        }
+      ]
+    },
+    "v1_lang_thach_mac_thanh": {
+      "id": "v1_lang_thach_mac_thanh",
+      "volume": 1,
+      "arc_id": "arc03",
+      "map_role": "village",
+      "name": "Thạch Mạc Thành — Tổng Bộ Mạc Thiết Đoàn",
+      "region": "Gia Mã Đế Quốc · Biên Ải Sa Mạc Tháp Qua Nhĩ",
+      "zone_type": "safe",
+      "zone_badge": "Làng An Toàn · Căn Cứ Mạc Thiết Dong Binh Đoàn (0 Quái)",
+      "recommended_realm": "Đấu Sư (3–9 Tinh)",
+      "bgm": "bgm_desert",
+      "max_players_per_channel": 60,
+      "size": [2240, 1440],
+      "ambient_hex": "#ebd5b3",
+      "base_tile": "res://assets/sprites/tiles/sandstone_plaza.png",
+      "default_spawn": [1120, 900],
+      "sub_zones": [
+        {
+          "rect": [720, 400, 800, 440],
+          "tile": "res://assets/sprites/tiles/desert_sand.png",
+          "border_hex": "#F4A261",
+          "arena_circle": true
+        },
+        {
+          "rect": [160, 660, 1920, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1120, 355],
+          "text": "TỔNG BỘ MẠC THIẾT DONG BINH ĐOÀN — THẠCH MẠC THÀNH\n(Làng An Toàn · Huynh Đệ Tiêu Đỉnh · Tiêu Lệ & Băng Hoàng Hải Ba Đông)",
+          "color": "#FFD166"
+        },
+        {
+          "pos": [1860, 610],
+          "text": "ĐÔNG MÔN → SA MẠC THÁP QUA NHĨ & ĐỊA HUYỆT DUNG NHAM",
+          "color": "#FF9770"
+        },
+        {
+          "pos": [380, 610],
+          "text": "← VỀ HẮC NHAM THÀNH (Công Hội Luyện Dược Sư)",
+          "color": "#90E0EF"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1120, 290] },
+        { "type": "ice_pillar", "pos": [640, 500] },
+        { "type": "ice_pillar", "pos": [640, 940] },
+        { "type": "forge_cauldron", "pos": [1520, 520] },
+        { "type": "stele", "pos": [1520, 920] },
+        { "type": "boulder", "pos": [420, 340] },
+        { "type": "boulder", "pos": [1820, 340] },
+        { "type": "boulder", "pos": [420, 1100] },
+        { "type": "boulder", "pos": [1820, 1100] },
+        { "type": "lantern", "pos": [740, 420] },
+        { "type": "lantern", "pos": [1500, 420] },
+        { "type": "lantern", "pos": [740, 840] },
+        { "type": "lantern", "pos": [1500, 840] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_tieu_dinh",
+          "name": "Đại Đoàn Trưởng Tiêu Đỉnh",
+          "title": "Đại Ca Tiêu Viêm · Mộc Hệ Đấu Sư · Mạc Thiết Đoàn",
+          "sprite": "res://assets/sprites/npcs/npc_tieu_dinh.png",
+          "pos": [980, 540],
+          "default_role": "v1_dlg_tieu_dinh",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_tieu_le",
+          "name": "Nhị Đoàn Trưởng Tiêu Lệ",
+          "title": "Tứ Tinh Đấu Sư Lôi Hệ · Mạc Thiết Đoàn",
+          "sprite": "res://assets/sprites/npcs/npc_tieu_le.png",
+          "pos": [1260, 540],
+          "default_role": "v1_dlg_tieu_le",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_hai_ba_dong_mac_thanh",
+          "name": "Băng Hoàng Hải Ba Đông",
+          "title": "Lão Chủ Tiệm Bản Đồ Cổ · Bảo Tiêu Đấu Hoàng",
+          "sprite": "res://assets/sprites/npcs/npc_hai_ba_dong.png",
+          "pos": [760, 640],
+          "default_role": "v1_dlg_hai_ba_dong_mac_thanh",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_thanh_lan",
+          "name": "Thiếu Nữ Thanh Lân",
+          "title": "Bích Xà Tam Hoa Đồng · Cảm Ứng Thanh Liên Hỏa",
+          "sprite": "res://assets/sprites/npcs/npc_thanh_lan.png",
+          "pos": [1120, 770],
+          "default_role": "v1_dlg_thanh_lan",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_tuyet_lam",
+          "name": "Đội Viên Tuyết Lam",
+          "title": "Trinh Sát Mạc Thiết · Bảng Ủy Thác Sa Mạc",
+          "sprite": "res://assets/sprites/npcs/npc_nhuoc_lam.png",
+          "pos": [1440, 790],
+          "default_role": "v1_dlg_tuyet_lam",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Xue Lan (Tuyet Lam), agile young female desert mercenary scout of Desert Iron Mercenary Company in Stone Desert City, wearing tan desert leather vest, crimson head scarf and twin short daggers, transparent background, 16-bit xianxia pixel art."
+        }
+      ],
+      "spawns": [],
+      "portals": [
+        {
+          "id": "pt_v1_thach_mac_to_hac_nham",
+          "label": "Về Hắc Nham Thành (Trung Tâm Miền Đông)",
+          "pos": [170, 720],
+          "radius": 76,
+          "target_zone": "v1_lang_hac_nham_thanh",
+          "target_spawn": [1860, 720],
+          "color_hex": "#90E0EF"
+        },
+        {
+          "id": "pt_v1_thach_mac_to_sa_mac",
+          "label": "Vào Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham",
+          "pos": [2070, 720],
+          "radius": 76,
+          "target_zone": "v1_grind_sa_mac_xa_nhan",
+          "target_spawn": [380, 800],
+          "color_hex": "#FF9770"
+        }
+      ]
+    },
+    "v1_grind_sa_mac_xa_nhan": {
+      "id": "v1_grind_sa_mac_xa_nhan",
+      "volume": 1,
+      "arc_id": "arc03",
+      "map_role": "grind",
+      "name": "Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham",
+      "region": "Gia Mã Đế Quốc · Sa Mạc Tháp Qua Nhĩ",
+      "zone_type": "contest",
+      "zone_badge": "Bãi Train Mật Độ Cao & World Boss · Đấu Sư 3–8 Tinh",
+      "recommended_realm": "Đấu Sư (3–8 Tinh)",
+      "bgm": "bgm_lava",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#e6be98",
+      "base_tile": "res://assets/sprites/tiles/desert_sand.png",
+      "default_spawn": [380, 800],
+      "sub_zones": [
+        {
+          "rect": [160, 740, 2240, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1440, 220, 780, 440],
+          "tile": "res://assets/sprites/tiles/volcanic_basalt.png",
+          "border_hex": "#FF9770",
+          "arena_circle": false
+        },
+        {
+          "rect": [1520, 960, 700, 440],
+          "tile": "res://assets/sprites/tiles/thien_phan_magma.png",
+          "border_hex": "#FF4D6D",
+          "arena_circle": true
+        }
+      ],
+      "signs": [
+        {
+          "pos": [380, 670],
+          "text": "SA MẠC THÁP QUA NHĨ — PHỄU CÁT SỤT & ĐỊA HUYỆT\n(Sa Độc Hạt · Chiến Binh Xà Nhân · Dung Nham Hỏa Xà)",
+          "color": "#FFD166"
+        },
+        {
+          "pos": [1860, 920],
+          "text": "SÔNG DUNG NHAM THANH LIÊN — WORLD BOSS SONG ĐẦU HỎA LINH XÀ\n(Ma Thú Tứ Giai Đỉnh Phong · Hộ Pháp Thanh Liên Tọa)",
+          "color": "#FF6B6B"
+        }
+      ],
+      "props": [
+        { "type": "lantern", "pos": [340, 720] },
+        { "type": "lantern", "pos": [340, 880] },
+        { "type": "boulder", "pos": [620, 320] },
+        { "type": "boulder", "pos": [1160, 560] },
+        { "type": "boulder", "pos": [620, 1280] },
+        { "type": "boulder", "pos": [1260, 1180] },
+        { "type": "lava_crystal", "pos": [1560, 280] },
+        { "type": "lava_crystal", "pos": [2160, 280] },
+        { "type": "lava_crystal", "pos": [1580, 1020] },
+        { "type": "lava_crystal", "pos": [2160, 1020] },
+        { "type": "lava_crystal", "pos": [1580, 1340] },
+        { "type": "lava_crystal", "pos": [2160, 1340] },
+        { "type": "ancient_altar", "pos": [1880, 1040] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_thanh_lan_sa_mac",
+          "name": "Thanh Lân (Cửa Địa Huyệt)",
+          "title": "Bích Xà Tam Hoa Đồng · Dẫn Đường Hồ Dung Nham",
+          "sprite": "res://assets/sprites/npcs/npc_thanh_lan.png",
+          "pos": [480, 690],
+          "default_role": "v1_dlg_thanh_lan_dia_huyet",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_mob_sa_doc_hat", "pos": [760, 380], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_sa_doc_hat", "pos": [980, 320], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_sa_doc_hat", "pos": [900, 540], "respawn_sec": 8.0 },
+        { "enemy_id": "v1_mob_xa_nhan_chien_binh", "pos": [720, 1040], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_xa_nhan_chien_binh", "pos": [960, 1160], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_xa_nhan_chien_binh", "pos": [1140, 980], "respawn_sec": 8.5 },
+        { "enemy_id": "v1_mob_dung_nham_hoa_xa", "pos": [1640, 440], "respawn_sec": 9.0 },
+        { "enemy_id": "v1_mob_dung_nham_hoa_xa", "pos": [1880, 380], "respawn_sec": 9.0 },
+        { "enemy_id": "v1_mob_dung_nham_hoa_xa", "pos": [2060, 520], "respawn_sec": 9.0 },
+        { "enemy_id": "v1_elite_xa_ve_nguyet_mi", "pos": [1340, 1320], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_elite_xa_ve_nguyet_mi", "pos": [1420, 560], "respawn_sec": 14.0 },
+        { "enemy_id": "v1_boss_song_dau_hoa_linh_xa", "pos": [1880, 1200], "respawn_sec": 45.0, "is_world_boss": true }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_sa_mac_to_thach_mac",
+          "label": "Về Thạch Mạc Thành — Mạc Thiết Đoàn (An Toàn)",
+          "pos": [170, 800],
+          "radius": 78,
+          "target_zone": "v1_lang_thach_mac_thanh",
+          "target_spawn": [1860, 720],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "pt_v1_sa_mac_to_thanh_thanh",
+          "label": "Tiến Vào Thánh Thành Xà Nhân (Chiến Trường World Boss)",
+          "pos": [2390, 800],
+          "radius": 78,
+          "target_zone": "v1_boss_thanh_thanh_xa_nhan",
+          "target_spawn": [380, 800],
+          "color_hex": "#FF4D6D"
+        }
+      ]
+    },
+    "v1_boss_thanh_thanh_xa_nhan": {
+      "id": "v1_boss_thanh_thanh_xa_nhan",
+      "volume": 1,
+      "arc_id": "arc03",
+      "map_role": "boss_field",
+      "name": "Thánh Thành Xà Nhân — Thánh Trì Đảo Tâm Hồ",
+      "region": "Gia Mã Đế Quốc · Lõi Sa Mạc Tháp Qua Nhĩ",
+      "zone_type": "contest",
+      "zone_badge": "Chiến Trường World Boss · Hổ Khẩu Đoạt Thanh Liên Hỏa",
+      "recommended_realm": "Đấu Sư Đỉnh Phong → Đại Đấu Sư",
+      "bgm": "bgm_desert",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#dfb895",
+      "base_tile": "res://assets/sprites/tiles/sandstone_plaza.png",
+      "default_spawn": [380, 800],
+      "sub_zones": [
+        {
+          "rect": [160, 740, 1140, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1260, 380, 920, 840],
+          "tile": "res://assets/sprites/tiles/oasis_turquoise.png",
+          "border_hex": "#00F5D4",
+          "arena_circle": true
+        },
+        {
+          "rect": [620, 260, 520, 360],
+          "tile": "res://assets/sprites/tiles/desert_sand.png",
+          "border_hex": "#F4A261",
+          "arena_circle": false
+        }
+      ],
+      "signs": [
+        {
+          "pos": [440, 660],
+          "text": "THÁNH THÀNH XÀ NHÂN — CHIẾN TRƯỜNG WORLD BOSS\n(Cảnh Báo: Xà Vệ Nguyệt Mị · La Bố & Song Đầu Hỏa Linh Xà Trấn Trì)",
+          "color": "#FF6B6B"
+        },
+        {
+          "pos": [1720, 330],
+          "text": "THÁNH TRÌ ĐẢO TÂM HỒ — NƠI MỸ ĐỖ TOA ĐỘ KIẾP\n(Hợp Lực Diệt World Boss · Chia Thưởng Theo Sát Thương)",
+          "color": "#00F5D4"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1720, 360] },
+        { "type": "stele", "pos": [360, 1040] },
+        { "type": "lantern", "pos": [340, 700] },
+        { "type": "lantern", "pos": [340, 900] },
+        { "type": "ancient_altar", "pos": [1720, 520] },
+        { "type": "lava_crystal", "pos": [1340, 440] },
+        { "type": "lava_crystal", "pos": [2100, 440] },
+        { "type": "lava_crystal", "pos": [1340, 1160] },
+        { "type": "lava_crystal", "pos": [2100, 1160] },
+        { "type": "poison_totem", "pos": [940, 320] },
+        { "type": "poison_totem", "pos": [940, 1280] },
+        { "type": "boulder", "pos": [2300, 320] },
+        { "type": "boulder", "pos": [2300, 1280] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_my_do_toa_thanh_thanh",
+          "name": "Nữ Vương Mỹ Đỗ Toa (Thải Lân)",
+          "title": "Đấu Hoàng Đỉnh Phong · Thánh Trì Đảo Tâm Hồ",
+          "sprite": "res://assets/sprites/npcs/npc_my_do_toa.png",
+          "pos": [480, 680],
+          "default_role": "v1_dlg_my_do_toa_thanh_thanh",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_van_van_sa_mac",
+          "name": "Vân Vận (Vân Chi Ẩn Danh)",
+          "title": "Tam Tinh Đấu Hoàng · Đội Viễn Chinh Cổ Hà",
+          "sprite": "res://assets/sprites/npcs/npc_van_chi.png",
+          "pos": [480, 910],
+          "default_role": "v1_dlg_van_van_sa_mac",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_elite_xa_ve_nguyet_mi", "pos": [1080, 540], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_xa_ve_nguyet_mi", "pos": [1080, 1060], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_xa_ve_nguyet_mi", "pos": [1460, 620], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_xa_ve_nguyet_mi", "pos": [1460, 980], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_mob_xa_nhan_chien_binh", "pos": [1960, 620], "respawn_sec": 12.0 },
+        { "enemy_id": "v1_mob_xa_nhan_chien_binh", "pos": [1960, 980], "respawn_sec": 12.0 },
+        { "enemy_id": "v1_boss_la_bo", "pos": [880, 440], "respawn_sec": 45.0, "is_world_boss": true },
+        { "enemy_id": "v1_boss_song_dau_hoa_linh_xa", "pos": [1720, 800], "respawn_sec": 45.0, "is_world_boss": true }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_thanh_thanh_to_sa_mac",
+          "label": "Rút Lui Về Sa Mạc Tháp Qua Nhĩ",
+          "pos": [170, 800],
+          "radius": 78,
+          "target_zone": "v1_grind_sa_mac_xa_nhan",
+          "target_spawn": [2180, 800],
+          "color_hex": "#F4A261"
+        }
+      ]
+    },
+    "v1_lang_gia_ma_thanh_thanh": {
+      "id": "v1_lang_gia_ma_thanh_thanh",
+      "volume": 1,
+      "arc_id": "arc04",
+      "map_role": "village",
+      "name": "Gia Mã Thánh Thành — Hoàng Đô & Đan Hội",
+      "region": "Gia Mã Đế Quốc · Hoàng Đô",
+      "zone_type": "safe",
+      "zone_badge": "Hoàng Đô An Toàn · Tổng Hội Đan Sư & Mễ Đặc Nhĩ (0 Quái)",
+      "recommended_realm": "Đại Đấu Sư (1–9 Tinh)",
+      "bgm": "bgm_capital",
+      "max_players_per_channel": 60,
+      "size": [2560, 1600],
+      "ambient_hex": "#e6dcc8",
+      "base_tile": "res://assets/sprites/tiles/de_do_palace.png",
+      "default_spawn": [1280, 1020],
+      "sub_zones": [
+        {
+          "rect": [820, 420, 920, 520],
+          "tile": "res://assets/sprites/tiles/thanh_dan_white_marble.png",
+          "border_hex": "#FFD166",
+          "arena_circle": true
+        },
+        {
+          "rect": [160, 740, 2240, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1220, 180, 120, 1240],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1280, 365],
+          "text": "GIA MÃ THÁNH THÀNH — THÁNH ĐÀN ĐẠI HỘI LUYỆN DƯỢC SƯ\n(Hoàng Đô An Toàn · Nham Kiêu Quán Quân Đan Hội · Mễ Đặc Nhĩ · Nạp Lan Phủ)",
+          "color": "#FFD166"
+        },
+        {
+          "pos": [2140, 690],
+          "text": "ĐÔNG MÔN → ĐỈNH VÂN LAM SƠN (Ước Hẹn Ba Năm)",
+          "color": "#90E0EF"
+        },
+        {
+          "pos": [1280, 260],
+          "text": "BẮC MÔN QUÂN ĐẠO → BIÊN ẢI TRẤN QUỶ QUAN (Tự Do PK)",
+          "color": "#FF6B6B"
+        },
+        {
+          "pos": [420, 690],
+          "text": "← TRẠM DỊCH CHUYỂN VỀ Ô THẢN THÀNH (TIÊU GIA)",
+          "color": "#70D6FF"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1280, 280] },
+        { "type": "forge_cauldron", "pos": [940, 680] },
+        { "type": "forge_cauldron", "pos": [1620, 680] },
+        { "type": "stele", "pos": [1040, 460] },
+        { "type": "ice_pillar", "pos": [640, 560] },
+        { "type": "star_obelisk", "pos": [1920, 560] },
+        { "type": "pine", "pos": [440, 360] },
+        { "type": "pine", "pos": [2120, 360] },
+        { "type": "pine", "pos": [440, 1240] },
+        { "type": "pine", "pos": [2120, 1240] },
+        { "type": "lantern", "pos": [820, 440] },
+        { "type": "lantern", "pos": [1740, 440] },
+        { "type": "lantern", "pos": [820, 940] },
+        { "type": "lantern", "pos": [1740, 940] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_phap_ma",
+          "name": "Hội Trưởng Pháp Mã",
+          "title": "Ngũ Phẩm Đỉnh Phong · Tổng Hội Luyện Dược Sư Gia Mã",
+          "sprite": "res://assets/sprites/npcs/npc_phap_ma.png",
+          "pos": [1140, 560],
+          "default_role": "v1_dlg_phap_ma",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_gia_hinh_thien",
+          "name": "Lão Tổ Gia Hình Thiên",
+          "title": "Cửu Tinh Đấu Hoàng · Thủ Hộ Giả Hoàng Thất Gia Mã",
+          "sprite": "res://assets/sprites/npcs/npc_gia_hinh_thien.png",
+          "pos": [1420, 560],
+          "default_role": "v1_dlg_gia_hinh_thien",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_nha_phi_de_do",
+          "name": "Thủ Lĩnh Nhã Phi",
+          "title": "Tổng Bộ Đấu Giá Mễ Đặc Nhĩ · Hoàng Đô",
+          "sprite": "res://assets/sprites/npcs/npc_nha_phi.png",
+          "pos": [960, 860],
+          "default_role": "v1_dlg_nha_phi_de_do",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_hai_ba_dong_de_do",
+          "name": "Băng Hoàng Hải Ba Đông",
+          "title": "Thái Thượng Trưởng Lão Mễ Đặc Nhĩ · Nhị Tinh Đấu Hoàng",
+          "sprite": "res://assets/sprites/npcs/npc_hai_ba_dong.png",
+          "pos": [760, 680],
+          "default_role": "v1_dlg_hai_ba_dong_de_do",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_nap_lan_kiet",
+          "name": "Nguyên Soái Nạp Lan Kiệt",
+          "title": "Đấu Vương · Lão Gia Chủ Nạp Lan Vương Phủ",
+          "sprite": "res://assets/sprites/npcs/npc_nap_lan_kiet.png",
+          "pos": [1600, 860],
+          "default_role": "v1_dlg_nap_lan_kiet",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_yeu_da_cong_chua",
+          "name": "Đại Công Chúa Yêu Dạ",
+          "title": "Hoàng Thất Gia Mã · Chấp Chưởng Quân Vụ Đế Đô",
+          "sprite": "res://assets/sprites/npcs/npc_han_tuyet.png",
+          "pos": [1780, 680],
+          "default_role": "v1_dlg_yeu_da",
+          "art_status": "pending_art",
+          "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Eldest Princess Yao Ye (Yeu Da Cong Chua) of Jia Ma Empire, majestic young royal commander wearing crimson-and-gold imperial ceremonial armor robes and golden phoenix hairpin, poised authoritative stance, transparent background, 16-bit xianxia pixel art."
+        },
+        {
+          "id": "npc_v1_uy_thac_hoang_do",
+          "name": "Đại Quan Đan Hội Hoàng Đô",
+          "title": "Đăng Ký Đại Hội Luyện Dược Sư & Treo Thưởng",
+          "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+          "pos": [1280, 860],
+          "default_role": "v1_dlg_uy_thac_hoang_do",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [],
+      "portals": [
+        {
+          "id": "pt_v1_gia_ma_to_tieu_gia",
+          "label": "Trạm Dịch Chuyển → Ô Thản Thành (Tiêu Gia Trạch Viện)",
+          "pos": [170, 800],
+          "radius": 78,
+          "target_zone": "v1_lang_tieu_gia",
+          "target_spawn": [1860, 720],
+          "color_hex": "#70D6FF"
+        },
+        {
+          "id": "pt_v1_gia_ma_to_hac_nham",
+          "label": "Nam Môn → Về Hắc Nham Thành",
+          "pos": [1280, 1430],
+          "radius": 78,
+          "target_zone": "v1_lang_hac_nham_thanh",
+          "target_spawn": [1120, 380],
+          "color_hex": "#90E0EF"
+        },
+        {
+          "id": "pt_v1_gia_ma_to_van_lam",
+          "label": "Đông Môn → Lên Đỉnh Vân Lam Sơn (Ước Hẹn Ba Năm)",
+          "pos": [2390, 800],
+          "radius": 78,
+          "target_zone": "v1_boss_van_lam_son",
+          "target_spawn": [380, 800],
+          "color_hex": "#A8DADC"
+        },
+        {
+          "id": "pt_v1_gia_ma_to_tran_quy",
+          "label": "Bắc Môn → Biên Ải Trấn Quỷ Quan (Tự Do PK)",
+          "pos": [1280, 170],
+          "radius": 78,
+          "target_zone": "v1_pk_tran_quy_quan",
+          "target_spawn": [1280, 1220],
+          "color_hex": "#FF4D6D"
+        }
+      ]
+    },
+    "v1_boss_van_lam_son": {
+      "id": "v1_boss_van_lam_son",
+      "volume": 1,
+      "arc_id": "arc05",
+      "map_role": "boss_field",
+      "name": "Đỉnh Vân Lam Sơn — Quảng Trường Cự Kiếm",
+      "region": "Gia Mã Đế Quốc · Vân Lam Tông",
+      "zone_type": "contest",
+      "zone_badge": "Chiến Trường World Boss · Ước Hẹn Ba Năm & Huyết Chiến Vân Lam",
+      "recommended_realm": "Đại Đấu Sư → Đấu Vương",
+      "bgm": "bgm_yunlan",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#d8e7f5",
+      "base_tile": "res://assets/sprites/tiles/yunlan_marble.png",
+      "default_spawn": [380, 800],
+      "sub_zones": [
+        {
+          "rect": [160, 740, 1000, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1220, 180, 120, 260],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1120, 420, 1080, 760],
+          "tile": "res://assets/sprites/tiles/arena_violet.png",
+          "border_hex": "#90E0EF",
+          "arena_circle": true
+        }
+      ],
+      "signs": [
+        {
+          "pos": [440, 660],
+          "text": "THIÊN THANG VÂN LAM SƠN — ĐÀI QUAN CHIẾN\n(Đỉnh Vân Lam · Nơi Quyết Đấu Ước Hẹn Ba Năm)",
+          "color": "#90E0EF"
+        },
+        {
+          "pos": [1660, 360],
+          "text": "QUẢNG TRƯỜNG CỰ KIẾM — VÂN YÊN PHÚC NHẬT TRẬN\n(World Boss Nạp Lan Yên Nhiên & Đại Trưởng Lão Vân Lăng)",
+          "color": "#FF6B6B"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1660, 390] },
+        { "type": "stele", "pos": [1660, 520] },
+        { "type": "star_obelisk", "pos": [1160, 460] },
+        { "type": "star_obelisk", "pos": [2160, 460] },
+        { "type": "star_obelisk", "pos": [1160, 1140] },
+        { "type": "star_obelisk", "pos": [2160, 1140] },
+        { "type": "pine", "pos": [520, 340] },
+        { "type": "pine", "pos": [520, 1260] },
+        { "type": "pine", "pos": [2320, 340] },
+        { "type": "pine", "pos": [2320, 1260] },
+        { "type": "lantern", "pos": [340, 700] },
+        { "type": "lantern", "pos": [340, 900] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_nap_lan_yen_nhien_van_lam",
+          "name": "Nạp Lan Yên Nhiên (Đỉnh Vân Lam)",
+          "title": "Thiếu Tông Chủ Vân Lam Tông · Chứng Nhân Ước Hẹn 3 Năm",
+          "sprite": "res://assets/sprites/npcs/npc_nap_lan_yen_nhien.png",
+          "pos": [480, 680],
+          "default_role": "v1_dlg_nap_lan_van_lam",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_van_van_van_lam",
+          "name": "Tông Chủ Vân Vận",
+          "title": "Tam Tinh Đấu Hoàng · Tông Chủ Đời Thứ 9 Vân Lam Tông",
+          "sprite": "res://assets/sprites/npcs/npc_van_chi.png",
+          "pos": [480, 910],
+          "default_role": "v1_dlg_van_van_van_lam",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [1280, 600], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [1280, 1000], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [1980, 600], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [1980, 1000], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_mob_van_lam_kiem_si", "pos": [980, 620], "respawn_sec": 11.0 },
+        { "enemy_id": "v1_mob_van_lam_kiem_si", "pos": [980, 980], "respawn_sec": 11.0 },
+        { "enemy_id": "v1_boss_nap_lan_yen_nhien", "pos": [1520, 800], "respawn_sec": 45.0, "is_world_boss": true },
+        { "enemy_id": "v1_boss_van_lang", "pos": [1860, 800], "respawn_sec": 45.0, "is_world_boss": true }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_van_lam_to_gia_ma",
+          "label": "Xuống Núi Về Gia Mã Thánh Thành (An Toàn)",
+          "pos": [170, 800],
+          "radius": 78,
+          "target_zone": "v1_lang_gia_ma_thanh_thanh",
+          "target_spawn": [2180, 800],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "pt_v1_van_lam_to_tran_quy",
+          "label": "Đường Núi Đào Vong → Biên Ải Trấn Quỷ Quan (PK)",
+          "pos": [1280, 170],
+          "radius": 78,
+          "target_zone": "v1_pk_tran_quy_quan",
+          "target_spawn": [380, 800],
+          "color_hex": "#FF4D6D"
+        }
+      ]
+    },
+    "v1_pk_tran_quy_quan": {
+      "id": "v1_pk_tran_quy_quan",
+      "volume": 1,
+      "arc_id": "arc05",
+      "map_role": "free_pk",
+      "name": "Trấn Quỷ Quan — Biên Ải Gia Mã",
+      "region": "Gia Mã Đế Quốc · Biên Giới Hắc Giác Vực",
+      "zone_type": "free_pk",
+      "zone_badge": "Khu Tự Do PK · Phá Vây Biên Ải Sang Quyển II",
+      "recommended_realm": "Đại Đấu Sư → Đấu Linh (Tự Do PK)",
+      "bgm": "bgm_boss",
+      "max_players_per_channel": 40,
+      "size": [2560, 1600],
+      "ambient_hex": "#c9a8a8",
+      "base_tile": "res://assets/sprites/tiles/viem_minh_siege_wall.png",
+      "default_spawn": [1280, 1220],
+      "sub_zones": [
+        {
+          "rect": [160, 740, 2240, 120],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [1220, 740, 120, 690],
+          "tile": "res://assets/sprites/tiles/stepping_path.png",
+          "border_hex": ""
+        },
+        {
+          "rect": [820, 260, 920, 440],
+          "tile": "res://assets/sprites/tiles/volcanic_basalt.png",
+          "border_hex": "#FF4D6D",
+          "arena_circle": true
+        },
+        {
+          "rect": [1820, 920, 480, 420],
+          "tile": "res://assets/sprites/tiles/hac_giac_obsidian.png",
+          "border_hex": "#C77DFF",
+          "arena_circle": false
+        }
+      ],
+      "signs": [
+        {
+          "pos": [1280, 1110],
+          "text": "BIÊN ẢI TRẤN QUỶ QUAN — KHU TỰ DO PK\n(Phá Vòng Vây Mộc Gia · Mặc Gia · Truy Binh Vân Lam Tông)",
+          "color": "#FF6B6B"
+        },
+        {
+          "pos": [1280, 220],
+          "text": "PHÁO ĐÀI BIÊN CẢNH — WORLD BOSS MỘC CHIẾN & ĐẠI TRƯỞNG LÃO MẶC THỪA\n(Khu Vực Cho Phép PK Tự Do & Tranh Đoạt Boss)",
+          "color": "#FF4D6D"
+        },
+        {
+          "pos": [2120, 690],
+          "text": "CỔNG ĐÔNG → HẺM NÚI HẮC PHONG (SANG QUYỂN II · HẮC GIÁC VỰC)",
+          "color": "#E0AAFF"
+        }
+      ],
+      "props": [
+        { "type": "gate", "pos": [1280, 260] },
+        { "type": "soul_tower", "pos": [860, 320] },
+        { "type": "soul_tower", "pos": [1700, 320] },
+        { "type": "soul_tower", "pos": [1900, 980] },
+        { "type": "lava_crystal", "pos": [860, 660] },
+        { "type": "lava_crystal", "pos": [1700, 660] },
+        { "type": "boulder", "pos": [480, 420] },
+        { "type": "boulder", "pos": [520, 1220] },
+        { "type": "boulder", "pos": [2220, 420] },
+        { "type": "lantern", "pos": [1160, 1280] },
+        { "type": "lantern", "pos": [1400, 1280] }
+      ],
+      "npcs": [
+        {
+          "id": "npc_v1_duoc_lao_bien_ai",
+          "name": "Dược Lão (Biên Ải Trấn Quỷ Quan)",
+          "title": "Thức Tỉnh Tàn Hồn · Vạch Trần Hồn Điện & Lời Thề Diệt Vân Lam",
+          "sprite": "res://assets/sprites/npcs/npc_duoc_lao.png",
+          "pos": [1120, 1180],
+          "default_role": "v1_dlg_duoc_lao_tran_quy",
+          "art_status": "ready",
+          "art_prompt": ""
+        },
+        {
+          "id": "npc_v1_lang_anh_bien_ai",
+          "name": "Ám Vệ Lăng Ảnh",
+          "title": "Chỉ Đường Tới Hắc Giác Vực & Học Viện Già Nam",
+          "sprite": "res://assets/sprites/npcs/npc_lang_anh.png",
+          "pos": [1440, 1180],
+          "default_role": "v1_dlg_lang_anh_tran_quy",
+          "art_status": "ready",
+          "art_prompt": ""
+        }
+      ],
+      "spawns": [
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [960, 440], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [1600, 440], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [760, 980], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_elite_chap_su_van_lam", "pos": [1960, 1120], "respawn_sec": 16.0 },
+        { "enemy_id": "v1_mob_ho_ve_thu_hoa_mac_gia", "pos": [1040, 620], "respawn_sec": 12.0 },
+        { "enemy_id": "v1_mob_ho_ve_thu_hoa_mac_gia", "pos": [1520, 620], "respawn_sec": 12.0 },
+        { "enemy_id": "v1_boss_moc_chien", "pos": [1120, 480], "respawn_sec": 45.0, "is_world_boss": true },
+        { "enemy_id": "v1_boss_mac_thua", "pos": [1440, 480], "respawn_sec": 45.0, "is_world_boss": true }
+      ],
+      "portals": [
+        {
+          "id": "pt_v1_tran_quy_to_gia_ma",
+          "label": "Về Gia Mã Thánh Thành (Hoàng Đô An Toàn)",
+          "pos": [1280, 1430],
+          "radius": 78,
+          "target_zone": "v1_lang_gia_ma_thanh_thanh",
+          "target_spawn": [1280, 380],
+          "color_hex": "#FFD166"
+        },
+        {
+          "id": "pt_v1_tran_quy_to_van_lam",
+          "label": "Quay Lại Đỉnh Vân Lam Sơn",
+          "pos": [170, 800],
+          "radius": 78,
+          "target_zone": "v1_boss_van_lam_son",
+          "target_spawn": [1280, 380],
+          "color_hex": "#90E0EF"
+        },
+        {
+          "id": "pt_v1_tran_quy_to_vol2",
+          "label": "Tiến tới Hẻm Núi Hắc Phong (Sang Quyển II · Hắc Giác Vực)",
+          "pos": [2390, 800],
+          "radius": 78,
+          "target_zone": "v2_grind_hac_phong_hem",
+          "target_spawn": [360, 800],
+          "color_hex": "#E0AAFF"
+        }
+      ]
+    }
+  }
+}

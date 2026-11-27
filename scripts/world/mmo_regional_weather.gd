@@ -20,19 +20,19 @@ static func make_soft_ambient_gradient(base_col: Color) -> Gradient:
 
 static func classify_weather_preset(zone_id: String, zdef: Dictionary) -> String:
 	var base_tile: String = str(zdef.get("base_tile", ""))
-	if zone_id.begins_with("tower_inst_") or base_tile.find("thien_phan_magma") != -1:
+	if zone_id.begins_with("tower_inst_") or base_tile.find("thien_phan_magma") != -1 or zone_id.find("thien_phan") != -1:
 		return "tower_embers"
-	if zone_id == "mmo_hac_giac_vuc" or zone_id.find("hac_giac") != -1 or zone_id.find("huyet_vu") != -1:
+	if zone_id == "mmo_hac_giac_vuc" or zone_id.find("hac_giac") != -1 or zone_id.find("huyet_vu") != -1 or zone_id.find("vong_hon") != -1 or zone_id.find("hon_dien") != -1 or zone_id.find("hon_gioi") != -1 or zone_id.find("huyet_dam") != -1 or base_tile.find("blood_clouds") != -1 or base_tile.find("vong_hon") != -1:
 		return "blood_rain"
-	if zone_id == "ch03_dia_huyet_dung_nham" or base_tile.find("volcanic_basalt") != -1:
+	if zone_id == "ch03_dia_huyet_dung_nham" or base_tile.find("volcanic_basalt") != -1 or base_tile.find("lava") != -1 or zone_id.find("dung_nham") != -1 or zone_id.find("phan_viem") != -1 or zone_id.find("yeu_hoa") != -1:
 		return "volcanic_embers"
-	if zone_id.find("van_lam") != -1 or base_tile.find("yunlan_marble") != -1:
+	if zone_id.find("van_lam") != -1 or zone_id.find("bang_ha") != -1 or zone_id.find("tuyet") != -1 or base_tile.find("yunlan_marble") != -1 or base_tile.find("ice") != -1 or base_tile.find("snow") != -1:
 		return "yunlan_clouds"
-	if base_tile.find("desert_sand") != -1 or base_tile.find("sandstone_plaza") != -1 or zone_id.find("thach_mac") != -1 or zone_id.find("oc_dao") != -1 or zone_id.find("xa_nhan") != -1:
+	if base_tile.find("desert_sand") != -1 or base_tile.find("sandstone_plaza") != -1 or zone_id.find("thach_mac") != -1 or zone_id.find("oc_dao") != -1 or zone_id.find("xa_nhan") != -1 or zone_id.find("hoang_mac") != -1 or zone_id.find("sa_mac") != -1:
 		return "desert_sandstorm"
-	if zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("guild_boss_") or zone_id.begins_with("mem_"):
+	if zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("guild_boss_") or zone_id.begins_with("mem_") or zone_id.find("doc_") != -1 or zone_id.find("tinh_van") != -1 or zone_id.find("thien_mo") != -1 or zone_id.find("loi_tri") != -1 or base_tile.find("poison") != -1 or base_tile.find("yeu_hoa_lotus") != -1:
 		return "arcane_wisps"
-	if base_tile.find("bamboo_grass") != -1 or zone_id.find("ma_thu") != -1 or zone_id.find("hau_son") != -1 or zone_id.find("huyen_nhai") != -1 or zone_id.find("su_vuong") != -1 or zone_id.find("muc_xa") != -1:
+	if base_tile.find("bamboo_grass") != -1 or base_tile.find("jungle") != -1 or base_tile.find("forest") != -1 or zone_id.find("ma_thu") != -1 or zone_id.find("hau_son") != -1 or zone_id.find("huyen_nhai") != -1 or zone_id.find("su_vuong") != -1 or zone_id.find("muc_xa") != -1 or zone_id.find("rung_") != -1 or zone_id.find("bo_de") != -1:
 		return "forest_fireflies"
 	return "golden_qi"
 

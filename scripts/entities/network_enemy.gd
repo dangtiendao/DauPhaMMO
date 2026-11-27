@@ -23,6 +23,7 @@ var anim_meta: Dictionary = {}
 var anim_timer: float = 0.0
 var hit_flash_timer: float = 0.0
 var base_scale: float = 1.0
+var base_tint: Color = Color.WHITE
 var sig_color: Color = Color("#FF6B35")
 
 @onready var body_sprite: Sprite2D = $BodySprite
@@ -42,7 +43,10 @@ func setup_from_snapshot(snap: Array) -> void:
 	display_name = str(edef.get("name", enemy_id))
 	realm_label = str(edef.get("realm_label", "Đấu Chi Khí"))
 	sig_color = MmoDatabase.get_boss_signature_color(enemy_id)
-	base_scale = 1.24 if is_boss else 1.0
+	var smult: float = clampf(float(edef.get("scale_mult", 1.0)), 0.75, 1.85)
+	base_scale = (1.24 if is_boss else 1.0) * smult
+	var thex: String = str(edef.get("tint_hex", "")).strip_edges()
+	base_tint = Color(thex) if (thex != "" and Color.html_is_valid(thex)) else Color.WHITE
 
 	global_position = Vector2(float(snap[2]), float(snap[3]))
 	target_pos = global_position
@@ -80,7 +84,7 @@ func _build_visuals(edef: Dictionary) -> void:
 			body_sprite.frame = 0
 
 	body_sprite.scale = Vector2(base_scale, base_scale)
-	body_sprite.modulate = Color.WHITE
+	body_sprite.modulate = base_tint
 
 	if is_boss and boss_light == null:
 		boss_light = PointLight2D.new()
@@ -163,7 +167,7 @@ func _process(delta: float) -> void:
 			body_sprite.modulate = Color("#FFE599")
 			body_sprite.scale = Vector2(sc, sc)
 		else:
-			body_sprite.modulate = Color(1.12, 0.86, 0.92, 1.0) if phase >= 2 else Color.WHITE
+			body_sprite.modulate = (base_tint * Color(1.12, 0.86, 0.92, 1.0)) if phase >= 2 else base_tint
 			body_sprite.scale = body_sprite.scale.lerp(Vector2(sc, sc), minf(1.0, delta * 14.0))
 
 	queue_redraw()

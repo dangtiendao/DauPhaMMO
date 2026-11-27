@@ -35,6 +35,8 @@ var _live_got_guild_chat: bool = false
 var _live_vol1_warped: bool = false
 var _live_got_server_stats: bool = false
 var _live_switched_ch2: bool = false
+var _live_canon_village_warped: bool = false
+var _live_canon_village_zero_mobs: bool = false
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -88,11 +90,11 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v1.1 — FULL SUITE 1..11 (6-ELEMENT SKILL SPLIT & 57 SKILLS)")
+	print("  DAUPHAMMO v2.0 — FULL SUITE 1..13 (CANON 5 VOLUMES · 61 MAPS · 180 QUESTS · P1-P3)")
 	print("============================================================")
 
-	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B
-	print("[Suite 1] Hybrid A+B Data & 64 Equipment Templates...")
+	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B / Canon v2.0
+	print("[Suite 1] Hybrid A+B + Canon v2.0 Data & 64 Equipment Templates...")
 	var d := DirAccess.open("res://data")
 	var story_files_in_root: int = 0
 	if d != null:
@@ -105,7 +107,7 @@ func _run_offline_and_unit_suites() -> void:
 		d.list_dir_end()
 	_assert(story_files_in_root == 0, "Thư mục gốc data/ không được trộn file dialogues_*/quests_*")
 	_assert(MmoDatabase.open_quests_list.size() >= 6, "Tuyến A phải có >= 6 Nhiệm Vụ Thế Giới Mở")
-	_assert(MmoDatabase.memory_chapters.size() == 11, "Tuyến B phải đủ 11 Chương Hồi Ức")
+	_assert(MmoDatabase.memory_chapters.size() == 20 and MmoDatabase.legacy_memory_chapters_by_id.size() == 11, "Tuyến B Canon phải đủ 20 Arc & bảo lưu 11 Chương cũ (%d / %d)" % [MmoDatabase.memory_chapters.size(), MmoDatabase.legacy_memory_chapters_by_id.size()])
 	_assert(MmoDatabase.equipment_slots.size() == 10, "Phải nạp đủ 10 ô trang bị (%d)" % MmoDatabase.equipment_slots.size())
 	_assert(MmoDatabase.equipment_templates.size() >= 60, "Phải nạp đủ 64 mẫu trang bị (%d)" % MmoDatabase.equipment_templates.size())
 	_assert(MmoDatabase.equipment_sets.size() >= 10, "Phải nạp đủ bộ Set trang bị (%d)" % MmoDatabase.equipment_sets.size())
@@ -322,71 +324,92 @@ func _run_offline_and_unit_suites() -> void:
 	var cmp_tt: String = MmoUiStyle.build_gear_tooltip_text(host.equipped_gear["weapon"], EquipmentSystem.roll_equipment_instance("wpn_thiet_kiem", "pham"))
 	_assert(cmp_tt.find("▲") != -1, "Tooltip so sánh trang bị phải hiển thị dấu ▲ khi mạnh hơn")
 
-	# Suite 6: Sprint 2.6 — Nhiệm Vụ Chính 96 Mốc Cốt Truyện, 13 NPC (!/?), Hộp Thoại Tương Tác, Phó Bản Boss Truyện & Ủy Thác
-	print("[Suite 6] Sprint 2.6 96-Quest Main Story Spine, World NPCs, Dialogue Box & Bounties...")
-	_assert(MmoDatabase.memory_quests_list.size() == 96, "Mạch cốt truyện chính phải có đủ 96 mốc (%d)" % MmoDatabase.memory_quests_list.size())
-	var all_96_planned: bool = true
+	# Suite 6: Canon v2.0 — Nhiệm Vụ Chính 180 Mốc (5 Quyển · 20 Arc), Map Làng 0 Quái, Cày Cấp kill_mobs, Boss Truyện & Ủy Thác
+	print("[Suite 6] Canon v2.0 180-Quest Main Story Spine, Village/Grind Flow, Dialogue Box & Bounties...")
+	_assert(MmoDatabase.memory_quests_list.size() == 180, "Mạch cốt truyện chính Canon v2.0 phải có đủ 180 mốc (%d)" % MmoDatabase.memory_quests_list.size())
+	var all_180_planned: bool = true
 	var boss_quests_count: int = 0
+	var kill_quests_count: int = 0
 	for qi in range(MmoDatabase.memory_quests_list.size()):
 		var pl: Dictionary = StoryQuestDirector.get_quest_plan(qi)
 		if pl.is_empty() or str(pl.get("npc_id", "")) == "" or str(pl.get("zone_id", "")) == "":
-			all_96_planned = false
+			all_180_planned = false
 			break
 		if str(pl.get("mode", "")) == "boss_trial":
 			boss_quests_count += 1
 			if not MmoDatabase.has_zone("story_" + str(pl["quest_id"])):
-				all_96_planned = false
+				all_180_planned = false
 				break
-	_assert(all_96_planned, "Cả 96 mốc cốt truyện phải có StoryQuestDirector plan & Phó Bản Boss hợp lệ")
-	_assert(boss_quests_count >= 30, "Phải có >= 30 mốc khiêu chiến Boss Cốt Truyện trực tiếp (%d)" % boss_quests_count)
+		elif str(pl.get("mode", "")) == "kill_mobs":
+			kill_quests_count += 1
+	_assert(all_180_planned, "Cả 180 mốc cốt truyện Canon phải có StoryQuestDirector plan & Phó Bản Boss hợp lệ")
+	_assert(boss_quests_count >= 45 and kill_quests_count >= 45, "Phải có >= 45 mốc Boss Cốt Truyện & >= 45 mốc Cày Cấp kill_mobs (boss=%d, kill=%d)" % [boss_quests_count, kill_quests_count])
 
-	# Kiểm tra 13 NPC trên 3 khu vực Thế Giới Mở & render MmoNpcNode + dấu [!] trên Nạp Lan ở mốc q01
+	# Kiểm tra 13 NPC trên 3 khu vực MMO trụ cột vẫn nguyên vẹn
 	var total_npcs: int = 0
 	for z_id_c in ["mmo_o_than_thanh", "mmo_ma_thu_son_mach", "mmo_hac_giac_vuc"]:
 		total_npcs += (MmoDatabase.get_zone_def(z_id_c).get("npcs", []) as Array).size()
-	_assert(total_npcs == 13, "3 khu vực Thế Giới Mở phải có đủ 13 NPC nguyên tác & Ủy Thác (%d)" % total_npcs)
+	_assert(total_npcs == 13, "3 khu vực MMO trụ cột phải giữ nguyên 13 NPC (%d)" % total_npcs)
 
-	NetworkManager.request_zone_change("mmo_o_than_thanh")
+	# Chuyển sang Map Làng Tiêu Gia Trạch Viện (v1_lang_tieu_gia): PHẢI có 0 quái & NPC Nạp Lan hiện dấu [!] vàng
+	NetworkManager.request_zone_change("v1_lang_tieu_gia")
 	await get_tree().process_frame
-	world_inst.load_zone("mmo_o_than_thanh", [host.to_dict()], [])
-	_assert(world_inst.npc_nodes.size() == 7, "Ô Thản Thành phải render đủ 7 NPC trên bản đồ (%d)" % world_inst.npc_nodes.size())
+	var village_spawns: Array = NetworkManager.combat_sim.zone_enemies.get("v1_lang_tieu_gia", [])
+	_assert(village_spawns.is_empty(), "Map Làng Tiêu Gia Trạch Viện (v1_lang_tieu_gia) tuyệt đối KHÔNG có quái (%d)" % village_spawns.size())
+	world_inst.load_zone("v1_lang_tieu_gia", [host.to_dict()], [])
+	_assert(world_inst.npc_nodes.size() >= 4, "Map Làng Tiêu Gia phải render >= 4 NPC cốt truyện (%d)" % world_inst.npc_nodes.size())
 	var nap_lan_has_bang: bool = false
+	var nap_lan_pos: Vector2 = Vector2(1120.0, 560.0)
 	for n_nd_v in world_inst.npc_nodes:
 		var n_nd: MmoNpcNode = n_nd_v as MmoNpcNode
-		if n_nd != null and n_nd.npc_id == "npc_nap_lan" and n_nd.has_main_marker and n_nd.marker_symbol == "!":
-			nap_lan_has_bang = true
-	_assert(nap_lan_has_bang, "Ở Mốc 1/96 (Từ Hôn), NPC Nạp Lan Yên Nhiên phải hiện dấu [!] vàng")
+		if n_nd != null and n_nd.npc_id == "npc_v1_nap_lan_yen_nhien":
+			nap_lan_pos = n_nd.position
+			if n_nd.has_main_marker and n_nd.marker_symbol == "!":
+				nap_lan_has_bang = true
+	_assert(nap_lan_has_bang, "Ở Mốc 1/180 (Từ Hôn), NPC Nạp Lan Yên Nhiên tại Map Làng Tiêu Gia phải hiện dấu [!] vàng")
 
-	# Tương tác Nạp Lan Yên Nhiên -> mở Hộp Thoại MmoDialogueOverlay -> Xác nhận q01 -> sang q02 -> q03 (Luyện Đan) -> q04 -> q05 (Boss Tiêu Ngọc)!
-	host.pos = Vector2(1400.0, 580.0)
-	NetworkManager.request_interact_npc("npc_nap_lan")
+	# Tương tác Nạp Lan Yên Nhiên -> mở Hộp Thoại MmoDialogueOverlay -> v1_q01 -> v1_q02 -> v1_q03 (Cày Cấp kill_mobs!) -> v1_q04 (Luyện Đan) -> v1_q05 -> v1_q06 (Boss Tiêu Ninh)!
+	host.pos = nap_lan_pos + Vector2(20.0, 0.0)
+	NetworkManager.request_interact_npc("npc_v1_nap_lan_yen_nhien")
 	await get_tree().process_frame
-	_assert(hud_inst.dialogue_overlay != null and hud_inst.dialogue_overlay.visible, "Tương tác NPC Nạp Lan phải mở Hộp Thoại Cốt Truyện MmoDialogueOverlay")
-	_assert(hud_inst.dialogue_overlay.dialogue_lines.size() >= 3, "Hộp thoại Đại Sảnh Từ Hôn phải nạp nhiều dòng lời thoại nguyên tác")
+	_assert(hud_inst.dialogue_overlay != null and hud_inst.dialogue_overlay.visible, "Tương tác NPC Nạp Lan tại Map Làng phải mở Hộp Thoại Cốt Truyện MmoDialogueOverlay")
+	_assert(hud_inst.dialogue_overlay.dialogue_lines.size() >= 3, "Hộp thoại Đại Sảnh Từ Hôn Canon phải nạp nhiều dòng lời thoại nguyên tác")
 
-	# Hoàn tất q01 (Từ Hôn), q02 (Bái Sư Dược Lão), q03 (Trúc Cơ Linh Dịch), q04 (Nhã Phi)
-	NetworkManager.request_dialogue_choice("npc_nap_lan", "story_complete_current:q01_dai_sanh_tu_hon")
-	_assert(host.main_quest_index == 1 and host.story_flags.has("tu_hon_done"), "Hoàn tất q01 phải tăng main_quest_index=1 & bật cờ tu_hon_done")
-	NetworkManager.request_dialogue_choice("npc_duoc_lao", "story_complete_current:q02_thuc_tinh_duoc_lao")
-	_assert(host.main_quest_index == 2 and host.story_flags.has("duoc_lao_awake"), "Hoàn tất q02 phải tăng main_quest_index=2 & bật cờ duoc_lao_awake")
-	NetworkManager.request_dialogue_choice("npc_duoc_lao", "story_craft_milestone:q03_luyen_truc_co_linh_dich")
-	_assert(host.main_quest_index == 3 and int(host.inventory.get("pill_truc_co_linh_dich", 0)) >= 1, "Hoàn tất q03 phải luyện ra Trúc Cơ Linh Dịch & sang mốc 4")
-	NetworkManager.request_dialogue_choice("npc_nha_phi", "story_complete_current:q04_dau_gia_me_dac_nhi")
-	_assert(host.main_quest_index == 4, "Hoàn tất q04 phải chuyển sang mốc 5 (q05_ty_thi_tieu_ngoc)")
+	# Hoàn tất v1_q01 (Từ Hôn) & v1_q02 (Bái Sư Dược Lão)
+	NetworkManager.request_dialogue_choice("npc_v1_nap_lan_yen_nhien", "story_complete_current:v1_q01_dai_sanh_tu_hon")
+	_assert(host.main_quest_index == 1 and host.story_flags.has("v1_q01_tu_hon_done"), "Hoàn tất v1_q01 phải tăng main_quest_index=1 & bật cờ v1_q01_tu_hon_done")
+	NetworkManager.request_dialogue_choice("npc_v1_duoc_lao", "story_complete_current:v1_q02_thuc_tinh_duoc_lao")
+	_assert(host.main_quest_index == 2 and host.story_flags.has("v1_q02_duoc_lao_awake"), "Hoàn tất v1_q02 phải tăng main_quest_index=2 & bật cờ v1_q02_duoc_lao_awake")
 
-	# Mốc 5 (q05_ty_thi_tieu_ngoc): Vào Phó Bản Boss Cốt Truyện `story_q05_ty_thi_tieu_ngoc` & hạ Biểu Tỷ Tiêu Ngọc -> tự tiến lên mốc 6!
-	NetworkManager.request_dialogue_choice("npc_huan_nhi", "story_enter_boss:q05_ty_thi_tieu_ngoc")
+	# Mốc 3 (v1_q03_cay_cap_rung_thiet_moc): Cày Cấp kill_mobs tại Map Up Quái v1_grind_rung_thiet_moc (săn 6 v1_mob_hoang_da_son_lang)!
+	NetworkManager.request_zone_change("v1_grind_rung_thiet_moc")
 	await get_tree().process_frame
-	_assert(host.zone_id == "story_q05_ty_thi_tieu_ngoc", "Phải tiến vào Phó Bản Cốt Truyện story_q05_ty_thi_tieu_ngoc")
-	var sb_enemies: Array = NetworkManager.combat_sim.zone_enemies.get("story_q05_ty_thi_tieu_ngoc", [])
-	_assert(not sb_enemies.is_empty() and str((sb_enemies[0] as Dictionary).get("enemy_id", "")) == "tieu_ngoc_boss", "Phó Bản q05 phải triệu hồi đúng Boss tieu_ngoc_boss")
+	var grind_mobs: Array = NetworkManager.combat_sim.zone_enemies.get("v1_grind_rung_thiet_moc", [])
+	_assert(grind_mobs.size() >= 8, "Map Up Quái Rừng Thiết Mộc phải sinh >= 8 điểm quái (%d)" % grind_mobs.size())
+	for _km in range(6):
+		NetworkManager.combat_sim._advance_main_story_on_kill(host, "v1_mob_hoang_da_son_lang", false, "")
+	_assert(host.main_quest_index == 3 and host.story_flags.has("v1_q03_killed_son_lang"), "Tiêu diệt đủ 6 Hoang Dã Sơn Lang trên Map Up Quái phải tự động hoàn tất v1_q03 (kill_mobs) và sang mốc 4")
+
+	# Mốc 4 (Luyện Trúc Cơ Linh Dịch) & Mốc 5 (Nhã Phi Phố Chợ)
+	NetworkManager.request_dialogue_choice("npc_v1_duoc_lao", "story_craft_milestone:v1_q04_luyen_truc_co_linh_dich")
+	_assert(host.main_quest_index == 4 and int(host.inventory.get("pill_truc_co_linh_dich", 0)) >= 1, "Hoàn tất v1_q04 phải luyện ra Trúc Cơ Linh Dịch & sang mốc 5")
+	NetworkManager.request_dialogue_choice("npc_v1_nha_phi_o_than", "story_complete_current:v1_q05_me_dac_nhi_hac_thiet_phien")
+	_assert(host.main_quest_index == 5, "Hoàn tất v1_q05 phải chuyển sang mốc 6 (v1_q06_le_thanh_nien_tieu_ninh)")
+
+	# Mốc 6 (v1_q06_le_thanh_nien_tieu_ninh): Vào Phó Bản Boss Cốt Truyện & hạ v1_boss_tieu_ninh -> tự tiến lên mốc 7!
+	NetworkManager.request_dialogue_choice("npc_v1_tieu_chien", "story_enter_boss:v1_q06_le_thanh_nien_tieu_ninh")
+	await get_tree().process_frame
+	_assert(host.zone_id == "story_v1_q06_le_thanh_nien_tieu_ninh", "Phải tiến vào Phó Bản Cốt Truyện story_v1_q06_le_thanh_nien_tieu_ninh")
+	var sb_enemies: Array = NetworkManager.combat_sim.zone_enemies.get("story_v1_q06_le_thanh_nien_tieu_ninh", [])
+	_assert(not sb_enemies.is_empty() and str((sb_enemies[0] as Dictionary).get("enemy_id", "")) == "v1_boss_tieu_ninh", "Phó Bản v1_q06 phải triệu hồi đúng Boss v1_boss_tieu_ninh")
 	for _sk in range(30):
 		if not bool((sb_enemies[0] as Dictionary)["alive"]):
 			break
 		host.pos = ((sb_enemies[0] as Dictionary)["pos"] as Vector2) + Vector2(-48.0, 0.0)
 		NetworkManager.combat_sim.player_atk_cds[1] = 0.0
 		NetworkManager.submit_basic_attack(Vector2.RIGHT)
-	_assert(host.main_quest_index == 5, "Đánh bại Boss Cốt Truyện Tiêu Ngọc phải hoàn tất q05 và tiến lên mốc 6 (main_quest_index=5)")
+	# Đánh bại v1_q06 -> vì host đang cảnh giới 12 (>= 2) nên hệ thống tự hoàn tất luôn mốc v1_q07 (reach_realm Đấu Giả) -> tiến lên mốc 8 (main_quest_index=7)!
+	_assert(host.main_quest_index == 7 and host.completed_main_quests.has("v1_q06_le_thanh_nien_tieu_ninh") and host.completed_main_quests.has("v1_q07_dot_pha_dau_gia_phan_quyet"), "Đánh bại Boss Tiêu Ninh phải hoàn tất v1_q06 và tự động qua mốc đột phá Đấu Giả v1_q07 (main_quest_index=%d)" % host.main_quest_index)
 
 	# Kiểm tra Ủy Thác Phụ Lặp Lại (nhận -> săn 3 Sơn Lang -> nhận thưởng) + Lưu bền vững main_quest_index
 	NetworkManager.request_dialogue_choice("npc_uy_thac", "bounty_accept:bounty_son_lang")
@@ -399,13 +422,13 @@ func _run_offline_and_unit_suites() -> void:
 
 	# Kiểm tra bảng [J] 3 Tab mở mượt không lỗi
 	hud_inst.open_memory_modal(0)
-	_assert(hud_inst.quest_tabs.get_tab_count() == 3, "Cửa sổ [J] phải có đủ 3 Tab (Nhiệm Vụ Chính 96 Mốc / Ủy Thác / Tái Đấu Boss)")
+	_assert(hud_inst.quest_tabs.get_tab_count() == 3, "Cửa sổ [J] phải có đủ 3 Tab (Nhiệm Vụ Chính 180 Mốc / Ủy Thác 5 Quyển / Tái Đấu 20 Boss Arc)")
 
-	# Xác minh main_quest_index=5 & story_flags sống sót qua lần tải lại đĩa PersistenceStore
+	# Xác minh main_quest_index=7 & story_flags sống sót qua lần tải lại đĩa PersistenceStore
 	var reload_store := PersistenceStore.new(tmp_db)
 	var reload_auth: Dictionary = reload_store.authenticate_account("host_sprint2", "password123")
 	var reload_prof := PlayerProfile.from_dict(reload_auth.get("character", {}) as Dictionary)
-	_assert(reload_prof.main_quest_index == 5 and reload_prof.story_flags.has("tu_hon_done") and reload_prof.bounties_completed_count == 1, "Tiến trình Nhiệm Vụ Chính (mốc 5), story_flags và Ủy Thác phải lưu vĩnh viễn trên Server DB")
+	_assert(reload_prof.main_quest_index == 7 and reload_prof.story_flags.has("v1_q01_tu_hon_done") and reload_prof.bounties_completed_count == 1, "Tiến trình Nhiệm Vụ Chính Canon (mốc 7), story_flags và Ủy Thác phải lưu vĩnh viễn trên Server DB")
 
 	# Suite 7: Sprint 3 — Lò Luyện Đan [L], 28 Dị Hỏa [H], Tổ Đội 2–4 [P], Giao Dịch 1-1 & Đấu Giá / Hộp Thư Offline [U]
 	print("[Suite 7] Sprint 3 Alchemy [L], 28 Flames [H], Party 2-4, 1-1 Trade & Auction/Offline Mail...")
@@ -709,15 +732,15 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(not saved_g.is_empty() and int(saved_g.get("boss_clears", 0)) == 1 and int((saved_g.get("halls", {}) as Dictionary).get("vo_duong", 0)) == 1 and int(saved_g.get("fund_gold", 0)) == 500, "Tông Môn, 3 Phân Đường, Quỹ (+400 từ Boss) & số lần hạ Boss phải lưu bền vững trên guilds.json")
 	NetworkManager.server_players.erase(2)
 
-	# 9.2 15 Bản Đồ Thế Giới Mở Quyển I & Đồng Bộ Va Chạm Props Trên Server
-	_assert(MmoDatabase.open_world_zones_order.size() == 15, "Phải kích hoạt đủ 15 Bản Đồ Thế Giới Mở Quyển I (%d)" % MmoDatabase.open_world_zones_order.size())
-	var all_15_valid: bool = true
-	for z15 in MmoDatabase.open_world_zones_order:
-		var zd15: Dictionary = MmoDatabase.get_zone_def(str(z15))
-		if not MmoDatabase.has_zone(str(z15)) or (zd15.get("portals", []) as Array).is_empty() or str(zd15.get("bgm", "")) == "":
-			all_15_valid = false
+	# 9.2 Bản Đồ Thế Giới Mở (15 Khu gốc + 61 Bản Đồ Canon 5 Quyển = 76 Khu) & Đồng Bộ Va Chạm Props Trên Server
+	_assert(MmoDatabase.open_world_zones_order.size() >= 76, "Phải kích hoạt đủ >= 76 Bản Đồ Thế Giới Mở (15 gốc + 61 Canon 5 Quyển, hiện %d)" % MmoDatabase.open_world_zones_order.size())
+	var all_ow_valid: bool = true
+	for z_ow in MmoDatabase.open_world_zones_order:
+		var zd_ow: Dictionary = MmoDatabase.get_zone_def(str(z_ow))
+		if not MmoDatabase.has_zone(str(z_ow)) or (zd_ow.get("portals", []) as Array).is_empty() or str(zd_ow.get("bgm", "")) == "":
+			all_ow_valid = false
 			break
-	_assert(all_15_valid, "Cả 15 bản đồ Quyển I phải hợp lệ, có Cổng Không Gian & Nhạc Nền địa vực")
+	_assert(all_ow_valid, "Toàn bộ bản đồ Thế Giới Mở (76 vùng) phải hợp lệ, có Cổng Không Gian & Nhạc Nền địa vực")
 	NetworkManager.request_zone_change("ch04_dinh_van_lam_son")
 	await get_tree().process_frame
 	_assert(host.zone_id == "ch04_dinh_van_lam_son", "Truyền tống sang Đỉnh Vân Lam Sơn (Quyển I) phải thành công")
@@ -738,7 +761,7 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(hud_inst.guild_world_modal != null, "HUD phải khởi tạo cửa sổ Sprint 5 MmoGuildWorldModal ([G]/[M])")
 	for gw_tab in range(3):
 		hud_inst.guild_world_modal.open_tab(gw_tab, host.to_dict())
-	_assert(hud_inst.guild_world_modal.tabs.get_tab_count() == 3 and hud_inst.guild_world_modal.world_map_vb.get_child_count() == 15, "Cửa sổ [G]/[M] phải đủ 3 Tab & liệt kê trọn 15 Bản Đồ Quyển I")
+	_assert(hud_inst.guild_world_modal.tabs.get_tab_count() == 3 and hud_inst.guild_world_modal.world_map_vb.get_child_count() >= 64, "Cửa sổ [G]/[M] phải đủ 3 Tab & liệt kê trọn 64 Bản Đồ Thế Giới 5 Quyển (%d)" % hud_inst.guild_world_modal.world_map_vb.get_child_count())
 
 	# Suite 10: Sprint 6 (v1.0) — AOI Spatial Hash 512×512, Phân Kênh 1/2/3, Rate-Limit, GM Tools & Release Presets
 	print("[Suite 10] Sprint 6 — AOI 512×512, Channels 1/2/3, Anti-Spam Rate-Limit, GM Tools & Release...")
@@ -984,6 +1007,205 @@ func _run_offline_and_unit_suites() -> void:
 	NetworkManager.server_players.erase(20)
 	NetworkManager.combat_sim.remove_player(20)
 
+	# Suite 12: Canon Expansion v2.0 — Toàn Bộ 5 Quyển (61 Map Làng/Up Quái/Boss, 130 Quái/Boss, 180 Nhiệm Vụ, 35 Ủy Thác, Asset Integrity & Pending Art)
+	print("[Suite 12] Canon Expansion v2.0 (5 Volumes · 61 Maps · 130 Enemies/Bosses · 180 Quests · Pending Art)...")
+	_assert(MmoDatabase.canon_zones_order.size() == 61, "Canon v2.0 phải nạp đủ 61 Bản Đồ 5 Quyển (%d)" % MmoDatabase.canon_zones_order.size())
+	_assert(StoryQuestDirector.get_all_bounties().size() >= 35, "Hệ thống Ủy Thác phải có >= 35 hợp đồng xuyên suốt 5 Quyển (%d)" % StoryQuestDirector.get_all_bounties().size())
+	_assert(MmoDatabase.boss_pool_ordered.size() >= 100, "Kho Boss tổng (gốc + Canon 5 Quyển) phải >= 100 Boss (%d)" % MmoDatabase.boss_pool_ordered.size())
+
+	var s12_villages: int = 0
+	var s12_grinds: int = 0
+	var s12_boss_pk: int = 0
+	var s12_village_zero_mobs: bool = true
+	var s12_assets_ok: bool = true
+	for cz_id_v in MmoDatabase.canon_zones_order:
+		var cz_id: String = str(cz_id_v)
+		var cz: Dictionary = MmoDatabase.get_zone_def(cz_id)
+		var mrole: String = str(cz.get("map_role", ""))
+		var sp_a: Array = cz.get("spawns", []) as Array
+		if mrole == "village":
+			s12_villages += 1
+			if not sp_a.is_empty() or str(cz.get("zone_type", "")) != "safe":
+				s12_village_zero_mobs = false
+		elif mrole == "grind":
+			s12_grinds += 1
+			if sp_a.size() < 6:
+				s12_assets_ok = false
+		else:
+			s12_boss_pk += 1
+		var bt_p: String = str(cz.get("base_tile", ""))
+		if bt_p == "" or not ResourceLoader.exists(bt_p):
+			s12_assets_ok = false
+		for n_c in cz.get("npcs", []):
+			var nsp_p: String = str((n_c as Dictionary).get("sprite", ""))
+			if nsp_p == "" or not ResourceLoader.exists(nsp_p):
+				s12_assets_ok = false
+	_assert(s12_villages == 22 and s12_grinds == 20 and s12_boss_pk == 19, "Phân bổ 61 Map Canon phải đúng 22 Map Làng + 20 Map Up Quái + 19 Map Boss/PK (%d/%d/%d)" % [s12_villages, s12_grinds, s12_boss_pk])
+	_assert(s12_village_zero_mobs, "100% Map Làng (22/22) phải là safe zone & tuyệt đối 0 điểm spawn quái")
+
+	# Kiểm tra 100% Quái/Boss Canon v2.0 có sprite + anim_sheet tồn tại thật trên đĩa & áp dụng tint/scale lên NetworkEnemy
+	var canon_en_cnt: int = 0
+	var tinted_eid: String = ""
+	for ek_c in MmoDatabase.enemies_by_id.keys():
+		var ek_s: String = str(ek_c)
+		if ek_s.begins_with("v1_") or ek_s.begins_with("v2_") or ek_s.begins_with("v3_") or ek_s.begins_with("v4_") or ek_s.begins_with("v5_"):
+			canon_en_cnt += 1
+			var ed_c: Dictionary = MmoDatabase.enemies_by_id[ek_s] as Dictionary
+			if not ResourceLoader.exists(str(ed_c.get("sprite", ""))) or not ResourceLoader.exists(str(ed_c.get("anim_sheet", ""))):
+				s12_assets_ok = false
+			if tinted_eid == "" and str(ed_c.get("tint_hex", "")) != "" and str(ed_c.get("tint_hex", "")).to_upper() != "#FFFFFF":
+				tinted_eid = ek_s
+	_assert(canon_en_cnt == 130, "Phải nạp đủ 130 Quái & Boss Canon v2.0 (hiện %d)" % canon_en_cnt)
+	_assert(s12_assets_ok, "100% Tile, NPC sprite & Enemy 4x2 sheet của Canon v2.0 phải tồn tại thật trên đĩa (0 ảnh thiếu)")
+
+	if tinted_eid != "":
+		var ne_tint: Node2D = enemy_scene.instantiate() as Node2D
+		add_child(ne_tint)
+		ne_tint.setup_from_snapshot([1201, tinted_eid, 200.0, 200.0, 500.0, 500.0, 0.0, 60.0, 1, 0, 0, 1, 0])
+		_assert(ne_tint.base_tint != Color.WHITE, "NetworkEnemy phải áp dụng tint_hex cho thực thể Canon fallback (%s)" % tinted_eid)
+		ne_tint.queue_free()
+
+	# Kiểm tra mode visit_zone trên Dedicated Server tự hoàn tất khi đặt chân vào Map mục tiêu
+	var visit_idx: int = -1
+	var visit_zone_target: String = ""
+	for qi_v in range(MmoDatabase.memory_quests_list.size()):
+		var pv: Dictionary = StoryQuestDirector.get_quest_plan(qi_v)
+		if str(pv.get("mode", "")) == "visit_zone":
+			visit_idx = qi_v
+			visit_zone_target = str(pv.get("zone_id", ""))
+			break
+	if visit_idx >= 0 and visit_zone_target != "":
+		var prev_qidx: int = host.main_quest_index
+		host.main_quest_index = visit_idx
+		NetworkManager.combat_sim.on_player_entered_zone(host, visit_zone_target)
+		_assert(host.main_quest_index == visit_idx + 1, "Bước vào Map mục tiêu '%s' phải tự động hoàn tất Nhiệm Vụ Chính mode='visit_zone'" % visit_zone_target)
+		host.main_quest_index = prev_qidx
+
+	# Kiểm tra bộ lọc Quyển (Q1..Q5) & Loại Map (Làng / Up Quái / Boss) trên Bản Đồ [M]
+	hud_inst.guild_world_modal.open_tab(1, host.to_dict())
+	hud_inst.guild_world_modal._map_vol_filter = 0
+	hud_inst.guild_world_modal._map_role_filter = "village"
+	hud_inst.guild_world_modal._refresh_world_map_tab()
+	var cnt_ui_villages: int = hud_inst.guild_world_modal.world_map_vb.get_child_count()
+	hud_inst.guild_world_modal._map_role_filter = "grind"
+	hud_inst.guild_world_modal._refresh_world_map_tab()
+	var cnt_ui_grinds: int = hud_inst.guild_world_modal.world_map_vb.get_child_count()
+	hud_inst.guild_world_modal._map_role_filter = "all"
+	hud_inst.guild_world_modal._map_vol_filter = 5
+	hud_inst.guild_world_modal._refresh_world_map_tab()
+	var cnt_ui_vol5: int = hud_inst.guild_world_modal.world_map_vb.get_child_count()
+	_assert(cnt_ui_villages >= 22 and cnt_ui_grinds >= 20 and cnt_ui_vol5 == 11, "Bộ lọc Bản Đồ [M] phải lọc chính xác Làng (%d), Up Quái (%d) và Quyển V (%d)" % [cnt_ui_villages, cnt_ui_grinds, cnt_ui_vol5])
+
+	# Kiểm tra Sổ Pending Art Assets đã xuất sẵn cho bước vẽ ảnh sau này
+	_assert(FileAccess.file_exists("res://data/canon_expansion/pending_art_manifest.json") and FileAccess.file_exists("res://docs/story_canon/PENDING_ART_ASSETS.md"), "Phải có đủ sổ pending_art_manifest.json và PENDING_ART_ASSETS.md theo dõi tài nguyên ảnh chờ bổ sung")
+
+	# Suite 13: P1 + P2 + P3 Full Canon Integration (Boss Flame Drops, Boss Hazard Profile, Village Service Shop, Sprite 4x2 Ready, Minimap Quest Auto-Path, World Map [M] Online Counter & Docs)
+	print("[Suite 13] P1 + P2 + P3 Full Canon Integration (Flames · Hazards · Village Shop · Sprite 4x2 · Minimap Auto-Path · World Map [M] & Docs)...")
+
+	# 13.1 P1 Boss Flame Drops
+	host.owned_flames.erase("di_hoa_14_van_lac")
+	host.owned_flames.erase("di_hoa_01_de_viem")
+	NetworkManager.economy_svc.on_boss_killed_flame_drop(host, "v2_boss_van_lac_tam_viem")
+	NetworkManager.economy_svc.on_boss_killed_flame_drop(host, "v5_boss_hon_thien_de")
+	_assert(host.owned_flames.has("di_hoa_14_van_lac") and host.owned_flames.has("di_hoa_01_de_viem"), "P1 Boss Flame Drops phải cấp đúng di_hoa_14_van_lac (Vẫn Lạc Tâm Viêm) & di_hoa_01_de_viem (Đế Viêm)")
+
+	# 13.2 P1 Boss Hazard Profile & Aura Color
+	var hz_frost: Dictionary = MmoDatabase.get_boss_hazard_profile("v3_boss_bang_ha_thanh_hai")
+	var hz_soul: Dictionary = MmoDatabase.get_boss_hazard_profile("v5_boss_hon_thien_de")
+	_assert(
+		hz_frost.has("mode") and hz_frost.has("color_hex") and hz_frost.has("status")
+		and str(hz_frost.get("mode", "")) == "vortex"
+		and str(hz_frost.get("color_hex", "")).begins_with("#")
+		and str(hz_frost.get("status", "")) == "slow",
+		"P1 Boss Hazard Profile (v3_boss_bang_ha_thanh_hai) phải trả về đúng mode/color_hex/status (%s)" % str(hz_frost)
+	)
+	_assert(
+		hz_soul.has("mode") and hz_soul.has("color_hex") and hz_soul.has("status")
+		and str(hz_soul.get("mode", "")) == "pillar"
+		and str(hz_soul.get("color_hex", "")).begins_with("#")
+		and str(hz_soul.get("status", "")) == "soul",
+		"P1 Boss Hazard Profile (v5_boss_hon_thien_de) phải trả về đúng mode/color_hex/status (%s)" % str(hz_soul)
+	)
+
+	# 13.3 P1 Village Service NPCs & Supply Shop
+	var nha_phi_def: Dictionary = MmoDatabase.get_npc_def_in_zone("v1_lang_o_than_cho", "npc_v1_nha_phi_o_than")
+	var nha_phi_dlg: Dictionary = StoryQuestDirector.build_npc_dialogue_payload(host, nha_phi_def)
+	var has_market_btn: bool = false
+	var has_supply_btn: bool = false
+	for ch_v in nha_phi_dlg.get("choices", []):
+		if ch_v is Dictionary:
+			var act_s: String = str((ch_v as Dictionary).get("action", ""))
+			if act_s == "client_open_modal:U":
+				has_market_btn = true
+			elif act_s == "npc_buy_supply_pack":
+				has_supply_btn = true
+	_assert(not nha_phi_def.is_empty() and has_market_btn and has_supply_btn, "P1 NPC Dịch Vụ Làng (Nhã Phi Ô Thản Chợ) phải có cả nút client_open_modal:U và npc_buy_supply_pack")
+
+	host.gold = 200
+	var s13_hp_pills_before: int = int(host.inventory.get("pill_ngung_huyet_tan", 0))
+	var s13_qi_pills_before: int = int(host.inventory.get("pill_hoi_khi_dan", 0))
+	NetworkManager.request_dialogue_choice("npc_v1_nha_phi_o_than", "npc_buy_supply_pack")
+	_assert(
+		host.gold == 140
+		and int(host.inventory.get("pill_ngung_huyet_tan", 0)) == s13_hp_pills_before + 2
+		and int(host.inventory.get("pill_hoi_khi_dan", 0)) == s13_qi_pills_before + 2,
+		"P1 Mua Túi Đan Tiếp Tế phải trừ 60 Vàng (còn %d) và cộng +2 Ngưng Huyết Tán (+%d) +2 Hồi Khí Đan (+%d)" % [
+			host.gold,
+			int(host.inventory.get("pill_ngung_huyet_tan", 0)) - s13_hp_pills_before,
+			int(host.inventory.get("pill_hoi_khi_dan", 0)) - s13_qi_pills_before
+		]
+	)
+
+	# 13.4 P2 Sprite 4x2 Integrity cho tất cả enemy Canon có art_status == "ready"
+	var s13_ready_cnt: int = 0
+	var s13_bad_ready: PackedStringArray = PackedStringArray()
+	for ek_r in MmoDatabase.enemies_by_id.keys():
+		var ek_rs: String = str(ek_r)
+		if ek_rs.begins_with("v1_") or ek_rs.begins_with("v2_") or ek_rs.begins_with("v3_") or ek_rs.begins_with("v4_") or ek_rs.begins_with("v5_"):
+			var ed_r: Dictionary = MmoDatabase.enemies_by_id[ek_rs] as Dictionary
+			if str(ed_r.get("art_status", "")) == "ready":
+				s13_ready_cnt += 1
+				var sp_r: String = str(ed_r.get("sprite", ""))
+				var an_r: String = str(ed_r.get("anim_sheet", ""))
+				if sp_r == "" or an_r == "" or not ResourceLoader.exists(sp_r) or not ResourceLoader.exists(an_r) or load(an_r) == null:
+					s13_bad_ready.append(ek_rs)
+	_assert(s13_ready_cnt > 0 and s13_bad_ready.is_empty(), "P2 Sprite 4x2 Integrity: 100%% enemy Canon art_status=='ready' (%d) phải tồn tại sprite/anim_sheet & load(anim_sheet)!=null (lỗi: %s)" % [s13_ready_cnt, ", ".join(s13_bad_ready)])
+
+	# 13.5 P3 Minimap Auto-Path Quest Target
+	var s13_prev_qidx: int = host.main_quest_index
+	var s13_prev_qprog: int = host.main_quest_progress
+	host.main_quest_index = 0
+	host.main_quest_progress = 0
+	NetworkManager._send_profile_sync(1, host)
+	world_inst.load_zone("v1_lang_tieu_gia", [host.to_dict()], [])
+	var s13_mm_snap: Dictionary = world_inst.get_minimap_snapshot()
+	_assert(
+		bool(s13_mm_snap.get("has_quest_target", false)) and str(s13_mm_snap.get("quest_target_kind", "")) == "npc",
+		"P3 Minimap Auto-Path tại v1_lang_tieu_gia (main_quest_index=0) phải trả về has_quest_target==true & quest_target_kind=='npc' (got has=%s, kind='%s')" % [
+			str(s13_mm_snap.get("has_quest_target", false)),
+			str(s13_mm_snap.get("quest_target_kind", ""))
+		]
+	)
+	host.main_quest_index = s13_prev_qidx
+	host.main_quest_progress = s13_prev_qprog
+	NetworkManager._send_profile_sync(1, host)
+
+	# 13.6 P3 World Map [M] Online Counter & Canon V2 Docs
+	var s13_prev_roster: Array = NetworkManager.local_roster_cache.duplicate(true)
+	NetworkManager.local_roster_cache = [
+		{ "zone_id": "v1_lang_tieu_gia", "zone_name": MmoDatabase.get_zone_display_name("v1_lang_tieu_gia") }
+	]
+	var s13_online_cnt: int = hud_inst.guild_world_modal._count_online_players_in_zone("v1_lang_tieu_gia", MmoDatabase.get_zone_display_name("v1_lang_tieu_gia"))
+	NetworkManager.local_roster_cache = s13_prev_roster
+	_assert(s13_online_cnt == 1, "P3 World Map [M] Online Counter phải đếm chính xác số Đấu Giả đang online trong zone (%d)" % s13_online_cnt)
+	_assert(
+		FileAccess.file_exists("res://docs/story_canon/BALANCE_REPORT_V2.md")
+		and FileAccess.file_exists("res://docs/story_canon/MAP_LAYOUT_AUDIT_V2.md")
+		and FileAccess.file_exists("res://tests/run_mmo_live_test.bat"),
+		"P3 Docs & Live Runner phải đầy đủ BALANCE_REPORT_V2.md, MAP_LAYOUT_AUDIT_V2.md và tests/run_mmo_live_test.bat"
+	)
+	_assert(MmoDatabase.open_world_zones_order.size() >= 76, "P3 Tổng danh sách bản đồ open_world_zones_order phải >= 76 (%d)" % MmoDatabase.open_world_zones_order.size())
+
 	NetworkManager.stop_network()
 	world_inst.queue_free()
 	hud_inst.queue_free()
@@ -1030,6 +1252,9 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 			_live_warped_ok = true
 		if zid == "ch04_dinh_van_lam_son":
 			_live_vol1_warped = true
+		if zid == "v1_lang_tieu_gia":
+			_live_canon_village_warped = true
+			_live_canon_village_zero_mobs = enemies_in_zone.is_empty()
 		for pd in players_in_zone:
 			var pid: int = int(pd.get("peer_id", 0))
 			if pid == NetworkManager.local_peer_id and _live_initial_pos == Vector2.ZERO:
@@ -1253,6 +1478,12 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 				break
 			await get_tree().create_timer(0.05).timeout
 		_assert(_live_switched_ch2, "Client A chuyển sang Kênh 2 qua ENet phải thành công")
+		NetworkManager.request_zone_change("v1_lang_tieu_gia")
+		for _cv in range(40):
+			if _live_canon_village_warped:
+				break
+			await get_tree().create_timer(0.05).timeout
+		_assert(_live_canon_village_warped and _live_canon_village_zero_mobs, "Client A truyền tống sang Map Làng Canon v1_lang_tieu_gia (0 quái) qua ENet phải thành công")
 
 	NetworkManager.stop_network()
 	print("[LiveClient:%s] DONE: %d PASSED | %d FAILED" % [cname, passed, failed])

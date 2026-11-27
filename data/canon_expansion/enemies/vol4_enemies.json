@@ -1,0 +1,1292 @@
+{
+  "version": "2.0-canon",
+  "volume": 4,
+  "title": "Quyển IV — Viễn Cổ Bát Tộc & Bồ Đề Hóa Thánh (Arc 14–16)",
+  "enemies": {
+    "v4_mob_co_long_phan_do": {
+      "id": "v4_mob_co_long_phan_do",
+      "name": "Thích Khách Phản Đồ Tam Long Đảo",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 9,
+      "realm_label": "Ngũ Tinh Đấu Tôn · Nội Ứng Cổ Long",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/hu_khong_loi_giao.png",
+      "anim_sheet": "res://assets/sprites/enemies/hu_khong_loi_giao_anim.png",
+      "tint_hex": "#9333EA",
+      "scale_mult": 1.0,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, walk, lunge attack, hit) of a Void Ancient Dragon traitor assassin in dark purple-black draconic scale armor with glowing void claw blades and spatial rift particles, crisp outline, transparent background.",
+      "max_hp": 2500000,
+      "atk": 17000,
+      "def": 14100,
+      "move_speed": 198,
+      "detect_range": 420,
+      "attack_range": 115,
+      "exp_reward": 39500,
+      "gold_reward": 3050,
+      "gear_drop_chance": 0.28,
+      "allowed_rarities": [
+        "dia",
+        "thien"
+      ],
+      "gear_pool": [
+        "arm_dan_hoi_quan_quan_bao",
+        "wing_xe_rach_hu_khong",
+        "pend_thiet_kiem_trung_nghia"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_long_huyet_qua",
+          "chance": 0.55
+        },
+        {
+          "item_id": "core_loi_7",
+          "chance": 0.3
+        },
+        {
+          "item_id": "pill_kim_cuong_bat_hoai",
+          "chance": 0.14
+        }
+      ]
+    },
+    "v4_mob_hu_khong_loi_giao": {
+      "id": "v4_mob_hu_khong_loi_giao",
+      "name": "Hư Không Lôi Giao (Hắc Ma Lôi Trì)",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 9,
+      "realm_label": "Lục Tinh Đấu Tôn · Hắc Ma Lôi Giao",
+      "ai_type": "ranged",
+      "sprite": "res://assets/sprites/enemies/hu_khong_loi_giao.png",
+      "anim_sheet": "res://assets/sprites/enemies/hu_khong_loi_giao_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.0,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 2630000,
+      "atk": 17700,
+      "def": 15100,
+      "move_speed": 188,
+      "detect_range": 460,
+      "attack_range": 320,
+      "exp_reward": 42000,
+      "gold_reward": 3300,
+      "gear_drop_chance": 0.28,
+      "allowed_rarities": [
+        "dia",
+        "thien"
+      ],
+      "gear_pool": [
+        "wing_xe_rach_hu_khong",
+        "wpn_xich_tao_hoa_thien_mo",
+        "wing_dap_hu_khong_anh"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_long_huyet_qua",
+          "chance": 0.62
+        },
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.28
+        },
+        {
+          "item_id": "pill_phuc_hon_thanh_dan",
+          "chance": 0.15
+        }
+      ]
+    },
+    "v4_mob_hac_yen_tinh_binh": {
+      "id": "v4_mob_hac_yen_tinh_binh",
+      "name": "Hắc Yên Quân Thị Vệ (Cổ Thánh Thành)",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 9,
+      "realm_label": "Lục Tinh Đấu Tôn · Hắc Yên Quân Cổ Tộc",
+      "ai_type": "chaser",
+      "sprite": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue.png",
+      "anim_sheet": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue_anim.png",
+      "tint_hex": "#334155",
+      "scale_mult": 1.0,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, march, spear thrust, hurt) of an elite Gu Clan Black Annihilation Army soldier wearing obsidian-black heavy armor trimmed with golden ancient clan runes, wielding a black halberd, crisp pixel art, transparent background.",
+      "max_hp": 2750000,
+      "atk": 18400,
+      "def": 16000,
+      "move_speed": 192,
+      "detect_range": 410,
+      "attack_range": 64,
+      "exp_reward": 44000,
+      "gold_reward": 3500,
+      "gear_drop_chance": 0.3,
+      "allowed_rarities": [
+        "dia",
+        "thien"
+      ],
+      "gear_pool": [
+        "arm_tinh_van_thieu_cac_bao",
+        "pend_huyen_tam_ho_hon",
+        "caul_ban_thanh_tinh_than_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.42
+        },
+        {
+          "item_id": "herb_vien_co_thu_cot",
+          "chance": 0.36
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 0.16
+        }
+      ]
+    },
+    "v4_mob_thien_mo_nang_luong_the": {
+      "id": "v4_mob_thien_mo_nang_luong_the",
+      "name": "Thiên Mộ Năng Lượng Thể (Tầng 1–2)",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 9,
+      "realm_label": "Thất Tinh Đấu Tôn · Năng Lượng Thể",
+      "ai_type": "chaser",
+      "sprite": "res://assets/sprites/enemies/thien_mo_nang_luong_the.png",
+      "anim_sheet": "res://assets/sprites/enemies/thien_mo_nang_luong_the_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.0,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 2870000,
+      "atk": 19100,
+      "def": 16900,
+      "move_speed": 196,
+      "detect_range": 430,
+      "attack_range": 72,
+      "exp_reward": 46000,
+      "gold_reward": 3700,
+      "gear_drop_chance": 0.32,
+      "allowed_rarities": [
+        "dia",
+        "thien"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "arm_tinh_van_thieu_cac_bao",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.68
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.18
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 0.2
+        }
+      ]
+    },
+    "v4_mob_su_minh_tinh_binh": {
+      "id": "v4_mob_su_minh_tinh_binh",
+      "name": "Chiến Binh Sư Minh Tông (Huyền Hoàng Yếu Tắc)",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 9,
+      "realm_label": "Bát Tinh Đấu Tôn · Tiên Phong Sư Minh Tông",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach.png",
+      "anim_sheet": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach_anim.png",
+      "tint_hex": "#B91C1C",
+      "scale_mult": 1.0,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, charge, cleave, hurt) of a Lion-Ming Sect siege warrior wearing crimson lion-crested bronze armor and wielding a heavy flaming sabre, fierce silhouette, transparent background.",
+      "max_hp": 2990000,
+      "atk": 19800,
+      "def": 17900,
+      "move_speed": 202,
+      "detect_range": 430,
+      "attack_range": 125,
+      "exp_reward": 48000,
+      "gold_reward": 3900,
+      "gear_drop_chance": 0.32,
+      "allowed_rarities": [
+        "dia",
+        "thien"
+      ],
+      "gear_pool": [
+        "arm_tinh_van_thieu_cac_bao",
+        "pend_phu_nu_dong_tam_ket",
+        "wpn_xich_tao_hoa_thien_mo"
+      ],
+      "drops": [
+        {
+          "item_id": "item_that_thai_bao_ngoc",
+          "chance": 0.45
+        },
+        {
+          "item_id": "herb_mang_hoang_thu_huyet",
+          "chance": 0.4
+        },
+        {
+          "item_id": "pill_viem_minh_linh_dan",
+          "chance": 0.24
+        }
+      ]
+    },
+    "v4_mob_thien_ngo_doc_trung": {
+      "id": "v4_mob_thien_ngo_doc_trung",
+      "name": "Viễn Cổ Thiên Ngô Độc Trùng (Mãng Hoang Cổ Vực)",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 9,
+      "realm_label": "Cửu Tinh Đấu Tôn · Độc Trùng Mãng Hoang",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/thien_ngo_doc_trung.png",
+      "anim_sheet": "res://assets/sprites/enemies/thien_ngo_doc_trung_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.0,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 3110000,
+      "atk": 20500,
+      "def": 18800,
+      "move_speed": 212,
+      "detect_range": 450,
+      "attack_range": 120,
+      "exp_reward": 50500,
+      "gold_reward": 4150,
+      "gear_drop_chance": 0.34,
+      "allowed_rarities": [
+        "dia",
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "ring_bo_de_thanh_tam_gioi",
+        "pend_phu_nu_dong_tam_ket",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_mang_hoang_thu_huyet",
+          "chance": 0.64
+        },
+        {
+          "item_id": "core_doc_6",
+          "chance": 0.32
+        },
+        {
+          "item_id": "item_bo_de_tu",
+          "chance": 0.1
+        }
+      ]
+    },
+    "v4_mob_minh_ha_ton_gia": {
+      "id": "v4_mob_minh_ha_ton_gia",
+      "name": "Minh Hà Minh Tôn Giả (Tinh Vẫn Giới)",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 10,
+      "realm_label": "Sơ Cấp Bán Thánh · Liên Quân Minh Hà Minh",
+      "ai_type": "ranged",
+      "sprite": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach.png",
+      "anim_sheet": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach_anim.png",
+      "tint_hex": "#4C1D95",
+      "scale_mult": 1.0,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, float, dark soul-ice blast, hurt) of a Nether River Coalition cultivator in dark indigo-black robes with ghostly frost mist and floating soul sigils, crisp pixel art, transparent background.",
+      "max_hp": 6550000,
+      "atk": 28500,
+      "def": 23800,
+      "move_speed": 194,
+      "detect_range": 480,
+      "attack_range": 340,
+      "exp_reward": 66000,
+      "gold_reward": 5400,
+      "gear_drop_chance": 0.35,
+      "allowed_rarities": [
+        "dia",
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "arm_thien_phu_thong_soai_bao",
+        "ring_bo_de_thanh_tam_gioi",
+        "caul_ban_thanh_tinh_than_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.58
+        },
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 0.34
+        },
+        {
+          "item_id": "pill_phuc_hon_thanh_dan",
+          "chance": 0.22
+        }
+      ]
+    },
+    "v4_mob_cuu_u_xa_truong_lao": {
+      "id": "v4_mob_cuu_u_xa_truong_lao",
+      "name": "Cửu U Phản Tộc Trưởng Lão (Hoàng Tuyền Huyết Đàm)",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 10,
+      "realm_label": "Cao Cấp Bán Thánh · Cửu U Địa Minh Mãng",
+      "ai_type": "ranged",
+      "sprite": "res://assets/sprites/enemies/cuu_u_xa_truong_lao.png",
+      "anim_sheet": "res://assets/sprites/enemies/cuu_u_xa_truong_lao_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.0,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 7140000,
+      "atk": 34500,
+      "def": 32000,
+      "move_speed": 196,
+      "detect_range": 490,
+      "attack_range": 350,
+      "exp_reward": 84000,
+      "gold_reward": 7400,
+      "gear_drop_chance": 0.36,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "arm_thien_phu_thong_soai_bao",
+        "wing_tinh_lien_song_phung_duc",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 0.56
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.32
+        },
+        {
+          "item_id": "pill_bo_de_dai_hoan",
+          "chance": 0.14
+        }
+      ]
+    },
+    "v4_mob_nhan_dien_hac_thanh_ve": {
+      "id": "v4_mob_nhan_dien_hac_thanh_ve",
+      "name": "Nhân Điện Hắc Thánh Vệ (Pháo Đài Nhân Điện)",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 11,
+      "realm_label": "Nhất Tinh Đấu Thánh · Hồn Điện Hắc Vệ",
+      "ai_type": "chaser",
+      "sprite": "res://assets/sprites/enemies/nhan_dien_hac_thanh_ve.png",
+      "anim_sheet": "res://assets/sprites/enemies/nhan_dien_hac_thanh_ve_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.0,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 13840000,
+      "atk": 60000,
+      "def": 59000,
+      "move_speed": 208,
+      "detect_range": 470,
+      "attack_range": 82,
+      "exp_reward": 264000,
+      "gold_reward": 9800,
+      "gear_drop_chance": 0.38,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "arm_thien_phu_thong_soai_bao",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 0.64
+        },
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.48
+        },
+        {
+          "item_id": "pill_thanh_linh_phuc_nguyen",
+          "chance": 0.16
+        }
+      ]
+    },
+    "v4_mob_yeu_hoa_thanh_no": {
+      "id": "v4_mob_yeu_hoa_thanh_no",
+      "name": "Yêu Hỏa Thánh Nô (Yêu Hỏa Không Gian)",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "mob",
+      "is_boss": false,
+      "realm_index": 11,
+      "realm_label": "Nhị Tinh Đấu Thánh · Yêu Nô Cổ Thành",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/yeu_hoa_thanh_no.png",
+      "anim_sheet": "res://assets/sprites/enemies/yeu_hoa_thanh_no_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.0,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 17240000,
+      "atk": 72500,
+      "def": 78500,
+      "move_speed": 218,
+      "detect_range": 490,
+      "attack_range": 135,
+      "exp_reward": 336000,
+      "gold_reward": 13200,
+      "gear_drop_chance": 0.4,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "wing_tinh_lien_song_phung_duc",
+        "ring_bo_de_thanh_tam_gioi"
+      ],
+      "drops": [
+        {
+          "item_id": "item_yeu_hoa_tinh_chung",
+          "chance": 0.66
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.36
+        },
+        {
+          "item_id": "pill_thanh_linh_phuc_nguyen",
+          "chance": 0.18
+        }
+      ]
+    },
+    "v4_elite_thien_mo_bao_the": {
+      "id": "v4_elite_thien_mo_bao_the",
+      "name": "[TINH ANH] Kim Hạch Năng Lượng Thể (Bão Thiên Mộ)",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "elite",
+      "is_boss": false,
+      "realm_index": 9,
+      "realm_label": "Cửu Tinh Đấu Tôn · Năng Lượng Phong Bạo",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/thien_mo_nang_luong_the.png",
+      "anim_sheet": "res://assets/sprites/enemies/thien_mo_nang_luong_the_anim.png",
+      "tint_hex": "#F59E0B",
+      "scale_mult": 1.15,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, storm hover, energy burst charge, hurt) of a golden-silver Heavenly Tomb Storm Energy Body with glowing golden core in chest and swirling silver energy vortexes, crisp pixel art, transparent background.",
+      "max_hp": 6490000,
+      "atk": 26500,
+      "def": 23500,
+      "move_speed": 210,
+      "detect_range": 480,
+      "attack_range": 140,
+      "exp_reward": 124000,
+      "gold_reward": 10100,
+      "gear_drop_chance": 0.52,
+      "allowed_rarities": [
+        "dia",
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "arm_tinh_van_thieu_cac_bao",
+        "wing_xe_rach_hu_khong",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.85
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.48
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 0.36
+        }
+      ]
+    },
+    "v4_elite_ban_thanh_khoi_loi": {
+      "id": "v4_elite_ban_thanh_khoi_loi",
+      "name": "[TINH ANH] Bồ Đề Hộ Thụ Bán Thánh Khôi Lỗi",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "elite",
+      "is_boss": false,
+      "realm_index": 10,
+      "realm_label": "Trung Cấp Bán Thánh · Ngũ Đại Hộ Thụ Khôi Lỗi",
+      "ai_type": "chaser",
+      "sprite": "res://assets/sprites/enemies/mob_vien_co_thu_linh.png",
+      "anim_sheet": "res://assets/sprites/enemies/mob_vien_co_thu_linh_anim.png",
+      "tint_hex": "#10B981",
+      "scale_mult": 1.15,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, heavy walk, jade fist smash, hurt) of an ancient Ban-Sheng puppet guardian in tattered antique robes wrapped with glowing emerald Bodhi vines and blank luminous green eyes, crisp pixel art, transparent background.",
+      "max_hp": 15210000,
+      "atk": 44500,
+      "def": 39500,
+      "move_speed": 195,
+      "detect_range": 490,
+      "attack_range": 92,
+      "exp_reward": 206000,
+      "gold_reward": 17900,
+      "gear_drop_chance": 0.56,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "ring_bo_de_thanh_tam_gioi",
+        "arm_thien_phu_thong_soai_bao",
+        "caul_ban_thanh_tinh_than_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_bo_de_tu",
+          "chance": 0.48
+        },
+        {
+          "item_id": "herb_mang_hoang_thu_huyet",
+          "chance": 0.78
+        },
+        {
+          "item_id": "pill_bo_de_dai_hoan",
+          "chance": 0.25
+        }
+      ]
+    },
+    "v4_elite_nhan_dien_ton_lao": {
+      "id": "v4_elite_nhan_dien_ton_lao",
+      "name": "[TINH ANH] Hồn Điện Tôn Lão (Nhân Điện · Vẫn Lạc)",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "elite",
+      "is_boss": false,
+      "realm_index": 11,
+      "realm_label": "Nhất Tinh Đấu Thánh Đỉnh · Vạn Hồn Đại Trận",
+      "ai_type": "ranged",
+      "sprite": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve.png",
+      "anim_sheet": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve_anim.png",
+      "tint_hex": "#DC2626",
+      "scale_mult": 1.15,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, hover, crimson-black soul chain cast, hurt) of a high-ranking Hall of Souls Venerable Elder in hooded black robes with glowing crimson soul chains and a blood-black scythe, crisp pixel art, transparent background.",
+      "max_hp": 33100000,
+      "atk": 86500,
+      "def": 88500,
+      "move_speed": 202,
+      "detect_range": 520,
+      "attack_range": 370,
+      "exp_reward": 750000,
+      "gold_reward": 29000,
+      "gear_drop_chance": 0.58,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "arm_thien_phu_thong_soai_bao",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 0.84
+        },
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.72
+        },
+        {
+          "item_id": "pill_thanh_linh_phuc_nguyen",
+          "chance": 0.3
+        }
+      ]
+    },
+    "v4_elite_yeu_hoa_thong_linh": {
+      "id": "v4_elite_yeu_hoa_thong_linh",
+      "name": "[TINH ANH] Yêu Hỏa Cổ Thành Thống Lĩnh",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "elite",
+      "is_boss": false,
+      "realm_index": 11,
+      "realm_label": "Tam Tinh Đấu Thánh · Thống Lĩnh Yêu Nô",
+      "ai_type": "charger",
+      "sprite": "res://assets/sprites/enemies/yeu_hoa_thanh_no.png",
+      "anim_sheet": "res://assets/sprites/enemies/yeu_hoa_thanh_no_anim.png",
+      "tint_hex": "#FB7185",
+      "scale_mult": 1.15,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, dash, lotus flame greatsword slash, hurt) of a Purifying Lotus Fire Slave Commander in charred white-pink flame armor wielding a blazing pinkish-white greatsword with empty glowing white eyes, crisp pixel art, transparent background.",
+      "max_hp": 39100000,
+      "atk": 101000,
+      "def": 108000,
+      "move_speed": 222,
+      "detect_range": 530,
+      "attack_range": 155,
+      "exp_reward": 900000,
+      "gold_reward": 35500,
+      "gear_drop_chance": 0.62,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "wing_tinh_lien_song_phung_duc",
+        "ring_bo_de_thanh_tam_gioi",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_yeu_hoa_tinh_chung",
+          "chance": 0.88
+        },
+        {
+          "item_id": "core_kim_loi_9",
+          "chance": 0.42
+        },
+        {
+          "item_id": "pill_thanh_linh_phuc_nguyen",
+          "chance": 0.34
+        }
+      ]
+    },
+    "v4_boss_huyet_dao_thanh_gia": {
+      "id": "v4_boss_huyet_dao_thanh_gia",
+      "name": "[WORLD BOSS] Huyết Đao Thánh Giả (Thiên Mộ Tầng 3)",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "world_boss",
+      "is_boss": true,
+      "realm_index": 10,
+      "realm_label": "Cao Cấp Bán Thánh · Năng Lượng Thể Tầng 3",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/huyet_dao_thanh_gia_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/huyet_dao_thanh_gia_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.25,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 44800000,
+      "atk": 57000,
+      "def": 45500,
+      "move_speed": 224,
+      "detect_range": 640,
+      "attack_range": 185,
+      "exp_reward": 131000,
+      "gold_reward": 14100,
+      "gear_drop_chance": 0.85,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "arm_tinh_van_thieu_cac_bao",
+        "wing_xe_rach_hu_khong",
+        "pend_thiet_kiem_trung_nghia"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 0.85
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 0.65
+        }
+      ]
+    },
+    "v4_boss_vien_co_thien_ma_mang": {
+      "id": "v4_boss_vien_co_thien_ma_mang",
+      "name": "[WORLD BOSS] Viễn Cổ Thiên Ma Mãng (Mãng Hoang Cổ Vực)",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "world_boss",
+      "is_boss": true,
+      "realm_index": 9,
+      "realm_label": "Ma Thú Cấp 8 Đỉnh Phong · Chuẩn Bán Thánh",
+      "ai_type": "boss_beast",
+      "sprite": "res://assets/sprites/enemies/hoa_linh_xa_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hoa_linh_xa_boss_anim.png",
+      "tint_hex": "#581C87",
+      "scale_mult": 1.35,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite 4x2 animation sheet (coiled idle, slither, demonic venom breath, tail slam) of a colossal Ancient Heavenly Demon Python with obsidian-violet armored scales, curved ancient horns, glowing crimson eyes, and dark purple miasma aura, transparent background.",
+      "max_hp": 21200000,
+      "atk": 36500,
+      "def": 29500,
+      "move_speed": 216,
+      "detect_range": 660,
+      "attack_range": 210,
+      "exp_reward": 88000,
+      "gold_reward": 8800,
+      "gear_drop_chance": 0.88,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "ring_bo_de_thanh_tam_gioi",
+        "pend_phu_nu_dong_tam_ket",
+        "caul_ban_thanh_tinh_than_dinh",
+        "arm_tinh_van_thieu_cac_bao"
+      ],
+      "drops": [
+        {
+          "item_id": "herb_mang_hoang_thu_huyet",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.78
+        },
+        {
+          "item_id": "pill_kim_cuong_bat_hoai",
+          "chance": 0.62
+        }
+      ]
+    },
+    "v4_boss_mo_cot_lao_nhan": {
+      "id": "v4_boss_mo_cot_lao_nhan",
+      "name": "[WORLD BOSS] Mộ Cốt Lão Nhân (Pháo Đài Nhân Điện)",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "world_boss",
+      "is_boss": true,
+      "realm_index": 10,
+      "realm_label": "Cao Cấp Bán Thánh · Hải Tâm Diễm (#15)",
+      "ai_type": "boss_caster",
+      "sprite": "res://assets/sprites/enemies/mo_cot_lao_nhan_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/mo_cot_lao_nhan_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.25,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 50200000,
+      "atk": 65000,
+      "def": 53500,
+      "move_speed": 228,
+      "detect_range": 680,
+      "attack_range": 360,
+      "exp_reward": 161000,
+      "gold_reward": 17300,
+      "gear_drop_chance": 0.9,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "caul_thien_phu_thanh_dinh",
+        "arm_thien_phu_thong_soai_bao",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 0.9
+        },
+        {
+          "item_id": "pill_bo_de_dai_hoan",
+          "chance": 0.55
+        }
+      ]
+    },
+    "v4_boss_hoang_tuyen_yeu_thanh": {
+      "id": "v4_boss_hoang_tuyen_yeu_thanh",
+      "name": "[WORLD BOSS] Tàn Ảnh Hoàng Tuyền Yêu Thánh (Hoàng Tuyền Thạch Bia)",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "world_boss",
+      "is_boss": true,
+      "realm_index": 11,
+      "realm_label": "Tàn Ảnh Bán Đế · Hoàng Tuyền Tam Tuyệt",
+      "ai_type": "boss_caster",
+      "sprite": "res://assets/sprites/enemies/hoang_tuyen_yeu_thanh_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hoang_tuyen_yeu_thanh_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.3,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 118300000,
+      "atk": 128000,
+      "def": 123000,
+      "move_speed": 232,
+      "detect_range": 700,
+      "attack_range": 380,
+      "exp_reward": 585000,
+      "gold_reward": 28000,
+      "gear_drop_chance": 0.92,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "wing_tinh_lien_song_phung_duc",
+        "ring_bo_de_thanh_tam_gioi"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.92
+        },
+        {
+          "item_id": "pill_bo_de_dai_hoan",
+          "chance": 0.6
+        }
+      ]
+    },
+    "v4_boss_co_yeu_do_thong": {
+      "id": "v4_boss_co_yeu_do_thong",
+      "name": "[BOSS CỔ GIỚI] Tu La Đô Thống Cổ Yêu",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 9,
+      "realm_label": "Bát Tinh Đấu Tôn Đỉnh Phong · Đại Tịch Diệt Chỉ",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/co_yeu_do_thong_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/co_yeu_do_thong_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.2,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 16930000,
+      "atk": 31500,
+      "def": 27000,
+      "move_speed": 222,
+      "detect_range": 620,
+      "attack_range": 175,
+      "exp_reward": 61000,
+      "gold_reward": 6500,
+      "gear_drop_chance": 0.9,
+      "allowed_rarities": [
+        "dia",
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "arm_tinh_van_thieu_cac_bao",
+        "wpn_xich_tao_hoa_thien_mo",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "core_nang_luong_8",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 0.85
+        },
+        {
+          "item_id": "herb_vien_co_thu_cot",
+          "chance": 0.75
+        }
+      ]
+    },
+    "v4_boss_hon_nhai_hon_le": {
+      "id": "v4_boss_hon_nhai_hon_le",
+      "name": "[BOSS THIÊN MỘ] Song Sát Hồn Tộc — Hồn Nhai & Hồn Lệ",
+      "volume": 4,
+      "arc_id": "arc14",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 9,
+      "realm_label": "Bát Tinh Đấu Tôn · Quỷ Hồn Trận Pháp",
+      "ai_type": "boss_caster",
+      "sprite": "res://assets/sprites/enemies/hon_toc_huyet_ve.png",
+      "anim_sheet": "res://assets/sprites/enemies/hon_toc_huyet_ve_anim.png",
+      "tint_hex": "#6D28D9",
+      "scale_mult": 1.25,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite 4x2 animation sheet (idle, phantom glide, dual ghostly soul blade cast, hurt) of pale sinister Soul Clan young prodigy Hun Ya flanked by shadowy twin phantom Hun Li in black-violet clan robes with swirling ghost skulls and soul chains, transparent background.",
+      "max_hp": 18930000,
+      "atk": 34000,
+      "def": 29500,
+      "move_speed": 226,
+      "detect_range": 640,
+      "attack_range": 340,
+      "exp_reward": 67500,
+      "gold_reward": 7200,
+      "gear_drop_chance": 0.92,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tao_hoa_thien_mo",
+        "wing_xe_rach_hu_khong",
+        "caul_ban_thanh_tinh_than_dinh",
+        "ring_yeu_lien_co_ngoc"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.85
+        },
+        {
+          "item_id": "pill_phuc_hon_thanh_dan",
+          "chance": 0.75
+        }
+      ]
+    },
+    "v4_boss_huyet_ha_thien_ton": {
+      "id": "v4_boss_huyet_ha_thien_ton",
+      "name": "[BOSS HUYỀN HOÀNG] Tứ Thiên Tôn Huyết Hà (Hồn Điện)",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 9,
+      "realm_label": "Cửu Tinh Đấu Tôn Đỉnh Phong · Phệ Huyết Công",
+      "ai_type": "boss_caster",
+      "sprite": "res://assets/sprites/enemies/su_thien_cuu_thien_ton_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/su_thien_cuu_thien_ton_boss_anim.png",
+      "tint_hex": "#991B1B",
+      "scale_mult": 1.25,
+      "art_status": "pending_art",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite 4x2 animation sheet (idle, blood mist hover, Blood Devouring Sea cast, hurt) of Hall of Souls Fourth Heavenly Venerable Xue He in flowing dark crimson robes surrounded by a churning blood-red soul river and floating crimson chains, transparent background.",
+      "max_hp": 20900000,
+      "atk": 36500,
+      "def": 32000,
+      "move_speed": 228,
+      "detect_range": 660,
+      "attack_range": 350,
+      "exp_reward": 74000,
+      "gold_reward": 7900,
+      "gear_drop_chance": 0.95,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "pend_phu_nu_dong_tam_ket",
+        "arm_tinh_van_thieu_cac_bao",
+        "wpn_xich_tao_hoa_thien_mo"
+      ],
+      "drops": [
+        {
+          "item_id": "item_that_thai_bao_ngoc",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_hon_tinh_den",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_cuu_chuyen_ton_nguyen",
+          "chance": 0.8
+        }
+      ]
+    },
+    "v4_boss_ac_niem_dau_de": {
+      "id": "v4_boss_ac_niem_dau_de",
+      "name": "[BOSS BỒ ĐỀ] Ác Niệm Đấu Đế Viễn Cổ (Lõi Thần Thụ)",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 10,
+      "realm_label": "Tàn Niệm Đấu Đế · Uy Lực Nhất Tinh Đấu Thánh",
+      "ai_type": "boss_caster",
+      "sprite": "res://assets/sprites/enemies/ac_niem_dau_de_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/ac_niem_dau_de_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.35,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 40000000,
+      "atk": 46500,
+      "def": 39500,
+      "move_speed": 224,
+      "detect_range": 680,
+      "attack_range": 370,
+      "exp_reward": 101000,
+      "gold_reward": 11500,
+      "gear_drop_chance": 0.96,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "ring_bo_de_thanh_tam_gioi",
+        "caul_thien_phu_thanh_dinh",
+        "arm_thien_phu_thong_soai_bao"
+      ],
+      "drops": [
+        {
+          "item_id": "item_bo_de_tam",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_bo_de_tu",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_bo_de_dai_hoan",
+          "chance": 0.65
+        }
+      ]
+    },
+    "v4_boss_thien_minh_lao_yeu": {
+      "id": "v4_boss_thien_minh_lao_yeu",
+      "name": "[BOSS TINH VẪN] Thiên Minh Lão Yêu (Minh Hà Minh)",
+      "volume": 4,
+      "arc_id": "arc15",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 10,
+      "realm_label": "Cao Cấp Bán Thánh · Liên Quân Minh Hà Minh",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/thien_minh_lao_yeu_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/thien_minh_lao_yeu_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.3,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 45700000,
+      "atk": 61000,
+      "def": 53500,
+      "move_speed": 234,
+      "detect_range": 680,
+      "attack_range": 195,
+      "exp_reward": 124000,
+      "gold_reward": 14100,
+      "gear_drop_chance": 0.98,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "arm_thien_phu_thong_soai_bao",
+        "wing_tinh_lien_song_phung_duc",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_bo_de_dai_hoan",
+          "chance": 0.9
+        },
+        {
+          "item_id": "herb_mang_hoang_thu_huyet",
+          "chance": 0.85
+        }
+      ]
+    },
+    "v4_boss_pho_dien_chu_nhan_dien": {
+      "id": "v4_boss_pho_dien_chu_nhan_dien",
+      "name": "[BOSS NHÂN ĐIỆN] Phó Điện Chủ Hồn Điện",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 11,
+      "realm_label": "Tam Tinh Đấu Thánh Hậu Kỳ · Vạn Hồn Đại Trận",
+      "ai_type": "boss_caster",
+      "sprite": "res://assets/sprites/enemies/pho_dien_chu_nhan_dien_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/pho_dien_chu_nhan_dien_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.3,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 94400000,
+      "atk": 111000,
+      "def": 113000,
+      "move_speed": 240,
+      "detect_range": 720,
+      "attack_range": 390,
+      "exp_reward": 405000,
+      "gold_reward": 20700,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "thien",
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "arm_thien_phu_thong_soai_bao",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 1.0
+        },
+        {
+          "item_id": "pill_thanh_linh_phuc_nguyen",
+          "chance": 0.9
+        },
+        {
+          "item_id": "core_nang_luong_9",
+          "chance": 0.85
+        }
+      ]
+    },
+    "v4_boss_tinh_lien_yeu_hoa": {
+      "id": "v4_boss_tinh_lien_yeu_hoa",
+      "name": "[BOSS YÊU HỎA] Bản Thể #3 Tịnh Liên Yêu Hỏa",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 11,
+      "realm_label": "Lục Tinh Đấu Thánh · Luyện Thiên Cổ Trận",
+      "ai_type": "boss_caster",
+      "sprite": "res://assets/sprites/enemies/tinh_lien_yeu_hoa_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/tinh_lien_yeu_hoa_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.4,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 117000000,
+      "atk": 128000,
+      "def": 132000,
+      "move_speed": 246,
+      "detect_range": 760,
+      "attack_range": 420,
+      "exp_reward": 495000,
+      "gold_reward": 25500,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "wing_tinh_lien_song_phung_duc",
+        "ring_bo_de_thanh_tam_gioi",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_yeu_hoa_tinh_chung",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_kim_loi_9",
+          "chance": 0.85
+        },
+        {
+          "item_id": "pill_thanh_linh_phuc_nguyen",
+          "chance": 1.0
+        }
+      ]
+    },
+    "v4_boss_hon_diet_sinh": {
+      "id": "v4_boss_hon_diet_sinh",
+      "name": "[FINAL BOSS QUYỂN IV] Điện Chủ Hồn Điện — Hồn Diệt Sinh",
+      "volume": 4,
+      "arc_id": "arc16",
+      "tier": "story_boss",
+      "is_boss": true,
+      "realm_index": 11,
+      "realm_label": "Ngũ Tinh Đấu Thánh Hậu Kỳ · Thiên Hồn Dung Huyết Đỉnh",
+      "ai_type": "boss_duelist",
+      "sprite": "res://assets/sprites/enemies/hon_diet_sinh_boss.png",
+      "anim_sheet": "res://assets/sprites/enemies/hon_diet_sinh_boss_anim.png",
+      "tint_hex": "",
+      "scale_mult": 1.38,
+      "art_status": "ready",
+      "art_prompt": "",
+      "max_hp": 105700000,
+      "atk": 119000,
+      "def": 123000,
+      "move_speed": 252,
+      "detect_range": 760,
+      "attack_range": 240,
+      "exp_reward": 450000,
+      "gold_reward": 23000,
+      "gear_drop_chance": 1.0,
+      "allowed_rarities": [
+        "de"
+      ],
+      "gear_pool": [
+        "wpn_xich_tinh_lien_luan_hoi",
+        "arm_thien_phu_thong_soai_bao",
+        "wing_tinh_lien_song_phung_duc",
+        "pend_phu_nu_dong_tam_ket",
+        "ring_bo_de_thanh_tam_gioi",
+        "caul_thien_phu_thanh_dinh"
+      ],
+      "drops": [
+        {
+          "item_id": "item_hu_vo_am_tinh",
+          "chance": 1.0
+        },
+        {
+          "item_id": "item_thanh_hon_tinh_phach",
+          "chance": 1.0
+        },
+        {
+          "item_id": "core_kim_loi_9",
+          "chance": 0.9
+        }
+      ]
+    }
+  }
+}

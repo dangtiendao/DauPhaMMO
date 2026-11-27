@@ -15,7 +15,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(216, 126)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "Vàng: Bạn · Lam: Đấu Giả khác · Đỏ: Quái · Tím: Boss · Vòng Xanh: Cổng (Nhấp mở Nhiệm Vụ [J])"
+	tooltip_text = "Vàng: Bạn · Lam: Đấu Giả khác · Đỏ: Quái · Tím: Boss · Vòng Xanh: Cổng · Đường Nét Đứt: Dẫn Đường Nhiệm Vụ Chính (Nhấp mở Nhiệm Vụ [J])"
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -48,6 +48,8 @@ func _draw() -> void:
 	var pad: float = 6.0
 	var inner_w: float = w - pad * 2.0
 	var inner_h: float = h - pad * 2.0
+	if inner_w <= 1.0 or inner_h <= 1.0:
+		return
 	var sx: float = inner_w / m_size.x
 	var sy: float = inner_h / m_size.y
 
@@ -111,13 +113,86 @@ func _draw() -> void:
 		draw_circle(mr, 3.2, Color("#4CC9F0"))
 		draw_arc(mr, 4.4, 0.0, TAU, 12, Color(1.0, 1.0, 1.0, 0.65), 1.0)
 
-	# Bản thân (Mũi tên vàng kim)
-	var lpos: Vector2 = snap.get("local_pos", Vector2.ZERO)
-	var facing: Vector2 = snap.get("local_facing", Vector2.RIGHT)
+	# Tính vị trí bản thân & Mũi Tên Dẫn Đường Nhiệm Vụ Chính (Auto-Path Guide)
+	var lpos_raw: Variant = snap.get("local_pos", Vector2.ZERO)
+	var lpos: Vector2 = (lpos_raw as Vector2) if (lpos_raw is Vector2) else Vector2.ZERO
+	var facing_raw: Variant = snap.get("local_facing", Vector2.RIGHT)
+	var facing: Vector2 = (facing_raw as Vector2) if (facing_raw is Vector2) else Vector2.RIGHT
 	if facing.length() < 0.01:
 		facing = Vector2.RIGHT
 	facing = facing.normalized()
-	var mp_hero := Vector2(pad + lpos.x * sx, pad + lpos.y * sy)
+	var mp_hero := Vector2(
+		clampf(pad + lpos.x * sx, pad, pad + inner_w),
+		clampf(pad + lpos.y * sy, pad, pad + inner_h)
+	)
+
+	var has_qt: bool = bool(snap.get("has_quest_target", false))
+	var mt: Vector2 = Vector2.ZERO
+	var qt_col: Color = Color("#FFD166")
+	var qt_dist: float = 0.0
+	var qt_dir: Vector2 = Vector2.RIGHT
+	if has_qt:
+		var qt_raw: Variant = snap.get("quest_target_pos", Vector2.ZERO)
+		if qt_raw is Vector2:
+			var qt_pos: Vector2 = qt_raw as Vector2
+			mt = Vector2(
+				clampf(pad + qt_pos.x * sx, pad, pad + inner_w),
+				clampf(pad + qt_pos.y * sy, pad, pad + inner_h)
+			)
+			var qt_kind: String = str(snap.get("quest_target_kind", ""))
+			if qt_kind == "grind_mob":
+				qt_col = Color("#80ED99")
+			elif qt_kind == "portal":
+				qt_col = Color("#70D6FF")
+			else:
+				qt_col = Color("#FFD166")
+			var qt_vec: Vector2 = mt - mp_hero
+			qt_dist = qt_vec.length()
+			if qt_dist > 0.001:
+				qt_dir = qt_vec / qt_dist
+		else:
+			has_qt = false
+
+	if has_qt:
+		# Đường nét đứt phát sáng động cuộn theo pulse_t từ mp_hero tới mt
+		var start_d: float = minf(7.0, qt_dist * 0.25)
+		var end_d: float = maxf(start_d, qt_dist - 5.5)
+		if end_d - start_d > 1.0 and qt_dist > 0.001:
+			var dash_len: float = 5.5
+			var gap_len: float = 4.5
+			var step_len: float = dash_len + gap_len
+			var scroll: float = fposmod(pulse_t * 24.0, step_len)
+			var glow_alpha: float = 0.28 + 0.14 * sin(pulse_t * 5.0)
+			var glow_col := Color(qt_col.r, qt_col.g, qt_col.b, glow_alpha)
+			var core_col := Color(qt_col.r, qt_col.g, qt_col.b, 0.92)
+			var cur_d: float = start_d + scroll - step_len
+			var seg_guard: int = 0
+			while cur_d < end_d and seg_guard < 120:
+				seg_guard += 1
+				var seg_a: float = maxf(start_d, cur_d)
+				var seg_b: float = minf(end_d, cur_d + dash_len)
+				if seg_b - seg_a >= 0.8:
+					var p1: Vector2 = mp_hero + qt_dir * seg_a
+					var p2: Vector2 = mp_hero + qt_dir * seg_b
+					draw_line(p1, p2, glow_col, 3.8, true)
+					draw_line(p1, p2, core_col, 1.5, true)
+				cur_d += step_len
+
+		# Vòng ngắm mục tiêu nhấp nháy tại mt
+		var p_wave: float = 0.5 + 0.5 * sin(pulse_t * 6.5)
+		var outer_r: float = 6.2 + p_wave * 3.0
+		var inner_r: float = 3.6 + (1.0 - p_wave) * 1.0
+		draw_circle(mt, outer_r, Color(qt_col.r, qt_col.g, qt_col.b, 0.16 + 0.10 * p_wave))
+		draw_arc(mt, outer_r, 0.0, TAU, 20, Color(qt_col.r, qt_col.g, qt_col.b, 0.94), 1.6, true)
+		draw_arc(mt, inner_r, 0.0, TAU, 16, Color(1.0, 1.0, 1.0, 0.82), 1.0, true)
+		var tick_in: float = outer_r - 1.4
+		var tick_out: float = outer_r + 2.4
+		for ang_i in range(4):
+			var ang: float = float(ang_i) * (PI * 0.5)
+			var tv := Vector2(cos(ang), sin(ang))
+			draw_line(mt + tv * tick_in, mt + tv * tick_out, qt_col, 1.3, true)
+
+	# Bản thân (Mũi tên vàng kim)
 	var perp := Vector2(-facing.y, facing.x)
 	var arrow_pts := PackedVector2Array([
 		mp_hero + facing * 6.8,
@@ -127,6 +202,23 @@ func _draw() -> void:
 	])
 	draw_colored_polygon(arrow_pts, Color("#FFD166"))
 	draw_circle(mp_hero, 2.0, Color.WHITE)
+
+	# Mũi tên chỉ hướng nhỏ cách mp_hero một đoạn ngắn chỉ thẳng về mt
+	if has_qt and qt_dist > 14.0:
+		var bob: float = sin(pulse_t * 7.5) * 1.4
+		var arrow_dist: float = minf(12.5 + bob, qt_dist - 6.0)
+		if arrow_dist > 7.5:
+			var tip: Vector2 = mp_hero + qt_dir * (arrow_dist + 4.8)
+			var arrow_base: Vector2 = mp_hero + qt_dir * arrow_dist
+			var qt_perp := Vector2(-qt_dir.y, qt_dir.x)
+			var guide_pts := PackedVector2Array([
+				tip,
+				arrow_base - qt_dir * 2.2 + qt_perp * 3.8,
+				arrow_base,
+				arrow_base - qt_dir * 2.2 - qt_perp * 3.8
+			])
+			draw_polyline(PackedVector2Array([guide_pts[0], guide_pts[1], guide_pts[2], guide_pts[3], guide_pts[0]]), Color(0.03, 0.04, 0.08, 0.85), 2.2, true)
+			draw_colored_polygon(guide_pts, qt_col)
 
 	# Khung viền cổ phong + 4 góc vàng kim
 	var border_c: Color = Color("#FF4D6D") if ztype == "free_pk" else (Color("#FFD166") if ztype == "contest" else Color("#2EC4B6"))

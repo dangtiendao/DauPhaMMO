@@ -1,0 +1,953 @@
+{
+  "enemies_and_bosses": [
+    {
+      "id": "v1_mob_doc_giac_ma_lang",
+      "name": "Độc Giác Ma Lang (Ma Thú Nhất Giai)",
+      "volume": 1,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v1_mob_doc_giac_ma_lang.png",
+        "res://assets/sprites/enemies/v1_mob_doc_giac_ma_lang_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/hoang_da_son_lang.png",
+      "tint_hex": "#8B5CF6",
+      "art_prompt": "Top-down 2D pixel art RPG enemy 4x2 animation sprite sheet (4 idle/walk frames row 1, 4 lunge-bite attack frames row 2) of One-Horned Magic Wolf (Doc Giac Ma Lang) from Battle Through the Heavens Magical Beast Mountain Range, dark slate-grey fur with a glowing pale-violet spiral horn on its forehead, fierce amber eyes, sharp claws, transparent background, crisp 16-bit wuxia xianxia pixel art."
+    },
+    {
+      "id": "v1_mob_ho_ve_thu_hoa_mac_gia",
+      "name": "Hộ Vệ Thú Hóa Mặc Gia",
+      "volume": 1,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v1_mob_ho_ve_thu_hoa_mac_gia.png",
+        "res://assets/sprites/enemies/v1_mob_ho_ve_thu_hoa_mac_gia_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/lang_dau_tinh_anh.png",
+      "tint_hex": "#4A7C59",
+      "art_prompt": "Top-down 2D pixel art RPG enemy 4x2 animation sprite sheet (4 walk frames row 1, 4 feral claw charge frames row 2) of Mo Clan Beast-Grafted Guard (Ho Ve Thu Hoa Mac Gia) from Yan City dungeon, armored dark-green clan robes torn on one side revealing grafted green snake scales and razor-sharp magical beast claws with red stitched scars, glowing pale eyes, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "v1_elite_gia_liet_no",
+      "name": "[TINH ANH] Gia Liệt Nộ (Hộ Tống Dược Liệu)",
+      "volume": 1,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v1_elite_gia_liet_no.png",
+        "res://assets/sprites/enemies/v1_elite_gia_liet_no_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/gia_dinh_gia_liet.png",
+      "tint_hex": "#C1121F",
+      "art_prompt": "Top-down 2D pixel art RPG elite enemy 4x2 animation sprite sheet (4 walk/guard frames row 1, 4 heavy sabre slash frames row 2) of Jialie Nu, burly second son of Jialie Clan in Wu Tan City wearing crimson-and-bronze reinforced guard armor, fur-trimmed shoulder pauldrons, wielding a heavy curved broadsword with fiery Dou Qi glint, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "v1_elite_hach_mong",
+      "name": "[TINH ANH] Tam Đoàn Trưởng Hách Mông",
+      "volume": 1,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v1_elite_hach_mong.png",
+        "res://assets/sprites/enemies/v1_elite_hach_mong_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/lang_dau_tinh_anh.png",
+      "tint_hex": "#9B2226",
+      "art_prompt": "Top-down 2D pixel art RPG elite enemy 4x2 animation sprite sheet (4 walk frames row 1, 4 fierce axe-charge frames row 2) of He Meng, Third Captain of Wolf Head Mercenary Company in Qingshan Town, scarred veteran mercenary wearing dark wolf-pelt cloak over iron-studded leather armor, silver wolf insignia, wielding a jagged battle-axe charged with yellow Dou Qi, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "v1_elite_xa_ve_nguyet_mi",
+      "name": "[TINH ANH] Xà Vệ Bộ Lạc Nguyệt Mị",
+      "volume": 1,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v1_elite_xa_ve_nguyet_mi.png",
+        "res://assets/sprites/enemies/v1_elite_xa_ve_nguyet_mi_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/xa_nhan_chien_binh.png",
+      "tint_hex": "#00B4D8",
+      "art_prompt": "Top-down 2D pixel art RPG elite enemy 4x2 animation sprite sheet (4 slither-patrol frames row 1, 4 venomous spear-throw ranged attack frames row 2) of Yue Mei Tribe Elite Snake-People Guard from Tagor Desert, cyan-and-gold scaly serpent tail, ornate crescent-moon brass armor, wielding a glowing venom-tipped desert spear, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "v1_elite_chap_su_van_lam",
+      "name": "[TINH ANH] Chấp Sự Bạch Y Vân Lam Tông",
+      "volume": 1,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v1_elite_chap_su_van_lam.png",
+        "res://assets/sprites/enemies/v1_elite_chap_su_van_lam_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_van_lam_kiem_si.png",
+      "tint_hex": "#90E0EF",
+      "art_prompt": "Top-down 2D pixel art RPG elite enemy 4x2 animation sprite sheet (4 hover-walk frames row 1, 4 cyan wind-sword wave attack frames row 2) of Misty Cloud Sect White-Robed Deacon (Chap Su Bach Y Van Lam Tong), moon-white Daoist battle robes embroidered with silver cloud-sword crest and golden stars, wielding a turquoise wind-attribute longsword emitting cyan wind blades, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "v1_boss_la_bo",
+      "name": "[BOSS] Đoàn Trưởng La Bố (Sa Chi Đoàn)",
+      "volume": 1,
+      "tier": "story_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v1_boss_la_bo.png",
+        "res://assets/sprites/enemies/v1_boss_la_bo_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/muc_xa_boss.png",
+      "tint_hex": "#D4A373",
+      "art_prompt": "Top-down 2D pixel art RPG story boss 4x2 animation sprite sheet (4 battle-stance walk frames row 1, 4 earth-sand Dou Qi armor slash frames row 2) of Luo Bu, ruthless Commander of Sand Mercenary Company in Stone Desert City, clad in shimmering sandy-gold Dou Qi Armor (Dai Dau Su) with tattered crimson desert cape, wielding a broad desert war-blade surrounded by swirling sand gusts, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "v2_mob_hac_vuc_cuong_dao",
+      "name": "Cường Đạo Hắc Vực Bình Nguyên",
+      "volume": 2,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_mob_hac_vuc_cuong_dao.png",
+        "res://assets/sprites/enemies/v2_mob_hac_vuc_cuong_dao_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach.png",
+      "tint_hex": "#5C4A3A",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid: 4 walk/idle frames top row, 4 attack/hit frames bottom row), rugged Black-Corner Region desert bandit wearing tattered black-brown desert cloak, face scarf, wielding notched heavy saber with dusty dark aura, crisp dark outline, transparent background, consistent with DauPhaMMO enemy style."
+    },
+    {
+      "id": "v2_mob_lao_sinh_san_hoa_nang",
+      "name": "Lão Sinh Săn Hỏa Năng",
+      "volume": 2,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_mob_lao_sinh_san_hoa_nang.png",
+        "res://assets/sprites/enemies/v2_mob_lao_sinh_san_hoa_nang_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue.png",
+      "tint_hex": "#3B5B8C",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid), Jia Nan Inner Academy senior hunter student in navy-black combat tunic with glowing ember crystal badge at waist, ambusher stance launching ranged Dou Qi blades, crisp pixel art outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_mob_bach_bang_lao_sinh",
+      "name": "Thành Viên Bạch Bang Nội Viện",
+      "volume": 2,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_mob_bach_bang_lao_sinh.png",
+        "res://assets/sprites/enemies/v2_mob_bach_bang_lao_sinh_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue.png",
+      "tint_hex": "#CBD5E1",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid), arrogant White Gang (Bach Bang) Inner Academy martial disciple wearing silver-white sleeveless battle robe with pale blue sash, wielding steel spear crackling with Dou Ling aura, lunging charge frames, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_mob_thanh_moc_doc_mang",
+      "name": "Thanh Mộc Độc Mãng",
+      "volume": 2,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_mob_thanh_moc_doc_mang.png",
+        "res://assets/sprites/enemies/v2_mob_thanh_moc_doc_mang_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_van_xa_doc_mang.png",
+      "tint_hex": "#22C55E",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid), Rank 5 emerald-bark forest python magical beast from Jia Nan Inner Academy deep mountains, mossy wood-green scales entwined with glowing spirit vines and venomous fangs, slithering and strike frames, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_mob_hac_minh_dau_vuong",
+      "name": "Cường Giả Liên Quân Hắc Minh",
+      "volume": 2,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_mob_hac_minh_dau_vuong.png",
+        "res://assets/sprites/enemies/v2_mob_hac_minh_dau_vuong_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach.png",
+      "tint_hex": "#1E3A5F",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid), ruthless Black Alliance (Hac Minh) Dou Wang raider recruited by Han Feng, dark navy-black spiked battle armor with faint sea-blue flame Dou Qi wings flickering on back, wielding curved dark broadsword, dash-slash animation frames, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_elite_huyet_tong_chap_su",
+      "name": "[TINH ANH] Huyết Ảnh Chấp Sự (Huyết Tông)",
+      "volume": 2,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_elite_huyet_tong_chap_su.png",
+        "res://assets/sprites/enemies/v2_elite_huyet_tong_chap_su_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach.png",
+      "tint_hex": "#B91C1C",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid), elite Blood Sect (Huyet Tong) enforcer in crimson-black hooded coat with jagged bone shoulder pads, dual blood-red hook blades radiating dark red Dou Qi mist, high-speed lunge slash animations, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_elite_bach_bang_tinh_nhue",
+      "name": "[TINH ANH] Cốt Cán Bạch Bang (Nội Viện)",
+      "volume": 2,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_elite_bach_bang_tinh_nhue.png",
+        "res://assets/sprites/enemies/v2_elite_bach_bang_tinh_nhue_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue.png",
+      "tint_hex": "#93C5FD",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid), elite Inner Academy White Gang officer wearing ornate white-gold martial robes and sky-blue cloak, armored gauntlets and gleaming war halberd wreathed in condensed Dou Ling energy, authoritative combat stance, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_elite_hoa_tich_nhan",
+      "name": "[TINH ANH] Chiến Sĩ Hỏa Tích Nhân (Đáy Tháp)",
+      "volume": 2,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_elite_hoa_tich_nhan.png",
+        "res://assets/sprites/enemies/v2_elite_hoa_tich_nhan_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_xich_hoa_thach_nhan.png",
+      "tint_hex": "#EA580C",
+      "art_prompt": "Top-down 2D pixel art RPG sprite sheet (4x2 grid), Fire Lizardman warrior (Hoa Tich Nhan) from the deep magma world beneath Blazing Sky Qi Refining Tower, humanoid crimson-obsidian reptilian scales glowing with molten lava cracks, spiked tail, wielding magma-forged trident, ferocious charge frames, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_wboss_bach_son",
+      "name": "[LÔI ĐÀI NGOẠI VIỆN] \"Bạch Y Ác Ma\" Bạch Sơn",
+      "volume": 2,
+      "tier": "world_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_wboss_bach_son.png",
+        "res://assets/sprites/enemies/v2_wboss_bach_son_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/lieu_kinh_boss.png",
+      "tint_hex": "#BAE6FD",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite sheet (4x2 grid), proud handsome Jia Nan Outer Academy prodigy Bai Shan ('White-Robed Demon'), flowing pure white embroidered martial robes with silver-blue trim, wielding long Silver Lightning Spear crackling with bright cyan-white thunder tiger sparks, sweeping spear thrust animation frames, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v2_wboss_pham_lao",
+      "name": "[WORLD BOSS HẮC GIÁC] Tông Chủ Huyết Tông Phạm Lao",
+      "volume": 2,
+      "tier": "world_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v2_wboss_pham_lao.png",
+        "res://assets/sprites/enemies/v2_wboss_pham_lao_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/pham_lang_boss.png",
+      "tint_hex": "#991B1B",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite sheet (4x2 grid), Fan Lao the Blood Sect Master (4-Star Dou Huang), gaunt menacing middle-aged blood-cultivator with long dark hair and sinister eyes, flowing blood-crimson silk robes with golden skull trim, hovering with blood-red Dou Qi wings and swirling crimson blood-claw aura, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "v3_mob_hong_gia_ho_ve",
+      "name": "Hồng Gia Lôi Vệ",
+      "volume": 3,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v3_mob_hong_gia_ho_ve.png",
+        "res://assets/sprites/enemies/v3_mob_hong_gia_ho_ve_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach.png",
+      "tint_hex": "#7C3AED",
+      "art_prompt": "2D top-down pixel art 4x2 animation sprite sheet (idle, walk, attack, hurt frames) of a Northern Region Hong Clan lightning guard in dark indigo and violet scale armor with silver lightning runes, wielding a crackling curved thunder sabre, transparent background, crisp xianxia MMORPG style."
+    },
+    {
+      "id": "v3_mob_dan_gioi_linh_thu",
+      "name": "Đan Giới Cổ Thú Hộ Dược",
+      "volume": 3,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v3_mob_dan_gioi_linh_thu.png",
+        "res://assets/sprites/enemies/v3_mob_dan_gioi_linh_thu_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/hoa_tinh_vien.png",
+      "tint_hex": "#22C55E",
+      "art_prompt": "2D top-down pixel art 4x2 animation sprite sheet (idle, walk, charge attack, hurt) of an ancient Pill Realm herb-guardian spirit ape with emerald-jade fur, glowing golden vine markings, and swirling herbal mist around its fists, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "v3_elite_yeu_xa_ha_mang",
+      "name": "[Tinh Anh] Yêu Xà Hạ Mãng",
+      "volume": 3,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v3_elite_yeu_xa_ha_mang.png",
+        "res://assets/sprites/enemies/v3_elite_yeu_xa_ha_mang_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/hoa_linh_xa_boss.png",
+      "tint_hex": "#16A34A",
+      "art_prompt": "2D top-down pixel art 4x2 animation sprite sheet (idle, slither-walk, toxic claw strike, hurt) of Demon Snake Xia Mang (Yêu Xà Hạ Mãng), a 6th-rank humanoid serpent warlord in emerald-scaled armor cloaked in swirling toxic green venom mist, xianxia MMORPG elite enemy style, transparent background."
+    },
+    {
+      "id": "v3_elite_linh_tuyen",
+      "name": "[Tinh Anh] Hắc Yên Thất Thống Lĩnh Linh Tuyền",
+      "volume": 3,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v3_elite_linh_tuyen.png",
+        "res://assets/sprites/enemies/v3_elite_linh_tuyen_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/lieu_kinh_boss.png",
+      "tint_hex": "#3B2F63",
+      "art_prompt": "2D top-down pixel art 4x2 animation sprite sheet (idle, sprint, ancient seal palm combo, hurt) of Ling Quan (Linh Tuyền), Seventh Commander of the Gu Clan Black Annihilation Army, wearing sleek obsidian-black and gold-trimmed ancient battle armor with dark smoke aura, xianxia MMORPG style, transparent background."
+    },
+    {
+      "id": "v3_elite_than_nhan",
+      "name": "[Tinh Anh] Huyền Minh Thiếu Chủ Thần Nhàn",
+      "volume": 3,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v3_elite_than_nhan.png",
+        "res://assets/sprites/enemies/v3_elite_than_nhan_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_hon_dien_hac_y_su.png",
+      "tint_hex": "#059669",
+      "art_prompt": "2D top-down pixel art 4x2 animation sprite sheet (idle, glide, jade-green soul fire cast, hurt) of Shen Xian (Thần Nhàn), young sect master of Xuan Ming Sect and 7th-tier alchemist, wearing ornate dark-emerald and gold alchemist robes with eerie green flames floating around his hands, transparent background."
+    },
+    {
+      "id": "v3_boss_ngo_than",
+      "name": "[Mini-Boss Phần Viêm] Tam Trưởng Lão Ngô Thần",
+      "volume": 3,
+      "tier": "world_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v3_boss_ngo_than.png",
+        "res://assets/sprites/enemies/v3_boss_ngo_than_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/van_lang_boss.png",
+      "tint_hex": "#EA580C",
+      "art_prompt": "2D top-down pixel art 4x2 animation sprite sheet (idle, walk, blazing crimson palm wave, hurt) of Third Elder Wu Chen (Ngô Thần) of Burning Flame Valley (Phần Viêm Cốc), a stern bearded 8-Star Dou Zong elder in scarlet and gold volcanic robes surrounded by swirling fire rings, xianxia MMORPG boss style, transparent background."
+    },
+    {
+      "id": "v3_boss_thien_hat_doc_long_thu",
+      "name": "[World Boss] Thiên Hạt Độc Long Thú",
+      "volume": 3,
+      "tier": "world_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v3_boss_thien_hat_doc_long_thu.png",
+        "res://assets/sprites/enemies/v3_boss_thien_hat_doc_long_thu_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/sa_doc_hat_vuong.png",
+      "tint_hex": "#7E22CE",
+      "art_prompt": "2D top-down pixel art 4x2 animation sprite sheet (idle, crawl, venomous dragon-tail slam, hurt) of Sky-Scorpion Poison Dragon Beast (Thiên Hạt Độc Long Thú), a gigantic 7th-rank draconic scorpion armored in dark purple dragon scales with a glowing toxic violet stinger and miasma clouds, xianxia MMORPG world boss style, transparent background."
+    },
+    {
+      "id": "v4_mob_co_long_phan_do",
+      "name": "Thích Khách Phản Đồ Tam Long Đảo",
+      "volume": 4,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_mob_co_long_phan_do.png",
+        "res://assets/sprites/enemies/v4_mob_co_long_phan_do_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/hu_khong_loi_giao.png",
+      "tint_hex": "#9333EA",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, walk, lunge attack, hit) of a Void Ancient Dragon traitor assassin in dark purple-black draconic scale armor with glowing void claw blades and spatial rift particles, crisp outline, transparent background."
+    },
+    {
+      "id": "v4_mob_hac_yen_tinh_binh",
+      "name": "Hắc Yên Quân Thị Vệ (Cổ Thánh Thành)",
+      "volume": 4,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_mob_hac_yen_tinh_binh.png",
+        "res://assets/sprites/enemies/v4_mob_hac_yen_tinh_binh_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue.png",
+      "tint_hex": "#334155",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, march, spear thrust, hurt) of an elite Gu Clan Black Annihilation Army soldier wearing obsidian-black heavy armor trimmed with golden ancient clan runes, wielding a black halberd, crisp pixel art, transparent background."
+    },
+    {
+      "id": "v4_mob_su_minh_tinh_binh",
+      "name": "Chiến Binh Sư Minh Tông (Huyền Hoàng Yếu Tắc)",
+      "volume": 4,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_mob_su_minh_tinh_binh.png",
+        "res://assets/sprites/enemies/v4_mob_su_minh_tinh_binh_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach.png",
+      "tint_hex": "#B91C1C",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, charge, cleave, hurt) of a Lion-Ming Sect siege warrior wearing crimson lion-crested bronze armor and wielding a heavy flaming sabre, fierce silhouette, transparent background."
+    },
+    {
+      "id": "v4_mob_minh_ha_ton_gia",
+      "name": "Minh Hà Minh Tôn Giả (Tinh Vẫn Giới)",
+      "volume": 4,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_mob_minh_ha_ton_gia.png",
+        "res://assets/sprites/enemies/v4_mob_minh_ha_ton_gia_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach.png",
+      "tint_hex": "#4C1D95",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, float, dark soul-ice blast, hurt) of a Nether River Coalition cultivator in dark indigo-black robes with ghostly frost mist and floating soul sigils, crisp pixel art, transparent background."
+    },
+    {
+      "id": "v4_elite_thien_mo_bao_the",
+      "name": "[TINH ANH] Kim Hạch Năng Lượng Thể (Bão Thiên Mộ)",
+      "volume": 4,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_elite_thien_mo_bao_the.png",
+        "res://assets/sprites/enemies/v4_elite_thien_mo_bao_the_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/thien_mo_nang_luong_the.png",
+      "tint_hex": "#F59E0B",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, storm hover, energy burst charge, hurt) of a golden-silver Heavenly Tomb Storm Energy Body with glowing golden core in chest and swirling silver energy vortexes, crisp pixel art, transparent background."
+    },
+    {
+      "id": "v4_elite_ban_thanh_khoi_loi",
+      "name": "[TINH ANH] Bồ Đề Hộ Thụ Bán Thánh Khôi Lỗi",
+      "volume": 4,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_elite_ban_thanh_khoi_loi.png",
+        "res://assets/sprites/enemies/v4_elite_ban_thanh_khoi_loi_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_vien_co_thu_linh.png",
+      "tint_hex": "#10B981",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, heavy walk, jade fist smash, hurt) of an ancient Ban-Sheng puppet guardian in tattered antique robes wrapped with glowing emerald Bodhi vines and blank luminous green eyes, crisp pixel art, transparent background."
+    },
+    {
+      "id": "v4_elite_nhan_dien_ton_lao",
+      "name": "[TINH ANH] Hồn Điện Tôn Lão (Nhân Điện · Vẫn Lạc)",
+      "volume": 4,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_elite_nhan_dien_ton_lao.png",
+        "res://assets/sprites/enemies/v4_elite_nhan_dien_ton_lao_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve.png",
+      "tint_hex": "#DC2626",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, hover, crimson-black soul chain cast, hurt) of a high-ranking Hall of Souls Venerable Elder in hooded black robes with glowing crimson soul chains and a blood-black scythe, crisp pixel art, transparent background."
+    },
+    {
+      "id": "v4_elite_yeu_hoa_thong_linh",
+      "name": "[TINH ANH] Yêu Hỏa Cổ Thành Thống Lĩnh",
+      "volume": 4,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_elite_yeu_hoa_thong_linh.png",
+        "res://assets/sprites/enemies/v4_elite_yeu_hoa_thong_linh_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/yeu_hoa_thanh_no.png",
+      "tint_hex": "#FB7185",
+      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, dash, lotus flame greatsword slash, hurt) of a Purifying Lotus Fire Slave Commander in charred white-pink flame armor wielding a blazing pinkish-white greatsword with empty glowing white eyes, crisp pixel art, transparent background."
+    },
+    {
+      "id": "v4_boss_vien_co_thien_ma_mang",
+      "name": "[WORLD BOSS] Viễn Cổ Thiên Ma Mãng (Mãng Hoang Cổ Vực)",
+      "volume": 4,
+      "tier": "world_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_boss_vien_co_thien_ma_mang.png",
+        "res://assets/sprites/enemies/v4_boss_vien_co_thien_ma_mang_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/hoa_linh_xa_boss.png",
+      "tint_hex": "#581C87",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite 4x2 animation sheet (coiled idle, slither, demonic venom breath, tail slam) of a colossal Ancient Heavenly Demon Python with obsidian-violet armored scales, curved ancient horns, glowing crimson eyes, and dark purple miasma aura, transparent background."
+    },
+    {
+      "id": "v4_boss_hon_nhai_hon_le",
+      "name": "[BOSS THIÊN MỘ] Song Sát Hồn Tộc — Hồn Nhai & Hồn Lệ",
+      "volume": 4,
+      "tier": "story_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_boss_hon_nhai_hon_le.png",
+        "res://assets/sprites/enemies/v4_boss_hon_nhai_hon_le_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/hon_toc_huyet_ve.png",
+      "tint_hex": "#6D28D9",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite 4x2 animation sheet (idle, phantom glide, dual ghostly soul blade cast, hurt) of pale sinister Soul Clan young prodigy Hun Ya flanked by shadowy twin phantom Hun Li in black-violet clan robes with swirling ghost skulls and soul chains, transparent background."
+    },
+    {
+      "id": "v4_boss_huyet_ha_thien_ton",
+      "name": "[BOSS HUYỀN HOÀNG] Tứ Thiên Tôn Huyết Hà (Hồn Điện)",
+      "volume": 4,
+      "tier": "story_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v4_boss_huyet_ha_thien_ton.png",
+        "res://assets/sprites/enemies/v4_boss_huyet_ha_thien_ton_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/su_thien_cuu_thien_ton_boss.png",
+      "tint_hex": "#991B1B",
+      "art_prompt": "Top-down 2D pixel art RPG boss sprite 4x2 animation sheet (idle, blood mist hover, Blood Devouring Sea cast, hurt) of Hall of Souls Fourth Heavenly Venerable Xue He in flowing dark crimson robes surrounded by a churning blood-red soul river and floating crimson chains, transparent background."
+    },
+    {
+      "id": "v5_mob_bac_dao_phan_long",
+      "name": "Bắc Đảo Phản Long Chiến Sĩ",
+      "volume": 5,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_mob_bac_dao_phan_long.png",
+        "res://assets/sprites/enemies/v5_mob_bac_dao_phan_long_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_vien_co_thu_linh.png",
+      "tint_hex": "#B91C1C",
+      "art_prompt": "Top-down 2D pixel art MMORPG enemy sprite sheet (4x2 animation grid: top row idle/walk, bottom row lunging claw attack), corrupted Ancient Void Dragon rebel warrior from North Dragon Island, crimson-black dragon scales, blood-red aura corrupted by Soul Clan blood orb, horned draconic armor, wielding jagged blood-bone halberd, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "v5_mob_hoa_tich_dich_nhan",
+      "name": "Hỏa Tích Dịch Nhân (Đáy Dung Nham)",
+      "volume": 5,
+      "tier": "mob",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_mob_hoa_tich_dich_nhan.png",
+        "res://assets/sprites/enemies/v5_mob_hoa_tich_dich_nhan_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/mob_dung_nham_hoa_xa.png",
+      "tint_hex": "#DC2626",
+      "art_prompt": "Top-down 2D pixel art MMORPG enemy sprite sheet (4x2 animation grid: top row idle/prowl, bottom row fiery spear lunge), ancient Flame Lizardman warrior from the deep magma world beneath Blazing Sky Qi Refining Tower, obsidian-red reptilian scales glowing with molten lava cracks, wielding magma-forged bone trident, blazing tail, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "v5_elite_cuu_huyen_loi_thu",
+      "name": "Cửu Huyền Kim Lôi Thú (Hư Không Lôi Trì)",
+      "volume": 5,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_elite_cuu_huyen_loi_thu.png",
+        "res://assets/sprites/enemies/v5_elite_cuu_huyen_loi_thu_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/cuu_long_loi_cuong_boss.png",
+      "tint_hex": "#F59E0B",
+      "art_prompt": "Top-down 2D pixel art MMORPG elite monster sprite sheet (4x2 animation grid: top row hovering/prowling, bottom row golden lightning charge), Nine Profound Golden Lightning Beast formed from pure black-gold heavenly tribulation thunder inside the Void Lightning Pool, draconic lion silhouette crackling with blinding gold and obsidian lightning arcs, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "v5_elite_co_duong",
+      "name": "Phản Đồ Cổ Dương (Nội Gián Tông Từ Cổ Tộc)",
+      "volume": 5,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_elite_co_duong.png",
+        "res://assets/sprites/enemies/v5_elite_co_duong_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/nhan_dien_hac_thanh_ve.png",
+      "tint_hex": "#6B21A8",
+      "art_prompt": "Top-down 2D pixel art MMORPG elite enemy sprite sheet (4x2 animation grid: top row idle/dash, bottom row shadow palm strike), traitor Elder Gu Yang of the Gu Clan corrupted by Nihility Devouring Flame, torn white-and-gold Gu Clan elder robe engulfed in sinister dark-purple black flames, sinister glowing eyes, clutching stolen Ancient Jade fragment, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "v5_elite_hoa_tich_dich_vuong",
+      "name": "Hỏa Tích Dịch Tộc Vương (Đáy Thiên Phần Tháp)",
+      "volume": 5,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_elite_hoa_tich_dich_vuong.png",
+        "res://assets/sprites/enemies/v5_elite_hoa_tich_dich_vuong_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/hoa_linh_xa_boss.png",
+      "tint_hex": "#DC2626",
+      "art_prompt": "Top-down 2D pixel art MMORPG elite monster sprite sheet (4x2 animation grid: top row idle/stalk, bottom row magma breath and claw slam), Flame Lizardman Chieftain King of the subterranean lava world beneath Jia Nan Academy, towering armored crimson-gold reptilian sovereign with volcanic crown spikes, molten core chest and fiery magma greatsword, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "v5_elite_phe_linh_huyet_tuong",
+      "name": "Phệ Linh Huyết Tướng (Huyết Hải Trung Châu)",
+      "volume": 5,
+      "tier": "elite",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_elite_phe_linh_huyet_tuong.png",
+        "res://assets/sprites/enemies/v5_elite_phe_linh_huyet_tuong_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/huyet_hai_ma_linh.png",
+      "tint_hex": "#991B1B",
+      "art_prompt": "Top-down 2D pixel art MMORPG elite enemy sprite sheet (4x2 animation grid: top row levitating/gliding, bottom row blood array wave cast), Soul Clan Blood General guarding the Spirit-Devouring Extinction Formation over Central Plains Blood Sea, tattered crimson-black armor hovering above a swirling blood rune circle, holding a crimson soul-reaping banner, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "v5_boss_hon_nguyen_thien",
+      "name": "Hồn Nguyên Thiên (Tứ Nguyên Lão · Tử Tịch Chi Môn)",
+      "volume": 5,
+      "tier": "story_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_boss_hon_nguyen_thien.png",
+        "res://assets/sprites/enemies/v5_boss_hon_nguyen_thien_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve.png",
+      "tint_hex": "#4C1D95",
+      "art_prompt": "Top-down 2D pixel art MMORPG boss sprite sheet (4x2 animation grid: top row floating menace, bottom row summoning Gate of Death), Soul Clan Primordial Elder Hun Yuantian revived as a pale dried living corpse, ancient tattered obsidian imperial robes, dark-violet death miasma swirling around a miniature floating spectral black Gate of Death behind him, glowing hollow eyes, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "v5_boss_thien_mo_chi_hon",
+      "name": "Thiên Mộ Chi Hồn (Chúa Tể Hồn Hải Tầng Ba)",
+      "volume": 5,
+      "tier": "story_boss",
+      "target_files": [
+        "res://assets/sprites/enemies/v5_boss_thien_mo_chi_hon.png",
+        "res://assets/sprites/enemies/v5_boss_thien_mo_chi_hon_anim.png"
+      ],
+      "fallback_sprite": "res://assets/sprites/enemies/tan_hon_tao_hoa_boss.png",
+      "tint_hex": "#7C3AED",
+      "art_prompt": "Top-down 2D pixel art MMORPG boss sprite sheet (4x2 animation grid: top row ethereal hover, bottom row soul storm shockwave), Soul of the Heavenly Tomb forged from ten thousand years of fallen Dou Sheng remnants on Floor 3, majestic translucent violet-and-cyan spectral sovereign wreathed in swirling golden soul runes and ghostly energy tendrils, faceless glowing mask, crisp dark outline, transparent background, matching DauPhaMMO style."
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_v1_cat_diep",
+      "name": "Chấp Sự Cát Diệp",
+      "volume": 1,
+      "zone_id": "v1_lang_tieu_gia",
+      "target_file": "res://assets/sprites/npcs/npc_v1_cat_diep.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_van_son.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Elder Ge Ye (Cat Diep), outer deacon of Misty Cloud Sect in Battle Through the Heavens, dignified middle-aged Daoist swordsman wearing moon-white robes embroidered with a silver crescent moon and seven golden stars on the chest, stroking his short beard, carrying a jade box containing Ju Qi San, transparent background, crisp 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_coc_ni",
+      "name": "Cốc Ni Đại Sư",
+      "volume": 1,
+      "zone_id": "v1_lang_o_than_cho",
+      "target_file": "res://assets/sprites/npcs/npc_v1_coc_ni.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_phap_ma.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Master Gu Ni (Coc Ni Dai Su), 2nd-tier alchemist appraiser of Mittel Auction House in Wu Tan City, composed middle-aged scholar in teal-and-white alchemist robes with two silver cauldron wave insignia, examining a glowing jade elixir bottle, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_chu_sap_do_co",
+      "name": "Lão Chủ Sạp Đồ Cổ",
+      "volume": 1,
+      "zone_id": "v1_lang_o_than_cho",
+      "target_file": "res://assets/sprites/npcs/npc_v1_chu_sap_do_co.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Old Antique Stall Vendor in Wu Tan City market, hunched bearded merchant wearing patched brown robes sitting beside antique scrolls and a mysterious black iron shard, holding a brass magnifier, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_dieu_tien_sinh",
+      "name": "Trai Chủ Diêu Tiên Sinh",
+      "volume": 1,
+      "zone_id": "v1_lang_thanh_son_tran",
+      "target_file": "res://assets/sprites/npcs/npc_v1_dieu_tien_sinh.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Master Yao (Dieu Tien Sinh), shrewd apothecary owner of Myriad Medicine Pavilion in Qingshan Town, wearing dark-green merchant silk robes with gold embroidery, holding an herb ledger and jade abacus, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_tap_cuong",
+      "name": "Thợ Săn Tạp Cương",
+      "volume": 1,
+      "zone_id": "v1_lang_thanh_son_tran",
+      "target_file": "res://assets/sprites/npcs/npc_v1_tap_cuong.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_hung_chien.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Ka Gang (Tap Cuong), hearty veteran captain of Blood Battle Mercenary Company in Qingshan Town, tanned scarred mercenary wearing reinforced leather armor and crimson shoulder cape, resting a broad iron hunting sabre on his shoulder, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_phat_lan_khac",
+      "name": "Hội Trưởng Phất Lan Khắc",
+      "volume": 1,
+      "zone_id": "v1_lang_hac_nham_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v1_phat_lan_khac.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_phap_ma.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Guild Master Frank (Phat Lan Khac), 4th-tier alchemist head of Black Rock City Alchemist Guild, jovial silver-bearded elder wearing white and crimson alchemist robes adorned with four golden wave cauldron crest, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_ao_thac",
+      "name": "Đại Sư Áo Thác",
+      "volume": 1,
+      "zone_id": "v1_lang_hac_nham_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v1_ao_thac.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_dan_thap_lao_to.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Master Otto (Ao Thac), 4th-tier alchemist vice-head of Black Rock City Guild, stern dignified elder in dark-indigo and silver trimmed alchemist robes with a 4th-tier pill cauldron emblem, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_lam_phi",
+      "name": "Lâm Phi",
+      "volume": 1,
+      "zone_id": "v1_lang_hac_nham_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v1_lam_phi.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_han_tuyet.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Lin Fei (Lam Phi), fiery spirited young female alchemist disciple of Black Rock City wearing crimson-trimmed white alchemist dress with a 1st-tier silver cauldron badge, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_tuyet_mi",
+      "name": "Tuyết Mị",
+      "volume": 1,
+      "zone_id": "v1_lang_hac_nham_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v1_tuyet_mi.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_tieu_y.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Xue Mei (Tuyet Mi), proud elegant young female alchemist of Black Rock City in pure snow-white silk alchemist robes with jade ornament and 1st-tier alchemist emblem, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_co_dac",
+      "name": "Lão Quái Cổ Đặc",
+      "volume": 1,
+      "zone_id": "v1_lang_hac_nham_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v1_co_dac.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thien_hoa_ton_gia.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of eccentric old collector alchemist Gu Te (Co Dac) in Black Rock City, wearing quirky patchwork grey alchemist robes, holding an icy steaming jade vial of Ice Spirit Cold Spring and rolled ancient pill formulas, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_tuyet_lam",
+      "name": "Đội Viên Tuyết Lam",
+      "volume": 1,
+      "zone_id": "v1_lang_thach_mac_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v1_tuyet_lam.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_nhuoc_lam.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Xue Lan (Tuyet Lam), agile young female desert mercenary scout of Desert Iron Mercenary Company in Stone Desert City, wearing tan desert leather vest, crimson head scarf and twin short daggers, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v1_yeu_da_cong_chua",
+      "name": "Đại Công Chúa Yêu Dạ",
+      "volume": 1,
+      "zone_id": "v1_lang_gia_ma_thanh_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v1_yeu_da_cong_chua.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_han_tuyet.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite of Eldest Princess Yao Ye (Yeu Da Cong Chua) of Jia Ma Empire, majestic young royal commander wearing crimson-and-gold imperial ceremonial armor robes and golden phoenix hairpin, poised authoritative stance, transparent background, 16-bit xianxia pixel art."
+    },
+    {
+      "id": "npc_v2_chap_phap_gia_nam",
+      "name": "Đội Trưởng Chấp Pháp Già Nam",
+      "volume": 2,
+      "zone_id": "v2_lang_hoa_binh_tran",
+      "target_file": "res://assets/sprites/npcs/npc_v2_chap_phap_gia_nam.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thiet_kiem.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC portrait and idle sprite (96x104), stern Jia Nan Academy Enforcement Squad Captain in dark crimson-black uniformed martial coat with golden academy crest sash, hand resting on long enforcement broadsword, dignified posture, crisp outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_thuong_nhan_hac_giac",
+      "name": "Thương Nhân Hắc Giác",
+      "volume": 2,
+      "zone_id": "v2_lang_hoa_binh_tran",
+      "target_file": "res://assets/sprites/npcs/npc_v2_thuong_nhan_hac_giac.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), shrewd Black-Corner Region merchant wearing dark plum silk cloak with gold-trimmed merchant pouch, holding glowing monster core and jade scroll, knowing smirk, crisp dark outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_uy_thac_hac_giac",
+      "name": "Trưởng Lão Ủy Thác Hắc Giác",
+      "volume": 2,
+      "zone_id": "v2_lang_hoa_binh_tran",
+      "target_file": "res://assets/sprites/npcs/npc_v2_uy_thac_hac_giac.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_mac_thien_hanh.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), grizzled Black-Corner Region bounty broker elder wearing charcoal armored vest over grey robe, holding rolled crimson Black-Rank bounty list and iron token, crisp dark outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_tieu_ngoc",
+      "name": "Biểu Tỷ Tiêu Ngọc",
+      "volume": 2,
+      "zone_id": "v2_lang_ngoai_vien_gia_nam",
+      "target_file": "res://assets/sprites/npcs/npc_v2_tieu_ngoc.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_tieu_y.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), spirited young woman Xiao Yu in Jia Nan Outer Academy fitted crimson-red martial tunic and thigh-high leather boots, high ponytail, hands on hips with proud energetic expression, crisp dark outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_ngo_hao",
+      "name": "Tu La Huyết Kiếm Ngô Hạo",
+      "volume": 2,
+      "zone_id": "v2_lang_ngoai_vien_gia_nam",
+      "target_file": "res://assets/sprites/npcs/npc_v2_ngo_hao.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thiet_kiem.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), intense young martial prodigy Wu Hao ('Blood Sword Asura') wearing dark crimson-black academy combat robe with a heavy blood-red broadsword strapped on back, sharp fierce eyes and faint red Dou Qi aura, crisp dark outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_ho_gia",
+      "name": "\"Yêu Nữ\" Hổ Gia",
+      "volume": 2,
+      "zone_id": "v2_lang_ngoai_vien_gia_nam",
+      "target_file": "res://assets/sprites/npcs/npc_v2_ho_gia.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thanh_lan.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), fiery confident Jia Nan Academy heiress Hu Jia in stylized violet-gold martial dress with silver waist sash and coiled spirit whip at hip, playful fierce smile, crisp dark outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_ngo_hao_ban_mon",
+      "name": "Đường Chủ Võ Đường Ngô Hạo",
+      "volume": 2,
+      "zone_id": "v2_lang_noi_vien_ban_mon",
+      "target_file": "res://assets/sprites/npcs/npc_v2_ngo_hao_ban_mon.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thiet_kiem.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), matured Inner Academy Wu Hao as Pan Gate Martial Hall Master, crimson-black armored pauldrons over dark martial robes, blood-red heavy greatsword gleaming behind shoulder, resolute loyal guardian stance, crisp outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_han_nguyet_tham_son",
+      "name": "Hàn Nguyệt (Đội Săn Địa Tâm Nhũ)",
+      "volume": 2,
+      "zone_id": "v2_grind_tham_son_tuyet_vien",
+      "target_file": "res://assets/sprites/npcs/npc_v2_han_nguyet_tham_son.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_han_tuyet.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), aloof graceful Inner Academy noblewoman Han Yue with cascading silver-white hair, elegant frost-blue silk robe with silver trim, frost sword at waist, calm noble gaze, crisp dark outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v2_diep_han_lam",
+      "name": "Diệp Hân Lam",
+      "volume": 2,
+      "zone_id": "v2_boss_thien_nhai_trung_dong",
+      "target_file": "res://assets/sprites/npcs/npc_v2_diep_han_lam.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_han_tuyet.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104), gentle young alchemist noblewoman Ye Xinlan (Diep Han Lam) of Central Plains Pill Region Ye Clan, wearing soft peach-white flowing dress with emerald alchemy badge and jade scroll in hand, warm hopeful expression, crisp dark outline, transparent background, DauPhaMMO style."
+    },
+    {
+      "id": "npc_v3_han_nguyet",
+      "name": "Đại Tiểu Thư Hàn Nguyệt",
+      "volume": 3,
+      "zone_id": "v3_lang_thien_bac_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v3_han_nguyet.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_han_tuyet.png",
+      "art_prompt": "2D top-down pixel art RPG NPC portrait and idle sprite of Han Yue (Hàn Nguyệt), noble elder sister of the Han Clan and senior of Jia Nan Inner Academy, graceful silver-white hair and ice-blue silk robes with silver trim, calm dignified aura, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_han_tri",
+      "name": "Gia Chủ Hàn Trì",
+      "volume": 3,
+      "zone_id": "v3_lang_thien_bac_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v3_han_tri.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_mac_thien_hanh.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Han Chi (Hàn Trì), middle-aged Patriarch of the Han Clan in Tianbei City, wearing dark slate-blue and silver brocade patriarch robes with an authoritative beard, Half-Step Dou Zong aura, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_lam_diem_loi_son",
+      "name": "Lâm Diễm",
+      "volume": 3,
+      "zone_id": "v3_boss_tu_phuong_loi_son",
+      "target_file": "res://assets/sprites/npcs/npc_v3_lam_diem_loi_son.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_lam_tu_nhai.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Lin Yan (Lâm Diễm), hot-blooded former Jia Nan Inner Academy Strong Ranking fighter, rugged muscular young martial artist in tattered dark-crimson combat tunic with bandaged shoulder and fierce eyes, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_duong_hoa_nhi",
+      "name": "Thiếu Cốc Chủ Đường Hỏa Nhi",
+      "volume": 3,
+      "zone_id": "v3_lang_phan_viem_coc",
+      "target_file": "res://assets/sprites/npcs/npc_v3_duong_hoa_nhi.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_nha_phi.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Tang Huo'er (Đường Hỏa Nhi), spirited young princess of Burning Flame Valley, wearing vibrant crimson-gold silk martial robes with silver-flame embroidery and fiery ornaments, confident posture, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_xich_hoa_truong_lao",
+      "name": "Xích Hỏa Trưởng Lão",
+      "volume": 3,
+      "zone_id": "v3_lang_phan_viem_coc",
+      "target_file": "res://assets/sprites/npcs/npc_v3_xich_hoa_truong_lao.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_mac_thien_hanh.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Elder Chi Huo (Xích Hỏa Trưởng Lão) of Burning Flame Valley, stern flame-element elder with crimson-streaked hair and dark-red armored robes, glowing ember belt, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_huyen_dai_su",
+      "name": "Huyễn Đại Sư",
+      "volume": 3,
+      "zone_id": "v3_lang_phan_viem_coc",
+      "target_file": "res://assets/sprites/npcs/npc_v3_huyen_dai_su.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_phap_ma.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Master Huan (Huyễn Đại Sư), 7th-tier senior alchemist guest of Burning Flame Valley, white-bearded scholarly alchemist in burgundy-gold alchemy robes holding a flame-etched jade scroll, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_diep_han_lam",
+      "name": "Diệp Hân Lam",
+      "volume": 3,
+      "zone_id": "v3_lang_diep_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v3_diep_han_lam.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_tieu_y.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Ye Xinlan (Diệp Hân Lam), gentle young lady of the Ye Clan and 6th-tier alchemist, wearing ivory and soft jade-green silk robes with golden Pill Clan emblem, warm hopeful expression, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_diep_trong",
+      "name": "Đại Trưởng Lão Diệp Trọng",
+      "volume": 3,
+      "zone_id": "v3_lang_diep_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v3_diep_trong.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_phap_ma.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of First Elder Ye Zhong (Diệp Trọng) of the Ye Clan, weathered gray-haired elder alchemist in faded crimson-bronze noble robes with resolute tired eyes, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_huyen_y",
+      "name": "Nhị Cự Đầu Huyền Y",
+      "volume": 3,
+      "zone_id": "v3_lang_thanh_dan_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v3_huyen_y.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_van_chi.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Xuan Yi (Huyền Y), Second Giant of Pill Tower, timeless graceful woman in flowing snow-white and pale-gold silk robes with silver hairpins and serene melancholic aura, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_dan_than",
+      "name": "Đan Thần",
+      "volume": 3,
+      "zone_id": "v3_lang_thanh_dan_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v3_dan_than.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_lam_tu_nhai.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Dan Chen (Đan Thần), calm quiet prodigy of the Dan Clan, slender young alchemist in spotless white-and-gold robes with serene composed expression and faint pill aura, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_tong_thanh",
+      "name": "Tống Thanh",
+      "volume": 3,
+      "zone_id": "v3_lang_thanh_dan_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v3_tong_thanh.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_lam_tu_nhai.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Song Qing (Tống Thanh), proud top disciple of Pill Tower, handsome young alchemist in ornate azure-and-silver Pill Tower robes with arrogant stance, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_thanh_tien_tu",
+      "name": "Thái Thượng Trưởng Lão Thanh Tiên Tử",
+      "volume": 3,
+      "zone_id": "v3_lang_hoa_tong",
+      "target_file": "res://assets/sprites/npcs/npc_v3_thanh_tien_tu.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_van_chi.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of Qing Xianzi (Thanh Tiên Tử), High-Grade Half-Saint Supreme Elder of Flower Sect, serene immortal woman in flowing cyan-jade floral robes with floating lotus ribbons and refined aura, transparent background, xianxia MMORPG style."
+    },
+    {
+      "id": "npc_v3_hoa_ba_ba_di_bi",
+      "name": "Trưởng Lão Hộ Hoa Đường",
+      "volume": 3,
+      "zone_id": "v3_lang_hoa_tong",
+      "target_file": "res://assets/sprites/npcs/npc_v3_hoa_ba_ba_di_bi.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_nhuoc_lam.png",
+      "art_prompt": "2D top-down pixel art RPG NPC sprite of a senior Flower Protecting Hall Elder woman of Flower Sect, dressed in soft peach-pink and white petal-layered xianxia robes holding a jade flower hairpin, transparent background, MMORPG style."
+    },
+    {
+      "id": "npc_v4_co_thanh_duong",
+      "name": "Đại Đô Thống Cổ Thanh Dương",
+      "volume": 4,
+      "zone_id": "v4_lang_co_thanh_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v4_co_thanh_duong.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_hung_chien.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104) of Gu Qingyang, handsome noble Chief Commander of the Gu Clan Black Annihilation Army, wearing refined black-and-gold ancient dragon-patterned martial robes, confident heroic posture, holding a golden clan token, crisp pixel art, transparent background."
+    },
+    {
+      "id": "npc_v4_mang_thien_xich",
+      "name": "Viện Trưởng Mãng Thiên Xích",
+      "volume": 4,
+      "zone_id": "v4_lang_co_thanh_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v4_mang_thien_xich.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_to_thien.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104) of Mang Tianchi, mysterious Lightning Clan Half-Saint and Jia Nan Academy Headmaster, tall imposing silver-haired elder in deep indigo-violet lightning-embroidered robes crackling with subtle violet-gold thunder arcs, crisp pixel art, transparent background."
+    },
+    {
+      "id": "npc_v4_tieu_than",
+      "name": "Huyết Phủ Tiêu Thần",
+      "volume": 4,
+      "zone_id": "v4_lang_thien_phu_thanh",
+      "target_file": "res://assets/sprites/npcs/npc_v4_tieu_than.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_tieu_huyen.png",
+      "art_prompt": "Top-down 2D pixel art RPG NPC sprite (96x104) of Blood Axe Xiao Chen, legendary ancient Xiao Clan 5-Star Dou Sheng ancestor, broad-shouldered battle-worn warrior in dark crimson-and-obsidian antique clan robes carrying a giant glowing blood-red battle axe on his back, fierce noble expression, crisp pixel art, transparent background."
+    },
+    {
+      "id": "npc_v5_duoc_van_hoa",
+      "name": "Đại Trưởng Lão Dược Vạn Hỏa",
+      "volume": 5,
+      "zone_id": "v5_lang_duoc_gioi",
+      "target_file": "res://assets/sprites/npcs/npc_v5_duoc_van_hoa.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_duoc_dien_lao_to.png",
+      "art_prompt": "Top-down 2D pixel art MMORPG NPC sprite, Elder Yao Wanhuo of the Yao Clan, dignified white-bearded grandmaster alchemist wearing jade-green and charcoal-gold Daoist pill robes, subtle eerie dark-cyan flame wisps of Nine Serenities Wind Flame floating near his sleeve, calm stern expression, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "npc_v5_than_nong",
+      "name": "Thần Nông Lão Nhân",
+      "volume": 5,
+      "zone_id": "v5_lang_duoc_gioi",
+      "target_file": "res://assets/sprites/npcs/npc_v5_than_nong.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_dan_thap_lao_to.png",
+      "art_prompt": "Top-down 2D pixel art MMORPG NPC sprite, Shennong Old Man legendary hermit alchemist of Central Plains, warm emerald-green herbalist robe adorned with medicinal vines, wooden staff topped with a vibrant verdant Life Flame orb, long flowing silver hair and kindly wise face, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "npc_v5_duoc_linh",
+      "name": "Dược Linh",
+      "volume": 5,
+      "zone_id": "v5_lang_duoc_gioi",
+      "target_file": "res://assets/sprites/npcs/npc_v5_duoc_linh.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_thanh_lan.png",
+      "art_prompt": "Top-down 2D pixel art MMORPG NPC sprite, Yao Ling young prodigy maiden of the Yao Clan, lively emerald-and-white silk alchemist dress with jade herb sash, holding a miniature glowing jade medicine gourd, delicate hairpins, bright resolute eyes, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "npc_v5_loi_doanh",
+      "name": "Tộc Trưởng Lôi Doanh",
+      "volume": 5,
+      "zone_id": "v5_lang_lien_minh_tam_toc",
+      "target_file": "res://assets/sprites/npcs/npc_v5_loi_doanh.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_viem_tan_loi_doanh.png",
+      "art_prompt": "Top-down 2D pixel art MMORPG NPC sprite, Patriarch Lei Ying of the Lei Clan, fierce martial sovereign in silver-and-violet lightning-embroidered imperial armor robes, crackling arcs of pale-silver thunder circling his broad shoulders, spiky silver-streaked hair and bold battle-ready stance, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "npc_v5_tieu_than_tang_thien",
+      "name": "Huyết Phủ Tiêu Thần",
+      "volume": 5,
+      "zone_id": "v5_grind_tang_thien_son",
+      "target_file": "res://assets/sprites/npcs/npc_v5_tieu_than_tang_thien.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_duong_chan.png",
+      "art_prompt": "Top-down 2D pixel art MMORPG NPC sprite, Blood Axe Xiao Chen ancient ancestor of the Xiao Clan, imposing battle-hardened warrior in dark crimson and bronze battle robes, wielding a towering blood-red war halberd-axe glowing with ancient Xiao bloodline aura, fierce silver-streaked beard, crisp dark outline, transparent background, matching DauPhaMMO style."
+    },
+    {
+      "id": "npc_v5_tieu_lam",
+      "name": "Thiếu Chủ Tiêu Lâm",
+      "volume": 5,
+      "zone_id": "v5_lang_o_than_dai_hon",
+      "target_file": "res://assets/sprites/npcs/npc_v5_tieu_lam.png",
+      "fallback_sprite": "res://assets/sprites/npcs/npc_tieu_tieu.png",
+      "art_prompt": "Top-down 2D pixel art MMORPG NPC sprite, young prince Xiao Lin (son of Flame Emperor Xiao Yan and Xiao Xun'er), charming noble boy wearing crimson-and-gold brocade Xiao Clan festive tunic with subtle golden Gu Clan flame crest embroidered on his sash, bright confident smile, crisp dark outline, transparent background, matching DauPhaMMO style."
+    }
+  ],
+  "tiles_and_props": []
+}

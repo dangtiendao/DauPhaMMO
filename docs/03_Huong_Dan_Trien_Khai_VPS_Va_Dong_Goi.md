@@ -1,17 +1,22 @@
-# Hướng Dẫn Đóng Gói & Triển Khai VPS — DauPhaMMO v1.0
+# Hướng Dẫn Đóng Gói & Triển Khai VPS — DauPhaMMO v2.0
 
-Tài liệu này hướng dẫn đóng gói **Windows Client** và **Linux Dedicated Server (Headless)** bằng Godot 4.7 từ bộ cấu hình có sẵn tại `export_presets.cfg`, cũng như vận hành, bảo mật và quản trị GM trên VPS thực tế.
+Tài liệu này hướng dẫn đóng gói **Windows Client (`v2.0.0.0` Canon)** và **Linux Dedicated Server (Headless)** bằng Godot 4.7 từ bộ cấu hình có sẵn tại `export_presets.cfg`, cũng như vận hành, bảo mật và quản trị GM trên VPS thực tế cho phiên bản **v2.0 Canon Expansion** (5 Quyển · 20 Arc · 61 Bản Đồ Canon · 130 Quái/Boss · 180 Nhiệm Vụ Chính · 35 Ủy Thác).
 
 ---
 
 ## 1. Cấu Hình Đóng Gói (`export_presets.cfg`)
 
-Dự án đã tích hợp sẵn 2 Export Preset chuẩn Godot 4.7:
+Dự án đã tích hợp sẵn 2 Export Preset chuẩn Godot 4.7 (phiên bản **`2.0.0.0`**):
 
 | Preset | Tên | Đường dẫn xuất | Ghi chú |
 |---|---|---|---|
-| **0** | `Windows Client (x86_64)` | `builds/client/DauPhaMMO_Client.exe` | Tự nhúng `.pck` (`embed_pck=true`), loại trừ `tests/`, `docs/`, `builds/` |
-| **1** | `Linux Dedicated Server (Headless)` | `builds/server/dauphammo_server.x86_64` | Cờ `dedicated_server=true`, xuất bản nhẹ cho Linux x86_64 |
+| **0** | `Windows Client (x86_64)` | `builds/client/DauPhaMMO_Client.exe` | Tự nhúng `.pck` (`embed_pck=true`), metadata `v2.0.0.0`, bao gồm `*.json` (phủ toàn bộ `data/canon_expansion/**/*.json`), loại trừ `tests/*`, `docs/*`, `builds/*`, `data_*/*` |
+| **1** | `Linux Dedicated Server (Headless)` | `builds/server/dauphammo_server.x86_64` | Cờ `dedicated_server=true`, xuất bản nhẹ cho Linux x86_64, bao gồm `*.json` (phủ toàn bộ `data/canon_expansion/**/*.json`) |
+
+> **Ghi chú đóng gói dữ liệu v2.0 (`data/canon_expansion/`) trong `.pck`:**
+> - Cả 2 preset trong `export_presets.cfg` đều có `*.json` trong `include_filter`, tự động đóng gói trọn bộ thư mục `data/canon_expansion/` (`maps/vol1_maps.json` → `vol5_maps.json`, `enemies/vol1_enemies.json` → `vol5_enemies.json`, `quests/vol1_quests.json` → `vol5_quests.json` và `pending_art_manifest.json`) vào tệp `.pck` của cả Client lẫn Server.
+> - Giữ nguyên `exclude_filter="tests/*,docs/*,builds/*,data_*/*"` để không đóng gói mã kiểm thử, tài liệu thiết kế (`docs/story_canon/`, `PENDING_ART_ASSETS.md`), thư mục build và dữ liệu nháp ngoài `data/`.
+> - Thông số phiên bản Windows Client đã được nâng lên `file_version="2.0.0.0"`, `product_version="2.0.0.0"`, `file_description="Đấu Phá Thương Khung MMORPG Client v2.0 Canon"`, `copyright="DauPhaMMO v2.0"`.
 
 ### Xuất bản từ dòng lệnh (sau khi đã cài Export Templates 4.7 trong Godot Editor)
 
@@ -63,7 +68,7 @@ Tạo tệp `/etc/systemd/system/dauphammo.service`:
 
 ```ini
 [Unit]
-Description=DauPhaMMO Dedicated Server (v1.0)
+Description=DauPhaMMO Dedicated Server (v2.0 Canon)
 After=network-online.target
 Wants=network-online.target
 
@@ -90,7 +95,7 @@ journalctl -u dauphammo -f
 
 ---
 
-## 3. Cơ Chế Tối Ưu Tải & Bảo Mật v1.0
+## 3. Cơ Chế Tối Ưu Tải & Bảo Mật v2.0
 
 1. **AOI Spatial Hash Grid (`512×512 px`)**:
    - Máy chủ chia mỗi bản đồ thành lưới ô `512×512 px`, chỉ gửi Snapshot 20 Hz cho người chơi và quái trong phạm vi `5×5` ô (`AOI_RANGE_CELLS = 2`) quanh tầm nhìn.
@@ -126,7 +131,7 @@ Quyền GM được cấp cho: Host trong chế độ Listen Server (`peer_id ==
 
 Thư mục `--db-dir` chứa toàn bộ dữ liệu bền vững dạng Atomic JSON (kèm file `.bak` chống hỏng khi mất điện):
 
-- `accounts.json` / `accounts.json.bak` — Tài khoản (SHA-256 + Salt) & toàn bộ nhân vật, trang bị, cốt truyện 96 mốc, Dị Hỏa, ELO.
+- `accounts.json` / `accounts.json.bak` — Tài khoản (SHA-256 + Salt) & toàn bộ nhân vật, trang bị, tiến trình cốt truyện **180 mốc** (5 Quyển · 20 Arc · 52 bước `kill_mobs`), 35 Ủy Thác, 57 Đấu Kỹ 6 Hệ, Dị Hỏa, ELO.
 - `market.json` / `market.json.bak` — Sàn Đấu Giá & Hòm Thư Offline.
 - `guilds.json` / `guilds.json.bak` — Tông Môn, quỹ bang & cấp 3 Phân Đường.
 - `admin.json` / `admin.json.bak` — Danh sách tài khoản bị khóa & danh sách GM.

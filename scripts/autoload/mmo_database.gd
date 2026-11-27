@@ -26,6 +26,7 @@ var boss_pool_ordered: Array = []
 var mmo_zones_by_id: Dictionary = {}
 var mmo_zone_order: Array = []
 var open_world_zones_order: Array = []
+var canon_zones_order: Array = []
 var _zone_colliders_cache: Dictionary = {}
 var default_zone_id: String = "mmo_o_than_thanh"
 var world_maps_by_id: Dictionary = {}
@@ -34,10 +35,12 @@ var world_maps_by_id: Dictionary = {}
 var open_quests_list: Array = []
 var open_quests_by_id: Dictionary = {}
 
-# Tuyến B: Bí Cảnh Hồi Ức Viêm Đế (tách riêng trong data/memory_campaign/)
+# Tuyến B & Canon v2.0 (5 Quyển · 20 Arc · 180 Mốc Cốt Truyện Chính + 30 Ủy Thác)
 var memory_quests_list: Array = []
 var memory_dialogues_by_role: Dictionary = {}
 var memory_chapters: Array[Dictionary] = []
+var legacy_memory_chapters_by_id: Dictionary = {}
+var canon_bounties_list: Array = []
 
 
 func _init() -> void:
@@ -232,6 +235,130 @@ func _load_shared_databases() -> void:
 	# Tuyến B: Bí Cảnh Hồi Ức Viêm Đế (20 file nguyên tác tách biệt trong data/memory_campaign/)
 	_load_memory_campaign()
 
+	# Canon Expansion v2.0 (5 Quyển · 20 Arc · 61 Bản Đồ Làng/Up Quái/Boss · 130 Quái/Boss · 180 Nhiệm Vụ Chính)
+	_load_canon_expansion()
+
+
+func _rebuild_boss_pool_ordered() -> void:
+	boss_pool_ordered.clear()
+	for ek_v in enemies_by_id.keys():
+		var ek_s: String = str(ek_v)
+		var ed_b: Dictionary = enemies_by_id[ek_s] as Dictionary
+		if bool(ed_b.get("is_boss", false)) or ek_s.ends_with("_boss"):
+			var entry_b: Dictionary = ed_b.duplicate(true)
+			entry_b["id"] = ek_s
+			boss_pool_ordered.append(entry_b)
+	boss_pool_ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra: int = int(a.get("realm_index", 1))
+		var rb: int = int(b.get("realm_index", 1))
+		if ra != rb:
+			return ra < rb
+		return float(a.get("max_hp", 0.0)) < float(b.get("max_hp", 0.0))
+	)
+
+
+func _load_canon_expansion() -> void:
+	canon_zones_order.clear()
+	canon_bounties_list.clear()
+
+	# Gắn nhãn phân loại cho 3 khu MMO trụ cột để đồng nhất trên Bản Đồ [M]
+	if mmo_zones_by_id.has("mmo_o_than_thanh"):
+		var hub: Dictionary = mmo_zones_by_id["mmo_o_than_thanh"] as Dictionary
+		hub["volume"] = 1
+		hub["map_role"] = "hub"
+		# Thêm Cổng Không Gian phía Tây dẫn thẳng sang Map Làng Tiêu Gia Trạch Viện (Quyển I)
+		var hub_portals: Array = hub.get("portals", []) as Array
+		var has_canon_gate: bool = false
+		for pt in hub_portals:
+			if pt is Dictionary and str((pt as Dictionary).get("target_zone", "")) == "v1_lang_tieu_gia":
+				has_canon_gate = true
+				break
+		if not has_canon_gate:
+			hub_portals.append({
+				"id": "portal_to_canon_vol1",
+				"label": "Khởi Hành Cốt Truyện: Tiêu Gia Trạch Viện (Q1)",
+				"pos": [180, 800],
+				"radius": 78,
+				"target_zone": "v1_lang_tieu_gia",
+				"target_spawn": [420, 720],
+				"color_hex": "#FFD166"
+			})
+			hub["portals"] = hub_portals
+	if mmo_zones_by_id.has("mmo_ma_thu_son_mach"):
+		(mmo_zones_by_id["mmo_ma_thu_son_mach"] as Dictionary)["volume"] = 1
+		(mmo_zones_by_id["mmo_ma_thu_son_mach"] as Dictionary)["map_role"] = "grind"
+	if mmo_zones_by_id.has("mmo_hac_giac_vuc"):
+		(mmo_zones_by_id["mmo_hac_giac_vuc"] as Dictionary)["volume"] = 2
+		(mmo_zones_by_id["mmo_hac_giac_vuc"] as Dictionary)["map_role"] = "free_pk"
+
+	# 1. Nạp 130 Quái Thường / Tinh Anh / World Boss / Boss Cốt Truyện Quyển I -> V
+	var loaded_canon_enemies: int = 0
+	for vol_i in range(1, 6):
+		var ep: String = "res://data/canon_expansion/enemies/vol%d_enemies.json" % vol_i
+		var ed: Dictionary = _load_json_dict(ep)
+		var emap: Dictionary = ed.get("enemies", {}) as Dictionary
+		for ek in emap.keys():
+			enemies_by_id[str(ek)] = emap[ek]
+			loaded_canon_enemies += 1
+	if loaded_canon_enemies > 0:
+		_rebuild_boss_pool_ordered()
+
+	# 2. Nạp 61 Bản Đồ Canon (22 Map Làng 0 Quái + 20 Map Up Quái + 19 Map Boss/PK)
+	for vol_i in range(1, 6):
+		var mp: String = "res://data/canon_expansion/maps/vol%d_maps.json" % vol_i
+		var md: Dictionary = _load_json_dict(mp)
+		var mmap: Dictionary = md.get("maps", {}) as Dictionary
+		var order_arr: Array = md.get("map_order", mmap.keys()) as Array
+		for mid_v in order_arr:
+			var mid: String = str(mid_v)
+			if not mmap.has(mid):
+				continue
+			var zdef: Dictionary = (mmap[mid] as Dictionary).duplicate(true)
+			zdef["id"] = mid
+			zdef["volume"] = int(zdef.get("volume", vol_i))
+			zdef["is_canon_v2"] = true
+			if not zdef.has("map_role"):
+				zdef["map_role"] = "village" if str(zdef.get("zone_type", "")) == "safe" else "grind"
+			mmo_zones_by_id[mid] = zdef
+			if not canon_zones_order.has(mid):
+				canon_zones_order.append(mid)
+			if not open_world_zones_order.has(mid):
+				open_world_zones_order.append(mid)
+
+	# 3. Nạp 20 Arc + 180 Nhiệm Vụ Chính (có cày cấp kill_mobs) + 388 Hội Thoại + 30 Ủy Thác
+	var canon_arcs: Array[Dictionary] = []
+	var canon_quests: Array = []
+	for vol_i in range(1, 6):
+		var qp: String = "res://data/canon_expansion/quests/vol%d_quests.json" % vol_i
+		var qd: Dictionary = _load_json_dict(qp)
+		if qd.is_empty():
+			continue
+		for a_v in qd.get("arcs", []):
+			if a_v is Dictionary:
+				canon_arcs.append((a_v as Dictionary).duplicate(true))
+		for q_v in qd.get("main_quests", []):
+			if q_v is Dictionary:
+				canon_quests.append((q_v as Dictionary).duplicate(true))
+		var dlgs: Dictionary = qd.get("dialogues", {}) as Dictionary
+		for rk in dlgs.keys():
+			memory_dialogues_by_role[str(rk)] = dlgs[rk]
+		for b_v in qd.get("bounties", []):
+			if b_v is Dictionary:
+				canon_bounties_list.append((b_v as Dictionary).duplicate(true))
+
+	# Bảo lưu 11 Chương cũ trong legacy_memory_chapters_by_id để tương thích ngược mem_ch01..ch11
+	legacy_memory_chapters_by_id.clear()
+	for old_ch in memory_chapters:
+		legacy_memory_chapters_by_id[str(old_ch.get("id", ""))] = old_ch
+
+	if not canon_arcs.is_empty():
+		canon_arcs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return int(a.get("arc_num", 0)) < int(b.get("arc_num", 0))
+		)
+		memory_chapters = canon_arcs
+	if not canon_quests.is_empty():
+		memory_quests_list = canon_quests
+
 
 func _register_volume1_open_world_zones() -> void:
 	_zone_colliders_cache.clear()
@@ -365,7 +492,14 @@ const PROP_COLLIDER_RADII: Dictionary = {
 	"boulder": 34.0,
 	"lantern": 14.0,
 	"pillar": 26.0,
-	"statue": 34.0
+	"statue": 34.0,
+	"blood_pool_altar": 36.0,
+	"dragon_core_orb": 30.0,
+	"ice_pillar": 26.0,
+	"poison_totem": 26.0,
+	"star_obelisk": 30.0,
+	"chest_closed": 22.0,
+	"chest_open": 22.0
 }
 
 
@@ -457,6 +591,8 @@ func get_memory_chapter_def(chapter_id: String) -> Dictionary:
 	for ch in memory_chapters:
 		if str(ch.get("id", "")) == chapter_id:
 			return ch
+	if legacy_memory_chapters_by_id.has(chapter_id):
+		return legacy_memory_chapters_by_id[chapter_id] as Dictionary
 	return {}
 
 
@@ -469,12 +605,16 @@ func get_memory_preview_lines(chapter_id: String) -> Array:
 		var ddef: Dictionary = memory_dialogues_by_role[role_key] as Dictionary
 		var branches: Array = ddef.get("branches", [])
 		for br in branches:
-			if br is Dictionary and not (br.get("lines", []) as Array).is_empty():
-				return br.get("lines", []) as Array
-	# Fallback: lấy mô tả nhiệm vụ đầu tiên thuộc chương đó từ memory_quests_list
+			if br is Dictionary:
+				var cond: Dictionary = br.get("when", {}) as Dictionary
+				if bool(cond.get("is_ng_plus", false)):
+					continue
+				if not (br.get("lines", []) as Array).is_empty():
+					return br.get("lines", []) as Array
+	# Fallback: lấy mô tả nhiệm vụ đầu tiên thuộc Arc / Chương đó từ memory_quests_list
 	var prefix: String = chapter_id.replace("ch", "q")
 	for q in memory_quests_list:
-		if str(q.get("id", "")).begins_with(prefix):
+		if str(q.get("arc_id", "")) == chapter_id or str(q.get("id", "")).begins_with(prefix):
 			return [str(q.get("title", "")), str(q.get("intro_log", q.get("objective", "")))]
 	return ["Hồi Ức Đấu Đế — %s" % str(ch.get("title", chapter_id))]
 
@@ -686,16 +826,148 @@ func get_alchemist_rank_label(soul_val: float) -> String:
 	return "Nhất Phẩm Luyện Đan Sư"
 
 
+const _BOSS_COLOR_TOKENS_LOTUS_PINK: PackedStringArray = [
+	"tinh_lien", "yeu_hoa_ta_quan"
+]
+const _BOSS_COLOR_TOKENS_IMPERIAL_GOLD: PackedStringArray = [
+	"de_pham", "ao_anh_", "ac_niem", "kim_de", "co_de", "lam_dong", "muc_tran", "co_yeu"
+]
+const _BOSS_COLOR_TOKENS_VOID_FLAME: PackedStringArray = [
+	"hu_vo", "tam_thien", "van_lac", "tieu_tu_tinh_su", "bac_long", "cuu_long_loi_cuong"
+]
+const _BOSS_COLOR_TOKENS_SOUL_BLOOD: PackedStringArray = [
+	"hon_", "chi_hon", "huyet", "pham_", "ngo_hao", "tu_ma",
+	"vu_ho_phap", "mo_cot", "trich_tinh", "hac_bach", "thien_ton",
+	"pho_dien_chu", "vuong_tran", "hoang_tuyen", "thien_minh", "dia_ma", "la_hau"
+]
+const _BOSS_COLOR_TOKENS_POISON_LIME: PackedStringArray = [
+	"doc", "hat_tat", "mang", "viem_loi"
+]
+const _BOSS_COLOR_TOKENS_JADE_HERB: PackedStringArray = [
+	"thanh_lien", "hoa_linh_xa", "muc_xa", "muc_luc", "lieu_tich", "han_phong", "moc_chien", "duoc"
+]
+const _BOSS_COLOR_TOKENS_FROST_WIND_THUNDER: PackedStringArray = [
+	"nap_lan", "van_son", "van_lang", "van_yen", "van_phan",
+	"bang_ha", "tuyet_ma", "hai_ba_dong", "phi_thien", "bach_son",
+	"phuong_thanh", "nhan_lac_thien", "bach_thanh"
+]
+const _BOSS_COLOR_TOKENS_FLAME_ORANGE: PackedStringArray = [
+	"gia_liet", "mac_thua", "la_bo", "ngo_than", "di_hoa",
+	"co_ha", "mac_ba_tu", "tieu_ninh", "lieu_kinh"
+]
+
+const _HAZARD_TOKENS_FIRE: PackedStringArray = [
+	"hu_vo", "tinh_lien", "tam_thien", "van_lac", "tieu_tu_tinh_su",
+	"thanh_lien", "hoa_linh_xa", "di_hoa", "ngo_than", "han_phong",
+	"gia_liet", "mac_thua", "la_bo", "co_ha", "cuu_long_loi_cuong"
+]
+const _HAZARD_TOKENS_POISON: PackedStringArray = [
+	"doc", "hat_tat", "mang", "muc_xa", "muc_luc", "viem_loi"
+]
+const _HAZARD_TOKENS_FROST_WIND: PackedStringArray = [
+	"nap_lan", "van_son", "van_lang", "van_yen", "van_phan",
+	"bang_ha", "tuyet_ma", "hai_ba_dong", "nhan_lac_thien"
+]
+const _HAZARD_TOKENS_SOUL_THUNDER: PackedStringArray = [
+	"phi_thien", "bach_son", "phuong_thanh", "ac_niem"
+]
+
+var _boss_hazard_alt_by_id: Dictionary = {}
+
+
+func _id_matches_any(eid: String, tokens: PackedStringArray) -> bool:
+	for tok: String in tokens:
+		if eid.find(tok) != -1:
+			return true
+	return false
+
+
+func _is_soul_blood_boss(eid: String) -> bool:
+	if eid.find("hu_vo") != -1 or eid.find("de_pham") != -1:
+		return false
+	return _id_matches_any(eid, _BOSS_COLOR_TOKENS_SOUL_BLOOD) or eid.ends_with("_hon")
+
+
 func get_boss_signature_color(enemy_id: String) -> Color:
-	if enemy_id.find("tieu_tu_tinh_su") != -1 or enemy_id.find("van_lac") != -1 or enemy_id.find("muc_xa") != -1:
+	var eid: String = enemy_id.to_lower()
+	# 1. Dị Hỏa đặc thù / Đế Phẩm / Ảo Ảnh Đại Thiên / Hư Vô (kiểm tra trước Hồn/Phạm để tránh khớp chuỗi con)
+	if _id_matches_any(eid, _BOSS_COLOR_TOKENS_LOTUS_PINK):
+		return Color("#FFAFCC")
+	if _id_matches_any(eid, _BOSS_COLOR_TOKENS_IMPERIAL_GOLD):
+		return Color("#FFD700")
+	if _id_matches_any(eid, _BOSS_COLOR_TOKENS_VOID_FLAME):
 		return Color("#C77DFF")
-	if enemy_id.find("pham_lang") != -1 or enemy_id.find("hon_thien_de") != -1 or enemy_id.find("ngo_hao") != -1:
+	# 2. Hồn Điện / Huyết Tông / Hồn Thiên Đế / Hồn Diệt Sinh / Huyết Đao / Phạm Lăng / Phạm Lao / Tứ Ma Thánh
+	if _is_soul_blood_boss(eid):
 		return Color("#FF4D6D")
-	if enemy_id.find("nap_lan") != -1 or enemy_id.find("van_son") != -1 or enemy_id.find("phi_thien") != -1:
+	# 3. Thanh Liên / Dược / Độc / Xà / Vạn Hạt / Mãng
+	if _id_matches_any(eid, _BOSS_COLOR_TOKENS_POISON_LIME):
+		return Color("#9EF01A")
+	if _id_matches_any(eid, _BOSS_COLOR_TOKENS_JADE_HERB):
+		return Color("#2EC4B6")
+	# 4. Băng / Phong / Vân Lam / Lôi
+	if _id_matches_any(eid, _BOSS_COLOR_TOKENS_FROST_WIND_THUNDER):
 		return Color("#4CC9F0")
-	if enemy_id.find("hoa_linh_xa") != -1 or enemy_id.find("gia_liet_ao") != -1:
+	# 5. Hỏa / Mặc Thừa / La Bố / Gia Liệt / Hộ Vệ Dị Hỏa
+	if _id_matches_any(eid, _BOSS_COLOR_TOKENS_FLAME_ORANGE):
 		return Color("#FF9F1C")
 	return Color("#FF6B35")
+
+
+func get_boss_hazard_profile(enemy_id: String) -> Dictionary:
+	var eid: String = enemy_id.to_lower()
+	var sig_col: Color = get_boss_signature_color(enemy_id)
+	var col_hex: String = "#" + sig_col.to_html(false).to_upper()
+
+	# 1. Dị Hỏa / Hỏa -> Cột lửa bùng nổ + Thiêu đốt
+	if _id_matches_any(eid, _HAZARD_TOKENS_FIRE):
+		return {
+			"mode": "pillar",
+			"color_hex": col_hex,
+			"telegraph": 0.85,
+			"active": 0.55,
+			"status": "burn"
+		}
+	# 2. Độc / Vạn Hạt / Mãng / Xà -> Vòng xoáy độc + Trúng độc
+	if _id_matches_any(eid, _HAZARD_TOKENS_POISON):
+		return {
+			"mode": "vortex",
+			"color_hex": col_hex,
+			"telegraph": 0.95,
+			"active": 2.20,
+			"status": "poison"
+		}
+	# 3. Băng / Phong / Vân Lam -> Vòng xoáy hàn phong + Làm chậm
+	if _id_matches_any(eid, _HAZARD_TOKENS_FROST_WIND):
+		return {
+			"mode": "vortex",
+			"color_hex": col_hex,
+			"telegraph": 0.90,
+			"active": 2.00,
+			"status": "slow"
+		}
+	# 4. Hồn Điện / Huyết Tông / Lôi -> Trụ hồn lôi giáng xuống + Nhiếp hồn
+	if _is_soul_blood_boss(eid) or _id_matches_any(eid, _HAZARD_TOKENS_SOUL_THUNDER):
+		return {
+			"mode": "pillar",
+			"color_hex": col_hex,
+			"telegraph": 0.78,
+			"active": 0.50,
+			"status": "soul"
+		}
+	# 5. Mặc định -> Luân phiên "pillar" / "vortex"
+	var use_vortex: bool = bool(_boss_hazard_alt_by_id.get(eid, false))
+	if _boss_hazard_alt_by_id.size() > 256:
+		_boss_hazard_alt_by_id.clear()
+	_boss_hazard_alt_by_id[eid] = not use_vortex
+	var mode_str: String = "vortex" if use_vortex else "pillar"
+	return {
+		"mode": mode_str,
+		"color_hex": col_hex,
+		"telegraph": 0.85,
+		"active": 1.80 if use_vortex else 0.45,
+		"status": ""
+	}
 
 
 func get_zone_def(zone_id: String) -> Dictionary:
@@ -937,27 +1209,36 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 	var q_idx: int = find_story_quest_index(quest_id)
 	var plan: Dictionary = StoryQuestDirector.get_quest_plan(q_idx)
 	var ch_num: int = int(plan.get("chapter", 1))
-	var ch_def: Dictionary = get_memory_chapter_def("ch%02d" % ch_num)
-	var boss_id: String = str(plan.get("boss_id", str(ch_def.get("boss_id", "gia_liet_ao_boss"))))
+	var arc_id: String = str(plan.get("arc_id", "arc%02d" % ch_num))
+	var ch_def: Dictionary = get_memory_chapter_def(arc_id)
+	if ch_def.is_empty():
+		ch_def = get_memory_chapter_def("ch%02d" % ch_num)
+	var boss_id: String = str(plan.get("boss_id", ""))
+	if boss_id == "":
+		boss_id = str(ch_def.get("boss_id", "v1_boss_lieu_tich"))
 	var bdef: Dictionary = get_enemy_def(boss_id)
+	if bdef.is_empty():
+		boss_id = "gia_liet_ao_boss"
+		bdef = get_enemy_def(boss_id)
 	var bname: String = str(bdef.get("name", boss_id))
-	var ret_zone: String = str(plan.get("zone_id", default_zone_id))
+	var ret_zone: String = str(plan.get("turnin_zone_id", ""))
+	if ret_zone == "" or not mmo_zones_by_id.has(ret_zone):
+		ret_zone = str(plan.get("zone_id", default_zone_id))
 	if not mmo_zones_by_id.has(ret_zone):
 		ret_zone = default_zone_id
-	var hp_val: float = float(ch_def.get("hp_scale", 1200.0)) * 0.72
-	var atk_val: float = float(ch_def.get("atk_scale", 15.0)) * 0.85
-	if q_idx >= 0 and q_idx <= 7:
-		hp_val = 680.0 + float(q_idx) * 110.0
-		atk_val = 11.0 + float(q_idx) * 1.2
+	var hp_val: float = float(bdef.get("max_hp", float(ch_def.get("hp_scale", 1200.0)) * 0.72))
+	var atk_val: float = float(bdef.get("atk", float(ch_def.get("atk_scale", 15.0)) * 0.85))
+	var total_q: int = maxi(1, memory_quests_list.size())
 	return {
 		"id": "story_" + quest_id,
 		"story_quest_id": quest_id,
 		"is_story_instance": true,
 		"is_memory_instance": true,
-		"name": "Phó Bản Cốt Truyện · Ch.%02d: %s" % [ch_num, bname],
-		"region": "Mạch Cốt Truyện Chính",
+		"name": "Phó Bản Cốt Truyện · Arc %02d: %s" % [ch_num, bname],
+		"region": "Mạch Cốt Truyện Chính (5 Quyển · 20 Arc)",
 		"zone_type": "safe",
 		"zone_badge": "Phó Bản Cốt Truyện Chính (Solo / Co-op · Cấm PK)",
+		"bgm": "bgm_boss",
 		"max_players_per_channel": 4,
 		"size": [1440, 960],
 		"ambient_hex": "#c4cbe4",
@@ -973,8 +1254,8 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 		],
 		"signs": [
 			{
-				"pos": [420, 78],
-				"text": "NHIỆM VỤ CHÍNH (%d/96) — %s\n(Đánh bại [%s] để tiếp tục mạch cốt truyện!)" % [q_idx + 1, str(plan.get("title", quest_id)), bname],
+				"pos": [380, 78],
+				"text": "NHIỆM VỤ CHÍNH (%d/%d) — %s\n(Đánh bại [%s] để tiếp tục mạch cốt truyện!)" % [q_idx + 1, total_q, str(plan.get("title", quest_id)), bname],
 				"color": "#FFD166"
 			}
 		],

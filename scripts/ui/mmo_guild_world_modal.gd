@@ -22,8 +22,23 @@ var guild_members_vb: VBoxContainer
 var guild_invite_online_vb: VBoxContainer
 var guild_boss_btn: Button
 
-# Tab 1: Bản Đồ 15 Vùng Quyển I
+# Tab 1: Bản Đồ Thế Giới 5 Quyển (Map Làng + Map Up Quái + Boss/PK)
+const _MAP_VOL_BASE_LABELS: Dictionary = {
+	0: "🌐 Tất Cả (5 Quyển)",
+	1: "Q1 · Gia Mã",
+	2: "Q2 · Già Nam",
+	3: "Q3 · Trung Châu",
+	4: "Q4 · Viễn Cổ",
+	5: "Q5 · Đấu Đế"
+}
 var world_map_vb: VBoxContainer
+var world_map_summary_lbl: Label
+var world_map_quest_warp_btn: Button
+var world_map_cur_vol_btn: Button
+var _map_vol_filter: int = 0       # 0 = Tất cả, 1..5 = Quyển I..V
+var _map_role_filter: String = "all" # all | village | grind | boss_pk
+var _map_vol_btns: Dictionary = {}
+var _map_role_btns: Dictionary = {}
 
 # Tab 2: Âm Thanh, Hiển Thị & Giám Sát Máy Chủ (v1.0)
 var bgm_slider: HSlider
@@ -49,7 +64,11 @@ func _ready() -> void:
 
 	NetworkManager.guild_state_updated.connect(func(_d: Dictionary) -> void: _refresh_guild_tab())
 	NetworkManager.guild_invite_received.connect(_on_guild_invite_received)
-	NetworkManager.online_roster_updated.connect(func(_r: Array) -> void: _refresh_guild_tab())
+	NetworkManager.online_roster_updated.connect(func(_r: Array) -> void:
+		_refresh_guild_tab()
+		if visible and tabs != null and tabs.current_tab == 1:
+			_refresh_world_map_tab()
+	)
 	NetworkManager.server_stats_updated.connect(_on_server_stats_updated)
 
 
@@ -61,7 +80,7 @@ func _build_layout() -> void:
 	var hdr := HBoxContainer.new()
 	root_vb.add_child(hdr)
 	var title := Label.new()
-	title.text = "🏯 TÔNG MÔN [G] · BẢN ĐỒ 15 VÙNG QUYỂN I [M] · ÂM THANH & HIỆU ỨNG"
+	title.text = "🏯 TÔNG MÔN [G] · BẢN ĐỒ THẾ GIỚI 5 QUYỂN [M] · ÂM THANH & HIỆU ỨNG"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 14)
 	title.add_theme_color_override("font_color", Color("#FFD166"))
@@ -250,16 +269,89 @@ func _build_guild_tab() -> void:
 
 func _build_world_map_tab() -> void:
 	var tab := VBoxContainer.new()
-	tab.name = "🗺 Bản Đồ 15 Vùng Quyển I [M]"
+	tab.name = "🗺 Bản Đồ 5 Quyển [M]"
 	tab.add_theme_constant_override("separation", 6)
 	tabs.add_child(tab)
 
-	var desc := Label.new()
-	desc.text = "15 Khu Vực Thế Giới Mở Quyển I (Ô Thản Thành → Ma Thú Sơn Mạch → Sa Mạc Tháp Qua Nhĩ → Gia Mã Đế Đô & Vân Lam Sơn → Hắc Giác Vực).\nMỗi vùng có thời tiết động, nhạc nền ngũ cung, va chạm vật cản phía Server & bãi quái/World Boss riêng!"
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.add_theme_font_size_override("font_size", 11)
-	desc.add_theme_color_override("font_color", Color("#CBD5E1"))
-	tab.add_child(desc)
+	var map_hdr_hb := HBoxContainer.new()
+	map_hdr_hb.add_theme_constant_override("separation", 8)
+	tab.add_child(map_hdr_hb)
+
+	world_map_summary_lbl = Label.new()
+	world_map_summary_lbl.text = "Bản Đồ Đại Lục Đấu Khí 5 Quyển (Map Làng An Toàn 0 Quái · Map Up Quái Cày Cấp · Chiến Trường Boss & PK Tự Do)"
+	world_map_summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_map_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	world_map_summary_lbl.add_theme_font_size_override("font_size", 11)
+	world_map_summary_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
+	map_hdr_hb.add_child(world_map_summary_lbl)
+
+	world_map_cur_vol_btn = Button.new()
+	world_map_cur_vol_btn.text = "🔓 Quyển Hiện Tại"
+	world_map_cur_vol_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	world_map_cur_vol_btn.add_theme_font_size_override("font_size", 10)
+	world_map_cur_vol_btn.add_theme_color_override("font_color", Color("#80ED99"))
+	world_map_cur_vol_btn.pressed.connect(func() -> void:
+		var q_info: Dictionary = _get_active_main_quest_info()
+		_map_vol_filter = _get_current_focus_volume(int(q_info.get("volume", 0)))
+		_map_role_filter = "all"
+		_refresh_world_map_tab()
+	)
+	map_hdr_hb.add_child(world_map_cur_vol_btn)
+
+	world_map_quest_warp_btn = Button.new()
+	world_map_quest_warp_btn.text = "★ Tới Map NV Chính"
+	world_map_quest_warp_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	world_map_quest_warp_btn.add_theme_font_size_override("font_size", 11)
+	world_map_quest_warp_btn.add_theme_color_override("font_color", Color("#FFD166"))
+	world_map_quest_warp_btn.add_theme_color_override("font_hover_color", Color("#FFF3B0"))
+	world_map_quest_warp_btn.add_theme_stylebox_override("normal", MmoUiStyle.make_flat_panel_style(Color(0.22, 0.16, 0.04, 0.94), Color("#FFD166"), 1, 4, 6))
+	world_map_quest_warp_btn.add_theme_stylebox_override("hover", MmoUiStyle.make_flat_panel_style(Color(0.30, 0.22, 0.06, 0.98), Color("#FFE599"), 1, 4, 6))
+	world_map_quest_warp_btn.add_theme_stylebox_override("pressed", MmoUiStyle.make_flat_panel_style(Color(0.18, 0.13, 0.03, 0.96), Color("#FFD166"), 1, 4, 6))
+	world_map_quest_warp_btn.add_theme_stylebox_override("disabled", MmoUiStyle.make_flat_panel_style(Color(0.12, 0.11, 0.08, 0.75), Color("#6C584C"), 1, 4, 6))
+	world_map_quest_warp_btn.pressed.connect(_on_warp_to_main_quest)
+	map_hdr_hb.add_child(world_map_quest_warp_btn)
+
+	# Thanh Lọc Quyển (Tất Cả / Quyển I..V)
+	var vol_hb := HBoxContainer.new()
+	vol_hb.add_theme_constant_override("separation", 4)
+	tab.add_child(vol_hb)
+	_map_vol_btns.clear()
+	for cap_v in [0, 1, 2, 3, 4, 5]:
+		var vb_btn := Button.new()
+		vb_btn.text = str(_MAP_VOL_BASE_LABELS[cap_v])
+		vb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vb_btn.add_theme_font_size_override("font_size", 10)
+		var vol_i: int = int(cap_v)
+		vb_btn.pressed.connect(func() -> void:
+			_map_vol_filter = vol_i
+			_refresh_world_map_tab()
+		)
+		vol_hb.add_child(vb_btn)
+		_map_vol_btns[vol_i] = vb_btn
+
+	# Thanh Lọc Loại Bản Đồ (Tất Cả / Làng An Toàn / Bãi Up Quái / Boss & PK)
+	var role_hb := HBoxContainer.new()
+	role_hb.add_theme_constant_override("separation", 4)
+	tab.add_child(role_hb)
+	_map_role_btns.clear()
+	for rf in [
+		{ "r": "all", "lbl": "Tất Cả Loại Map", "col": "#F8FAFC" },
+		{ "r": "village", "lbl": "🏘 Map Làng (0 Quái · Chỉ NPC)", "col": "#80ED99" },
+		{ "r": "grind", "lbl": "⚔ Map Up Quái (Cày Cấp)", "col": "#FFD166" },
+		{ "r": "boss_pk", "lbl": "☠ Chiến Trường Boss & PK", "col": "#FF6B6B" }
+	]:
+		var rb_btn := Button.new()
+		rb_btn.text = str(rf["lbl"])
+		rb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rb_btn.add_theme_font_size_override("font_size", 10)
+		rb_btn.add_theme_color_override("font_color", Color(str(rf["col"])))
+		var cap_r: String = str(rf["r"])
+		rb_btn.pressed.connect(func() -> void:
+			_map_role_filter = cap_r
+			_refresh_world_map_tab()
+		)
+		role_hb.add_child(rb_btn)
+		_map_role_btns[cap_r] = rb_btn
 
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -522,35 +614,218 @@ func _refresh_guild_tab() -> void:
 		r_hb.add_child(ib)
 
 
+func _get_active_main_quest_info() -> Dictionary:
+	var q_idx: int = int(_profile.get("main_quest_index", 0))
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(q_idx)
+	if plan.is_empty():
+		return {
+			"zone_id": "",
+			"volume": 0,
+			"title": "",
+			"plan": {}
+		}
+	var mode: String = str(plan.get("mode", "dialogue"))
+	var q_prog: int = int(_profile.get("main_quest_progress", 0))
+	var req_c: int = maxi(1, int(plan.get("target_count", 1)))
+	var g_zone: String = str(plan.get("grind_zone_id", ""))
+	var tgt: String = str(plan.get("zone_id", ""))
+	if mode == "kill_mobs":
+		if q_prog < req_c and g_zone != "":
+			tgt = g_zone
+		else:
+			var t_zone: String = str(plan.get("turnin_zone_id", ""))
+			if t_zone != "":
+				tgt = t_zone
+	var vol: int = int(plan.get("volume", 1))
+	if tgt != "":
+		var tgt_def: Dictionary = MmoDatabase.get_zone_def(tgt)
+		if not tgt_def.is_empty() and tgt_def.has("volume"):
+			vol = int(tgt_def.get("volume", vol))
+	return {
+		"zone_id": tgt,
+		"volume": clampi(vol, 1, 5),
+		"title": str(plan.get("title", "")),
+		"plan": plan
+	}
+
+
+func _get_current_focus_volume(active_quest_vol: int) -> int:
+	if active_quest_vol >= 1 and active_quest_vol <= 5:
+		return active_quest_vol
+	var cur_zdef: Dictionary = MmoDatabase.get_zone_def(NetworkManager.local_zone_id)
+	return clampi(int(cur_zdef.get("volume", 1)), 1, 5)
+
+
+func _on_warp_to_main_quest() -> void:
+	var q_info: Dictionary = _get_active_main_quest_info()
+	var tgt: String = str(q_info.get("zone_id", ""))
+	if tgt == "" or not MmoDatabase.has_zone(tgt):
+		if status_lbl != null:
+			status_lbl.text = "Không có bản đồ mục tiêu Nhiệm Vụ Chính (có thể bạn đã hoàn tất cốt truyện)."
+		return
+	if tgt != NetworkManager.local_zone_id:
+		NetworkManager.request_zone_change(tgt)
+	elif status_lbl != null:
+		status_lbl.text = "Bạn đang ở đúng bản đồ Nhiệm Vụ Chính!"
+	visible = false
+
+
+func _count_online_players_in_zone(zid: String, zname: String) -> int:
+	var cnt: int = 0
+	for r_v in NetworkManager.local_roster_cache:
+		if r_v is Dictionary:
+			var r: Dictionary = r_v as Dictionary
+			var r_zid: String = str(r.get("zone_id", ""))
+			var r_zname: String = str(r.get("zone_name", ""))
+			if (r_zid != "" and r_zid == zid) or (r_zname != "" and zname != "" and r_zname == zname):
+				cnt += 1
+	return cnt
+
+
 func _refresh_world_map_tab() -> void:
+	var q_info: Dictionary = _get_active_main_quest_info()
+	var active_quest_zone_id: String = str(q_info.get("zone_id", ""))
+	var active_quest_vol: int = int(q_info.get("volume", 0))
+	var active_quest_title: String = str(q_info.get("title", ""))
+	var focus_vol: int = _get_current_focus_volume(active_quest_vol)
+
+	if world_map_cur_vol_btn != null:
+		world_map_cur_vol_btn.text = "🔓 Quyển Hiện Tại (Q%d)" % focus_vol
+		world_map_cur_vol_btn.tooltip_text = "Lọc nhanh các bản đồ thuộc Quyển %d" % focus_vol
+		world_map_cur_vol_btn.disabled = (_map_vol_filter == focus_vol and _map_role_filter == "all")
+
+	if world_map_quest_warp_btn != null:
+		if active_quest_zone_id == "" or not MmoDatabase.has_zone(active_quest_zone_id):
+			world_map_quest_warp_btn.text = "✔ Đã Xong NV Chính"
+			world_map_quest_warp_btn.tooltip_text = "Bạn đã hoàn tất toàn bộ mạch Nhiệm Vụ Chính."
+			world_map_quest_warp_btn.disabled = true
+		else:
+			var q_zname: String = MmoDatabase.get_zone_display_name(active_quest_zone_id).split(" —")[0]
+			var on_q_map: bool = (active_quest_zone_id == NetworkManager.local_zone_id)
+			world_map_quest_warp_btn.text = "★ Đang Ở Map NV Chính" if on_q_map else "★ Tới Map NV Chính"
+			world_map_quest_warp_btn.tooltip_text = "NV Chính: %s\nBản đồ mục tiêu: %s" % [active_quest_title, q_zname]
+			world_map_quest_warp_btn.disabled = on_q_map
+
+	for k_v in _map_vol_btns.keys():
+		var v_num: int = int(k_v)
+		var v_btn: Button = _map_vol_btns[k_v] as Button
+		var base_lbl: String = str(_MAP_VOL_BASE_LABELS.get(v_num, "Q%d" % v_num))
+		if v_num > 0 and v_num == active_quest_vol:
+			v_btn.text = "★ " + base_lbl
+			v_btn.add_theme_color_override("font_color", Color("#FFD166"))
+		else:
+			v_btn.text = base_lbl
+			if v_btn.has_theme_color_override("font_color"):
+				v_btn.remove_theme_color_override("font_color")
+		v_btn.disabled = (v_num == _map_vol_filter)
+	for k_r in _map_role_btns.keys():
+		(_map_role_btns[k_r] as Button).disabled = (str(k_r) == _map_role_filter)
+
 	for ch in world_map_vb.get_children():
 		world_map_vb.remove_child(ch)
 		ch.queue_free()
-	for i in range(MmoDatabase.open_world_zones_order.size()):
-		var zid: String = str(MmoDatabase.open_world_zones_order[i])
-		var zdef: Dictionary = MmoDatabase.get_zone_def(zid)
-		var ztype: String = str(zdef.get("zone_type", "safe"))
-		var bcol: Color = Color("#80ED99") if ztype == "safe" else (Color("#FF4D6D") if ztype == "free_pk" else Color("#FFD166"))
-		var is_here: bool = (zid == NetworkManager.local_zone_id)
 
+	# Thứ tự chuẩn: 3 Khu Hub/MMO trụ cột + 61 Bản Đồ Canon 5 Quyển
+	var display_zones: Array = ["mmo_o_than_thanh", "mmo_ma_thu_son_mach", "mmo_hac_giac_vuc"]
+	for cz in MmoDatabase.canon_zones_order:
+		if not display_zones.has(cz):
+			display_zones.append(cz)
+
+	var shown_idx: int = 0
+	var cnt_village: int = 0
+	var cnt_grind: int = 0
+	var cnt_boss: int = 0
+	for zid_v in display_zones:
+		var zid: String = str(zid_v)
+		var zdef: Dictionary = MmoDatabase.get_zone_def(zid)
+		if zdef.is_empty():
+			continue
+		var z_vol: int = int(zdef.get("volume", 1))
+		var mrole: String = str(zdef.get("map_role", "village" if str(zdef.get("zone_type", "")) == "safe" else "grind"))
+		if mrole == "village":
+			cnt_village += 1
+		elif mrole == "grind":
+			cnt_grind += 1
+		elif mrole in ["boss_field", "free_pk"]:
+			cnt_boss += 1
+
+		if _map_vol_filter > 0 and z_vol != _map_vol_filter:
+			continue
+		if _map_role_filter == "village" and mrole != "village" and mrole != "hub":
+			continue
+		if _map_role_filter == "grind" and mrole != "grind":
+			continue
+		if _map_role_filter == "boss_pk" and not (mrole in ["boss_field", "free_pk"]):
+			continue
+
+		shown_idx += 1
+		var zname: String = str(zdef.get("name", zid))
+		var ztype: String = str(zdef.get("zone_type", "safe"))
+		var sp_cnt: int = (zdef.get("spawns", []) as Array).size()
+		var npc_cnt: int = (zdef.get("npcs", []) as Array).size()
+		var role_txt: String = "🏘 Làng (0 Quái · %d NPC)" % npc_cnt
+		var bcol: Color = Color("#80ED99")
+		if mrole == "hub":
+			role_txt = "🏛 Trung Tâm Hub"
+			bcol = Color("#70D6FF")
+		elif mrole == "grind":
+			role_txt = "⚔ Up Quái (%d Quái)" % sp_cnt
+			bcol = Color("#FFD166")
+		elif mrole == "boss_field":
+			role_txt = "☠ Boss Vùng (%d)" % sp_cnt
+			bcol = Color("#FF9F1C")
+		elif mrole == "free_pk" or ztype == "free_pk":
+			role_txt = "🔥 Tự Do PK (%d)" % sp_cnt
+			bcol = Color("#FF4D6D")
+
+		var is_here: bool = (zid == NetworkManager.local_zone_id)
+		var is_quest_map: bool = (active_quest_zone_id != "" and zid == active_quest_zone_id)
+		var online_cnt: int = _count_online_players_in_zone(zid, zname)
+
+		var card_bg: Color = Color(0.14, 0.12, 0.05, 0.95) if is_quest_map else Color(0.08, 0.10, 0.15, 0.92)
+		var card_border: Color = Color("#FFD166") if is_quest_map else (Color("#70D6FF") if is_here else bcol)
+		var card_border_w: int = 2 if (is_quest_map or is_here) else 1
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.08, 0.10, 0.15, 0.92), Color("#70D6FF") if is_here else bcol, 2 if is_here else 1, 4, 6))
+		card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(card_bg, card_border, card_border_w, 4, 6))
 		world_map_vb.add_child(card)
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 8)
 		card.add_child(hb)
 
 		var info := Label.new()
-		info.text = "[%02d] %s  ·  %s  ·  Khuyến nghị: %s" % [
-			i + 1, str(zdef.get("name", zid)), str(zdef.get("region", "")), str(zdef.get("recommended_realm", ""))
+		info.text = "[Q%d·%02d] %s  ·  %s  ·  %s" % [
+			z_vol, shown_idx, zname, str(zdef.get("region", "")), str(zdef.get("recommended_realm", ""))
 		]
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.clip_text = true
+		info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_theme_font_size_override("font_size", 11)
-		info.add_theme_color_override("font_color", Color("#70D6FF") if is_here else Color("#F1F5F9"))
+		info.add_theme_color_override("font_color", Color("#70D6FF") if is_here else (Color("#FFE599") if is_quest_map else Color("#F1F5F9")))
 		hb.add_child(info)
 
+		if is_quest_map:
+			var q_badge_panel := PanelContainer.new()
+			q_badge_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			q_badge_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.24, 0.17, 0.03, 0.96), Color("#FFD166"), 1, 4, 3))
+			if active_quest_title != "":
+				q_badge_panel.tooltip_text = "Mục tiêu Nhiệm Vụ Chính: %s" % active_quest_title
+			var q_badge_lbl := Label.new()
+			q_badge_lbl.text = "★ NV CHÍNH"
+			q_badge_lbl.add_theme_font_size_override("font_size", 10)
+			q_badge_lbl.add_theme_color_override("font_color", Color("#FFD166"))
+			q_badge_panel.add_child(q_badge_lbl)
+			hb.add_child(q_badge_panel)
+
+		if online_cnt > 0:
+			var ol_lbl := Label.new()
+			ol_lbl.text = "👥 %d" % online_cnt
+			ol_lbl.tooltip_text = "%d Đấu Giả đang online trên bản đồ này" % online_cnt
+			ol_lbl.add_theme_font_size_override("font_size", 10)
+			ol_lbl.add_theme_color_override("font_color", Color("#70D6FF"))
+			hb.add_child(ol_lbl)
+
 		var tag_l := Label.new()
-		tag_l.text = "An Toàn" if ztype == "safe" else ("PK Tự Do" if ztype == "free_pk" else "Tranh Chấp")
+		tag_l.text = role_txt
 		tag_l.add_theme_font_size_override("font_size", 10)
 		tag_l.add_theme_color_override("font_color", bcol)
 		hb.add_child(tag_l)
@@ -564,6 +839,13 @@ func _refresh_world_map_tab() -> void:
 			visible = false
 		)
 		hb.add_child(warp_b)
+
+	if world_map_summary_lbl != null:
+		var total_ol: int = NetworkManager.local_roster_cache.size()
+		var ol_suffix: String = (" · 👥 %d Online" % total_ol) if total_ol > 0 else ""
+		world_map_summary_lbl.text = "Đại Lục Đấu Khí 5 Quyển (%d Bản Đồ hiển thị · %d Làng · %d Up Quái · %d Boss/PK%s)" % [
+			shown_idx, cnt_village, cnt_grind, cnt_boss, ol_suffix
+		]
 
 
 func _refresh_audio_tab() -> void:

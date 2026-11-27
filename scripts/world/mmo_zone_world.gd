@@ -24,6 +24,9 @@ var npc_nodes: Array = []           # Array[MmoNpcNode]
 var _anim_time: float = 0.0
 var current_weather_preset: String = ""
 var screen_fx: MmoScreenFxOverlay = null
+var _bfs_cache_from: String = ""
+var _bfs_cache_to: String = ""
+var _bfs_cache_portal_idx: int = -1
 
 @onready var backdrop_root: Node2D = $MapBackdrop
 @onready var entities_root: Node2D = $Entities
@@ -87,6 +90,8 @@ func get_minimap_snapshot() -> Dictionary:
 			"marker": n_nd.marker_symbol
 		})
 
+	var quest_guide: Dictionary = _resolve_quest_target(zdef, lpos)
+
 	return {
 		"map_size": map_size,
 		"zone_type": str(zdef.get("zone_type", "safe")),
@@ -99,8 +104,208 @@ func get_minimap_snapshot() -> Dictionary:
 		"enemies": en_arr,
 		"remote_players": remotes,
 		"local_pos": lpos,
-		"local_facing": lfacing
+		"local_facing": lfacing,
+		"has_quest_target": bool(quest_guide.get("has_quest_target", false)),
+		"quest_target_pos": quest_guide.get("quest_target_pos", Vector2.ZERO) as Vector2,
+		"quest_target_kind": str(quest_guide.get("quest_target_kind", ""))
 	}
+
+
+func _resolve_quest_target(zdef: Dictionary, lpos: Vector2) -> Dictionary:
+	var out: Dictionary = {
+		"has_quest_target": false,
+		"quest_target_pos": Vector2.ZERO,
+		"quest_target_kind": ""
+	}
+	if NetworkManager == null:
+		return out
+	var prof_d: Dictionary = NetworkManager.local_profile_cache
+	if prof_d.is_empty():
+		return out
+	var main_idx: int = int(prof_d.get("main_quest_index", 0))
+	var plan: Dictionary = StoryQuestDirector.get_quest_plan(main_idx)
+	if plan.is_empty():
+		return out
+
+	var q_mode: String = str(plan.get("mode", "dialogue"))
+	var q_prog: int = int(prof_d.get("main_quest_progress", 0))
+	var q_req: int = maxi(1, int(plan.get("target_count", 1)))
+	var is_kill_mobs_unfinished: bool = (q_mode == "kill_mobs" and q_prog < q_req)
+	var target_npc_id: String = str(plan.get("npc_id", ""))
+	var plan_zone_id: String = str(plan.get("zone_id", ""))
+	var grind_zone_id: String = str(plan.get("grind_zone_id", ""))
+	if grind_zone_id == "":
+		grind_zone_id = plan_zone_id
+	var turnin_zone_id: String = str(plan.get("turnin_zone_id", ""))
+	if turnin_zone_id == "":
+		turnin_zone_id = plan_zone_id
+
+	# Phó bản Boss Cốt Truyện đang chiến đấu của chính mốc này → trỏ thẳng vào Boss còn sống
+	if q_mode == "boss_trial" and bool(zdef.get("is_story_instance", false)) and current_zone_id == ("story_" + str(plan.get("quest_id", ""))):
+		var boss_hit: Dictionary = _find_nearest_alive_enemy(lpos, str(plan.get("boss_id", "")))
+		if bool(boss_hit.get("found", false)):
+			out["has_quest_target"] = true
+			out["quest_target_pos"] = boss_hit["pos"] as Vector2
+			out["quest_target_kind"] = "grind_mob"
+			return out
+
+	# Trường hợp 1: NPC giữ nhiệm vụ chính đang ở ngay trên bản đồ hiện tại (khi không phải đang cày kill_mobs chưa xong)
+	if not is_kill_mobs_unfinished:
+		var best_npc_pos: Vector2 = Vector2.ZERO
+		var found_npc: bool = false
+		var found_exact_npc: bool = false
+		var best_npc_d2: float = INF
+		for nd_v in npc_nodes:
+			var n_nd: MmoNpcNode = nd_v as MmoNpcNode
+			if n_nd == null or not is_instance_valid(n_nd):
+				continue
+			var is_exact: bool = (target_npc_id != "" and n_nd.npc_id == target_npc_id)
+			if not n_nd.has_main_marker and not is_exact:
+				continue
+			var d2: float = lpos.distance_squared_to(n_nd.global_position)
+			if (is_exact and not found_exact_npc) or (is_exact == found_exact_npc and d2 < best_npc_d2):
+				found_npc = true
+				found_exact_npc = is_exact
+				best_npc_d2 = d2
+				best_npc_pos = n_nd.global_position
+		if found_npc:
+			out["has_quest_target"] = true
+			out["quest_target_pos"] = best_npc_pos
+			out["quest_target_kind"] = "npc"
+			return out
+
+	# Trường hợp 2: Đang làm nhiệm vụ cày quái kill_mobs ngay tại bãi quái mục tiêu
+	if is_kill_mobs_unfinished and current_zone_id != "" and current_zone_id == grind_zone_id:
+		var mob_hit: Dictionary = _find_nearest_alive_enemy(lpos, str(plan.get("target_enemy_id", "")))
+		if bool(mob_hit.get("found", false)):
+			out["has_quest_target"] = true
+			out["quest_target_pos"] = mob_hit["pos"] as Vector2
+			out["quest_target_kind"] = "grind_mob"
+		return out
+
+	# Trường hợp 3: Mục tiêu đang ở Zone khác → trỏ tới cổng trực tiếp hoặc cổng theo đường đi BFS ngắn nhất (tối đa 15 bước)
+	var desired_zone: String = grind_zone_id if is_kill_mobs_unfinished else turnin_zone_id
+	if desired_zone != "" and desired_zone != current_zone_id:
+		var p_idx: int = _find_portal_index_towards_zone(desired_zone, lpos)
+		if p_idx >= 0 and p_idx < portal_specs.size():
+			var pt_dict: Dictionary = portal_specs[p_idx] as Dictionary
+			out["has_quest_target"] = true
+			out["quest_target_pos"] = pt_dict.get("pos", Vector2.ZERO) as Vector2
+			out["quest_target_kind"] = "portal"
+			return out
+
+	return out
+
+
+func _find_nearest_alive_enemy(lpos: Vector2, target_enemy_id: String) -> Dictionary:
+	var best_exact_pos: Vector2 = Vector2.ZERO
+	var best_exact_d2: float = INF
+	var has_exact: bool = false
+	var best_any_pos: Vector2 = Vector2.ZERO
+	var best_any_d2: float = INF
+	var has_any: bool = false
+
+	for euid in enemy_nodes.keys():
+		var end_nd: Node2D = enemy_nodes[euid] as Node2D
+		if end_nd == null or not is_instance_valid(end_nd) or not end_nd.visible:
+			continue
+		var alive_v: Variant = end_nd.get("alive")
+		if alive_v is bool and not bool(alive_v):
+			continue
+		var epos: Vector2 = end_nd.global_position
+		var d2: float = lpos.distance_squared_to(epos)
+		if d2 < best_any_d2:
+			best_any_d2 = d2
+			best_any_pos = epos
+			has_any = true
+		if target_enemy_id != "" and str(end_nd.get("enemy_id")) == target_enemy_id:
+			if d2 < best_exact_d2:
+				best_exact_d2 = d2
+				best_exact_pos = epos
+				has_exact = true
+
+	if has_exact:
+		return { "found": true, "pos": best_exact_pos }
+	if has_any:
+		return { "found": true, "pos": best_any_pos }
+	return { "found": false, "pos": Vector2.ZERO }
+
+
+func _find_portal_index_towards_zone(desired_zone: String, lpos: Vector2) -> int:
+	if desired_zone == "" or portal_specs.is_empty():
+		return -1
+
+	# Ưu tiên cổng dẫn thẳng tới desired_zone (chọn cổng gần lpos nhất nếu có nhiều cổng)
+	var direct_idx: int = -1
+	var direct_d2: float = INF
+	for i in range(portal_specs.size()):
+		if not (portal_specs[i] is Dictionary):
+			continue
+		var pt: Dictionary = portal_specs[i] as Dictionary
+		if str(pt.get("target_zone", "")) == desired_zone:
+			var ppos: Vector2 = pt.get("pos", Vector2.ZERO) as Vector2
+			var d2: float = lpos.distance_squared_to(ppos)
+			if d2 < direct_d2:
+				direct_d2 = d2
+				direct_idx = i
+	if direct_idx >= 0:
+		return direct_idx
+
+	# Không có cổng trực tiếp → tìm đường BFS ngắn nhất qua MmoDatabase.mmo_zones_by_id (tối đa 15 bước)
+	if _bfs_cache_from == current_zone_id and _bfs_cache_to == desired_zone:
+		return _bfs_cache_portal_idx
+
+	var result_idx: int = -1
+	var visited: Dictionary = {}
+	if current_zone_id != "":
+		visited[current_zone_id] = true
+	var queue: Array = []
+	for i in range(portal_specs.size()):
+		if not (portal_specs[i] is Dictionary):
+			continue
+		var pt: Dictionary = portal_specs[i] as Dictionary
+		var tz: String = str(pt.get("target_zone", ""))
+		if tz == "" or visited.has(tz):
+			continue
+		visited[tz] = true
+		queue.append([tz, i, 1])
+
+	var head: int = 0
+	while head < queue.size():
+		var entry: Array = queue[head] as Array
+		head += 1
+		var cur_z: String = str(entry[0])
+		var first_idx: int = int(entry[1])
+		var depth: int = int(entry[2])
+		if depth >= 15:
+			continue
+		if not MmoDatabase.mmo_zones_by_id.has(cur_z):
+			continue
+		var cz_raw: Variant = MmoDatabase.mmo_zones_by_id[cur_z]
+		if not (cz_raw is Dictionary):
+			continue
+		var raw_portals: Variant = (cz_raw as Dictionary).get("portals", [])
+		if not (raw_portals is Array):
+			continue
+		for npt_v in raw_portals:
+			if not (npt_v is Dictionary):
+				continue
+			var next_z: String = str((npt_v as Dictionary).get("target_zone", ""))
+			if next_z == "":
+				continue
+			if next_z == desired_zone:
+				result_idx = first_idx
+				break
+			if not visited.has(next_z):
+				visited[next_z] = true
+				queue.append([next_z, first_idx, depth + 1])
+		if result_idx >= 0:
+			break
+
+	_bfs_cache_from = current_zone_id
+	_bfs_cache_to = desired_zone
+	_bfs_cache_portal_idx = result_idx
+	return result_idx
 
 
 func _process(delta: float) -> void:
@@ -189,6 +394,9 @@ func _clear_scene_children() -> void:
 	npc_nodes.clear()
 	sub_zone_specs.clear()
 	portal_specs.clear()
+	_bfs_cache_from = ""
+	_bfs_cache_to = ""
+	_bfs_cache_portal_idx = -1
 
 
 func _build_ground(zdef: Dictionary) -> void:
@@ -254,7 +462,14 @@ func _build_props(zdef: Dictionary) -> void:
 		"pine": { "path": "res://assets/sprites/props/ancient_pine.png", "offset": Vector2(0, -82), "sx": 1.75, "sy": 1.15 },
 		"bamboo": { "path": "res://assets/sprites/props/bamboo_cluster.png", "offset": Vector2(0, -64), "sx": 1.35, "sy": 0.95 },
 		"boulder": { "path": "res://assets/sprites/props/mountain_boulder.png", "offset": Vector2(0, -54), "sx": 1.85, "sy": 1.15 },
-		"lantern": { "path": "res://assets/sprites/props/stone_lantern.png", "offset": Vector2(0, -48), "sx": 0.95, "sy": 0.8, "light": Color("#FFA94D") }
+		"lantern": { "path": "res://assets/sprites/props/stone_lantern.png", "offset": Vector2(0, -48), "sx": 0.95, "sy": 0.8, "light": Color("#FFA94D") },
+		"blood_pool_altar": { "path": "res://assets/sprites/props/blood_pool_altar.png", "offset": Vector2(0, -58), "sx": 1.65, "sy": 1.05, "light": Color("#FF4D6D") },
+		"dragon_core_orb": { "path": "res://assets/sprites/props/dragon_core_orb.png", "offset": Vector2(0, -56), "sx": 1.4, "sy": 1.0, "light": Color("#FFD166") },
+		"ice_pillar": { "path": "res://assets/sprites/props/ice_pillar.png", "offset": Vector2(0, -68), "sx": 1.3, "sy": 0.95, "light": Color("#70D6FF") },
+		"poison_totem": { "path": "res://assets/sprites/props/poison_totem.png", "offset": Vector2(0, -64), "sx": 1.3, "sy": 0.95, "light": Color("#9EF01A") },
+		"star_obelisk": { "path": "res://assets/sprites/props/star_obelisk.png", "offset": Vector2(0, -72), "sx": 1.4, "sy": 1.0, "light": Color("#C77DFF") },
+		"chest_closed": { "path": "res://assets/sprites/props/chest_closed.png", "offset": Vector2(0, -34), "sx": 1.15, "sy": 0.85, "light": Color("#FFE599") },
+		"chest_open": { "path": "res://assets/sprites/props/chest_open.png", "offset": Vector2(0, -34), "sx": 1.15, "sy": 0.85 }
 	}
 	var tex_cache: Dictionary = {}
 	for pr in zdef.get("props", []):
@@ -315,18 +530,22 @@ func _build_signs(zdef: Dictionary) -> void:
 
 
 func _build_portals(zdef: Dictionary) -> void:
+	_bfs_cache_from = ""
+	_bfs_cache_to = ""
+	_bfs_cache_portal_idx = -1
 	for pt in zdef.get("portals", []):
 		if not (pt is Dictionary):
 			continue
 		var p_arr: Array = pt.get("pos", [200, 200])
-		var p_pos := Vector2(float(p_arr[0]), float(p_arr[1]))
+		var p_pos := Vector2(float(p_arr[0]), float(p_arr[1])) if p_arr.size() >= 2 else Vector2(200.0, 200.0)
 		var col := Color(str(pt.get("color_hex", "#4CC9F0")))
 		var rad: float = float(pt.get("radius", 74.0))
 		portal_specs.append({
 			"pos": p_pos,
 			"radius": rad,
 			"color": col,
-			"label": str(pt.get("label", "Cổng Không Gian"))
+			"label": str(pt.get("label", "Cổng Không Gian")),
+			"target_zone": str(pt.get("target_zone", ""))
 		})
 		var lbl := Label.new()
 		lbl.text = "✦ %s ✦" % str(pt.get("label", "Cổng Không Gian"))

@@ -26,7 +26,33 @@ const BOSS_FLAME_DROPS: Dictionary = {
 	"tam_thien_diem_viem_boss": "di_hoa_09_tam_thien",
 	"tinh_lien_yeu_hoa_boss": "di_hoa_03_tinh_lien",
 	"hu_vo_thon_viem_boss": "di_hoa_02_hu_vo",
-	"hon_thien_de_boss": "di_hoa_01_de_viem"
+	"hon_thien_de_boss": "di_hoa_01_de_viem",
+	# Boss Canon v2.0 (V1–V5) -> 25 Hỏa Chủng (23 Dị Hỏa + 2 Thú Hỏa)
+	"v1_boss_tieu_tu_tinh_su": "tu_tinh_thu_hoa",
+	"v1_boss_song_dau_hoa_linh_xa": "di_hoa_19_thanh_lien",
+	"v2_boss_pham_lang": "di_hoa_21_am_duong",
+	"v2_wboss_pham_lao": "di_hoa_23_huyen_hoang",
+	"v2_boss_van_lac_tam_viem": "di_hoa_14_van_lac",
+	"v2_boss_han_phong": "di_hoa_15_hai_tam",
+	"v2_boss_hat_tat_nham": "di_hoa_20_u_minh_doc",
+	"v3_boss_ngo_than": "di_hoa_12_cuu_long",
+	"v3_boss_thien_hat_doc_long_thu": "di_hoa_13_quy_linh",
+	"v3_boss_tan_hon_tao_hoa": "di_hoa_18_phong_loi",
+	"v3_boss_mo_cot_lao_nhan": "di_hoa_11_cot_linh",
+	"v3_boss_tam_thien_diem_viem": "di_hoa_09_tam_thien",
+	"v4_boss_vien_co_thien_ma_mang": "cuu_u_minh_hoa",
+	"v4_boss_huyet_dao_thanh_gia": "di_hoa_08_hong_lien",
+	"v4_boss_ac_niem_dau_de": "di_hoa_07_cuu_u_kim_to",
+	"v4_boss_hoang_tuyen_yeu_thanh": "di_hoa_06_bat_hoang",
+	"v4_boss_hon_diet_sinh": "di_hoa_04_kim_de",
+	"v4_boss_tinh_lien_yeu_hoa": "di_hoa_03_tinh_lien",
+	"v5_boss_hon_hu_tu": "di_hoa_22_van_thu",
+	"v5_boss_tu_ma_thanh": "di_hoa_10_cuu_u_phong",
+	"v5_boss_thien_mo_chi_hon": "di_hoa_05_sinh_linh",
+	"v5_boss_de_pham_so_dan": "di_hoa_16_hoa_van",
+	"v5_wb_ho_ve_di_hoa": "di_hoa_17_hoa_son",
+	"v5_boss_hu_vo_thon_viem": "di_hoa_02_hu_vo",
+	"v5_boss_hon_thien_de": "di_hoa_01_de_viem"
 }
 
 var net: Node = null

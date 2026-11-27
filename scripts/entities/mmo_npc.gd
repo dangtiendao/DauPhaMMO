@@ -110,15 +110,22 @@ func update_quest_marker(prof_dict: Dictionary) -> void:
 
 	if not plan.is_empty():
 		var target_npc: String = str(plan.get("npc_id", ""))
+		var q_mode: String = str(plan.get("mode", "dialogue"))
+		var q_prog: int = int(prof_dict.get("main_quest_progress", 0))
+		var q_req: int = maxi(1, int(plan.get("target_count", 1)))
 		if target_npc == npc_id:
-			marker_symbol = "!"
-			marker_color = Color("#FFD166")
+			if q_mode == "kill_mobs" and q_prog >= q_req:
+				marker_symbol = "?"
+				marker_color = Color("#80ED99")
+			else:
+				marker_symbol = "!"
+				marker_color = Color("#FFD166")
 			has_main_marker = true
-		elif npc_id == "npc_duoc_lao":
+		elif npc_id == "npc_duoc_lao" or npc_id.find("duoc_lao") != -1:
 			marker_symbol = "✦"
 			marker_color = Color("#72EFDD")
 
-	if npc_id == "npc_uy_thac":
+	if npc_id == "npc_uy_thac" or npc_id.find("uy_thac") != -1 or default_role == "bounty":
 		var abid: String = str(prof_dict.get("active_bounty_id", ""))
 		if abid != "":
 			var bdef: Dictionary = StoryQuestDirector.get_bounty_def(abid)
@@ -132,7 +139,7 @@ func update_quest_marker(prof_dict: Dictionary) -> void:
 		else:
 			marker_symbol = "!"
 			marker_color = Color("#4CC9F0")
-	elif npc_id == "npc_huan_nhi" and not has_main_marker and not flags.has("huan_nhi_gift"):
+	elif (npc_id == "npc_huan_nhi" or npc_id == "npc_v1_huan_nhi") and not has_main_marker and not flags.has("huan_nhi_gift"):
 		marker_symbol = "!"
 		marker_color = Color("#FFAFCC")
 

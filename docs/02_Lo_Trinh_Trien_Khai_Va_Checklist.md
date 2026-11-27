@@ -1,6 +1,6 @@
-# Lộ Trình Triển Khai & Checklist Hoàn Thiện `DauPhaMMO` (v0.1 → v1.0)
+# Lộ Trình Triển Khai & Checklist Hoàn Thiện `DauPhaMMO` (v0.1 → v2.0)
 
-Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch chi tiết từ **Sprint 2 → Sprint 6** để đưa `DauPhaMMO` lên phiên bản MMORPG Thế Giới Mở hoàn chỉnh (`v1.0`).
+Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất từ **Mốc 0 → Sprint 7 (`v2.0 Canon Expansion`)** đưa `DauPhaMMO` lên phiên bản MMORPG Thế Giới Mở trọn bộ **5 Quyển · 20 Arc · 61 Bản Đồ Canon · 180 Nhiệm Vụ Chính**.
 
 ---
 
@@ -138,3 +138,29 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất và kế hoạch 
 - [x] **20 Icon Pixel-Art 56×56 PNG mới**: Tạo mới toàn bộ 20 icon riêng cho các chiêu Băng (5), Lôi (2), Phong (4), Độc (4), Mộc (5) đúng phong cách cổ phong viền đậm nền trong suốt.
 - [x] **Cơ chế chiến đấu đặc thù từng Hệ trên Dedicated Server (`ZoneCombatSim` + `SkillVfxBurst`)**: Vỡ Băng ×1.45 & Băng Giáp phản làm chậm (*Băng*), Sét Nhảy Chuỗi 4 mục tiêu & +35% Bạo Kích (*Lôi*), +35% Tốc Độ / -30% CD & Lốc Xoáy (*Phong*), Chồng 5 tầng Độc & Kích nổ Sát Thương Chuẩn (*Độc*), Trói Chân / Hồi Máu & Khiên Tổ Đội / Phản 30% (*Mộc*).
 - [x] **Bảo vệ 2 lớp & Di trú Save cũ**: Chặn gắn + chặn thi triển chiêu trái Hệ trên Server, bộ 4 chiêu khởi đầu riêng cho từng Hệ, tự động dọn chiêu trái Hệ với save cũ, cập nhật Lobby xem trước 5 chiêu riêng & bộ đếm tab `[K]`.
+
+---
+
+### ✅ Sprint 7 — Canon Expansion v2.0 (5 Quyển · 61 Bản Đồ · 180 Nhiệm Vụ · P0–P3)
+**Mục tiêu**: Mở rộng trọn bộ thế giới **Đấu Phá Thương Khung** xuyên suốt **5 Quyển · 20 Arc · 1.648 chương** nguyên tác lên nền MMORPG Authoritative với 61 Bản Đồ phân tầng Làng/Up Quái/Boss, 130 Quái/Boss, 180 Nhiệm Vụ Chính (52 bước `kill_mobs`), 35 Ủy Thác, Dịch vụ NPC Làng, Mũi tên dẫn đường Minimap và đóng gói phát hành `v2.0.0.0`.
+
+1. **P0 — Kinh Thánh Cốt Truyện & Kiến Trúc Dữ Liệu Canon Expansion (`docs/story_canon/` + `data/canon_expansion/`)**
+   - [x] Hoàn thiện bộ **Master Story Bible** (`docs/story_canon/`): trọn bộ **5 Quyển · 20 Arc** (`207` phân cảnh xuyên suốt `1.648` chương), **4 Từ Điển Thực Thể** & **Báo Cáo Soát Lỗi Canon** (`00_Master_Index_Va_Timeline_1648_Chuong.md`, `99_Bao_Cao_Soat_Loi_Canon_Toan_Bo.md`).
+   - [x] Thiết lập kiến trúc dữ liệu mở rộng chuẩn hóa theo 5 Quyển tại `data/canon_expansion/` (`maps/vol1..5_maps.json`, `enemies/vol1..5_enemies.json`, `quests/vol1..5_quests.json`, `pending_art_manifest.json`) được `MmoDatabase` nạp trực tiếp cho cả Client & Dedicated Server.
+
+2. **P1 — 61 Bản Đồ Canon, 130 Quái/Boss, 180 Nhiệm Vụ Chính & 35 Ủy Thác**
+   - [x] Xây dựng **61 Bản Đồ Thế Giới Mở Canon** phân tầng rõ ràng theo 3 nhóm chức năng: **22 Map Làng An Toàn (`0 quái` · Safe Zone)** + **20 Map Up Quái (Dã Ngoại / Contest)** + **19 Map Boss / PK** nối Cổng Không Gian liên hoàn từ Ô Thản Thành đến Đà Xá Cổ Đế Động Phủ & Song Đế Chi Uyên.
+   - [x] Hoàn thiện **130 Quái & Boss Canon** phân bổ đủ 5 Quyển (quái thường, Tinh Anh, World Boss & Boss Cốt Truyện 4×2 anim sheet) đồng bộ AI, Aggro, Poise & Boss Phase trên `ZoneCombatSim`.
+   - [x] Mở rộng tuyến **180 Nhiệm Vụ Chính Nguyên Tác** (`StoryQuestDirector`) xuyên suốt 5 Quyển · 20 Arc với **52 bước cày cấp `kill_mobs`** đan xen hội thoại NPC & Phó Bản Boss Cốt Truyện (`story_<quest_id>`), lưu bền vững theo từng tài khoản trong `accounts.json`.
+   - [x] Triển khai **35 Hợp Đồng Ủy Thác** trải đều 5 Quyển cho vòng lặp săn quái, chia sẻ Tổ Đội, cày EXP / Vàng / Đá Cường Hóa.
+   - [x] Lập sổ theo dõi tài nguyên mỹ thuật chờ bổ sung tại **`docs/story_canon/PENDING_ART_ASSETS.md`** & `data/canon_expansion/pending_art_manifest.json` (gắn 100% sprite fallback hợp lệ có sẵn trên đĩa kèm tint/scale để chạy mượt không lỗi ảnh).
+
+3. **P2 — Dịch Vụ NPC Làng, Mũi Tên Dẫn Đường Minimap & Nâng Cấp UI/UX v2.0**
+   - [x] Chuẩn hóa **Dịch vụ NPC Làng** trên toàn bộ **22 Map Làng An Toàn** (Hồi phục HP/Đấu Khí, Thương Nhân/Đan Dược, Lò Luyện Đan, Phòng Đấu Giá & Hộp Thư, Bảng Ủy Thác, Cổng Truyền Tống & NPC cốt truyện tương tác `[V]`).
+   - [x] Tích hợp **Mũi tên dẫn đường trên Tiểu Bản Đồ (`MmoMinimapWidget`)** tự động chỉ hướng tới NPC nhiệm vụ, bãi quái `kill_mobs` hoặc Cổng chuyển vùng mục tiêu của mốc cốt truyện đang làm.
+   - [x] Mở rộng **Bản Đồ Thế Giới `[M]`** quản lý & truyền tống nhanh 61 bản đồ theo 5 Quyển, kết hợp trọn bộ **57 Đấu Kỹ 6 Hệ** (`v1.1`).
+
+4. **P3 — Kiểm Thử Tự Động, Tài Liệu v2.0 & Đóng Gói Phát Hành (`export_presets.cfg` v2.0.0.0)**
+   - [x] Chạy kiểm thử tự động headless **`tests\run_mmo_smoke_test.bat`** và kiểm thử tích hợp live Dedicated Server + Client **`tests\run_mmo_live_test.bat`** xác minh trọn bộ 61 bản đồ, 130 quái/boss, 180 nhiệm vụ chính, 35 ủy thác & vòng lặp mạng ENet.
+   - [x] Nâng cấp **`export_presets.cfg`** lên **`v2.0.0.0`** (`file_version="2.0.0.0"`, `product_version="2.0.0.0"`, `file_description="Đấu Phá Thương Khung MMORPG Client v2.0 Canon"`, `copyright="DauPhaMMO v2.0"`), kiểm tra `include_filter` chứa `*.json` phủ trọn `data/canon_expansion/**/*.json` và giữ nguyên `exclude_filter="tests/*,docs/*,builds/*,data_*/*"`.
+   - [x] Cập nhật đồng bộ toàn bộ tài liệu phát hành `v2.0`: `README.md`, `docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md` và `docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md`.

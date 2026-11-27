@@ -6,6 +6,7 @@ extends PanelContainer
 ## - Các nút Lựa Chọn tương tác ở dòng cuối (Nhận/Hoàn tất Mốc Cốt Truyện, Vào Phó Bản Boss, Nhận/Trả Ủy Thác, Hồi máu).
 
 signal dialogue_closed()
+signal client_modal_requested(shortcut_key: String)
 
 var portrait_rect: TextureRect
 var speaker_lbl: Label
@@ -190,7 +191,9 @@ func _rebuild_choices() -> void:
 		var cap_npc: String = current_npc_id
 		b.pressed.connect(func() -> void:
 			close_dialogue()
-			if act_s != "" and act_s != "close":
+			if act_s.begins_with("client_open_modal:"):
+				client_modal_requested.emit(act_s.substr(18))
+			elif act_s != "" and act_s != "close":
 				NetworkManager.request_dialogue_choice(cap_npc, act_s)
 		)
 		choices_vb.add_child(b)

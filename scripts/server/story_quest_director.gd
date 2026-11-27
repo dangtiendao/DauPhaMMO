@@ -161,6 +161,8 @@ const KEYWORD_BOSS_MAP: Array = [
 
 
 static func get_chapter_for_quest(qdef: Dictionary, q_idx: int) -> int:
+	if qdef.has("arc_num"):
+		return int(qdef.get("arc_num", 1))
 	var qid: String = str(qdef.get("id", ""))
 	if QUEST_OVERRIDES.has(qid):
 		return int((QUEST_OVERRIDES[qid] as Dictionary).get("ch", 1))
@@ -195,6 +197,52 @@ static func get_quest_plan(q_idx: int) -> Dictionary:
 		return {}
 	var qdef: Dictionary = MmoDatabase.memory_quests_list[q_idx] as Dictionary
 	var qid: String = str(qdef.get("id", ""))
+
+	# Canon v2.0 Native Plan (5 Quyển · 20 Arc · 180 Mốc gồm dialogue / kill_mobs / visit_zone / craft_pill / reach_realm / boss_trial)
+	if qdef.has("mode"):
+		var vol_n: int = int(qdef.get("volume", 1))
+		var arc_n: int = int(qdef.get("arc_num", 1))
+		var arc_id_s: String = str(qdef.get("arc_id", "arc%02d" % arc_n))
+		var mode_s: String = str(qdef.get("mode", "dialogue"))
+		var z_id: String = str(qdef.get("zone_id", MmoDatabase.default_zone_id))
+		var tz_id: String = str(qdef.get("turnin_zone_id", ""))
+		if tz_id == "":
+			tz_id = z_id
+		var gz_id: String = str(qdef.get("grind_zone_id", ""))
+		if gz_id == "" and mode_s == "kill_mobs":
+			gz_id = z_id
+		var n_id: String = str(qdef.get("npc_id", "npc_duoc_lao"))
+		if n_id == "":
+			n_id = "npc_duoc_lao"
+		return {
+			"index": q_idx,
+			"quest_id": qid,
+			"volume": vol_n,
+			"arc_id": arc_id_s,
+			"arc_num": arc_n,
+			"chapter": arc_n,
+			"title": str(qdef.get("title", qid)),
+			"objective": str(qdef.get("objective", "")),
+			"intro_log": str(qdef.get("intro_log", "")),
+			"type": mode_s,
+			"mode": mode_s,
+			"flag_name": str(qdef.get("flag_name", "")),
+			"target_realm_index": int(qdef.get("target_realm_index", 1)),
+			"pill_id": str(qdef.get("pill_id", "")),
+			"target_enemy_id": str(qdef.get("target_enemy_id", "")),
+			"target_count": maxi(1, int(qdef.get("target_count", 1))),
+			"npc_id": n_id,
+			"zone_id": z_id,
+			"turnin_zone_id": tz_id,
+			"grind_zone_id": gz_id,
+			"boss_id": str(qdef.get("boss_id", "")),
+			"dialogue_role": str(qdef.get("dialogue_role", "")),
+			"reward_exp": maxi(80, int(qdef.get("reward_exp", 150))),
+			"reward_gold": maxi(50, int(qdef.get("reward_gold", 100))),
+			"reward_stones": maxi(1, int(qdef.get("reward_stones", maxi(1, int(ceil(float(arc_n) * 0.7)))))),
+			"reward_items": qdef.get("reward_items", {}) as Dictionary
+		}
+
 	var qtype: String = str(qdef.get("type", "story_flag"))
 	var ch_num: int = get_chapter_for_quest(qdef, q_idx)
 	var ov: Dictionary = QUEST_OVERRIDES.get(qid, {}) as Dictionary
@@ -246,6 +294,9 @@ static func get_quest_plan(q_idx: int) -> Dictionary:
 	return {
 		"index": q_idx,
 		"quest_id": qid,
+		"volume": 1,
+		"arc_id": "ch%02d" % ch_num,
+		"arc_num": ch_num,
 		"chapter": ch_num,
 		"title": str(qdef.get("title", qid)),
 		"objective": str(qdef.get("objective", "")),
@@ -255,8 +306,12 @@ static func get_quest_plan(q_idx: int) -> Dictionary:
 		"flag_name": str(qdef.get("flag_name", "")),
 		"target_realm_index": int(qdef.get("target_realm_index", 1)),
 		"pill_id": str(ov.get("pill", qdef.get("target_id", ""))),
+		"target_enemy_id": "",
+		"target_count": 1,
 		"npc_id": npc_id,
 		"zone_id": zone_id,
+		"turnin_zone_id": zone_id,
+		"grind_zone_id": "",
 		"boss_id": boss_id,
 		"dialogue_role": role_key,
 		"reward_exp": maxi(80, int(qdef.get("reward_exp", 150))),
@@ -280,10 +335,26 @@ static func _find_matching_dialogue_role(ch_num: int, qdef: Dictionary) -> Strin
 	return str(ch_def.get("story_role", "story_duoc_lao"))
 
 
+static func get_all_bounties() -> Array:
+	var out: Array = []
+	for b in BOUNTY_CONTRACTS:
+		var bc: Dictionary = b.duplicate(true)
+		if not bc.has("volume"):
+			bc["volume"] = 2 if str(bc.get("zone_id", "")) == "mmo_hac_giac_vuc" else 1
+		out.append(bc)
+	for cb in MmoDatabase.canon_bounties_list:
+		if cb is Dictionary:
+			out.append(cb)
+	return out
+
+
 static func get_bounty_def(bounty_id: String) -> Dictionary:
 	for b in BOUNTY_CONTRACTS:
 		if str(b.get("id", "")) == bounty_id:
 			return b
+	for cb in MmoDatabase.canon_bounties_list:
+		if cb is Dictionary and str((cb as Dictionary).get("id", "")) == bounty_id:
+			return cb as Dictionary
 	return {}
 
 
@@ -292,19 +363,20 @@ static func build_npc_dialogue_payload(prof: PlayerProfile, npc_def: Dictionary)
 	var npc_name: String = str(npc_def.get("name", "Tiền Bối"))
 	var npc_sprite: String = str(npc_def.get("sprite", "res://assets/sprites/npcs/npc_duoc_lao.png"))
 	var plan: Dictionary = get_quest_plan(prof.main_quest_index)
+	var total_q: int = maxi(1, MmoDatabase.memory_quests_list.size())
 
-	# 1. NPC Ủy Thác Thế Giới Mở (Bounty Board)
-	if npc_id == "npc_uy_thac":
+	# 1. NPC Ủy Thác Thế Giới Mở (Bounty Board — nhận diện cả Ô Thản Thành lẫn các Map Làng 5 Quyển)
+	if npc_id == "npc_uy_thac" or npc_id.find("uy_thac") != -1 or str(npc_def.get("default_role", "")) == "bounty":
 		return _build_bounty_npc_dialogue(prof, npc_def)
 
 	# 2. Nếu NPC này là NPC nhiệm vụ chính hiện tại HOẶC là Sư Tôn Dược Lão (dẫn đường toàn mạch)
 	var is_main_npc: bool = (not plan.is_empty()) and (str(plan.get("npc_id", "")) == npc_id)
-	var is_guide_npc: bool = (not plan.is_empty()) and (npc_id == "npc_duoc_lao")
+	var is_guide_npc: bool = (not plan.is_empty()) and (npc_id == "npc_duoc_lao" or npc_id.find("duoc_lao") != -1)
 
 	if is_main_npc or is_guide_npc:
 		return _build_main_story_dialogue(prof, npc_def, plan, is_main_npc)
 
-	# 3. Đối thoại nguyên tác phụ (Tiêu Huân Nhi tặng quà khởi đầu, Tiêu Chiến hồi máu, v.v.)
+	# 3. Đối thoại nguyên tác phụ (Tiêu Huân Nhi tặng quà khởi đầu, NPC Làng 5 Quyển hồi máu & kể chuyện)
 	var default_role: String = str(npc_def.get("default_role", ""))
 	var lines: Array = []
 	var choices: Array = []
@@ -312,11 +384,12 @@ static func build_npc_dialogue_payload(prof: PlayerProfile, npc_def: Dictionary)
 		var branch: Dictionary = _pick_dialogue_branch(prof, MmoDatabase.memory_dialogues_by_role[default_role] as Dictionary)
 		lines = (branch.get("lines", []) as Array).duplicate()
 		var act: String = str(branch.get("action", ""))
-		if act == "gift_huan_nhi" and not prof.story_flags.has("huan_nhi_gift"):
+		if (act == "gift_huan_nhi" or npc_id == "npc_v1_huan_nhi") and not prof.story_flags.has("huan_nhi_gift"):
 			choices.append({ "label": "🎁 Cảm ơn Huân Nhi! Nhận Túi Thảo Dược & Ngưng Huyết Tán", "action": "story_gift_huan_nhi" })
 	if lines.is_empty():
-		var q_hint: String = str(plan.get("title", "Đỉnh phong Viêm Đế")) if not plan.is_empty() else "Bạn đã hoàn tất toàn bộ 96 mốc cốt truyện!"
+		var q_hint: String = str(plan.get("title", "Đỉnh phong Viêm Đế")) if not plan.is_empty() else ("Bạn đã hoàn tất toàn bộ %d mốc cốt truyện!" % total_q)
 		lines = ["%s: 'Chào %s! Hãy tiếp tục hành trình cốt truyện chính [%s], ta sẽ hồi đầy thể lực cho ngươi!'" % [npc_name, prof.display_name, q_hint]]
+	_append_village_service_choices(choices, npc_def, prof.zone_id)
 	choices.append({ "label": "💚 Nghỉ ngơi hồi đầy HP & Đấu Khí", "action": "npc_heal_full" })
 	choices.append({ "label": "Rời đi", "action": "close" })
 
@@ -336,7 +409,9 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 	var npc_sprite: String = str(npc_def.get("sprite", "res://assets/sprites/npcs/npc_duoc_lao.png"))
 	var qid: String = str(plan["quest_id"])
 	var q_num: int = int(plan["index"]) + 1
+	var total_q: int = maxi(1, MmoDatabase.memory_quests_list.size())
 	var ch_num: int = int(plan["chapter"])
+	var vol_num: int = int(plan.get("volume", 1))
 	var mode: String = str(plan["mode"])
 
 	var lines: Array = []
@@ -350,10 +425,10 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 	if lines.is_empty():
 		if str(plan["intro_log"]) != "":
 			lines.append(str(plan["intro_log"]))
-		lines.append("%s: 'Mục tiêu Chương %02d (%d/96): %s'" % [npc_name, ch_num, q_num, str(plan["objective"])])
+		lines.append("%s: 'Mục tiêu Quyển %d · Arc %02d (%d/%d): %s'" % [npc_name, vol_num, ch_num, q_num, total_q, str(plan["objective"])])
 	elif not is_exact_npc:
 		lines = [
-			"Dược Lão (truyền âm chỉ điểm): 'Đồ nhi đang ở Mốc %d/96 — %s'" % [q_num, str(plan["title"])],
+			"Dược Lão (truyền âm chỉ điểm): 'Đồ nhi đang ở Mốc %d/%d (Q%d · Arc %02d) — %s'" % [q_num, total_q, vol_num, ch_num, str(plan["title"])],
 			"Dược Lão: '%s'" % str(plan["objective"])
 		]
 
@@ -366,6 +441,38 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 			"label": "⚔ Tiến Vào Phó Bản Cốt Truyện — Khiêu Chiến [%s]!" % bname,
 			"action": "story_enter_boss:" + qid
 		})
+	elif mode == "kill_mobs":
+		var teid: String = str(plan.get("target_enemy_id", ""))
+		var tename: String = str(MmoDatabase.get_enemy_def(teid).get("name", teid))
+		var req_c: int = maxi(1, int(plan.get("target_count", 1)))
+		var g_zone: String = str(plan.get("grind_zone_id", plan.get("zone_id", "")))
+		var g_zname: String = MmoDatabase.get_zone_display_name(g_zone)
+		if prof.main_quest_progress >= req_c:
+			choices.append({
+				"label": "✦ Hoàn Tất Nhiệm Vụ Cày Cấp (%d/%d %s) & Nhận Thưởng!" % [prof.main_quest_progress, req_c, tename],
+				"action": "story_complete_current:" + qid
+			})
+		else:
+			if g_zone != "" and g_zone != prof.zone_id and MmoDatabase.has_zone(g_zone):
+				choices.append({
+					"label": "⚔ Truyền Tống Tới Map Up Quái: %s (%d/%d %s)" % [g_zname.split(" —")[0], prof.main_quest_progress, req_c, tename],
+					"action": "story_warp_zone:" + g_zone
+				})
+			else:
+				lines.append("(%s: Hãy săn đủ %d/%d [%s] ngay tại bản đồ này!)" % [npc_name, prof.main_quest_progress, req_c, tename])
+	elif mode == "visit_zone":
+		var vz: String = str(plan.get("zone_id", ""))
+		var vzn: String = MmoDatabase.get_zone_display_name(vz)
+		if prof.zone_id == vz:
+			choices.append({
+				"label": "✦ Xác Nhận Đặt Chân Tới %s & Nhận Thưởng!" % vzn.split(" —")[0],
+				"action": "story_complete_current:" + qid
+			})
+		elif vz != "" and MmoDatabase.has_zone(vz):
+			choices.append({
+				"label": "🧭 Dịch Chuyển Khám Phá: %s" % vzn,
+				"action": "story_warp_zone:" + vz
+			})
 	elif mode == "reach_realm":
 		var req_r: int = int(plan["target_realm_index"])
 		if prof.realm_index >= req_r:
@@ -387,7 +494,7 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 			"action": "story_craft_milestone:" + qid
 		})
 	else:
-		# Dialogue milestone (kể cả khi gặp đúng NPC hoặc khi Dược Lão xác nhận trực tiếp)
+		# Dialogue milestone tại Map Làng (kể cả khi gặp đúng NPC hoặc khi Dược Lão chỉ đường)
 		if is_exact_npc:
 			choices.append({
 				"label": "✦ Xác Nhận Cốt Truyện & Nhận Thưởng (+%d EXP · +%d Vàng)" % [int(plan["reward_exp"]), int(plan["reward_gold"])],
@@ -396,7 +503,7 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 		else:
 			var tgt_z: String = str(plan["zone_id"])
 			var tgt_zn: String = MmoDatabase.get_zone_display_name(tgt_z)
-			if tgt_z != "" and tgt_z != prof.zone_id:
+			if tgt_z != "" and tgt_z != prof.zone_id and MmoDatabase.has_zone(tgt_z):
 				choices.append({
 					"label": "🧭 Dịch Chuyển Nhanh Tới %s (Gặp NPC Cốt Truyện)" % tgt_zn,
 					"action": "story_warp_zone:" + tgt_z
@@ -406,6 +513,7 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 				"action": "story_complete_current:" + qid
 			})
 
+	_append_village_service_choices(choices, npc_def, prof.zone_id)
 	choices.append({ "label": "💚 Hồi đầy HP & Đấu Khí", "action": "npc_heal_full" })
 	choices.append({ "label": "Để ta chuẩn bị thêm", "action": "close" })
 
@@ -413,7 +521,7 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 		"npc_id": npc_id,
 		"speaker": npc_name,
 		"portrait": npc_sprite,
-		"subtitle": "★ NHIỆM VỤ CHÍNH · Chương %02d (%d/96) — %s" % [ch_num, q_num, str(plan["title"])],
+		"subtitle": "★ NHIỆM VỤ CHÍNH · Q%d · Arc %02d (%d/%d) — %s" % [vol_num, ch_num, q_num, total_q, str(plan["title"])],
 		"lines": lines,
 		"choices": choices
 	}
@@ -422,38 +530,110 @@ static func _build_main_story_dialogue(prof: PlayerProfile, npc_def: Dictionary,
 static func _build_bounty_npc_dialogue(prof: PlayerProfile, npc_def: Dictionary) -> Dictionary:
 	var lines: Array = []
 	var choices: Array = []
+	var zdef: Dictionary = MmoDatabase.get_zone_def(prof.zone_id)
+	var cur_vol: int = int(zdef.get("volume", 1))
+	if cur_vol < 1 or cur_vol > 5:
+		cur_vol = 1
+
 	if prof.active_bounty_id != "":
 		var bdef: Dictionary = get_bounty_def(prof.active_bounty_id)
 		var req: int = int(bdef.get("target_count", 1))
 		if prof.bounty_progress >= req:
-			lines.append("Trưởng Lão Bảng Ủy Thác: 'Xuất sắc! Ngươi đã hoàn tất [%s]. Nhận thưởng ngay chứ?'" % str(bdef.get("title", "")))
+			lines.append("%s: 'Xuất sắc! Ngươi đã hoàn tất [%s]. Nhận thưởng ngay chứ?'" % [str(npc_def.get("name", "Trưởng Lão Bảng Ủy Thác")), str(bdef.get("title", ""))])
 			choices.append({
 				"label": "🏆 Trả Ủy Thác & Nhận +%d EXP · +%d Vàng · +%d Đá" % [int(bdef.get("reward_exp", 0)), int(bdef.get("reward_gold", 0)), int(bdef.get("reward_stones", 0))],
 				"action": "bounty_claim"
 			})
 		else:
-			lines.append("Trưởng Lão Bảng Ủy Thác: 'Ngươi đang nhận [%s] (%d/%d). Hãy hoàn thành hoặc đổi hợp đồng khác!'" % [str(bdef.get("title", "")), prof.bounty_progress, req])
+			var bz: String = str(bdef.get("zone_id", ""))
+			lines.append("%s: 'Ngươi đang nhận [%s] (%d/%d). Hãy sang bãi up quái tiêu diệt đủ mục tiêu hoặc đổi hợp đồng khác!'" % [str(npc_def.get("name", "Trưởng Lão Bảng Ủy Thác")), str(bdef.get("title", "")), prof.bounty_progress, req])
+			if bz != "" and bz != prof.zone_id and MmoDatabase.has_zone(bz):
+				choices.append({
+					"label": "🧭 Dịch Chuyển Tới Bãi Ủy Thác: %s" % MmoDatabase.get_zone_display_name(bz).split(" —")[0],
+					"action": "story_warp_zone:" + bz
+				})
 	else:
-		lines.append("Trưởng Lão Bảng Ủy Thác: 'Chào Đấu Giả! Ngoài Nhiệm Vụ Chính theo cốt truyện, ngươi có thể nhận thêm Ủy Thác Săn Quái / Truy Nã Boss lặp lại vô hạn để kiếm Vàng & Đá Cường Hóa!'")
+		lines.append("%s: 'Chào Đấu Giả! Đây là Bảng Ủy Thác Quyển %d (toàn bộ 35 hợp đồng 5 Quyển cũng có thể xem trong [J]) — cày cấp, kiếm Vàng & Đá Cường Hóa lặp lại vô hạn!'" % [str(npc_def.get("name", "Trưởng Lão Bảng Ủy Thác")), cur_vol])
 
-	for b in BOUNTY_CONTRACTS:
+	var shown: int = 0
+	for b_v in get_all_bounties():
+		var b: Dictionary = b_v as Dictionary
+		if int(b.get("volume", 1)) != cur_vol:
+			continue
 		var bid: String = str(b["id"])
 		if bid == prof.active_bounty_id:
 			continue
 		choices.append({
-			"label": "📜 Nhận: %s (+%d EXP · +%d Vàng · +%d Đá)" % [str(b["title"]), int(b["reward_exp"]), int(b["reward_gold"]), int(b["reward_stones"])],
+			"label": "📜 [Q%d] %s (+%d EXP · +%d Vàng · +%d Đá)" % [cur_vol, str(b["title"]), int(b["reward_exp"]), int(b["reward_gold"]), int(b["reward_stones"])],
 			"action": "bounty_accept:" + bid
 		})
+		shown += 1
+		if shown >= 8:
+			break
 	choices.append({ "label": "Đóng", "action": "close" })
 
 	return {
 		"npc_id": str(npc_def.get("id", "npc_uy_thac")),
 		"speaker": str(npc_def.get("name", "Trưởng Lão Bảng Ủy Thác")),
 		"portrait": str(npc_def.get("sprite", "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png")),
-		"subtitle": "Nhiệm Vụ Phụ · Ủy Thác Thế Giới Mở (Đã xong: %d)" % prof.bounties_completed_count,
+		"subtitle": "Nhiệm Vụ Phụ · Ủy Thác Quyển %d (Đã xong: %d)" % [cur_vol, prof.bounties_completed_count],
 		"lines": lines,
 		"choices": choices
 	}
+
+
+static func _has_any_keyword(text: String, keywords: Array[String]) -> bool:
+	for kw in keywords:
+		if text.find(kw) != -1:
+			return true
+	return false
+
+
+static func _append_unique_choice(choices: Array, label: String, action: String) -> void:
+	for ch_v in choices:
+		if ch_v is Dictionary and str((ch_v as Dictionary).get("action", "")) == action:
+			return
+	choices.append({ "label": label, "action": action })
+
+
+static func _append_village_service_choices(choices: Array, npc_def: Dictionary, zone_id: String) -> void:
+	var npc_id: String = str(npc_def.get("id", "")).to_lower()
+	var npc_title: String = str(npc_def.get("title", "")).to_lower()
+	var npc_name: String = str(npc_def.get("name", "")).to_lower()
+	var default_role: String = str(npc_def.get("default_role", "")).to_lower()
+	var haystack: String = "%s %s %s %s" % [npc_id, npc_title, npc_name, default_role]
+
+	var zdef: Dictionary = MmoDatabase.get_zone_def(zone_id)
+	var map_role: String = str(zdef.get("map_role", "village" if str(zdef.get("zone_type", "")) == "safe" else "")).to_lower()
+
+	var alchemy_kws: Array[String] = [
+		"duoc_lao", "luyen_dan", "phap_ma", "dan_thap", "huyen_khong", "duoc_", "van_duoc", "alchemy",
+		"dược lão", "luyện đan", "luyện dược", "dược sư", "pháp mã", "đan tháp", "huyền không", "vạn dược", "đan đường"
+	]
+	var market_kws: Array[String] = [
+		"nha_phi", "dau_gia", "me_dac_nhi", "thuong_nhan", "auction", "shop",
+		"nhã phi", "đấu giá", "mễ đặc nhĩ", "thương nhân", "thương hội", "phường thị", "chợ đen"
+	]
+	var guild_kws: Array[String] = [
+		"tieu_chien", "viem_minh", "thien_phu", "co_nguyen", "tinh_van", "to_thien", "guild",
+		"tiêu chiến", "viêm minh", "thiên phủ", "cổ nguyên", "tinh vẫn", "tô thiên", "tông môn", "tộc trưởng", "minh chủ"
+	]
+
+	var add_supply_pack: bool = (map_role == "village")
+
+	if _has_any_keyword(haystack, alchemy_kws):
+		_append_unique_choice(choices, "🔥 Mở Lò Luyện Đan Sư [L]", "client_open_modal:L")
+		add_supply_pack = true
+
+	if _has_any_keyword(haystack, market_kws):
+		_append_unique_choice(choices, "⚖ Mở Phòng Đấu Giá & Hộp Thư [U]", "client_open_modal:U")
+		add_supply_pack = true
+
+	if _has_any_keyword(haystack, guild_kws):
+		_append_unique_choice(choices, "🏯 Mở Quản Lý Tông Môn [G]", "client_open_modal:G")
+
+	if add_supply_pack:
+		_append_unique_choice(choices, "🛒 Mua Túi Đan Tiếp Tế (60 Vàng → +2 HP · +2 QI)", "npc_buy_supply_pack")
 
 
 static func _pick_dialogue_branch(prof: PlayerProfile, ddef: Dictionary) -> Dictionary:
