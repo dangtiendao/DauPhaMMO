@@ -144,19 +144,6 @@
       "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, heavy walk, jade fist smash, hurt) of an ancient Ban-Sheng puppet guardian in tattered antique robes wrapped with glowing emerald Bodhi vines and blank luminous green eyes, crisp pixel art, transparent background."
     },
     {
-      "id": "v4_elite_nhan_dien_ton_lao",
-      "name": "[TINH ANH] Hồn Điện Tôn Lão (Nhân Điện · Vẫn Lạc)",
-      "volume": 4,
-      "tier": "elite",
-      "target_files": [
-        "res://assets/sprites/enemies/v4_elite_nhan_dien_ton_lao.png",
-        "res://assets/sprites/enemies/v4_elite_nhan_dien_ton_lao_anim.png"
-      ],
-      "fallback_sprite": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve.png",
-      "tint_hex": "#DC2626",
-      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, hover, crimson-black soul chain cast, hurt) of a high-ranking Hall of Souls Venerable Elder in hooded black robes with glowing crimson soul chains and a blood-black scythe, crisp pixel art, transparent background."
-    },
-    {
       "id": "v4_elite_yeu_hoa_thong_linh",
       "name": "[TINH ANH] Yêu Hỏa Cổ Thành Thống Lĩnh",
       "volume": 4,
