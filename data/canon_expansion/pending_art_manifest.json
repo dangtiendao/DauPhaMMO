@@ -105,19 +105,6 @@
       "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, walk, lunge attack, hit) of a Void Ancient Dragon traitor assassin in dark purple-black draconic scale armor with glowing void claw blades and spatial rift particles, crisp outline, transparent background."
     },
     {
-      "id": "v4_mob_hac_yen_tinh_binh",
-      "name": "Hắc Yên Quân Thị Vệ (Cổ Thánh Thành)",
-      "volume": 4,
-      "tier": "mob",
-      "target_files": [
-        "res://assets/sprites/enemies/v4_mob_hac_yen_tinh_binh.png",
-        "res://assets/sprites/enemies/v4_mob_hac_yen_tinh_binh_anim.png"
-      ],
-      "fallback_sprite": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue.png",
-      "tint_hex": "#334155",
-      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, march, spear thrust, hurt) of an elite Gu Clan Black Annihilation Army soldier wearing obsidian-black heavy armor trimmed with golden ancient clan runes, wielding a black halberd, crisp pixel art, transparent background."
-    },
-    {
       "id": "v4_mob_su_minh_tinh_binh",
       "name": "Chiến Binh Sư Minh Tông (Huyền Hoàng Yếu Tắc)",
       "volume": 4,
@@ -142,19 +129,6 @@
       "fallback_sprite": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach.png",
       "tint_hex": "#4C1D95",
       "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, float, dark soul-ice blast, hurt) of a Nether River Coalition cultivator in dark indigo-black robes with ghostly frost mist and floating soul sigils, crisp pixel art, transparent background."
-    },
-    {
-      "id": "v4_elite_thien_mo_bao_the",
-      "name": "[TINH ANH] Kim Hạch Năng Lượng Thể (Bão Thiên Mộ)",
-      "volume": 4,
-      "tier": "elite",
-      "target_files": [
-        "res://assets/sprites/enemies/v4_elite_thien_mo_bao_the.png",
-        "res://assets/sprites/enemies/v4_elite_thien_mo_bao_the_anim.png"
-      ],
-      "fallback_sprite": "res://assets/sprites/enemies/thien_mo_nang_luong_the.png",
-      "tint_hex": "#F59E0B",
-      "art_prompt": "Top-down 2D pixel art RPG sprite 4x2 animation sheet (idle, storm hover, energy burst charge, hurt) of a golden-silver Heavenly Tomb Storm Energy Body with glowing golden core in chest and swirling silver energy vortexes, crisp pixel art, transparent background."
     },
     {
       "id": "v4_elite_ban_thanh_khoi_loi",
