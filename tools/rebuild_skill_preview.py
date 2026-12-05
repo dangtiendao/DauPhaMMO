@@ -48,6 +48,16 @@ def file_b64(p: Path | None) -> str:
     return f"data:image/{ext};base64,{base64.b64encode(raw).decode('ascii')}"
 
 
+def res_to_rel_url(p: str) -> str:
+    """Trả về URL tương đối tính từ tools/skill_vfx_preview.html kèm mtime để tránh bloat base64."""
+    fp = res_to_abs(p)
+    if fp is None:
+        return ""
+    rel = fp.relative_to(PROJECT_DIR).as_posix()
+    mtime = int(fp.stat().st_mtime)
+    return f"../{rel}?t={mtime}"
+
+
 def build_payload(focus_override: str = "") -> dict[str, Any]:
     if not STATE_PATH.exists():
         import process_skill_art as psa  # noqa: E402
@@ -74,6 +84,7 @@ def build_payload(focus_override: str = "") -> dict[str, Any]:
 
     skills = []
     for s in state.get("skills", []):
+        sid = s.get("id", "")
         ic_p = res_to_abs(s.get("icon_path", ""))
         vfx_p = res_to_abs(s.get("vfx_path", ""))
         leg_p = res_to_abs(s.get("legacy_backup", ""))
@@ -81,7 +92,17 @@ def build_payload(focus_override: str = "") -> dict[str, Any]:
         item["has_vfx_new"] = vfx_p is not None
         item["icon_b64"] = file_b64(ic_p)
         item["legacy_b64"] = file_b64(leg_p)
-        item["vfx_b64"] = file_b64(vfx_p)
+        item["vfx_b64"] = res_to_rel_url(s.get("vfx_path", ""))
+        tiers: dict[str, str] = {"lv1": item["vfx_b64"]}
+        ready_tiers: list[int] = [1] if vfx_p is not None else []
+        for mlv in (5, 10, 15, 20):
+            mp_str = f"res://assets/sprites/vfx/vfx_{sid}_lv{mlv}.png"
+            m_url = res_to_rel_url(mp_str)
+            tiers[f"lv{mlv}"] = m_url
+            if m_url:
+                ready_tiers.append(mlv)
+        item["vfx_tiers"] = tiers
+        item["ready_tiers"] = ready_tiers
         skills.append(item)
 
     flames = []
@@ -228,6 +249,7 @@ const DATA = __PAYLOAD_JSON__;
 
 let currentTab = DATA.active_focus.kind || "player";
 let selected = { kind: DATA.active_focus.kind || "player", id: DATA.active_focus.id || "cast_palm" };
+let selectedTier = "lv1";
 let elemFilter = "all";
 let statusFilter = "all";
 let animPlaying = true;
@@ -255,10 +277,15 @@ function getItem(kind, id) {
 function renderStats() {
   const countApproved = arr => arr.filter(x => x.status === "approved").length;
   const countReview = arr => arr.filter(x => x.status === "in_review").length;
+  const countTier = mlv => DATA.skills.filter(s => (s.vfx_tiers && s.vfx_tiers[`lv${mlv}`])).length;
   document.getElementById("statsBar").innerHTML = `
-    <span class="pill">👤 Cast Pose: <b>${countApproved(DATA.player_poses)}/${DATA.player_poses.length}</b> (${countReview(DATA.player_poses)} chờ duyệt)</span>
-    <span class="pill">⚔ Đấu Kỹ: <b>${countApproved(DATA.skills)}/${DATA.skills.length}</b> (${countReview(DATA.skills)} chờ duyệt)</span>
-    <span class="pill">🔥 Hỏa Chủng: <b>${countApproved(DATA.flames)}/${DATA.flames.length}</b> (${countReview(DATA.flames)} chờ duyệt)</span>
+    <span class="pill">👤 Cast Pose: <b>${countApproved(DATA.player_poses)}/${DATA.player_poses.length}</b></span>
+    <span class="pill">⚔ Đấu Kỹ (Lv.1): <b>${countApproved(DATA.skills)}/${DATA.skills.length}</b></span>
+    <span class="pill" style="border-color:#52B788;color:#80ED99;">Lv.5: <b>${countTier(5)}/${DATA.skills.length}</b></span>
+    <span class="pill" style="border-color:#4CC9F0;color:#90E0EF;">Lv.10: <b>${countTier(10)}/${DATA.skills.length}</b></span>
+    <span class="pill" style="border-color:#C77DFF;color:#E0AAFF;">Lv.15: <b>${countTier(15)}/${DATA.skills.length}</b></span>
+    <span class="pill" style="border-color:#FFD166;color:#FFE599;">Lv.20: <b>${countTier(20)}/${DATA.skills.length}</b></span>
+    <span class="pill">🔥 Hỏa Chủng: <b>${countApproved(DATA.flames)}/${DATA.flames.length}</b> (${countReview(DATA.flames)} chờ)</span>
   `;
 }
 
@@ -290,22 +317,37 @@ function renderStage() {
         </div>
       </div>`;
   } else if (selected.kind === "skill") {
-    sheetSrc = item.vfx_b64 || "";
+    const tiers = item.vfx_tiers || { lv1: item.vfx_b64 || "" };
+    sheetSrc = tiers[selectedTier] || tiers.lv1 || item.vfx_b64 || "";
+    const tierDefs = [
+      { k: "lv1", lbl: "Lv.1 (512px)", col: "#94A3B8" },
+      { k: "lv5", lbl: "Lv.5 (512px)", col: "#52B788" },
+      { k: "lv10", lbl: "Lv.10 (640px)", col: "#4CC9F0" },
+      { k: "lv15", lbl: "Lv.15 (768px)", col: "#C77DFF" },
+      { k: "lv20", lbl: "Lv.20 (768px)", col: "#FFD166" },
+    ];
     compareHtml = `
+      <div class="box" style="margin-top:8px;">
+        <div class="box-label">Mốc Tiến Hóa VFX 4×4</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
+          ${tierDefs.map(td => {
+            const hasT = Boolean(tiers[td.k]);
+            const isA = selectedTier === td.k;
+            return `<button class="${isA ? "active" : ""}" style="border-color:${isA ? td.col : (hasT ? td.col : "#334155")}; opacity:${hasT ? 1 : 0.45};" onclick="selectTier('${td.k}')">${hasT ? "✦" : "○"} ${td.lbl}</button>`;
+          }).join("")}
+        </div>
+      </div>
       <div class="compare-row">
         <div class="box">
-          <div class="box-label">Icon Cũ (1× / 3×)</div>
+          <div class="box-label">Icon Cũ / Mới</div>
           <div style="display:flex; gap:10px; align-items:center;">
             ${item.legacy_b64 ? `<img src="${item.legacy_b64}" width="56" height="56" class="px-img">` : "-"}
-            ${item.legacy_b64 ? `<img src="${item.legacy_b64}" width="112" height="112" class="px-img">` : ""}
+            ${item.icon_b64 ? `<img src="${item.icon_b64}" width="56" height="56" class="px-img">` : "-"}
           </div>
         </div>
         <div class="box">
-          <div class="box-label">Icon Mới (1× / 3×)</div>
-          <div style="display:flex; gap:10px; align-items:center;">
-            ${item.icon_b64 ? `<img src="${item.icon_b64}" width="56" height="56" class="px-img">` : "-"}
-            ${item.icon_b64 ? `<img src="${item.icon_b64}" width="112" height="112" class="px-img">` : ""}
-          </div>
+          <div class="box-label">So Sánh Gốc Lv.1 vs ${selectedTier.toUpperCase()}</div>
+          <div style="font-size:11px; color:${sheetSrc ? "#86efac" : "#fca5a5"};">${tiers[selectedTier] ? "Đã nạp Sprite tiến hóa riêng" : "Đang hiển thị bản Lv.1 fallback"}</div>
         </div>
       </div>`;
   } else {
@@ -439,15 +481,19 @@ function drawLiveFrame() {
   }
 
   // Vẽ VFX 4x4 nếu đang xem skill hoặc flame
-  if ((selected.kind === "skill" || selected.kind === "flame") && item.vfx_b64) {
-    const vIm = loadImg(item.vfx_b64);
+  if (selected.kind === "skill" || selected.kind === "flame") {
+    const tiers = item.vfx_tiers || {};
+    const vSrc = selected.kind === "skill" ? (tiers[selectedTier] || tiers.lv1 || item.vfx_b64 || "") : (item.vfx_b64 || "");
+    const vIm = loadImg(vSrc);
     if (vIm && vIm.complete && vIm.naturalWidth > 0) {
       const vf = animFrame % 16;
       const vw = vIm.naturalWidth / 4, vh = vIm.naturalHeight / 4;
-      const vsc = 1.9;
+      const tierBoost = selectedTier === "lv20" ? 1.28 : (selectedTier === "lv15" ? 1.22 : (selectedTier === "lv10" ? 1.15 : (selectedTier === "lv5" ? 1.08 : 1.0)));
+      const targetPx = 128.0 * 1.9 * tierBoost;
+      const dw = targetPx, dh = targetPx;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.drawImage(vIm, (vf % 4) * vw, Math.floor(vf / 4) * vh, vw, vh, cx - (vw * vsc) * 0.5, footY - (vh * vsc) * 0.62, vw * vsc, vh * vsc);
+      ctx.drawImage(vIm, (vf % 4) * vw, Math.floor(vf / 4) * vh, vw, vh, cx - dw * 0.5, footY - dh * 0.62, dw, dh);
       ctx.restore();
     }
   }
@@ -488,6 +534,7 @@ function renderCatalog() {
 }
 
 window.setElemFilter = el => { elemFilter = el; renderCatalog(); };
+window.selectTier = t => { selectedTier = t; animFrame = 0; renderStage(); };
 window.selectItem = (kind, id) => {
   selected = { kind, id };
   animFrame = 0;

@@ -2,7 +2,7 @@
   "version": "1.0",
   "active_focus": {
     "kind": "skill",
-    "id": "hang_co_di_hoa_lien"
+    "id": "van_moc_truong_sinh_quyet"
   },
   "player_poses": [
     {
@@ -61,6 +61,40 @@
       "description": "Đấu kỹ nhập môn phổ thông: Vận Đấu Chi Khí vào lòng bàn tay tung chưởng lực vỡ đá.",
       "icon_path": "res://assets/sprites/icons/skill_toai_thach.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_toai_thach_chuong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/toai_thach_chuong.png",
       "status": "approved",
       "notes": ""
@@ -75,6 +109,40 @@
       "description": "Dồn Đấu Khí nổ dưới lòng bàn chân lao vọt về phía trước, để lại vệt chấn động đánh văng địch.",
       "icon_path": "res://assets/sprites/icons/skill_bao_bo.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_bao_bo.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bao_bo_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bao_bo_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bao_bo_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bao_bo_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/bao_bo.png",
       "status": "approved",
       "notes": ""
@@ -89,6 +157,40 @@
       "description": "Tạo lốc chân không hút gom toàn bộ quái xung quanh vào trước mặt rồi chấn nổ bằng kình lực.",
       "icon_path": "res://assets/sprites/icons/skill_hap_chuong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_hap_xuy_chuong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hap_xuy_chuong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hap_xuy_chuong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hap_xuy_chuong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hap_xuy_chuong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/hap_xuy_chuong.png",
       "status": "approved",
       "notes": ""
@@ -103,6 +205,40 @@
       "description": "Tiếng gầm Đấu Khí chấn động hồn phách, gây sát thương theo Linh Hồn Lực và LÀM CHOÁNG kẻ địch 1.8 giây!",
       "icon_path": "res://assets/sprites/icons/skill_su_tu_ngam.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_su_tu_ngam.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_tu_ngam_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_tu_ngam_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_tu_ngam_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_tu_ngam_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/su_tu_ngam.png",
       "status": "approved",
       "notes": ""
@@ -117,6 +253,40 @@
       "description": "Lao tới một bước cực nhanh tung cú thúc chỏ nổ 8 tầng Ám Kình xuyên thủng Phòng ngự mục tiêu.",
       "icon_path": "res://assets/sprites/icons/skill_bat_cuc_bang.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_bat_cuc_bang.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bat_cuc_bang_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bat_cuc_bang_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bat_cuc_bang_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bat_cuc_bang_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/bat_cuc_bang.png",
       "status": "approved",
       "notes": ""
@@ -131,6 +301,40 @@
       "description": "Tuyệt học Hỏa Hệ: Vung trọng xích chém ra Cột Sóng Lửa khổng lồ càn quét xuyên thấu mọi kẻ địch trên đường thẳng.",
       "icon_path": "res://assets/sprites/icons/skill_phe_lang_xich.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_diem_phan_phe_lang_xich.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_diem_phan_phe_lang_xich_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_diem_phan_phe_lang_xich_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_diem_phan_phe_lang_xich_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_diem_phan_phe_lang_xich_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/diem_phan_phe_lang_xich.png",
       "status": "approved",
       "notes": ""
@@ -145,6 +349,40 @@
       "description": "Xoay trọng xích tạo Hỏa Thuẫn 360 độ hất tung toàn bộ kẻ địch áp sát và miễn thương 1.2 giây!",
       "icon_path": "res://assets/sprites/icons/skill_luc_hop_xich.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_luc_hop_du_than_xich.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luc_hop_du_than_xich_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luc_hop_du_than_xich_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luc_hop_du_than_xich_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luc_hop_du_than_xich_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/luc_hop_du_than_xich.png",
       "status": "approved",
       "notes": ""
@@ -159,6 +397,40 @@
       "description": "Bung đôi cánh Phong Dực lao vút trên không chém lốc xoáy càn quét cả đàn Ma Thú!",
       "icon_path": "res://assets/sprites/icons/skill_tu_van_duc.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_tu_van_duc_kich.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tu_van_duc_kich_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tu_van_duc_kich_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tu_van_duc_kich_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tu_van_duc_kich_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/tu_van_duc_kich.png",
       "status": "approved",
       "notes": ""
@@ -173,6 +445,40 @@
       "description": "Đốt cháy hỏa lực Hỏa Chủng kích phát Bí Pháp trong 10 giây: Tăng +45% Công Kích & +20% Tốc Độ xuất chiêu!",
       "icon_path": "res://assets/sprites/icons/skill_tam_huyen_bien.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_huyen_bien.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_huyen_bien_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_huyen_bien_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_huyen_bien_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_huyen_bien_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thien_hoa_tam_huyen_bien.png",
       "status": "approved",
       "notes": ""
@@ -187,6 +493,40 @@
       "description": "Phóng luồng Lạc Độc đen nén: Gắn +2 tầng Độc, ăn mòn -30% DEF trong 10 giây & gây Độc Nổ Lan khi hạ địch!",
       "icon_path": "res://assets/sprites/icons/skill_lac_doc_am_chuong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_lac_doc_am_chuong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_lac_doc_am_chuong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_lac_doc_am_chuong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_lac_doc_am_chuong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_lac_doc_am_chuong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/lac_doc_am_chuong.png",
       "status": "approved",
       "notes": ""
@@ -201,6 +541,40 @@
       "description": "Tuyệt kỹ độc sáng Hỏa Hệ: Dung hợp hỏa diễm tạo Đóa Sen Lửa xoay tròn nổ tung thiên địa!",
       "icon_path": "res://assets/sprites/icons/skill_hoa_lien.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_hoa_lien.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_hoa_lien_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_hoa_lien_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_hoa_lien_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_hoa_lien_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/phat_no_hoa_lien.png",
       "status": "approved",
       "notes": ""
@@ -215,6 +589,40 @@
       "description": "Thân pháp bí truyền Phong Lôi Các: Hóa thành hồ quang lôi điện lóe biến xuyên không, giáng sấm sét xé rách toàn bộ kẻ địch dọc đường!",
       "icon_path": "res://assets/sprites/icons/skill_tam_thien_loi_dong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_dong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_dong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_dong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_dong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_dong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/tam_thien_loi_dong.png",
       "status": "approved",
       "notes": ""
@@ -229,6 +637,40 @@
       "description": "Âm ba đấu kỹ thượng đẳng Tàng Thư Các Già Nam: Kết tụ tiếng gầm Sư-Hổ kim sắc chấn nát hộ thuẫn và LÀM CHOÁNG kẻ địch 2.4 giây!",
       "icon_path": "res://assets/sprites/icons/skill_su_ho_toai_kim_ngam.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_su_ho_toai_kim_ngam.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_ho_toai_kim_ngam_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_ho_toai_kim_ngam_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_ho_toai_kim_ngam_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_su_ho_toai_kim_ngam_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/su_ho_toai_kim_ngam.png",
       "status": "approved",
       "notes": ""
@@ -243,6 +685,40 @@
       "description": "Ấn pháp truyền thừa đỉnh cao của Cổ Tộc: Kết ấn Khai Sơn đập tan mặt đất, bùng nổ sát thương hủy diệt & choáng 1.8 giây phá nát tư thế Boss!",
       "icon_path": "res://assets/sprites/icons/skill_de_an_quyet.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_de_an_quyet.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_quyet_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_quyet_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_quyet_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_quyet_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/de_an_quyet.png",
       "status": "approved",
       "notes": ""
@@ -257,6 +733,40 @@
       "description": "Ngưng tụ hỏa lực thành Hỏa Liên Phân Thân tác chiến tự động 6.5 giây thu hút hỏa lực, rồi phát nổ đóa hỏa liên thiêu rụi quần địch!",
       "icon_path": "res://assets/sprites/icons/skill_hoa_lien_phan_than.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_hoa_lien_phan_than.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoa_lien_phan_than_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoa_lien_phan_than_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoa_lien_phan_than_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoa_lien_phan_than_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/hoa_lien_phan_than.png",
       "status": "approved",
       "notes": ""
@@ -271,6 +781,40 @@
       "description": "Tuyệt học Bá Thương Liễu Kình truyền trao: Hóa Đấu Khí thành cự trảo kim hoàng xé rách không gian, gây sát thương cực đại, phá nát tư thế & choáng 2.0 giây!",
       "icon_path": "res://assets/sprites/icons/skill_dai_liet_phach_quan.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_dai_liet_phach_quan.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_liet_phach_quan_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_liet_phach_quan_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_liet_phach_quan_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_liet_phach_quan_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/dai_liet_phach_quan.png",
       "status": "approved",
       "notes": ""
@@ -285,6 +829,40 @@
       "description": "Đỉnh phong Hỏa Hệ: Tạo xoáy hỏa liên xanh-tím hút gọn quần địch rồi kích nổ Tâm Hỏa Nội Thiêu xuyên giáp gây Thiêu Đốt cực mạnh!",
       "icon_path": "res://assets/sprites/icons/skill_luu_ly_lien_tam.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_luu_ly_lien_tam.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luu_ly_lien_tam_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luu_ly_lien_tam_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luu_ly_lien_tam_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_luu_ly_lien_tam_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/luu_ly_lien_tam.png",
       "status": "approved",
       "notes": ""
@@ -299,6 +877,40 @@
       "description": "Tầng thứ 2 của Đế Ấn Quyết: Ngưng tụ sóng thần Kim-Thanh đập nát chiến tuyến! CỘNG HƯỞNG 1.8x BẠO KÍCH lên mục tiêu vừa dính Khai Sơn Ấn / Phá Giáp!",
       "icon_path": "res://assets/sprites/icons/skill_phien_hai_an.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_phien_hai_an.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phien_hai_an_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phien_hai_an_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phien_hai_an_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phien_hai_an_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/phien_hai_an.png",
       "status": "approved",
       "notes": ""
@@ -313,6 +925,40 @@
       "description": "Đốt cháy Song Dị Hỏa trong 16 giây: +65% ATK, +30% SPD, đòn đánh thường tự động phóng Kiếm Khí Lưu Ly tầm xa!",
       "icon_path": "res://assets/sprites/icons/skill_tam_huyen_nhi_bien.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_nhi_bien.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_nhi_bien_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_nhi_bien_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_nhi_bien_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_nhi_bien_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thien_hoa_nhi_bien.png",
       "status": "approved",
       "notes": ""
@@ -327,6 +973,40 @@
       "description": "Quyền năng đặc hữu cảnh giới Đấu Tông: Bóp méo khóa cứng không gian diện rộng làm tê liệt mọi kẻ địch 2.6 giây và đánh dấu chịu thêm +25% sát thương!",
       "icon_path": "res://assets/sprites/icons/skill_khong_gian_phong_toa.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_phong_toa.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_phong_toa_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_phong_toa_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_phong_toa_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_phong_toa_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/khong_gian_phong_toa.png",
       "status": "approved",
       "notes": ""
@@ -341,6 +1021,40 @@
       "description": "Tuyệt học tối thượng Cổ Tộc: Hợp nhất Ngũ Ấn đập nát chiến trường (Cộng hưởng 1.5x lên địch bị Choáng / Vỡ Thế)!",
       "icon_path": "res://assets/sprites/icons/skill_co_de_an.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_de_an_co_de_an.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_co_de_an_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_co_de_an_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_co_de_an_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_an_co_de_an_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/de_an_co_de_an.png",
       "status": "approved",
       "notes": ""
@@ -355,6 +1069,40 @@
       "description": "Đốt cháy Tam Trọng Dị Hỏa trong 16 giây: +85% ATK, +45% SPD, -30% hồi chiêu Đấu Kỹ và tung sóng lửa xuyên giáp trên mọi đòn đánh!",
       "icon_path": "res://assets/sprites/icons/skill_tam_huyen_tam_bien.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_bien.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_bien_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_bien_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_bien_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_hoa_tam_bien_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thien_hoa_tam_bien.png",
       "status": "approved",
       "notes": ""
@@ -369,6 +1117,40 @@
       "description": "Công kích trực diện vào Linh Hồn đối thủ (bỏ qua giáp vật lý, cộng hưởng cực lớn theo chỉ số SOUL)!",
       "icon_path": "res://assets/sprites/icons/skill_kinh_hon_chuong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_kinh_hon_chuong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_hon_chuong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_hon_chuong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_hon_chuong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_hon_chuong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/kinh_hon_chuong.png",
       "status": "approved",
       "notes": ""
@@ -383,6 +1165,40 @@
       "description": "Tách ra Lôi Huyễn Phân Thân kế thừa 80% sức mạnh thực thể chiến đấu gọng kìm suốt 12 giây, phóng liên hoàn tia sét tím và nổ Lôi Ngục!",
       "icon_path": "res://assets/sprites/icons/skill_tam_thien_loi_huyen_than.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_huyen_than.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_huyen_than_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_huyen_than_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_huyen_than_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tam_thien_loi_huyen_than_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/tam_thien_loi_huyen_than.png",
       "status": "approved",
       "notes": ""
@@ -397,6 +1213,40 @@
       "description": "Quyền năng Đấu Tôn xé rách hư không: Triệu hồi cự thủ ấn bạc hút gom toàn bộ địch về tâm điểm, phá khiên, choáng 2.2s và giảm 30% Phòng Ngự!",
       "icon_path": "res://assets/sprites/icons/skill_khong_gian_dai_thu_an.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_dai_thu_an.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_dai_thu_an_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_dai_thu_an_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_dai_thu_an_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_khong_gian_dai_thu_an_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/khong_gian_dai_thu_an.png",
       "status": "approved",
       "notes": ""
@@ -411,6 +1261,40 @@
       "description": "Đấu Kỹ Thiên Giai Sơ Cấp: Cự chưởng đen-vàng nghiền nát quy tắc không gian vùng rộng, phá tan mọi kết giới Boss và nổ sóng khúc xạ hủy diệt!",
       "icon_path": "res://assets/sprites/icons/skill_dai_thien_tao_hoa_chuong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_dai_thien_tao_hoa_chuong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_thien_tao_hoa_chuong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_thien_tao_hoa_chuong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_thien_tao_hoa_chuong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_dai_thien_tao_hoa_chuong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/dai_thien_tao_hoa_chuong.png",
       "status": "approved",
       "notes": ""
@@ -425,6 +1309,40 @@
       "description": "Đỉnh phong Lôi Hệ: Triệu hồi 10 Kim Sắc Thiên Yêu Khôi bày trận nối sét Hắc Ma Lôi oanh tạc suốt 15s và giảm 50% sát thương nhận vào!",
       "icon_path": "res://assets/sprites/icons/skill_thap_tuyet_kim_khoi_tran.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thap_tuyet_kim_khoi_tran.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thap_tuyet_kim_khoi_tran_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thap_tuyet_kim_khoi_tran_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thap_tuyet_kim_khoi_tran_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thap_tuyet_kim_khoi_tran_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thap_tuyet_kim_khoi_tran.png",
       "status": "approved",
       "notes": ""
@@ -439,6 +1357,40 @@
       "description": "Kích hoạt Ấn Ký Huyết Mạch Đấu Đế: Hồi đầy 100% Đấu Khí tức khắc, +100% ATK (cộng dồn với Tam Huyền Biến) suốt 18 giây!",
       "icon_path": "res://assets/sprites/icons/skill_toc_van_tieu_toc.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_toc_van_tieu_toc.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toc_van_tieu_toc_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toc_van_tieu_toc_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toc_van_tieu_toc_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_toc_van_tieu_toc_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/toc_van_tieu_toc.png",
       "status": "approved",
       "notes": ""
@@ -453,6 +1405,40 @@
       "description": "Thiên Giai Trung Cấp: Bắn chỉ lực âm hàn xuyên giáp rồi giáng Hoàng Tuyền Chưởng hút cạn sinh cơ vùng rộng (+6% HP hút máu, giảm tốc 3s)!",
       "icon_path": "res://assets/sprites/icons/skill_hoang_tuyen_chuong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_chuong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_chuong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_chuong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_chuong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_chuong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/hoang_tuyen_chuong.png",
       "status": "approved",
       "notes": ""
@@ -467,6 +1453,40 @@
       "description": "Thiên Giai Cao Cấp (Hồn Kỹ): Tiếng gầm Hoàng Tuyền chấn động toàn màn hình tính theo 2.200% SOUL — Choáng Linh Hồn 4s cả Boss Đấu Thánh!",
       "icon_path": "res://assets/sprites/icons/skill_hoang_tuyen_thien_no.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_thien_no.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_thien_no_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_thien_no_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_thien_no_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hoang_tuyen_thien_no_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/hoang_tuyen_thien_no.png",
       "status": "approved",
       "notes": ""
@@ -481,6 +1501,40 @@
       "description": "Tuyệt học Thiên Giai Dị Hỏa: Nén 4 Dị Hỏa nghịch chuyển thành đĩa lửa Đen–Trắng cắt đôi không gian, hút nát kẻ địch vào khe nứt hư không!",
       "icon_path": "res://assets/sprites/icons/skill_phat_no_luan_hoi.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_luan_hoi.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_luan_hoi_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_luan_hoi_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_luan_hoi_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phat_no_luan_hoi_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/phat_no_luan_hoi.png",
       "status": "approved",
       "notes": ""
@@ -495,6 +1549,40 @@
       "description": "Bung 12 cánh sen lửa trắng-hồng khóa chặt chiến trường suốt 12 giây: Tịnh hóa toàn bộ tà khí, giảm 50% DEF kẻ địch và thiêu đốt liên tục!",
       "icon_path": "res://assets/sprites/icons/skill_tinh_lien_yeu_tran.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_tinh_lien_yeu_tran.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tinh_lien_yeu_tran_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tinh_lien_yeu_tran_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tinh_lien_yeu_tran_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_tinh_lien_yeu_tran_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/tinh_lien_yeu_tran.png",
       "status": "approved",
       "notes": ""
@@ -509,6 +1597,40 @@
       "description": "Triệu hồi Đế Hồn Pháp Tướng Kim Sắc vạn trượng suốt 14 giây: Hộ Thuẫn 45% HP và cộng thêm +100% chỉ số SOUL thành Sát Thương Chuẩn!",
       "icon_path": "res://assets/sprites/icons/skill_de_hon_phap_tuong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_de_hon_phap_tuong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_hon_phap_tuong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_hon_phap_tuong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_hon_phap_tuong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_de_hon_phap_tuong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/de_hon_phap_tuong.png",
       "status": "approved",
       "notes": ""
@@ -523,6 +1645,40 @@
       "description": "Gọi mưa thiên thạch 23 sắc Dị Hỏa trút xuống thiêu rụi mọi kết giới & hồi tức thì +18% HP cho toàn đội nhờ Sinh Linh Chi Diễm (#5)!",
       "icon_path": "res://assets/sprites/icons/skill_van_hoa_phan_thuong_khung.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_van_hoa_phan_thuong_khung.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_hoa_phan_thuong_khung_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_hoa_phan_thuong_khung_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_hoa_phan_thuong_khung_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_hoa_phan_thuong_khung_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/van_hoa_phan_thuong_khung.png",
       "status": "approved",
       "notes": ""
@@ -537,6 +1693,40 @@
       "description": "Dựng 23 Cột Lửa Vĩnh Hằng khóa cứng mọi mục tiêu (kể cả Superboss 4.5 giây!), giảm 60% Phòng Ngự & xóa toàn bộ khiên chắn địch!",
       "icon_path": "res://assets/sprites/icons/skill_di_hoa_quang_truong.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_di_hoa_quang_truong.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_di_hoa_quang_truong_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_di_hoa_quang_truong_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_di_hoa_quang_truong_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_di_hoa_quang_truong_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/di_hoa_quang_truong.png",
       "status": "approved",
       "notes": ""
@@ -551,6 +1741,40 @@
       "description": "Vòng luân hồi 23 Dị Hỏa xoay quanh Dị Hỏa Hằng Cổ Xích bổ nứt đôi bầu trời — 100% Xuyên Giáp & Hút máu 10%!",
       "icon_path": "res://assets/sprites/icons/skill_hang_co_xich_tram.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_xich_tram.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_xich_tram_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_xich_tram_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_xich_tram_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_xich_tram_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/hang_co_xich_tram.png",
       "status": "approved",
       "notes": ""
@@ -565,6 +1789,40 @@
       "description": "Đỉnh cao tối thượng 23 sắc lửa #1 Đế Viêm: Ngưng tụ tinh cầu sáng thế dừng thời gian toàn chiến trường 5 giây rồi phát nổ xuyên giáp 100%!",
       "icon_path": "res://assets/sprites/icons/skill_hang_co_di_hoa_lien.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_di_hoa_lien.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_di_hoa_lien_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_di_hoa_lien_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_di_hoa_lien_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_hang_co_di_hoa_lien_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/hang_co_di_hoa_lien.png",
       "status": "approved",
       "notes": ""
@@ -579,6 +1837,40 @@
       "description": "Bắn chùm mảnh Huyền Băng sắc lẹm theo hình quạt trước mặt, gây sát thương Băng & LÀM CHẬM kẻ địch 3.5 giây!",
       "icon_path": "res://assets/sprites/icons/skill_huyen_bang_toai.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toai.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toai_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toai_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toai_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toai_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/huyen_bang_toai.png",
       "status": "approved",
       "notes": ""
@@ -593,6 +1885,40 @@
       "description": "Ngưng tụ Hàn Băng thành Hộ Thuẫn 38% Max HP, giảm 15% sát thương nhận & tự động LÀM CHẬM mọi kẻ địch tấn công trong 6 giây!",
       "icon_path": "res://assets/sprites/icons/skill_bang_chi_giap.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_bang_chi_giap.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_chi_giap_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_chi_giap_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_chi_giap_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_chi_giap_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/bang_chi_giap.png",
       "status": "approved",
       "notes": ""
@@ -607,6 +1933,40 @@
       "description": "Tuyệt học Băng Hoàng Hải Ba Đông: Phóng Băng Long Thương xoắn ốc xuyên thấu 3 đoạn thẳng, ĐÓNG BĂNG 2.0s & làm chậm 4.0s!",
       "icon_path": "res://assets/sprites/icons/skill_huyen_bang_toan_long_thu.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toan_long_thu.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toan_long_thu_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toan_long_thu_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toan_long_thu_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_huyen_bang_toan_long_thu_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/huyen_bang_toan_long_thu.png",
       "status": "approved",
       "notes": ""
@@ -621,6 +1981,40 @@
       "description": "Kích nổ sóng Hàn Băng diện rộng Đóng Băng 2.4s — KÍCH HOẠT VỠ BĂNG gây ×1.45 sát thương lên mọi mục tiêu đang bị Làm Chậm hoặc Choáng!",
       "icon_path": "res://assets/sprites/icons/skill_bang_phong_van_ly.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_bang_phong_van_ly.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_phong_van_ly_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_phong_van_ly_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_phong_van_ly_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bang_phong_van_ly_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/bang_phong_van_ly.png",
       "status": "approved",
       "notes": ""
@@ -635,6 +2029,40 @@
       "description": "Đỉnh phong Băng Hệ: Khai mở Băng Hà Trận suốt 8 giây giảm 35% DEF, làm chậm & liên tục giáng sương băng đóng băng toàn bộ kẻ địch trong vùng!",
       "icon_path": "res://assets/sprites/icons/skill_thien_suong_bang_ha_tran.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thien_suong_bang_ha_tran.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_suong_bang_ha_tran_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_suong_bang_ha_tran_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_suong_bang_ha_tran_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thien_suong_bang_ha_tran_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thien_suong_bang_ha_tran.png",
       "status": "approved",
       "notes": ""
@@ -649,6 +2077,40 @@
       "description": "Phóng tia Lôi Hồ nhảy chuỗi liên hoàn qua tối đa 4 kẻ địch gần nhau, gây sát thương Lôi tức thì trên diện rộng!",
       "icon_path": "res://assets/sprites/icons/skill_loi_ho_bao_liet.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_loi_ho_bao_liet.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_ho_bao_liet_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_ho_bao_liet_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_ho_bao_liet_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_ho_bao_liet_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/loi_ho_bao_liet.png",
       "status": "approved",
       "notes": ""
@@ -663,6 +2125,40 @@
       "description": "Bộc phát Lôi Thể trong 10 giây: Tăng +35% Tỷ Lệ Bạo Kích, +25% Tốc Độ di chuyển & giật sét làm choáng 1.2s toàn bộ kẻ địch xung quanh!",
       "icon_path": "res://assets/sprites/icons/skill_loi_dinh_cuong_kich.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_loi_dinh_cuong_kich.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_dinh_cuong_kich_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_dinh_cuong_kich_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_dinh_cuong_kich_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_loi_dinh_cuong_kich_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/loi_dinh_cuong_kich.png",
       "status": "approved",
       "notes": ""
@@ -677,6 +2173,40 @@
       "description": "Kiếm pháp nhập môn Vân Lam Tông: Vung 3 luồng Kiếm Khí Thanh Phong tầm xa chém xuyên thẳng hàng kẻ địch!",
       "icon_path": "res://assets/sprites/icons/skill_thanh_phong_kiem_khi.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_kiem_khi.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_kiem_khi_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_kiem_khi_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_kiem_khi_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_kiem_khi_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thanh_phong_kiem_khi.png",
       "status": "approved",
       "notes": ""
@@ -691,6 +2221,40 @@
       "description": "Hòa thân vào gió trong 10 giây: Tăng +35% Tốc Độ di chuyển, GIẢM 30% Hồi Chiêu Đấu Kỹ & thổi văng mọi địch áp sát!",
       "icon_path": "res://assets/sprites/icons/skill_thanh_phong_don.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_don.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_don_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_don_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_don_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_phong_don_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thanh_phong_don.png",
       "status": "approved",
       "notes": ""
@@ -705,6 +2269,40 @@
       "description": "Triệu hồi Đại Lốc Xoáy Phong Nhận tồn tại 6.5 giây liên tục hút gom quần địch vào tâm xoáy và chém rách nhiều nhịp!",
       "icon_path": "res://assets/sprites/icons/skill_phong_quyen_tan_van.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_phong_quyen_tan_van.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_quyen_tan_van_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_quyen_tan_van_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_quyen_tan_van_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_quyen_tan_van_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/phong_quyen_tan_van.png",
       "status": "approved",
       "notes": ""
@@ -719,6 +2317,40 @@
       "description": "Trấn tông tuyệt học Vân Lam Tông: Gọi vạn đạo Kiếm Khí Phong Cực đổ xuống như nhật thực, phá -25% Phòng Ngự & choáng 2.0 giây!",
       "icon_path": "res://assets/sprites/icons/skill_phong_cuc_lac_nhat.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_phong_cuc_lac_nhat.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_cuc_lac_nhat_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_cuc_lac_nhat_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_cuc_lac_nhat_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_phong_cuc_lac_nhat_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/phong_cuc_lac_nhat.png",
       "status": "approved",
       "notes": ""
@@ -733,6 +2365,40 @@
       "description": "Phóng loạt châm Bích Lục thấm kịch độc, gắn +2 tầng Độc (tối đa 5 tầng) rút máu tăng tiến mỗi giây!",
       "icon_path": "res://assets/sprites/icons/skill_bich_luc_doc_cham.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_bich_luc_doc_cham.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bich_luc_doc_cham_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bich_luc_doc_cham_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bich_luc_doc_cham_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_bich_luc_doc_cham_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/bich_luc_doc_cham.png",
       "status": "approved",
       "notes": ""
@@ -747,6 +2413,40 @@
       "description": "Rải vùng Độc Vụ kịch độc tồn tại 8 giây, mỗi nhịp ăn mòn -25% DEF, cộng dồn thêm tầng Độc & rút máu toàn bộ địch bên trong!",
       "icon_path": "res://assets/sprites/icons/skill_man_thien_doc_vu.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_man_thien_doc_vu.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_man_thien_doc_vu_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_man_thien_doc_vu_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_man_thien_doc_vu_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_man_thien_doc_vu_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/man_thien_doc_vu.png",
       "status": "approved",
       "notes": ""
@@ -761,6 +2461,40 @@
       "description": "Kích nổ toàn bộ tầng Độc trên mục tiêu thành SÁT THƯƠNG CHUẨN bỏ qua giáp — mỗi tầng Độc cộng thêm +45% sát thương vụ nổ!",
       "icon_path": "res://assets/sprites/icons/skill_ach_nan_doc_boc.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_boc.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_boc_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_boc_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_boc_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_boc_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/ach_nan_doc_boc.png",
       "status": "approved",
       "notes": ""
@@ -775,6 +2509,40 @@
       "description": "Đỉnh phong Độc Hệ: Giải phóng Ách Nan Độc Thể giảm 45% DEF, gắn đầy 5 tầng Độc, hút máu 10% & tăng +55% Công Kích suốt 12 giây!",
       "icon_path": "res://assets/sprites/icons/skill_ach_nan_doc_the.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_the.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_the_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_the_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_the_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_ach_nan_doc_the_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/ach_nan_doc_the.png",
       "status": "approved",
       "notes": ""
@@ -789,6 +2557,40 @@
       "description": "Gọi cổ đằng trồi từ mặt đất TRÓI CHÂN toàn bộ kẻ địch 2.4 giây đồng thời rút sinh cơ hồi ngay +6% HP!",
       "icon_path": "res://assets/sprites/icons/skill_thanh_dang_trien_nhieu.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_thanh_dang_trien_nhieu.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_dang_trien_nhieu_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_dang_trien_nhieu_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_dang_trien_nhieu_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_thanh_dang_trien_nhieu_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/thanh_dang_trien_nhieu.png",
       "status": "approved",
       "notes": ""
@@ -803,6 +2605,40 @@
       "description": "Mưa xuân sinh cơ hồi tức thì +24% Sinh Lực cho bản thân & toàn Tổ Đội gần kề, kèm hồi +3.5% HP/giây trong 8 giây!",
       "icon_path": "res://assets/sprites/icons/skill_xuan_phong_hoa_vu.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_xuan_phong_hoa_vu.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_xuan_phong_hoa_vu_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_xuan_phong_hoa_vu_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_xuan_phong_hoa_vu_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_xuan_phong_hoa_vu_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/xuan_phong_hoa_vu.png",
       "status": "approved",
       "notes": ""
@@ -817,6 +2653,40 @@
       "description": "Dựng Khiên Cổ Mộc 42% Max HP (cấp thêm Khiên 22% HP cho đồng đội gần kề), giảm 25% sát thương nhận & PHẢN 30% sát thương địch!",
       "icon_path": "res://assets/sprites/icons/skill_co_moc_ho_than.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_co_moc_ho_than.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_co_moc_ho_than_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_co_moc_ho_than_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_co_moc_ho_than_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_co_moc_ho_than_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/co_moc_ho_than.png",
       "status": "approved",
       "notes": ""
@@ -831,6 +2701,40 @@
       "description": "Bày trận gai Mộc suốt 9 giây: Liên tục trói chân & xuyên thương kẻ địch, đồng thời hồi +6% HP và +8% Đấu Khí mỗi nhịp cho đồng đội!",
       "icon_path": "res://assets/sprites/icons/skill_kinh_cuc_tran.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_kinh_cuc_tran.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_cuc_tran_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_cuc_tran_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_cuc_tran_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_kinh_cuc_tran_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/kinh_cuc_tran.png",
       "status": "approved",
       "notes": ""
@@ -845,6 +2749,40 @@
       "description": "Đỉnh phong Mộc Hệ: Triệu hồi Cổ Thụ Trường Sinh hồi ngay +35% HP & +40% Đấu Khí cho toàn Tổ Đội và bùng nổ sát thương chuẩn làm choáng 2.6s!",
       "icon_path": "res://assets/sprites/icons/skill_van_moc_truong_sinh_quyet.png",
       "vfx_path": "res://assets/sprites/vfx/vfx_van_moc_truong_sinh_quyet.png",
+      "milestones": {
+        "lv5": {
+          "level": 5,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_moc_truong_sinh_quyet_lv5.png",
+          "cell_px": 128,
+          "sheet_px": 512,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv10": {
+          "level": 10,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_moc_truong_sinh_quyet_lv10.png",
+          "cell_px": 160,
+          "sheet_px": 640,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv15": {
+          "level": 15,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_moc_truong_sinh_quyet_lv15.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        },
+        "lv20": {
+          "level": 20,
+          "vfx_path": "res://assets/sprites/vfx/vfx_van_moc_truong_sinh_quyet_lv20.png",
+          "cell_px": 192,
+          "sheet_px": 768,
+          "status": "approved",
+          "notes": ""
+        }
+      },
       "legacy_backup": "tools/legacy_backup/icons/van_moc_truong_sinh_quyet.png",
       "status": "approved",
       "notes": ""
@@ -1251,7 +3189,7 @@
       "name": "Thân Pháp Lướt [Space]",
       "icon_path": "res://assets/sprites/icons/skill_dash.png",
       "legacy_backup": "tools/legacy_backup/icons/extra_dash.png",
-      "status": "approved"
+      "status": "pending"
     },
     {
       "index": 2,
@@ -1259,7 +3197,7 @@
       "name": "Dược Lão Trợ Chiến",
       "icon_path": "res://assets/sprites/icons/skill_duoc_lao_assist.png",
       "legacy_backup": "tools/legacy_backup/icons/extra_duoc_lao_assist.png",
-      "status": "approved"
+      "status": "pending"
     },
     {
       "index": 3,
@@ -1267,7 +3205,7 @@
       "name": "Quyền Cước Cơ Bản",
       "icon_path": "res://assets/sprites/icons/skill_unarmed.png",
       "legacy_backup": "tools/legacy_backup/icons/extra_unarmed.png",
-      "status": "approved"
+      "status": "pending"
     }
   ]
 }

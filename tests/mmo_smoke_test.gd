@@ -2948,9 +2948,23 @@ func _suite_21_skill_mastery_leveling(_host: PlayerProfile, _world_inst: Node2D,
 		]
 	)
 
-	# 21.4 SkillVfxBurst Lv.20 + hit_pts + Fallback Resolver & Scale Frame Width
-	var resolved_base: String = SkillProgression.resolve_vfx_asset_path("toai_thach_chuong", 20)
-	_assert(resolved_base == "res://assets/sprites/vfx/vfx_toai_thach_chuong.png", "Khi chưa có _lv20/_lv15/_lv10/_lv5 thì resolve_vfx_asset_path phải lùi an toàn về file gốc (%s)" % resolved_base)
+	# 21.4 SkillVfxBurst Lv.20 + hit_pts + Evolved/Fallback Resolver & Scale Frame Width
+	var resolved_lv1: String = SkillProgression.resolve_vfx_asset_path("toai_thach_chuong", 1)
+	var resolved_lv10: String = SkillProgression.resolve_vfx_asset_path("toai_thach_chuong", 10)
+	var resolved_lv20: String = SkillProgression.resolve_vfx_asset_path("toai_thach_chuong", 20)
+	var resolved_fb: String = SkillProgression.resolve_vfx_asset_path("van_moc_truong_sinh_quyet", 20)
+	var tex20: Texture2D = load(resolved_lv20) as Texture2D
+	_assert(
+		resolved_lv1 == "res://assets/sprites/vfx/vfx_toai_thach_chuong.png"
+		and resolved_lv10 == "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv10.png"
+		and resolved_lv20 == "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv20.png"
+		and tex20 != null and tex20.get_width() == 768
+		and resolved_fb.begins_with("res://assets/sprites/vfx/vfx_van_moc_truong_sinh_quyet")
+		and SkillProgression.resolve_vfx_asset_path("nonexistent_skill_999", 20) == "",
+		"resolve_vfx_asset_path phải chọn đúng gốc/512, _lv10/640, _lv20/768 (w=%d) và fallback sạch (%s)" % [
+			tex20.get_width() if tex20 != null else 0, resolved_fb
+		]
+	)
 
 	var vfx20 := SkillVfxBurst.new()
 	add_child(vfx20)

@@ -75,6 +75,9 @@ EXTRA_ICON_DEFS = [
     {"id": "extra_unarmed", "name": "Quyền Cước Cơ Bản", "icon": "res://assets/sprites/icons/skill_unarmed.png"},
 ]
 
+MILESTONE_LEVELS = (5, 10, 15, 20)
+MILESTONE_CELL_PX = {1: 128, 5: 128, 10: 160, 15: 192, 20: 192}
+
 
 def res_to_abs(res_path: str) -> Path:
     rel = res_path.replace("res://", "").lstrip("/")
@@ -828,6 +831,22 @@ def init_state() -> dict[str, Any]:
         sid = sdef["id"]
         prev = old_skills.get(sid, {})
         legacy_bak = prev.get("legacy_backup") or backup_file_if_needed(sdef.get("icon", ""), "icons", sid)
+        prev_ms = prev.get("milestones", {}) if isinstance(prev.get("milestones"), dict) else {}
+        ms_map: dict[str, Any] = {}
+        for mlv in MILESTONE_LEVELS:
+            mkey = f"lv{mlv}"
+            mpath = f"res://assets/sprites/vfx/vfx_{sid}_lv{mlv}.png"
+            mabs = res_to_abs(mpath)
+            cpx = MILESTONE_CELL_PX[mlv]
+            prev_m = prev_ms.get(mkey, {}) if isinstance(prev_ms.get(mkey), dict) else {}
+            ms_map[mkey] = {
+                "level": mlv,
+                "vfx_path": mpath,
+                "cell_px": cpx,
+                "sheet_px": cpx * 4,
+                "status": "approved" if mabs.exists() else prev_m.get("status", "pending"),
+                "notes": prev_m.get("notes", ""),
+            }
         skill_list.append({
             "index": idx,
             "id": sid,
@@ -838,6 +857,7 @@ def init_state() -> dict[str, Any]:
             "description": sdef.get("description", ""),
             "icon_path": sdef.get("icon", ""),
             "vfx_path": f"res://assets/sprites/vfx/vfx_{sid}.png",
+            "milestones": ms_map,
             "legacy_backup": legacy_bak,
             "status": prev.get("status", "pending"),
             "notes": prev.get("notes", ""),
@@ -887,7 +907,7 @@ def init_state() -> dict[str, Any]:
     return state
 
 
-def set_item_status(kind: str, item_id: str, status: str, note: str = "") -> None:
+def set_item_status(kind: str, item_id: str, status: str, note: str = "", milestone: int = 1) -> None:
     state = load_state()
     key_map = {"player": "player_poses", "skill": "skills", "flame": "flames", "extra": "extra_icons"}
     if kind not in key_map:
@@ -896,19 +916,33 @@ def set_item_status(kind: str, item_id: str, status: str, note: str = "") -> Non
     found = False
     for entry in arr:
         if entry["id"] == item_id:
-            entry["status"] = status
-            if note:
-                entry["notes"] = note
+            if kind == "skill" and milestone > 1:
+                ms = entry.setdefault("milestones", {})
+                mkey = f"lv{milestone}"
+                cpx = MILESTONE_CELL_PX.get(milestone, 128)
+                ms[mkey] = {
+                    "level": milestone,
+                    "vfx_path": f"res://assets/sprites/vfx/vfx_{item_id}_lv{milestone}.png",
+                    "cell_px": cpx,
+                    "sheet_px": cpx * 4,
+                    "status": status,
+                    "notes": note or ms.get(mkey, {}).get("notes", ""),
+                }
+            else:
+                entry["status"] = status
+                if note:
+                    entry["notes"] = note
             found = True
             break
     if not found:
         raise KeyError(f"Item not found: {kind}/{item_id}")
-    state["active_focus"] = {"kind": kind, "id": item_id}
+    state["active_focus"] = {"kind": kind, "id": item_id, "milestone": milestone}
     save_state(state)
 
 
-def verify_all() -> int:
+def verify_all(allow_partial_milestones: bool = False) -> int:
     skills_raw = json.loads(SKILLS_JSON.read_text(encoding="utf-8"))["skills"]
+    flames_raw = json.loads(FLAMES_JSON.read_text(encoding="utf-8"))["flames"]
     errors = 0
     checked_icons = 0
     for s in skills_raw:
@@ -923,25 +957,77 @@ def verify_all() -> int:
             errors += 1
         checked_icons += 1
 
+    for edef in EXTRA_ICON_DEFS:
+        e_p = res_to_abs(edef["icon"])
+        if not e_p.exists():
+            print(f"[ERR] Missing extra icon: {e_p}")
+            errors += 1
+            continue
+        rep = audit_png(e_p, 1, 1, allow_soft_alpha=True)
+        if rep["width"] != 56 or rep["height"] != 56 or rep["magenta_warn"] > 0:
+            print(f"[ERR] Bad extra icon {e_p.name}: {rep}")
+            errors += 1
+        checked_icons += 1
+
     checked_4x4 = 0
     for pdef in PLAYER_POSE_DEFS:
         p = res_to_abs(pdef["path"])
-        if p.exists():
-            rep = audit_png(p, 4, 4, allow_soft_alpha=False)
-            if rep["width"] != 384 or rep["height"] != 384 or rep["magenta_warn"] > 0 or rep["semi_alpha"] > 0:
-                print(f"[ERR] Bad player 4x4 {p.name}: {rep}")
-                errors += 1
-            checked_4x4 += 1
+        if not p.exists():
+            print(f"[ERR] Missing player 4x4: {p}")
+            errors += 1
+            continue
+        rep = audit_png(p, 4, 4, allow_soft_alpha=False)
+        if rep["width"] != 384 or rep["height"] != 384 or rep["magenta_warn"] > 0 or rep["semi_alpha"] > 0:
+            print(f"[ERR] Bad player 4x4 {p.name}: {rep}")
+            errors += 1
+        checked_4x4 += 1
 
-    for vfx_p in sorted((PROJECT_DIR / "assets" / "sprites" / "vfx").glob("*.png")):
-        if vfx_p.name.startswith("vfx_") or vfx_p.name.startswith("flame_"):
-            rep = audit_png(vfx_p, 4, 4, allow_soft_alpha=True)
+    for f in flames_raw:
+        fid = f["id"]
+        fp = res_to_abs(f"res://assets/sprites/vfx/flame_{fid}.png")
+        if not fp.exists():
+            print(f"[ERR] Missing flame 4x4: {fp.name}")
+            errors += 1
+            continue
+        rep = audit_png(fp, 4, 4, allow_soft_alpha=True)
+        if rep["width"] != 512 or rep["height"] != 512:
+            print(f"[ERR] Bad flame 4x4 {fp.name}: {rep}")
+            errors += 1
+        checked_4x4 += 1
+
+    evolved_ok = 0
+    evolved_expected = len(skills_raw) * len(MILESTONE_LEVELS)
+    for s in skills_raw:
+        sid = s["id"]
+        bp = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}.png")
+        if not bp.exists():
+            print(f"[ERR] Missing base skill 4x4: {bp.name}")
+            errors += 1
+        else:
+            rep = audit_png(bp, 4, 4, allow_soft_alpha=True)
             if rep["width"] != 512 or rep["height"] != 512:
-                print(f"[ERR] Bad vfx 4x4 {vfx_p.name}: {rep}")
+                print(f"[ERR] Bad base skill 4x4 {bp.name}: {rep}")
                 errors += 1
             checked_4x4 += 1
 
-    print(f"[VerifyAll] icons={checked_icons}/{len(skills_raw)} sheets_4x4={checked_4x4} errors={errors}")
+        for mlv in MILESTONE_LEVELS:
+            exp_dim = MILESTONE_CELL_PX[mlv] * 4
+            mp = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv{mlv}.png")
+            if not mp.exists():
+                if not allow_partial_milestones:
+                    print(f"[ERR] Missing evolved skill 4x4: {mp.name}")
+                    errors += 1
+                continue
+            rep = audit_png(mp, 4, 4, allow_soft_alpha=True)
+            if rep["width"] != exp_dim or rep["height"] != exp_dim:
+                print(f"[ERR] Bad evolved skill 4x4 {mp.name} (expected {exp_dim}x{exp_dim}): {rep}")
+                errors += 1
+            else:
+                evolved_ok += 1
+            checked_4x4 += 1
+
+    expected_icons = len(skills_raw) + len(EXTRA_ICON_DEFS)
+    print(f"[VerifyAll] icons={checked_icons}/{expected_icons} sheets_4x4={checked_4x4} evolved={evolved_ok}/{evolved_expected} errors={errors}")
     return 0 if errors == 0 else 1
 
 
@@ -956,12 +1042,16 @@ def main() -> int:
     ap.add_argument("--out", dest="dst", default="")
     ap.add_argument("--mask-out", dest="mask_dst", default="")
     ap.add_argument("--bg", default="auto", choices=["auto", "black", "magenta"])
+    ap.add_argument("--milestone", type=int, default=1, choices=[1, 5, 10, 15, 20])
+    ap.add_argument("--cell-px", type=int, default=0)
     ap.add_argument("--kind", default="")
     ap.add_argument("--id", dest="item_id", default="")
     ap.add_argument("--set-status", action="store_true")
     ap.add_argument("--status", default="in_review", choices=["pending", "in_review", "approved", "redraw"])
     ap.add_argument("--note", default="")
     ap.add_argument("--verify-all", action="store_true")
+    ap.add_argument("--allow-partial-milestones", action="store_true")
+    ap.add_argument("--no-state", action="store_true")
     args = ap.parse_args()
 
     if args.init_state:
@@ -973,11 +1063,11 @@ def main() -> int:
         return 0
 
     if args.verify_all:
-        return verify_all()
+        return verify_all(allow_partial_milestones=args.allow_partial_milestones)
 
     if args.set_status:
-        set_item_status(args.kind, args.item_id, args.status, args.note)
-        print(f"[Status] {args.kind}/{args.item_id} -> {args.status}")
+        set_item_status(args.kind, args.item_id, args.status, args.note, milestone=args.milestone)
+        print(f"[Status] {args.kind}/{args.item_id} (Lv.{args.milestone}) -> {args.status}")
         return 0
 
     if args.mode == "icon-grid":
@@ -990,6 +1080,14 @@ def main() -> int:
         print(json.dumps({"count": len(reps), "reports": reps}, ensure_ascii=False))
         return 0
 
+    if args.mode == "vfx4x4" and not args.dst and args.item_id:
+        if args.milestone > 1:
+            args.dst = str(PROJECT_DIR / "assets" / "sprites" / "vfx" / f"vfx_{args.item_id}_lv{args.milestone}.png")
+        elif args.kind == "flame":
+            args.dst = str(PROJECT_DIR / "assets" / "sprites" / "vfx" / f"flame_{args.item_id}.png")
+        else:
+            args.dst = str(PROJECT_DIR / "assets" / "sprites" / "vfx" / f"vfx_{args.item_id}.png")
+
     if not args.mode or not args.src or not args.dst:
         ap.print_help()
         return 2
@@ -1001,9 +1099,12 @@ def main() -> int:
         if args.item_id:
             set_item_status("skill", args.item_id, "approved", args.note)
     elif args.mode == "vfx4x4":
-        rep = process_vfx_4x4(src, dst, bg_mode=args.bg)
-        if args.item_id and args.kind in ("skill", "flame"):
-            set_item_status(args.kind, args.item_id, "approved", args.note)
+        cpx = args.cell_px if args.cell_px > 0 else MILESTONE_CELL_PX.get(args.milestone, 128)
+        rep = process_vfx_4x4(src, dst, bg_mode=args.bg, cell_px=cpx)
+        rep["milestone"] = args.milestone
+        rep["cell_px"] = cpx
+        if args.item_id and args.kind in ("skill", "flame") and not args.no_state:
+            set_item_status(args.kind, args.item_id, "approved", args.note, milestone=args.milestone)
     else:
         mask_p = Path(args.mask_dst) if args.mask_dst else None
         rep = process_player_4x4(src, dst, mask_out_path=mask_p)
