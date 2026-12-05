@@ -25,6 +25,7 @@ var _profile: Dictionary = {}
 
 func _ready() -> void:
 	visible = false
+	z_index = 45
 	set_anchors_preset(Control.PRESET_CENTER)
 	offset_left = -480
 	offset_top = -295
@@ -60,11 +61,15 @@ func _build_layout() -> void:
 	var close_btn := Button.new()
 	close_btn.text = "✖ Đóng [ESC]"
 	close_btn.custom_minimum_size = Vector2(108, 30)
-	close_btn.pressed.connect(func() -> void: visible = false)
+	close_btn.pressed.connect(func() -> void:
+		visible = false
+		MmoUiStyle.play_ui_sfx("ui_close")
+	)
 	hdr.add_child(close_btn)
 
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.tab_changed.connect(func(_i: int) -> void: MmoUiStyle.play_ui_sfx("ui_click"))
 	root_vb.add_child(tabs)
 
 	_build_companions_tab()
@@ -114,12 +119,12 @@ func _build_achievements_tab() -> void:
 	# Hàng ngang phía trên: Chọn Danh Hiệu (trái) & 6 Khung Avatar (phải)
 	var top_hb := HBoxContainer.new()
 	top_hb.add_theme_constant_override("separation", 10)
-	top_hb.custom_minimum_size = Vector2(0, 156)
+	top_hb.custom_minimum_size = Vector2(0, 162)
 	tab_ach.add_child(top_hb)
 
 	# Bộ chọn 1: Danh Hiệu Đang Đeo
 	var title_panel := PanelContainer.new()
-	title_panel.custom_minimum_size = Vector2(280, 154)
+	title_panel.custom_minimum_size = Vector2(280, 160)
 	title_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.06, 0.08, 0.13, 0.94), Color("#FFD166"), 1, 5, 8))
 	top_hb.add_child(title_panel)
 
@@ -136,7 +141,7 @@ func _build_achievements_tab() -> void:
 	active_title_lbl = Label.new()
 	active_title_lbl.text = "Hiện tại: Không đeo"
 	active_title_lbl.clip_text = true
-	active_title_lbl.add_theme_font_size_override("font_size", 10)
+	active_title_lbl.add_theme_font_size_override("font_size", 11)
 	active_title_lbl.add_theme_color_override("font_color", Color("#80ED99"))
 	title_vb.add_child(active_title_lbl)
 
@@ -152,7 +157,7 @@ func _build_achievements_tab() -> void:
 	# Bộ chọn 2: 6 Khung Avatar
 	var frame_panel := PanelContainer.new()
 	frame_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	frame_panel.custom_minimum_size = Vector2(0, 154)
+	frame_panel.custom_minimum_size = Vector2(0, 160)
 	frame_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.06, 0.08, 0.13, 0.94), Color("#72EFDD"), 1, 5, 8))
 	top_hb.add_child(frame_panel)
 
@@ -190,8 +195,8 @@ func _build_achievements_tab() -> void:
 	ach_hdr_hb.add_child(ach_summary_lbl)
 
 	var ach_hint_lbl := Label.new()
-	ach_hint_lbl.text = "✦ Tự động mở khóa & nhận thưởng khi đạt mốc!"
-	ach_hint_lbl.add_theme_font_size_override("font_size", 10)
+	ach_hint_lbl.text = "✦ Tự động mở khóa & nhận thưởng khi đạt điều kiện!"
+	ach_hint_lbl.add_theme_font_size_override("font_size", 11)
 	ach_hint_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
 	ach_hdr_hb.add_child(ach_hint_lbl)
 
@@ -207,7 +212,8 @@ func _build_achievements_tab() -> void:
 
 func open_tab(tab_idx: int, profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
-	visible = true
+	MmoUiStyle.animate_modal_open(self)
+	MmoUiStyle.play_ui_sfx("ui_open")
 	if tabs != null and tabs.get_tab_count() > 0:
 		tabs.current_tab = clampi(tab_idx, 0, tabs.get_tab_count() - 1)
 	refresh_content(_profile)
@@ -217,6 +223,7 @@ func refresh_content(profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
 	if not visible:
 		return
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	var owned_comp: Array = _get_profile_array("owned_companions")
 	var unlocked_ach: Dictionary = _get_profile_dict("unlocked_achievements")
 	if header_stats_lbl != null:
@@ -228,6 +235,7 @@ func refresh_content(profile_dict: Dictionary) -> void:
 	_rebuild_titles_selector()
 	_rebuild_frames_selector()
 	_rebuild_achievements_list()
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _clear_children(nd: Node) -> void:
@@ -414,7 +422,7 @@ func _rebuild_companions_tab() -> void:
 			top_line.add_child(badge_panel)
 			var badge_lbl := Label.new()
 			badge_lbl.text = "✔ ĐÃ THU PHỤC"
-			badge_lbl.add_theme_font_size_override("font_size", 9)
+			badge_lbl.add_theme_font_size_override("font_size", 11)
 			badge_lbl.add_theme_color_override("font_color", Color("#80ED99"))
 			badge_panel.add_child(badge_lbl)
 
@@ -432,7 +440,7 @@ func _rebuild_companions_tab() -> void:
 		else:
 			assist_lbl.text = "⚔ Trợ Chiến [%s] (%d%% ATK)" % [assist_name, assist_pct]
 		assist_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		assist_lbl.add_theme_font_size_override("font_size", 10)
+		assist_lbl.add_theme_font_size_override("font_size", 11)
 		assist_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if owned else Color("#64748B"))
 		info_vb.add_child(assist_lbl)
 
@@ -446,7 +454,7 @@ func _rebuild_companions_tab() -> void:
 		else:
 			var src_lbl := Label.new()
 			src_lbl.text = "✦ Đã khuất phục từ Boss [%s]" % unlock_boss_label
-			src_lbl.add_theme_font_size_override("font_size", 10)
+			src_lbl.add_theme_font_size_override("font_size", 11)
 			src_lbl.add_theme_color_override("font_color", Color("#80ED99"))
 			info_vb.add_child(src_lbl)
 
@@ -462,12 +470,18 @@ func _rebuild_companions_tab() -> void:
 		if is_active:
 			act_btn.text = "✦ Đang Triệu Hồi (Thu Hồi)"
 			_apply_action_btn_style(act_btn, Color(0.24, 0.17, 0.04, 0.95), Color("#FFD166"), Color("#FFD166"))
-			act_btn.pressed.connect(func() -> void: NetworkManager.request_equip_companion(""))
+			act_btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_equip_companion("")
+			)
 		elif owned:
 			act_btn.text = "🐉 Triệu Hồi Đồng Hành"
 			_apply_action_btn_style(act_btn, Color(0.06, 0.20, 0.15, 0.95), Color("#80ED99"), Color("#80ED99"))
 			var cap_cid: String = cid
-			act_btn.pressed.connect(func() -> void: NetworkManager.request_equip_companion(cap_cid))
+			act_btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_equip_companion(cap_cid)
+			)
 		else:
 			act_btn.text = "🔒 Chưa Thu Phục"
 			act_btn.disabled = true
@@ -500,7 +514,10 @@ func _rebuild_titles_selector() -> void:
 		_apply_action_btn_style(none_btn, Color(0.10, 0.14, 0.20, 0.92), Color("#70D6FF"), Color("#70D6FF"), true)
 	else:
 		_apply_action_btn_style(none_btn, Color(0.07, 0.09, 0.14, 0.90), Color("#334155"), Color("#CBD5E1"))
-	none_btn.pressed.connect(func() -> void: NetworkManager.request_equip_title(""))
+	none_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		NetworkManager.request_equip_title("")
+	)
 	titles_vb.add_child(none_btn)
 
 	# Danh sách tất cả Danh Hiệu đã mở khóa
@@ -514,7 +531,7 @@ func _rebuild_titles_selector() -> void:
 		var t_btn := Button.new()
 		t_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		t_btn.clip_text = true
-		t_btn.add_theme_font_size_override("font_size", 10)
+		t_btn.add_theme_font_size_override("font_size", 11)
 		t_btn.text = "✔ 【%s】" % t_str if is_eq else "👑 【%s】" % t_str
 		t_btn.disabled = is_eq
 		if is_eq:
@@ -522,14 +539,17 @@ func _rebuild_titles_selector() -> void:
 		else:
 			_apply_action_btn_style(t_btn, Color(0.08, 0.10, 0.16, 0.92), Color("#475569"), Color("#F1F5F9"))
 		var cap_t: String = t_str
-		t_btn.pressed.connect(func() -> void: NetworkManager.request_equip_title(cap_t))
+		t_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_equip_title(cap_t)
+		)
 		titles_vb.add_child(t_btn)
 
 	if seen.is_empty():
 		var hint := Label.new()
-		hint.text = "(Hoàn thành Thành Tựu hoặc Cốt Truyện để nhận Danh Hiệu)"
+		hint.text = "(Hoàn thành Thành Tựu hoặc Hành Trình Chính Tuyến để nhận Danh Hiệu)"
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hint.add_theme_font_size_override("font_size", 9)
+		hint.add_theme_font_size_override("font_size", 11)
 		hint.add_theme_color_override("font_color", Color("#64748B"))
 		titles_vb.add_child(hint)
 
@@ -559,7 +579,7 @@ func _rebuild_frames_selector() -> void:
 			owned_count += 1
 
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(150, 96)
+		card.custom_minimum_size = Vector2(170, 102)
 		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		if is_owned:
 			card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(bg_col, border_col, 3 if is_equipped else 2, 6, 6))
@@ -575,21 +595,47 @@ func _rebuild_frames_selector() -> void:
 		card.add_child(cvb)
 
 		var top_row := HBoxContainer.new()
-		top_row.add_theme_constant_override("separation", 5)
+		top_row.add_theme_constant_override("separation", 7)
 		cvb.add_child(top_row)
 
 		var preview_box := PanelContainer.new()
-		preview_box.custom_minimum_size = Vector2(28, 28)
-		preview_box.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(bg_col, border_col, 2, 4, 2))
+		preview_box.custom_minimum_size = Vector2(48, 48)
+		preview_box.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(bg_col, Color(0, 0, 0, 0), 0, 5, 0))
 		top_row.add_child(preview_box)
 
-		var badge_lbl := Label.new()
-		badge_lbl.text = badge_txt if badge_txt != "" else "✦"
-		badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge_lbl.add_theme_font_size_override("font_size", 12)
-		badge_lbl.add_theme_color_override("font_color", border_col.lightened(0.2) if is_owned else Color("#94A3B8"))
-		preview_box.add_child(badge_lbl)
+		var frame_art: Texture2D = MmoUiStyle.get_avatar_frame_tex(fid)
+		if frame_art != null:
+			var pv_pad := MarginContainer.new()
+			pv_pad.set_anchors_preset(Control.PRESET_FULL_RECT)
+			pv_pad.add_theme_constant_override("margin_left", 5)
+			pv_pad.add_theme_constant_override("margin_right", 5)
+			pv_pad.add_theme_constant_override("margin_top", 5)
+			pv_pad.add_theme_constant_override("margin_bottom", 5)
+			preview_box.add_child(pv_pad)
+
+			var hero_mini := TextureRect.new()
+			hero_mini.texture = MmoUiStyle.get_hero_portrait_tex(PlayerProfile.from_dict(_profile))
+			hero_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			hero_mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			hero_mini.modulate = Color.WHITE if is_owned else Color(0.55, 0.58, 0.65, 0.85)
+			pv_pad.add_child(hero_mini)
+
+			var frame_mini := TextureRect.new()
+			frame_mini.texture = frame_art
+			frame_mini.set_anchors_preset(Control.PRESET_FULL_RECT)
+			frame_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			frame_mini.stretch_mode = TextureRect.STRETCH_SCALE
+			frame_mini.modulate = Color.WHITE if is_owned else Color(0.62, 0.65, 0.72, 0.90)
+			preview_box.add_child(frame_mini)
+		else:
+			preview_box.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(bg_col, border_col, 2, 4, 2))
+			var badge_lbl := Label.new()
+			badge_lbl.text = badge_txt if badge_txt != "" else "✦"
+			badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			badge_lbl.add_theme_font_size_override("font_size", 14)
+			badge_lbl.add_theme_color_override("font_color", border_col.lightened(0.2) if is_owned else Color("#94A3B8"))
+			preview_box.add_child(badge_lbl)
 
 		var name_lbl := Label.new()
 		name_lbl.text = fname
@@ -614,14 +660,17 @@ func _rebuild_frames_selector() -> void:
 				eq_btn.text = "Đeo Khung"
 				_apply_action_btn_style(eq_btn, Color(0.18, 0.14, 0.05, 0.94), border_col, Color("#FFD166"))
 				var cap_fid: String = fid
-				eq_btn.pressed.connect(func() -> void: NetworkManager.request_equip_frame(cap_fid))
+				eq_btn.pressed.connect(func() -> void:
+					MmoUiStyle.play_ui_sfx("ui_click")
+					NetworkManager.request_equip_frame(cap_fid)
+				)
 			cvb.add_child(eq_btn)
 		else:
 			var lock_lbl := Label.new()
 			lock_lbl.text = "🔒 %s" % unlock_desc
 			lock_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			lock_lbl.add_theme_font_size_override("font_size", 9)
+			lock_lbl.add_theme_font_size_override("font_size", 11)
 			lock_lbl.add_theme_color_override("font_color", Color("#F59E0B"))
 			cvb.add_child(lock_lbl)
 
@@ -774,7 +823,7 @@ func _rebuild_achievements_list() -> void:
 			var desc_lbl := Label.new()
 			desc_lbl.text = adesc
 			desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			desc_lbl.add_theme_font_size_override("font_size", 10)
+			desc_lbl.add_theme_font_size_override("font_size", 11)
 			desc_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if is_done else Color("#94A3B8"))
 			cvb.add_child(desc_lbl)
 
@@ -783,7 +832,7 @@ func _rebuild_achievements_list() -> void:
 		cvb.add_child(row_bot)
 
 		var prog_bar := ProgressBar.new()
-		prog_bar.custom_minimum_size = Vector2(220, 18)
+		prog_bar.custom_minimum_size = Vector2(220, 20)
 		prog_bar.min_value = 0.0
 		prog_bar.max_value = float(target_val)
 		prog_bar.value = float(clamped_prog)
@@ -802,7 +851,7 @@ func _rebuild_achievements_list() -> void:
 		bar_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		bar_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bar_lbl.text = "%d / %d" % [clamped_prog, target_val]
-		bar_lbl.add_theme_font_size_override("font_size", 9)
+		bar_lbl.add_theme_font_size_override("font_size", 11)
 		bar_lbl.add_theme_color_override("font_color", Color("#FFFFFF"))
 		prog_bar.add_child(bar_lbl)
 
@@ -810,7 +859,7 @@ func _rebuild_achievements_list() -> void:
 		rew_lbl.text = _build_achievement_rewards_text(adef)
 		rew_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rew_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		rew_lbl.add_theme_font_size_override("font_size", 10)
+		rew_lbl.add_theme_font_size_override("font_size", 11)
 		rew_lbl.add_theme_color_override("font_color", Color("#FFE599") if is_done else Color("#E2E8F0"))
 		row_bot.add_child(rew_lbl)
 

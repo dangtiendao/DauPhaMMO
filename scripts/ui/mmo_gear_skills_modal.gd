@@ -1,10 +1,127 @@
 class_name MmoGearSkillsModal
 extends PanelContainer
-## Cửa Sổ Quản Lý Nhân Vật MMO Tiên Hiệp (Sprint 2.5):
-## - Tab [I]: Trang Bị 10 Ô với Icon thật + viền 6 Phẩm Chất, Cường Hóa +0→+15, Chọn Ma Hạch Khảm 3 Rãnh,
-##   Hiển thị Bộ Trang Bị (Set Bonus), Túi Nạp Giới có huy hiệu "▲ Mạnh Hơn" & Tooltip so sánh chỉ số trực tiếp!
-## - Tab [K]: Kho 37 Đấu Kỹ với Icon thật 44×44, 4 ô đang lắp [Q/E/R/F], bộ lọc Phạm Vi (Tất Cả / Dùng Chung / Riêng Hệ)
-##   & Nhóm Chiêu Thức, hiển thị đầy đủ chiêu đã mở và xem trước chiêu mở ở Cảnh Giới cao hơn!
+## Cửa Sổ Quản Lý Nhân Vật MMO Tiên Hiệp (v2.5 Paper-Doll + QoL Overhaul):
+## - Tab [I]: Khung Paper-Doll 10 Ô trực quan kèm nhân vật hoạt họa 8-frame + vòng nguyên tố + Chiến Lực,
+##   Trang Bị 10 Ô với Icon thật + viền 6 Phẩm Chất, Cường Hóa +0→+15, Chọn Ma Hạch Khảm 3 Rãnh,
+##   Hiển thị Bộ Trang Bị (Set Bonus), Túi Nạp Giới có Mặc Nhanh / Phân Rã An Toàn 2 bước / Bộ lọc & Tooltip so sánh!
+## - Tab [K]: Kho 57 Đấu Kỹ 6 Hệ (27 Dùng Chung + 5 Chiêu Riêng/Hệ) với Icon thật 44×44, 4 ô đang lắp [Q/E/R/F],
+##   ô Tìm Kiếm Đấu Kỹ tức thời, bộ lọc Phạm Vi & Nhóm Chiêu Thức!
+
+const _SLOT_SHORT_NAMES: Dictionary = {
+	"weapon": "Vũ Khí",
+	"armor": "Nội Giáp",
+	"legs": "Hộ Tối",
+	"boots": "Chiến Hài",
+	"gloves": "Hộ Uyển",
+	"necklace": "Dây Chuyền",
+	"pendant": "Ngọc Bội",
+	"ring": "Nạp Giới",
+	"wings": "Đấu Dực",
+	"cauldron": "Dược Đỉnh"
+}
+
+const _HUYEN_PLUS_RARITIES: Array[String] = ["huyen", "dia", "thien", "de"]
+
+
+class PaperDollHeroStage extends Control:
+	var element_color: Color = Color("#FF6B35")
+	var pulse_time: float = 0.0
+	var hero_rig: Node2D
+	var wing_left: Sprite2D
+	var wing_right: Sprite2D
+	var back_weapon: Sprite2D
+	var body_sprite: Sprite2D
+	var power_badge: PanelContainer
+	var power_lbl: Label
+
+	func _init() -> void:
+		clip_contents = true
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		custom_minimum_size = Vector2(150, 148)
+
+		hero_rig = Node2D.new()
+		hero_rig.name = "HeroRig"
+		add_child(hero_rig)
+
+		wing_left = Sprite2D.new()
+		wing_left.name = "PreviewWingLeft"
+		wing_left.z_index = -2
+		wing_left.visible = false
+		hero_rig.add_child(wing_left)
+
+		wing_right = Sprite2D.new()
+		wing_right.name = "PreviewWingRight"
+		wing_right.z_index = -2
+		wing_right.visible = false
+		hero_rig.add_child(wing_right)
+
+		back_weapon = Sprite2D.new()
+		back_weapon.name = "PreviewBackWeapon"
+		back_weapon.z_index = -1
+		back_weapon.position = Vector2(0.0, -34.0)
+		back_weapon.scale = Vector2(0.78, 0.78)
+		back_weapon.visible = false
+		hero_rig.add_child(back_weapon)
+
+		body_sprite = Sprite2D.new()
+		body_sprite.name = "PreviewBodySprite"
+		body_sprite.z_index = 0
+		hero_rig.add_child(body_sprite)
+
+		power_badge = PanelContainer.new()
+		power_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		power_badge.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		power_badge.offset_left = 4.0
+		power_badge.offset_right = -4.0
+		power_badge.offset_top = -25.0
+		power_badge.offset_bottom = -2.0
+		power_badge.add_theme_stylebox_override(
+			"panel",
+			MmoUiStyle.make_flat_panel_style(Color(0.07, 0.09, 0.14, 0.94), Color("#FFD166"), 1, 5, 3)
+		)
+		add_child(power_badge)
+
+		power_lbl = Label.new()
+		power_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		power_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		power_lbl.add_theme_font_size_override("font_size", 11)
+		power_lbl.add_theme_color_override("font_color", Color("#FFD166"))
+		power_lbl.text = "⚔ Chiến Lực: 0"
+		power_badge.add_child(power_lbl)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			_sync_rig_anchor()
+
+	func _sync_rig_anchor() -> void:
+		if hero_rig != null:
+			hero_rig.position = Vector2(size.x * 0.5, maxf(96.0, size.y - 34.0))
+
+	func _draw() -> void:
+		var w: float = size.x
+		var h: float = size.y
+		if w <= 4.0 or h <= 4.0:
+			return
+		var center: Vector2 = Vector2(w * 0.5, maxf(54.0, (h - 26.0) * 0.52))
+		var foot_c: Vector2 = Vector2(w * 0.5, maxf(96.0, h - 34.0))
+		var pulse: float = 0.5 + 0.5 * sin(pulse_time * 3.0)
+
+		# Nền sân khấu tối + vầng sáng nguyên tố
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.05, 0.09, 0.92), true)
+		var ring_r: float = minf(w * 0.41, 54.0)
+		draw_circle(center, ring_r + 6.0, Color(element_color.r, element_color.g, element_color.b, 0.07 + 0.04 * pulse))
+		draw_arc(center, ring_r, 0.0, TAU, 48, Color(element_color.r, element_color.g, element_color.b, 0.42 + 0.25 * pulse), 2.0, true)
+		draw_arc(center, ring_r - 7.0, pulse_time * 0.6, pulse_time * 0.6 + PI * 1.35, 32, Color(1.0, 0.85, 0.45, 0.30), 1.2, true)
+		draw_arc(center, ring_r - 7.0, pulse_time * 0.6 + PI, pulse_time * 0.6 + PI * 2.1, 32, Color(element_color.r, element_color.g, element_color.b, 0.35), 1.2, true)
+
+		# Bệ chân bầu dục (trận pháp chân nhân vật)
+		draw_set_transform(foot_c, 0.0, Vector2(1.0, 0.32))
+		draw_circle(Vector2.ZERO, 38.0, Color(element_color.r, element_color.g, element_color.b, 0.18 + 0.08 * pulse))
+		draw_arc(Vector2.ZERO, 38.0, 0.0, TAU, 36, Color(element_color.r, element_color.g, element_color.b, 0.65), 1.8, true)
+		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(1.0, 0.85, 0.45, 0.42), 1.2, true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 
 var tabs: TabContainer
 var portrait_rect: TextureRect
@@ -18,12 +135,34 @@ var bag_title_lbl: Label
 var bag_vb: VBoxContainer
 var items_vb: VBoxContainer
 
+# Paper-Doll Preview & Slot Jump (Tab [I])
+var _slots_scroll: ScrollContainer
+var _paper_doll_left_vb: VBoxContainer
+var _paper_doll_right_vb: VBoxContainer
+var _paper_doll_stage: PaperDollHeroStage
+var _slot_cards_by_id: Dictionary = {}
+var _highlighted_slot_id: String = ""
+var _preview_idle_meta: Dictionary = {}
+var _preview_gear_state: Dictionary = {}
+var _preview_anim_timer: float = 0.0
+var _preview_prof_cache: PlayerProfile = null
+
+# QoL Bag Power Actions & Filtering (Tab [I])
+var _quick_equip_btn: Button
+var _quick_salvage_btn: Button
+var _bag_filter_btns: Dictionary = {}
+var _bag_filter: String = "all"             # "all" | "stronger" | "huyen_plus"
+var _salvage_confirm_timer: float = 0.0
+var _salvage_pending_count: int = 0
+
 # Tab [K] Đấu Kỹ
 var equipped_skills_hb: HBoxContainer
 var scope_filter_hb: HBoxContainer
 var cat_filter_hb: HBoxContainer
 var scope_note_lbl: Label
 var skills_vb: VBoxContainer
+var _skill_search_edit: LineEdit
+var _skill_search_text: String = ""
 
 var _profile: Dictionary = {}
 var _skill_scope_filter: String = "all"     # "all" | "shared" | "element"
@@ -33,13 +172,46 @@ var _selected_core_id: String = ""
 
 func _ready() -> void:
 	visible = false
+	z_index = 45
 	set_anchors_preset(Control.PRESET_CENTER)
-	offset_left = -495
-	offset_top = -305
-	offset_right = 495
-	offset_bottom = 305
+	offset_left = -500
+	offset_top = -310
+	offset_right = 500
+	offset_bottom = 310
 	add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 14, 12))
 	_build_layout()
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	if _salvage_confirm_timer > 0.0:
+		_salvage_confirm_timer -= delta
+		if _salvage_confirm_timer <= 0.0:
+			_salvage_confirm_timer = 0.0
+			_update_salvage_button_label(_salvage_pending_count)
+
+	if DisplayServer.get_name() == "headless":
+		return
+	if tabs != null and tabs.current_tab == 0 and _paper_doll_stage != null:
+		_preview_anim_timer += delta
+		_paper_doll_stage.pulse_time = _preview_anim_timer
+		var fps: float = clampf(float(_preview_idle_meta.get("fps", 8.0)), 6.0, 12.0)
+		var total_f: int = maxi(1, int(_preview_idle_meta.get("total_frames", 8)))
+		if _paper_doll_stage.body_sprite != null and _paper_doll_stage.body_sprite.texture != null:
+			var max_grid: int = maxi(1, _paper_doll_stage.body_sprite.hframes * _paper_doll_stage.body_sprite.vframes)
+			_paper_doll_stage.body_sprite.frame = int(floor(_preview_anim_timer * fps)) % mini(total_f, max_grid)
+		if _preview_prof_cache != null and not _preview_gear_state.is_empty():
+			PlayerAppearanceManager.update_wings(
+				_paper_doll_stage.wing_left,
+				_paper_doll_stage.wing_right,
+				null,
+				_preview_gear_state,
+				_preview_prof_cache,
+				false,
+				_preview_anim_timer
+			)
+		_paper_doll_stage.queue_redraw()
 
 
 func _build_layout() -> void:
@@ -80,7 +252,10 @@ func _build_layout() -> void:
 	var close_btn := Button.new()
 	close_btn.text = "✖ Đóng [ESC]"
 	close_btn.custom_minimum_size = Vector2(108, 34)
-	close_btn.pressed.connect(func() -> void: visible = false)
+	close_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_close")
+		visible = false
+	)
 	hdr.add_child(close_btn)
 
 	tabs = TabContainer.new()
@@ -97,30 +272,56 @@ func _build_tab_gear() -> void:
 	tab_gear.add_theme_constant_override("separation", 12)
 	tabs.add_child(tab_gear)
 
-	# CỘT TRÁI: 10 Ô Đang Trang Bị + Bộ Set + 3 Rãnh Ma Hạch
+	# CỘT TRÁI: Paper-Doll Preview 165px + 10 Ô Đang Trang Bị + Bộ Set + 3 Rãnh Ma Hạch
 	var left_vb := VBoxContainer.new()
-	left_vb.custom_minimum_size = Vector2(465, 0)
+	left_vb.custom_minimum_size = Vector2(475, 0)
 	left_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_vb.add_theme_constant_override("separation", 5)
 	tab_gear.add_child(left_vb)
 
+	# Paper-Doll Visual Preview Strip (165px tall)
+	var pd_panel := PanelContainer.new()
+	pd_panel.custom_minimum_size = Vector2(0, 165)
+	pd_panel.add_theme_stylebox_override(
+		"panel",
+		MmoUiStyle.make_flat_panel_style(Color(0.04, 0.06, 0.11, 0.96), Color("#D4A351"), 1, 6, 5)
+	)
+	left_vb.add_child(pd_panel)
+
+	var pd_hb := HBoxContainer.new()
+	pd_hb.add_theme_constant_override("separation", 6)
+	pd_panel.add_child(pd_hb)
+
+	_paper_doll_left_vb = VBoxContainer.new()
+	_paper_doll_left_vb.custom_minimum_size = Vector2(142, 0)
+	_paper_doll_left_vb.add_theme_constant_override("separation", 3)
+	pd_hb.add_child(_paper_doll_left_vb)
+
+	_paper_doll_stage = PaperDollHeroStage.new()
+	pd_hb.add_child(_paper_doll_stage)
+
+	_paper_doll_right_vb = VBoxContainer.new()
+	_paper_doll_right_vb.custom_minimum_size = Vector2(142, 0)
+	_paper_doll_right_vb.add_theme_constant_override("separation", 3)
+	pd_hb.add_child(_paper_doll_right_vb)
+
 	var l_title := Label.new()
-	l_title.text = "TRANG BỊ ĐANG MẶC (10 Ô — ĐỒNG BỘ NGOẠI HÌNH LIVE · DI CHUỘT XEM CHI TIẾT)"
-	l_title.add_theme_font_size_override("font_size", 10)
+	l_title.text = "TRANG BỊ ĐANG MẶC (10 Ô · CƯỜNG HÓA & THÁO · NHẤN Ô TRÊN ĐỂ CUỘN NHANH)"
+	l_title.add_theme_font_size_override("font_size", 11)
 	l_title.add_theme_color_override("font_color", Color("#FFE599"))
 	left_vb.add_child(l_title)
 
-	var sc_left := ScrollContainer.new()
-	sc_left.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_vb.add_child(sc_left)
+	_slots_scroll = ScrollContainer.new()
+	_slots_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_vb.add_child(_slots_scroll)
 	slots_vb = VBoxContainer.new()
 	slots_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slots_vb.add_theme_constant_override("separation", 4)
-	sc_left.add_child(slots_vb)
+	_slots_scroll.add_child(slots_vb)
 
 	set_bonus_lbl = Label.new()
 	set_bonus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	set_bonus_lbl.add_theme_font_size_override("font_size", 10)
+	set_bonus_lbl.add_theme_font_size_override("font_size", 11)
 	set_bonus_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
 	left_vb.add_child(set_bonus_lbl)
 
@@ -129,14 +330,14 @@ func _build_tab_gear() -> void:
 	left_vb.add_child(sock_hdr)
 
 	var sock_lbl := Label.new()
-	sock_lbl.text = "💎 3 RÃNH MA HẠCH VŨ KHÍ:"
-	sock_lbl.add_theme_font_size_override("font_size", 10)
+	sock_lbl.text = "💎 3 RÃNH MA HẠCH:"
+	sock_lbl.add_theme_font_size_override("font_size", 11)
 	sock_lbl.add_theme_color_override("font_color", Color("#C77DFF"))
 	sock_hdr.add_child(sock_lbl)
 
 	core_picker = OptionButton.new()
 	core_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	core_picker.add_theme_font_size_override("font_size", 10)
+	core_picker.add_theme_font_size_override("font_size", 11)
 	core_picker.item_selected.connect(_on_core_picker_selected)
 	sock_hdr.add_child(core_picker)
 
@@ -144,7 +345,7 @@ func _build_tab_gear() -> void:
 	sockets_hb.add_theme_constant_override("separation", 6)
 	left_vb.add_child(sockets_hb)
 
-	# CỘT PHẢI: Túi Nạp Giới (có so sánh chỉ số) + Đan Dược & Nguyên Liệu
+	# CỘT PHẢI: Túi Nạp Giới (Action Bar + Bộ lọc + So sánh chỉ số) + Đan Dược & Nguyên Liệu
 	var right_vb := VBoxContainer.new()
 	right_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_vb.add_theme_constant_override("separation", 5)
@@ -152,9 +353,57 @@ func _build_tab_gear() -> void:
 
 	bag_title_lbl = Label.new()
 	bag_title_lbl.text = "TÚI TRANG BỊ NẠP GIỚI (0/48 — DI CHUỘT SO SÁNH VỚI ĐỒ ĐANG MẶC)"
-	bag_title_lbl.add_theme_font_size_override("font_size", 10)
+	bag_title_lbl.add_theme_font_size_override("font_size", 11)
 	bag_title_lbl.add_theme_color_override("font_color", Color("#70D6FF"))
 	right_vb.add_child(bag_title_lbl)
+
+	# Thanh QoL Power Actions (Mặc Nhanh Mạnh Nhất + Phân Rã Phàm/Linh an toàn 2 bước)
+	var bag_act_hb := HBoxContainer.new()
+	bag_act_hb.add_theme_constant_override("separation", 6)
+	right_vb.add_child(bag_act_hb)
+
+	_quick_equip_btn = Button.new()
+	_quick_equip_btn.text = "⚡ Mặc Nhanh Mạnh Nhất"
+	_quick_equip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_equip_btn.add_theme_font_size_override("font_size", 11)
+	_quick_equip_btn.add_theme_color_override("font_color", Color("#80ED99"))
+	_quick_equip_btn.tooltip_text = "Tự động chọn và mặc món mạnh nhất cho từng ô nếu mạnh hơn đồ đang mặc (+5 Chiến Lực)."
+	_quick_equip_btn.pressed.connect(_on_quick_equip_best)
+	bag_act_hb.add_child(_quick_equip_btn)
+
+	_quick_salvage_btn = Button.new()
+	_quick_salvage_btn.text = "♻ Phân Rã Phàm/Linh"
+	_quick_salvage_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_salvage_btn.add_theme_font_size_override("font_size", 11)
+	_quick_salvage_btn.add_theme_color_override("font_color", Color("#FFD166"))
+	_quick_salvage_btn.tooltip_text = "Xác nhận 2 bước để phân rã nhanh mọi đồ Phàm/Linh yếu hơn đồ đang mặc."
+	_quick_salvage_btn.pressed.connect(_on_quick_salvage_pressed)
+	bag_act_hb.add_child(_quick_salvage_btn)
+
+	# Thanh Filter Pills cho Túi Trang Bị
+	var bag_flt_hb := HBoxContainer.new()
+	bag_flt_hb.add_theme_constant_override("separation", 5)
+	right_vb.add_child(bag_flt_hb)
+	_bag_filter_btns.clear()
+	for bf_def in [
+		{ "id": "all", "lbl": "Tất cả", "col": "#F8FAFC" },
+		{ "id": "stronger", "lbl": "▲ Mạnh Hơn", "col": "#80ED99" },
+		{ "id": "huyen_plus", "lbl": "Huyền+", "col": "#38BDF8" }
+	]:
+		var fbtn := Button.new()
+		var fid: String = str(bf_def["id"])
+		fbtn.text = str(bf_def["lbl"])
+		fbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fbtn.add_theme_font_size_override("font_size", 11)
+		fbtn.add_theme_color_override("font_color", Color(str(bf_def["col"])))
+		fbtn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			_bag_filter = fid
+			if not _profile.is_empty():
+				_rebuild_gear_bag(PlayerProfile.from_dict(_profile))
+		)
+		bag_flt_hb.add_child(fbtn)
+		_bag_filter_btns[fid] = fbtn
 
 	var sc_bag := ScrollContainer.new()
 	sc_bag.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -166,12 +415,12 @@ func _build_tab_gear() -> void:
 
 	var it_title := Label.new()
 	it_title.text = "ĐAN DƯỢC, MA HẠCH & DƯỢC THẢO"
-	it_title.add_theme_font_size_override("font_size", 10)
+	it_title.add_theme_font_size_override("font_size", 11)
 	it_title.add_theme_color_override("font_color", Color("#52B788"))
 	right_vb.add_child(it_title)
 
 	var sc_items := ScrollContainer.new()
-	sc_items.custom_minimum_size = Vector2(0, 145)
+	sc_items.custom_minimum_size = Vector2(0, 140)
 	right_vb.add_child(sc_items)
 	items_vb = VBoxContainer.new()
 	items_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -181,7 +430,7 @@ func _build_tab_gear() -> void:
 
 func _build_tab_skills() -> void:
 	var tab_skills := VBoxContainer.new()
-	tab_skills.name = "⚡ Kho 37 Đấu Kỹ [K]"
+	tab_skills.name = "⚡ Kho 57 Đấu Kỹ [K]"
 	tab_skills.add_theme_constant_override("separation", 6)
 	tabs.add_child(tab_skills)
 
@@ -190,21 +439,35 @@ func _build_tab_skills() -> void:
 	equipped_skills_hb.add_theme_constant_override("separation", 8)
 	tab_skills.add_child(equipped_skills_hb)
 
-	# Thanh Lọc Phạm Vi (Tất Cả / Dùng Chung / Riêng Hệ) — sẵn sàng tách skill riêng từng Hệ!
+	# Thanh Lọc Phạm Vi + Ô Tìm Kiếm Đấu Kỹ (không bao giờ mất focus khi gõ)
 	var filter_row := HBoxContainer.new()
-	filter_row.add_theme_constant_override("separation", 10)
+	filter_row.add_theme_constant_override("separation", 8)
 	tab_skills.add_child(filter_row)
 
 	scope_filter_hb = HBoxContainer.new()
 	scope_filter_hb.add_theme_constant_override("separation", 4)
 	filter_row.add_child(scope_filter_hb)
 
+	_skill_search_edit = LineEdit.new()
+	_skill_search_edit.custom_minimum_size = Vector2(215, 28)
+	_skill_search_edit.placeholder_text = "🔍 Tìm tên Đấu Kỹ..."
+	_skill_search_edit.clear_button_enabled = true
+	_skill_search_edit.add_theme_font_size_override("font_size", 11)
+	_skill_search_edit.text_changed.connect(func(new_text: String) -> void:
+		_skill_search_text = new_text.strip_edges().to_lower()
+		if not _profile.is_empty():
+			_rebuild_skills_tab(PlayerProfile.from_dict(_profile))
+	)
+	filter_row.add_child(_skill_search_edit)
+
 	scope_note_lbl = Label.new()
 	scope_note_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scope_note_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	scope_note_lbl.add_theme_font_size_override("font_size", 10)
+	scope_note_lbl.clip_text = true
+	scope_note_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	scope_note_lbl.add_theme_font_size_override("font_size", 11)
 	scope_note_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
-	scope_note_lbl.text = "✦ 5 Đấu Kỹ Riêng từng Hệ + 27 Đấu Kỹ Dùng Chung (gồm Đế Giai & 23 Dị Hỏa)"
+	scope_note_lbl.text = "✦ 5 Đấu Kỹ Riêng từng Hệ + 27 Đấu Kỹ Dùng Chung"
 	filter_row.add_child(scope_note_lbl)
 
 	# Thanh Lọc Nhóm Chiêu Thức
@@ -223,16 +486,20 @@ func _build_tab_skills() -> void:
 
 func open_tab(tab_idx: int, profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
+	_salvage_confirm_timer = 0.0
 	visible = true
 	if tabs != null:
 		tabs.current_tab = clampi(tab_idx, 0, 1)
 	refresh_content(_profile)
+	MmoUiStyle.animate_modal_open(self)
+	MmoUiStyle.play_ui_sfx("ui_open")
 
 
 func refresh_content(profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
 	if not visible or _profile.is_empty():
 		return
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
 	var el_def: Dictionary = PlayerProfile.get_element_def(prof.element_id)
 	if portrait_rect != null:
@@ -245,17 +512,169 @@ func refresh_content(profile_dict: Dictionary) -> void:
 		int(prof.atk), int(prof.def), int(prof.max_hp), int(prof.max_qi), int(prof.soul),
 		int(round(prof.crit_chance * 100.0)), int(round(prof.lifesteal * 100.0)), int(round(prof.cooldown_red * 100.0))
 	]
+	_rebuild_paper_doll_preview(prof)
 	_rebuild_equipped_slots(prof)
 	_rebuild_core_sockets(prof)
 	_rebuild_gear_bag(prof)
 	_rebuild_inventory_items(prof)
 	_rebuild_skills_tab(prof)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _clear_children(node: Node) -> void:
 	for ch in node.get_children():
 		node.remove_child(ch)
 		ch.queue_free()
+
+
+func _compute_total_combat_power(prof: PlayerProfile) -> float:
+	return (
+		prof.atk * 3.2
+		+ prof.soul * 2.6
+		+ prof.def * 2.4
+		+ prof.max_hp * 0.25
+		+ prof.max_qi * 0.45
+		+ prof.crit_chance * 1200.0
+		+ prof.lifesteal * 1600.0
+		+ prof.cooldown_red * 1000.0
+	)
+
+
+func _rebuild_paper_doll_preview(prof: PlayerProfile) -> void:
+	if _paper_doll_left_vb == null or _paper_doll_right_vb == null or _paper_doll_stage == null:
+		return
+	_clear_children(_paper_doll_left_vb)
+	_clear_children(_paper_doll_right_vb)
+
+	var all_slots: Array = MmoDatabase.equipment_slots
+	for i in range(all_slots.size()):
+		if not (all_slots[i] is Dictionary):
+			continue
+		var s_def: Dictionary = all_slots[i] as Dictionary
+		var sid: String = str(s_def.get("id", ""))
+		var sname: String = str(s_def.get("name", sid))
+		var short_nm: String = str(_SLOT_SHORT_NAMES.get(sid, sname))
+		var inst: Dictionary = prof.equipped_gear.get(sid, {}) as Dictionary
+		var has_item: bool = not inst.is_empty()
+		var rar: String = str(inst.get("rarity", "pham")) if has_item else "pham"
+		var rcol: Color = EquipmentSystem.get_rarity_color(rar) if has_item else Color("#334155")
+		var is_sel: bool = (_highlighted_slot_id != "" and _highlighted_slot_id == sid)
+
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(0, 28)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.flat = false
+		var bg_c: Color = Color(0.12, 0.14, 0.21, 0.96) if is_sel else (Color(0.06, 0.09, 0.15, 0.94) if has_item else Color(0.04, 0.05, 0.09, 0.78))
+		var bd_c: Color = Color("#FFD166") if is_sel else rcol
+		btn.add_theme_stylebox_override("normal", MmoUiStyle.make_flat_panel_style(bg_c, bd_c, 2 if is_sel else 1, 4, 3))
+		btn.add_theme_stylebox_override("hover", MmoUiStyle.make_flat_panel_style(bg_c.lightened(0.08), Color("#FFE599"), 2, 4, 3))
+		btn.add_theme_stylebox_override("pressed", MmoUiStyle.make_flat_panel_style(bg_c.darkened(0.06), Color("#FFD166"), 2, 4, 3))
+		if has_item:
+			btn.tooltip_text = MmoUiStyle.build_gear_tooltip_text(inst)
+		else:
+			btn.tooltip_text = "[%s] — (Chưa trang bị)\nNhấn để xem ô này ở danh sách bên dưới." % sname
+
+		var hb := HBoxContainer.new()
+		hb.set_anchors_preset(Control.PRESET_FULL_RECT)
+		hb.offset_left = 4.0
+		hb.offset_right = -4.0
+		hb.add_theme_constant_override("separation", 5)
+		hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(hb)
+
+		var ic := TextureRect.new()
+		ic.custom_minimum_size = Vector2(20, 20)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.texture = MmoUiStyle.get_equipment_icon_tex(str(inst.get("template_id", "")), sid)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not has_item:
+			ic.modulate = Color(0.45, 0.50, 0.58, 0.65)
+		hb.add_child(ic)
+
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lbl.clip_text = true
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.add_theme_font_size_override("font_size", 11)
+		if has_item:
+			var enh: int = int(inst.get("enhance", 0))
+			lbl.text = "%s +%d" % [short_nm, enh] if enh > 0 else short_nm
+			lbl.add_theme_color_override("font_color", rcol)
+		else:
+			lbl.text = short_nm
+			lbl.add_theme_color_override("font_color", Color("#64748B"))
+		hb.add_child(lbl)
+
+		var cap_sid: String = sid
+		btn.pressed.connect(func() -> void: _focus_equipped_slot(cap_sid))
+
+		if i < 5:
+			_paper_doll_left_vb.add_child(btn)
+		else:
+			_paper_doll_right_vb.add_child(btn)
+
+	# Cập nhật nhân vật hoạt họa 8-frame ở trung tâm Paper-Doll
+	_preview_prof_cache = prof
+	var el_def: Dictionary = PlayerProfile.get_element_def(prof.element_id)
+	_paper_doll_stage.element_color = Color(str(el_def.get("color", "#FF6B35")))
+	_paper_doll_stage.power_lbl.text = "⚔ Chiến Lực: %s" % MmoUiStyle.fmt_num(_compute_total_combat_power(prof))
+	_paper_doll_stage._sync_rig_anchor()
+
+	_preview_gear_state = PlayerAppearanceManager.collect_state(prof)
+	var idle_tex: Texture2D = null
+	var idle_meta: Dictionary = {}
+	if bool(_preview_gear_state.get("has_armor", false)):
+		idle_tex = _preview_gear_state.get("outfit_idle_tex", null) as Texture2D
+		idle_meta = _preview_gear_state.get("outfit_idle_meta", {}) as Dictionary
+	else:
+		var outfit_def: Dictionary = PlayerProfile.get_outfit_def(prof.outfit_id)
+		var idle_p: String = str(outfit_def.get("idle", PlayerAppearanceManager.TEX_DEFAULT_IDLE))
+		idle_tex = MmoUiStyle.get_tex(idle_p)
+		if idle_tex == null:
+			idle_tex = _preview_gear_state.get("outfit_idle_tex", null) as Texture2D
+		if idle_tex != null:
+			idle_meta = SpriteAnimHelper.inspect_sheet(idle_tex, "square", 4, 2)
+
+	_preview_idle_meta = idle_meta
+	if idle_tex != null and _paper_doll_stage.body_sprite != null:
+		SpriteAnimHelper.apply_to_sprite(_paper_doll_stage.body_sprite, idle_tex, idle_meta, 0.0)
+		var cell_h: int = maxi(1, int(idle_meta.get("cell_h", 96)))
+		var fit_sc: float = clampf(98.0 / float(cell_h), 0.55, 1.06)
+		_paper_doll_stage.hero_rig.scale = Vector2(fit_sc, fit_sc)
+
+	if _paper_doll_stage.back_weapon != null:
+		var has_wpn: bool = bool(_preview_gear_state.get("has_weapon", false))
+		var wtex: Texture2D = _preview_gear_state.get("weapon_tex", null) as Texture2D
+		_paper_doll_stage.back_weapon.visible = has_wpn and wtex != null
+		if has_wpn and wtex != null:
+			_paper_doll_stage.back_weapon.texture = wtex
+
+	PlayerAppearanceManager.update_wings(
+		_paper_doll_stage.wing_left,
+		_paper_doll_stage.wing_right,
+		null,
+		_preview_gear_state,
+		prof,
+		false,
+		_preview_anim_timer
+	)
+	_paper_doll_stage.queue_redraw()
+
+
+func _focus_equipped_slot(sid: String) -> void:
+	MmoUiStyle.play_ui_sfx("ui_click")
+	_highlighted_slot_id = sid
+	if not _profile.is_empty():
+		var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
+		_rebuild_paper_doll_preview(prof)
+		_rebuild_equipped_slots(prof)
+	if _slots_scroll != null and _slot_cards_by_id.has(sid):
+		var target_card: Control = _slot_cards_by_id[sid] as Control
+		if target_card != null and is_instance_valid(target_card):
+			_slots_scroll.call_deferred("ensure_control_visible", target_card)
 
 
 func _make_icon_box(tex: Texture2D, border_col: Color, px: int = 36) -> PanelContainer:
@@ -272,6 +691,7 @@ func _make_icon_box(tex: Texture2D, border_col: Color, px: int = 36) -> PanelCon
 	tr.texture = tex
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(tr)
 	return box
@@ -279,6 +699,7 @@ func _make_icon_box(tex: Texture2D, border_col: Color, px: int = 36) -> PanelCon
 
 func _rebuild_equipped_slots(prof: PlayerProfile) -> void:
 	_clear_children(slots_vb)
+	_slot_cards_by_id.clear()
 	for s_def in MmoDatabase.equipment_slots:
 		if not (s_def is Dictionary):
 			continue
@@ -287,12 +708,17 @@ func _rebuild_equipped_slots(prof: PlayerProfile) -> void:
 		var inst: Dictionary = prof.equipped_gear.get(sid, {}) as Dictionary
 		var rar: String = str(inst.get("rarity", "pham")) if not inst.is_empty() else "pham"
 		var rcol: Color = EquipmentSystem.get_rarity_color(rar) if not inst.is_empty() else Color("#334155")
+		var is_hl: bool = (_highlighted_slot_id != "" and _highlighted_slot_id == sid)
 
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", MmoUiStyle.make_rarity_card_style(rar, false) if not inst.is_empty() else _make_empty_slot_style())
+		if is_hl:
+			card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.13, 0.14, 0.21, 0.98), Color("#FFD166"), 2, 5, 6))
+		else:
+			card.add_theme_stylebox_override("panel", MmoUiStyle.make_rarity_card_style(rar, false) if not inst.is_empty() else _make_empty_slot_style())
 		if not inst.is_empty():
 			card.tooltip_text = MmoUiStyle.build_gear_tooltip_text(inst)
 		slots_vb.add_child(card)
+		_slot_cards_by_id[sid] = card
 
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 7)
@@ -322,7 +748,7 @@ func _rebuild_equipped_slots(prof: PlayerProfile) -> void:
 		if not inst.is_empty():
 			var st_lbl := Label.new()
 			st_lbl.text = EquipmentSystem.format_stats_line(inst)
-			st_lbl.add_theme_font_size_override("font_size", 10)
+			st_lbl.add_theme_font_size_override("font_size", 11)
 			st_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 			txt_vb.add_child(st_lbl)
 
@@ -330,16 +756,22 @@ func _rebuild_equipped_slots(prof: PlayerProfile) -> void:
 			var enh_btn := Button.new()
 			var cur_e: int = int(inst.get("enhance", 0))
 			enh_btn.text = "MAX" if cur_e >= EquipmentSystem.MAX_ENHANCE_LEVEL else "⬆+%d (%dV/%dĐ)" % [cur_e + 1, int(cost["gold"]), int(cost["stones"])]
-			enh_btn.add_theme_font_size_override("font_size", 10)
+			enh_btn.add_theme_font_size_override("font_size", 11)
 			enh_btn.disabled = (cur_e >= EquipmentSystem.MAX_ENHANCE_LEVEL) or (prof.gold < int(cost["gold"])) or (prof.enhance_stones < int(cost["stones"]))
 			var cap_sid: String = sid
-			enh_btn.pressed.connect(func() -> void: NetworkManager.request_enhance_slot(cap_sid))
+			enh_btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_enhance_slot(cap_sid)
+			)
 			row.add_child(enh_btn)
 
 			var rem_btn := Button.new()
 			rem_btn.text = "Tháo"
-			rem_btn.add_theme_font_size_override("font_size", 10)
-			rem_btn.pressed.connect(func() -> void: NetworkManager.request_unequip_slot(cap_sid))
+			rem_btn.add_theme_font_size_override("font_size", 11)
+			rem_btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_unequip_slot(cap_sid)
+			)
 			row.add_child(rem_btn)
 
 	if set_bonus_lbl != null:
@@ -393,19 +825,25 @@ func _rebuild_core_sockets(prof: PlayerProfile) -> void:
 		var cur_core: String = str(prof.weapon_core_sockets[idx]) if idx < prof.weapon_core_sockets.size() else ""
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override("font_size", 10)
+		btn.add_theme_font_size_override("font_size", 11)
 		var cap_idx: int = idx
 		if cur_core != "":
 			var cdef2: Dictionary = MmoDatabase.get_item_def(cur_core)
 			var ccol: Color = prof.get_core_socket_def(cur_core).get("color", Color("#FFD166")) as Color
 			btn.text = "💎 Rãnh %d: %s (Tháo)" % [idx + 1, str(cdef2.get("name", cur_core))]
 			btn.add_theme_color_override("font_color", ccol)
-			btn.pressed.connect(func() -> void: NetworkManager.request_socket_core(cap_idx, ""))
+			btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_socket_core(cap_idx, "")
+			)
 		elif _selected_core_id != "":
 			var cdef3: Dictionary = MmoDatabase.get_item_def(_selected_core_id)
 			btn.text = "+ Khảm Rãnh %d (%s)" % [idx + 1, str(cdef3.get("name", _selected_core_id))]
 			var cap_cid: String = _selected_core_id
-			btn.pressed.connect(func() -> void: NetworkManager.request_socket_core(cap_idx, cap_cid))
+			btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_socket_core(cap_idx, cap_cid)
+			)
 		else:
 			btn.text = "Rãnh %d: (Trống)" % (idx + 1)
 			btn.disabled = true
@@ -420,17 +858,117 @@ func _on_core_picker_selected(idx: int) -> void:
 			_rebuild_core_sockets(PlayerProfile.from_dict(_profile))
 
 
+func _collect_best_equip_upgrades(prof: PlayerProfile) -> Array[String]:
+	var best_by_slot: Dictionary = {}
+	for inst_v in prof.gear_bag:
+		if not (inst_v is Dictionary):
+			continue
+		var inst: Dictionary = inst_v as Dictionary
+		var uid: String = str(inst.get("uid", ""))
+		var tid: String = str(inst.get("template_id", ""))
+		var tdef: Dictionary = MmoDatabase.get_equipment_template(tid)
+		var sid: String = str(tdef.get("slot", ""))
+		if uid == "" or sid == "":
+			continue
+		var equipped_same: Dictionary = prof.equipped_gear.get(sid, {}) as Dictionary
+		var cand_pwr: float = MmoUiStyle.compute_gear_power(inst)
+		var cur_pwr: float = MmoUiStyle.compute_gear_power(equipped_same)
+		if cand_pwr > cur_pwr + 5.0:
+			if not best_by_slot.has(sid) or cand_pwr > float((best_by_slot[sid] as Dictionary)["power"]):
+				best_by_slot[sid] = { "uid": uid, "power": cand_pwr }
+	var out: Array[String] = []
+	for sid_k in best_by_slot.keys():
+		out.append(str((best_by_slot[sid_k] as Dictionary)["uid"]))
+	return out
+
+
+func _collect_salvageable_uids(prof: PlayerProfile) -> Array[String]:
+	var out: Array[String] = []
+	for inst_v in prof.gear_bag:
+		if not (inst_v is Dictionary):
+			continue
+		var inst: Dictionary = inst_v as Dictionary
+		var uid: String = str(inst.get("uid", ""))
+		var rar: String = str(inst.get("rarity", "pham"))
+		if uid == "" or (rar != "pham" and rar != "linh"):
+			continue
+		var tid: String = str(inst.get("template_id", ""))
+		var tdef: Dictionary = MmoDatabase.get_equipment_template(tid)
+		var sid: String = str(tdef.get("slot", ""))
+		var equipped_same: Dictionary = prof.equipped_gear.get(sid, {}) as Dictionary
+		var is_stronger: bool = MmoUiStyle.compute_gear_power(inst) > MmoUiStyle.compute_gear_power(equipped_same) + 5.0
+		if not is_stronger:
+			out.append(uid)
+	return out
+
+
+func _update_salvage_button_label(eligible_cnt: int) -> void:
+	if _quick_salvage_btn == null:
+		return
+	_salvage_pending_count = eligible_cnt
+	if eligible_cnt <= 0:
+		_salvage_confirm_timer = 0.0
+		_quick_salvage_btn.text = "♻ Phân Rã Phàm/Linh (0)"
+		_quick_salvage_btn.disabled = true
+		_quick_salvage_btn.add_theme_color_override("font_color", Color("#94A3B8"))
+	elif _salvage_confirm_timer > 0.0:
+		_quick_salvage_btn.text = "⚠ Xác Nhận Phân Rã (%d món)?" % eligible_cnt
+		_quick_salvage_btn.disabled = false
+		_quick_salvage_btn.add_theme_color_override("font_color", Color("#FF6B6B"))
+	else:
+		_quick_salvage_btn.text = "♻ Phân Rã Phàm/Linh (%d)" % eligible_cnt
+		_quick_salvage_btn.disabled = false
+		_quick_salvage_btn.add_theme_color_override("font_color", Color("#FFD166"))
+
+
+func _on_quick_equip_best() -> void:
+	if _profile.is_empty():
+		return
+	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
+	var best_uids: Array[String] = _collect_best_equip_upgrades(prof)
+	if best_uids.is_empty():
+		return
+	MmoUiStyle.play_ui_sfx("ui_click")
+	for uid in best_uids:
+		NetworkManager.request_equip_gear(uid)
+
+
+func _on_quick_salvage_pressed() -> void:
+	if _profile.is_empty():
+		return
+	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
+	var eligible: Array[String] = _collect_salvageable_uids(prof)
+	if eligible.is_empty():
+		_salvage_confirm_timer = 0.0
+		_update_salvage_button_label(0)
+		return
+	MmoUiStyle.play_ui_sfx("ui_click")
+	if _salvage_confirm_timer <= 0.0:
+		_salvage_confirm_timer = 4.0
+		_update_salvage_button_label(eligible.size())
+		return
+	_salvage_confirm_timer = 0.0
+	for uid in eligible:
+		NetworkManager.request_salvage_gear(uid)
+	_update_salvage_button_label(0)
+
+
 func _rebuild_gear_bag(prof: PlayerProfile) -> void:
 	_clear_children(bag_vb)
 	bag_title_lbl.text = "TÚI TRANG BỊ NẠP GIỚI (%d/%d — DI CHUỘT SO SÁNH CHỈ SỐ)" % [prof.gear_bag.size(), PlayerProfile.MAX_GEAR_BAG]
-	if prof.gear_bag.is_empty():
-		var emp := Label.new()
-		emp.text = "(Túi trang bị trống — Săn Quái, World Boss hoặc Boss Chương để nhặt trang bị!)"
-		emp.add_theme_font_size_override("font_size", 11)
-		emp.add_theme_color_override("font_color", Color("#94A3B8"))
-		bag_vb.add_child(emp)
-		return
 
+	# Cập nhật bộ đếm cho nút QoL và Filter Pills
+	var best_upgrades: Array[String] = _collect_best_equip_upgrades(prof)
+	if _quick_equip_btn != null:
+		_quick_equip_btn.text = "⚡ Mặc Nhanh Mạnh Nhất (%d)" % best_upgrades.size() if not best_upgrades.is_empty() else "⚡ Mặc Nhanh Mạnh Nhất"
+		_quick_equip_btn.disabled = best_upgrades.is_empty()
+	var salvageable: Array[String] = _collect_salvageable_uids(prof)
+	_update_salvage_button_label(salvageable.size())
+
+	var cnt_all: int = 0
+	var cnt_stronger: int = 0
+	var cnt_huyen_plus: int = 0
+	var entries: Array[Dictionary] = []
 	for inst_v in prof.gear_bag:
 		if not (inst_v is Dictionary):
 			continue
@@ -440,9 +978,60 @@ func _rebuild_gear_bag(prof: PlayerProfile) -> void:
 		var tdef: Dictionary = MmoDatabase.get_equipment_template(tid)
 		var sid: String = str(tdef.get("slot", ""))
 		var rar: String = str(inst.get("rarity", "pham"))
-		var rcol: Color = EquipmentSystem.get_rarity_color(rar)
 		var equipped_same: Dictionary = prof.equipped_gear.get(sid, {}) as Dictionary
 		var is_stronger: bool = MmoUiStyle.compute_gear_power(inst) > MmoUiStyle.compute_gear_power(equipped_same) + 5.0
+		var is_huyen_plus: bool = _HUYEN_PLUS_RARITIES.has(rar)
+		cnt_all += 1
+		if is_stronger:
+			cnt_stronger += 1
+		if is_huyen_plus:
+			cnt_huyen_plus += 1
+		entries.append({
+			"inst": inst,
+			"uid": uid,
+			"tid": tid,
+			"sid": sid,
+			"rar": rar,
+			"equipped_same": equipped_same,
+			"is_stronger": is_stronger,
+			"is_huyen_plus": is_huyen_plus
+		})
+
+	var flt_counts: Dictionary = {
+		"all": "Tất cả (%d)" % cnt_all,
+		"stronger": "▲ Mạnh Hơn (%d)" % cnt_stronger,
+		"huyen_plus": "Huyền+ (%d)" % cnt_huyen_plus
+	}
+	for fk in _bag_filter_btns.keys():
+		var fb: Button = _bag_filter_btns[fk] as Button
+		if fb != null:
+			fb.text = str(flt_counts.get(fk, fk))
+			fb.disabled = (_bag_filter == str(fk))
+
+	if entries.is_empty():
+		var emp := Label.new()
+		emp.text = "(Túi trang bị trống — Săn Quái, World Boss hoặc Boss Chương để nhặt trang bị!)"
+		emp.add_theme_font_size_override("font_size", 11)
+		emp.add_theme_color_override("font_color", Color("#94A3B8"))
+		bag_vb.add_child(emp)
+		return
+
+	var shown_bag: int = 0
+	for ent in entries:
+		var is_stronger: bool = bool(ent["is_stronger"])
+		var is_huyen_plus: bool = bool(ent["is_huyen_plus"])
+		if _bag_filter == "stronger" and not is_stronger:
+			continue
+		if _bag_filter == "huyen_plus" and not is_huyen_plus:
+			continue
+		shown_bag += 1
+		var inst: Dictionary = ent["inst"] as Dictionary
+		var uid: String = str(ent["uid"])
+		var tid: String = str(ent["tid"])
+		var sid: String = str(ent["sid"])
+		var rar: String = str(ent["rar"])
+		var rcol: Color = EquipmentSystem.get_rarity_color(rar)
+		var equipped_same: Dictionary = ent["equipped_same"] as Dictionary
 
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", MmoUiStyle.make_rarity_card_style(rar, is_stronger))
@@ -468,21 +1057,34 @@ func _rebuild_gear_bag(prof: PlayerProfile) -> void:
 
 		var st_lbl := Label.new()
 		st_lbl.text = EquipmentSystem.format_stats_line(inst)
-		st_lbl.add_theme_font_size_override("font_size", 10)
+		st_lbl.add_theme_font_size_override("font_size", 11)
 		st_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 		txt_vb.add_child(st_lbl)
 
 		var eq_btn := Button.new()
 		eq_btn.text = "★ Mặc"
-		eq_btn.add_theme_font_size_override("font_size", 10)
-		eq_btn.pressed.connect(func() -> void: NetworkManager.request_equip_gear(uid))
+		eq_btn.add_theme_font_size_override("font_size", 11)
+		eq_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_equip_gear(uid)
+		)
 		row.add_child(eq_btn)
 
 		var sal_btn := Button.new()
 		sal_btn.text = "Phân Giải"
-		sal_btn.add_theme_font_size_override("font_size", 10)
-		sal_btn.pressed.connect(func() -> void: NetworkManager.request_salvage_gear(uid))
+		sal_btn.add_theme_font_size_override("font_size", 11)
+		sal_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_salvage_gear(uid)
+		)
 		row.add_child(sal_btn)
+
+	if shown_bag == 0:
+		var emp_f := Label.new()
+		emp_f.text = "(Không có trang bị nào khớp bộ lọc hiện tại — bấm 'Tất cả' để xem trọn túi.)"
+		emp_f.add_theme_font_size_override("font_size", 11)
+		emp_f.add_theme_color_override("font_color", Color("#94A3B8"))
+		bag_vb.add_child(emp_f)
 
 
 func _rebuild_inventory_items(prof: PlayerProfile) -> void:
@@ -523,9 +1125,12 @@ func _rebuild_inventory_items(prof: PlayerProfile) -> void:
 		if itype.begins_with("consumable") or iid in ["pill_ngung_huyet_tan", "pill_hoi_khi_dan"]:
 			var use_btn := Button.new()
 			use_btn.text = "💊 Dùng"
-			use_btn.add_theme_font_size_override("font_size", 10)
+			use_btn.add_theme_font_size_override("font_size", 11)
 			var cap_id: String = iid
-			use_btn.pressed.connect(func() -> void: NetworkManager.request_use_item(cap_id))
+			use_btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_use_item(cap_id)
+			)
 			row.add_child(use_btn)
 
 
@@ -566,7 +1171,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			int(sdef.get("qi_cost", 0)), float(sdef.get("cooldown", 4.0)),
 			MmoDatabase.get_skill_category_label(str(sdef.get("category", "burst")))
 		]
-		s_lbl.add_theme_font_size_override("font_size", 9)
+		s_lbl.add_theme_font_size_override("font_size", 11)
 		s_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		vb.add_child(s_lbl)
 
@@ -579,7 +1184,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 	var cnt_shared: int = MmoDatabase.get_skills_for_element(prof.element_id, "shared").size()
 	var cnt_el: int = MmoDatabase.get_skills_for_element(prof.element_id, "element").size()
 	if scope_note_lbl != null:
-		scope_note_lbl.text = "✦ %s: %d Đấu Kỹ Riêng + %d Dùng Chung (gồm Đế Giai & 23 Dị Hỏa)" % [el_name, cnt_el, cnt_shared]
+		scope_note_lbl.text = "✦ %s: %d Riêng + %d Dùng Chung (Đế Giai & 23 Dị Hỏa)" % [el_name, cnt_el, cnt_shared]
 		scope_note_lbl.add_theme_color_override("font_color", el_col_sk)
 	for sc_def in [
 		{ "id": "all", "lbl": "Tất Cả (%d)" % cnt_all },
@@ -589,11 +1194,12 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		var b := Button.new()
 		var sc_id: String = str(sc_def["id"])
 		b.text = str(sc_def["lbl"])
-		b.add_theme_font_size_override("font_size", 10)
+		b.add_theme_font_size_override("font_size", 11)
 		if sc_id == "element":
 			b.add_theme_color_override("font_color", el_col_sk)
 		b.disabled = (_skill_scope_filter == sc_id)
 		b.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			_skill_scope_filter = sc_id
 			_rebuild_skills_tab(PlayerProfile.from_dict(_profile))
 		)
@@ -614,9 +1220,10 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		var cb := Button.new()
 		var cid: String = str(c_def["id"])
 		cb.text = str(c_def["lbl"])
-		cb.add_theme_font_size_override("font_size", 10)
+		cb.add_theme_font_size_override("font_size", 11)
 		cb.disabled = (_skill_cat_filter == cid)
 		cb.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			_skill_cat_filter = cid
 			_rebuild_skills_tab(PlayerProfile.from_dict(_profile))
 		)
@@ -631,8 +1238,13 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		var cat: String = str(sdef.get("category", "burst"))
 		if _skill_cat_filter != "all" and cat != _skill_cat_filter:
 			continue
-		shown_count += 1
 		var sid: String = str(sdef.get("id", ""))
+		if _skill_search_text != "":
+			var nm_lo: String = str(sdef.get("name", sid)).to_lower()
+			var desc_lo: String = str(sdef.get("description", "")).to_lower()
+			if nm_lo.find(_skill_search_text) == -1 and desc_lo.find(_skill_search_text) == -1 and sid.to_lower().find(_skill_search_text) == -1:
+				continue
+		shown_count += 1
 		var is_unlocked: bool = prof.unlocked_skills.has(sid)
 		var bound_key: String = ""
 		for ki in range(mini(4, prof.skill_slots.size())):
@@ -681,14 +1293,14 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			int(round(float(sdef.get("atk_ratio", 1.0)) * 100.0)), int(round(float(sdef.get("soul_ratio", 0.0)) * 100.0)),
 			int(sdef.get("radius_px", 120)), lock_s
 		]
-		stat_lbl.add_theme_font_size_override("font_size", 10)
+		stat_lbl.add_theme_font_size_override("font_size", 11)
 		stat_lbl.add_theme_color_override("font_color", Color("#72EFDD") if is_unlocked else Color("#FF6B6B"))
 		info_vb.add_child(stat_lbl)
 
 		var desc_lbl := Label.new()
 		desc_lbl.text = str(sdef.get("description", ""))
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_lbl.add_theme_font_size_override("font_size", 10)
+		desc_lbl.add_theme_font_size_override("font_size", 11)
 		desc_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if is_unlocked else Color("#64748B"))
 		info_vb.add_child(desc_lbl)
 
@@ -702,12 +1314,18 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			b.disabled = (not is_unlocked) or (bound_key == k_slot)
 			var cap_k: String = k_slot
 			var cap_s: String = sid
-			b.pressed.connect(func() -> void: NetworkManager.request_set_skill_slot(cap_k, cap_s))
+			b.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_set_skill_slot(cap_k, cap_s)
+			)
 			btn_hb.add_child(b)
 
 	if shown_count == 0:
 		var emp_sk := Label.new()
-		emp_sk.text = "(Chưa có kỹ năng riêng thuộc bộ lọc này — hiện tại cả 6 Hệ đang dùng chung toàn bộ 37 Đấu Kỹ ở mục 'Dùng Chung (6 Hệ)'.)"
+		if _skill_search_text != "":
+			emp_sk.text = "(Không tìm thấy Đấu Kỹ nào khớp từ khóa \"%s\" — hãy xóa từ khóa hoặc chọn 'Tất Cả'.)" % _skill_search_text
+		else:
+			emp_sk.text = "(Không có Đấu Kỹ nào khớp bộ lọc Phạm Vi & Nhóm Chiêu Thức này — hãy chọn 'Tất Cả' hoặc 'Mọi Nhóm' để xem đủ 32 Đấu Kỹ khả dụng của Hệ.)"
 		emp_sk.add_theme_font_size_override("font_size", 11)
 		emp_sk.add_theme_color_override("font_color", Color("#94A3B8"))
 		skills_vb.add_child(emp_sk)

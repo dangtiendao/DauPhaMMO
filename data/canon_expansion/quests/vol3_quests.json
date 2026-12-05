@@ -7,7 +7,7 @@
       "id": "arc10",
       "arc_num": 10,
       "volume": 3,
-      "title": "Arc 10 — Bắc Vực Trung Châu & Tứ Phương Các (Ch. 939–1036)",
+      "title": "Chương 10 — Bắc Vực Trung Châu & Tứ Phương Các",
       "boss_id": "v3_boss_phuong_thanh_nhi",
       "rec_realm": 7,
       "hp_scale": 118000.0,
@@ -23,7 +23,7 @@
       "id": "arc11",
       "arc_num": 11,
       "volume": 3,
-      "title": "Arc 11 — Phần Viêm Cốc, Băng Hà Cốc & Cổ Huân Nhi (Ch. 1030–1112)",
+      "title": "Chương 11 — Phần Viêm Cốc, Băng Hà Cốc & Cổ Huân Nhi",
       "boss_id": "v3_boss_bang_ha_thanh_hai",
       "rec_realm": 8,
       "hp_scale": 168000.0,
@@ -39,7 +39,7 @@
       "id": "arc12",
       "arc_num": 12,
       "volume": 3,
-      "title": "Arc 12 — Đan Hội Trung Châu & Tam Thiên Diễm Viêm Hỏa (Ch. 1127–1211)",
+      "title": "Chương 12 — Đan Hội Trung Châu & Tam Thiên Diễm Viêm Hỏa",
       "boss_id": "v3_boss_tam_thien_diem_viem",
       "rec_realm": 8,
       "hp_scale": 205000.0,
@@ -55,7 +55,7 @@
       "id": "arc13",
       "arc_num": 13,
       "volume": 3,
-      "title": "Arc 13 — Vong Hồn Cứu Sư, Viễn Cổ Di Tích & Hoa Tông (Ch. 1205–1304)",
+      "title": "Chương 13 — Vong Hồn Cứu Sư, Viễn Cổ Di Tích & Hoa Tông",
       "boss_id": "v3_boss_yeu_hoa_ta_quan",
       "rec_realm": 9,
       "hp_scale": 258000.0,
@@ -131,7 +131,7 @@
       "arc_id": "arc10",
       "arc_num": 10,
       "title": "3. Thiên Bắc Thành — Tái Ngộ Học Tỷ Hàn Nguyệt",
-      "objective": "Tiến vào Thiên Bắc Thành — Hàn Gia (Map Làng An Toàn) gặp Đại Tiểu Thư Hàn Nguyệt để trùng phùng cố nhân Già Nam và tìm hiểu họa Hồng Gia ép hôn.",
+      "objective": "Tiến vào Thiên Bắc Thành — Hàn Gia gặp Đại Tiểu Thư Hàn Nguyệt để trùng phùng cố nhân Già Nam và tìm hiểu họa Hồng Gia ép hôn.",
       "intro_log": "Đánh lui Yêu Xà Hạ Mãng tại Vạn Xà Hạp, đoàn xe Hàn Gia bình an tiến qua cổng đá xám hùng vĩ của Thiên Bắc Thành. Trong đại sảnh phủ Hàn Gia, một bóng dáng ngân y quen thuộc từ Nội Viện Già Nam đang chờ đón bạn!",
       "mode": "dialogue",
       "zone_id": "v3_lang_thien_bac_thanh",
@@ -157,7 +157,7 @@
       "volume": 3,
       "arc_id": "arc10",
       "arc_num": 10,
-      "title": "4. Dẹp Phục Binh Hồng Gia — Cày Cấp Đỉnh Cửu Tinh Đấu Hoàng",
+      "title": "4. Dẹp Phục Binh Hồng Gia — Rèn Luyện Đỉnh Cửu Tinh Đấu Hoàng",
       "objective": "Trở ra Hoang Mạc Vạn Phong (đồn phục kích Hồng Gia), tiêu diệt 6 Hồng Gia Lôi Vệ để phá thế bao vây thương lộ rồi quay về báo tin Gia Chủ Hàn Trì.",
       "intro_log": "Hồng Gia dựa hơi Phong Lôi Bắc Các không chỉ ép Hàn Tuyết gả cho Hồng Thần trên lôi đài mà còn phái Hồng Gia Lôi Vệ chặn đánh thương lộ ngoại thành. Hãy xuất thủ quét sạch chúng và tôi luyện tu vi chạm đỉnh Cửu Tinh Đấu Hoàng!",
       "mode": "kill_mobs",
@@ -186,7 +186,7 @@
       "arc_id": "arc10",
       "arc_num": 10,
       "title": "5. Phá Cửu Thiên Lôi Ngục — Diệt Phân Thân Thiên Lôi Tử Phí Thiên",
-      "objective": "Gặp Hàn Nguyệt tại Thiên Bắc Thành để bước vào Phó Bản Cốt Truyện: đánh bại [Boss] Thiên Lôi Tử Phí Thiên, phá Cửu Thiên Lôi Ngục và đoạt Linh Hồn Tàn Ấn giải mã Tam Thiên Lôi Huyễn Thân!",
+      "objective": "Gặp Hàn Nguyệt tại Thiên Bắc Thành để bước vào trận quyết đấu đánh bại Thiên Lôi Tử Phí Thiên, phá Cửu Thiên Lôi Ngục và đoạt Linh Hồn Tàn Ấn giải mã Tam Thiên Lôi Huyễn Thân!",
       "intro_log": "Trên lôi đài Thiên Bắc, bạn dùng Tam Thiên Lôi Động hạ gục Hồng Thần, buộc Địa Yêu Khôi xuất trận ép Tứ Tinh Đấu Tông Thẩm Vân tự bạo! Đạo Lôi Ấn truy tung lập tức gọi tới Các Chủ Bắc Các — Bát Tinh Đấu Tông Phí Thiên giăng Cửu Thiên Lôi Ngục Trận!",
       "mode": "boss_trial",
       "zone_id": "v3_lang_thien_bac_thanh",
@@ -214,7 +214,7 @@
       "arc_id": "arc10",
       "arc_num": 10,
       "title": "6. Thiên Mục Sơn Mạch — Vượt Thử Triều Âm Ba Trận",
-      "objective": "Tiến tới Thiên Mục Sơn Mạch gặp lại cố nhân Nạp Lan Yên Nhiên và tiêu diệt 8 Phệ Kim Thử giữa Thử Triều Âm Ba Trận để đoạt suất Top 10 vào Thiên Sơn Huyết Đàm!",
+      "objective": "Tiến tới Thiên Mục Sơn Mạch gặp lại cố nhân Nạp Lan Yên Nhiên và tiêu diệt 8 Phệ Kim Thử giữa Thử Triều Âm Ba Trận để đoạt suất Thập Cường vào Thiên Sơn Huyết Đàm!",
       "intro_log": "Thoát khỏi vòng truy sát của Phí Thiên với trọn bộ khẩu quyết Tam Thiên Lôi Huyễn Thân trong tay, bạn tiến vào Thiên Mục Sơn Mạch. Giữa làn sương mù, bạn chạm mặt Phượng Thanh Nhi và trùng phùng Nạp Lan Yên Nhiên trước thềm Thử Triều Âm Ba Trận!",
       "mode": "kill_mobs",
       "zone_id": "v3_grind_thien_muc_son",
@@ -242,7 +242,7 @@
       "arc_id": "arc10",
       "arc_num": 10,
       "title": "7. Lõi Đáy Thiên Sơn Huyết Đàm — Đột Phá NHẤT TINH ĐẤU TÔNG!",
-      "objective": "Nhờ giao dịch trừ Thiên Sơn Hỏa Độc cho Tộc Trưởng Kim Thạch, lặn sâu xuống lõi đáy Huyết Đàm đột phá cảnh giới Đấu Tông (Bậc 8) rồi báo tin với Nạp Lan Yên Nhiên tại Thiên Mục Sơn.",
+      "objective": "Nhờ giao dịch trừ Thiên Sơn Hỏa Độc cho Tộc Trưởng Kim Thạch, lặn sâu xuống lõi đáy Huyết Đàm đột phá cảnh giới Đấu Tông rồi báo tin với Nạp Lan Yên Nhiên tại Thiên Mục Sơn.",
       "intro_log": "Tộc Trưởng Phệ Kim Thử Tộc — Kim Thạch (Thất Tinh Đấu Tông) cảm nhận Dị Hỏa chí thuần trên người bạn đã đổi lấy bí mật lõi đáy núi lửa: nơi kết tinh Năng Lượng Huyết Tinh ngàn năm. Hãy phá tan gông cùm Đấu Hoàng, bước lên hàng ngũ Đấu Tông Đạp Hư Không!",
       "mode": "reach_realm",
       "zone_id": "v3_grind_thien_muc_son",
@@ -270,7 +270,7 @@
       "arc_id": "arc10",
       "arc_num": 10,
       "title": "8. Tứ Phương Các Đại Hội — Cứu Lâm Diễm & Dùng Lục Hợp Hỏa Hạ Vương Trần",
-      "objective": "Đạp Hư Không lên Đỉnh Lôi Sơn (Phong Lôi Sơn), nói chuyện với cố nhân Lâm Diễm và bước vào Phó Bản đánh bại [Boss] Hoàng Tuyền Huyết Sát Vương Trần!",
+      "objective": "Đạp Hư Không lên Đỉnh Lôi Sơn (Phong Lôi Sơn), nói chuyện với cố nhân Lâm Diễm và bước vào trận quyết đấu đánh bại Hoàng Tuyền Huyết Sát Vương Trần!",
       "intro_log": "Theo tin tức từ Yên Nhiên và Kim Thạch, Tứ Phương Các Đại Hội đã khai mạc trên Đỉnh Lôi Sơn với sự hiện diện của Tứ Đại Tôn Giả! Trông thấy huynh đệ Nội Viện Già Nam là Lâm Diễm đã nhận thua vẫn bị Vương Trần hạ sát thủ, bạn bất chấp lộ thân phận lao xuống lôi đài!",
       "mode": "boss_trial",
       "zone_id": "v3_boss_tu_phuong_loi_son",
@@ -298,7 +298,7 @@
       "arc_id": "arc10",
       "arc_num": 10,
       "title": "9. Phong Tôn Giả Hộ Giá — Phá Yêu Hoàng Chung Hạ Phượng Thanh Nhi!",
-      "objective": "Gặp Phong Tôn Giả (Phong Nhàn) tại Đỉnh Lôi Sơn để bước vào trận chung kết thế hệ trẻ: đánh bại [Boss] Phượng Thanh Nhi, phá nát Yêu Hoàng Chung và lột xác Thiên Yêu Hoàng Cốt Dực!",
+      "objective": "Gặp Phong Tôn Giả (Phong Nhàn) tại Đỉnh Lôi Sơn để bước vào trận chung kết thế hệ trẻ: đánh bại Phượng Thanh Nhi, phá nát Yêu Hoàng Chung và lột xác Thiên Yêu Hoàng Cốt Dực!",
       "intro_log": "Thân phận bại lộ trước Phí Thiên, Lôi Tôn Giả và Hoàng Tuyền Tôn Giả! Giữa vòng vây tử vong, tia Cốt Linh Lãnh Hỏa và Cốt Viêm Giới đã gọi dậy Tứ Tinh Đấu Tôn Phong Nhàn chấn nhiếp quần hùng cứu bạn! Giờ hãy đường hoàng bước lên võ đài luận thắng bại cùng Phượng Thanh Nhi!",
       "mode": "boss_trial",
       "zone_id": "v3_boss_tu_phuong_loi_son",
@@ -326,7 +326,7 @@
       "arc_id": "arc11",
       "arc_num": 11,
       "title": "10. Nam Tiến Phần Viêm Cốc — Diện Kiến Đường Chấn & Cửu Long Lôi Cương Hỏa",
-      "objective": "Vượt Chích Hỏa Sơn Mạch đặt chân vào Phần Viêm Cốc — Nội Điện (Map Làng An Toàn) và diện kiến Cốc Chủ Đường Chấn.",
+      "objective": "Vượt Chích Hỏa Sơn Mạch đặt chân vào Phần Viêm Cốc — Nội Điện và diện kiến Cốc Chủ Đường Chấn.",
       "intro_log": "Sau khi hấp thu Cổ Hoàng Tinh Huyết nâng cấp Yêu Hoàng Cốt Dực và nghe Phong Tôn Giả kể chuyện xưa về Dược Trần, bạn nam tiến Chích Hỏa Sơn Mạch. Nhờ gặp Xích Hỏa Trưởng Lão và Đường Hỏa Nhi, bạn đặt chân vào một trong Tam Cốc Trung Châu để tìm trọn bộ Thiên Hỏa Tam Huyền Biến!",
       "mode": "visit_zone",
       "zone_id": "v3_lang_phan_viem_coc",
@@ -411,7 +411,7 @@
       "arc_id": "arc11",
       "arc_num": 11,
       "title": "13. Khảo Nghiệm Tam Trưởng Lão Ngô Thần — Đoạt Thiên Hỏa Tam Huyền Biến!",
-      "objective": "Nói chuyện với Cốc Chủ Đường Chấn tại Phần Viêm Cốc để bước vào Phó Bản Thí Luyện: dùng Tam Sắc Hỏa Liên đánh bại [Boss] Tam Trưởng Lão Ngô Thần (Bát Tinh Đấu Tông)!",
+      "objective": "Nói chuyện với Cốc Chủ Đường Chấn tại Phần Viêm Cốc để bước vào Trận Thí Luyện, dùng Tam Sắc Hỏa Liên đánh bại Tam Trưởng Lão Ngô Thần (Bát Tinh Đấu Tông)!",
       "intro_log": "Hỏa Bồ Đan đã cứu Đường Hỏa Nhi thoát cửa tử, nhưng phe bảo thủ trong trưởng lão đoàn Phần Viêm Cốc vẫn phản đối trao trấn cốc bí pháp cho ngoại nhân. Tam Trưởng Lão Ngô Thần (Bát Tinh Đấu Tông) bước ra khảo nghiệm — hãy dùng Tam Sắc Phật Nộ Hỏa Liên khiến toàn cốc tâm phục khẩu phục!",
       "mode": "boss_trial",
       "zone_id": "v3_lang_phan_viem_coc",
@@ -439,7 +439,7 @@
       "arc_id": "arc11",
       "arc_num": 11,
       "title": "14. Đặt Chân Diệp Thành — Trùng Phùng Hân Lam & Mật Tin Tiểu Y Tiên",
-      "objective": "Qua Trùng Động Chích Hỏa tiến tới Diệp Thành — Diệp Gia (Map Làng An Toàn) gặp Diệp Hân Lam để nắm tình thế suy vi của Diệp Gia và tin dữ về Tiểu Y Tiên.",
+      "objective": "Qua Trùng Động Chích Hỏa tiến tới Diệp Thành — Diệp Gia gặp Diệp Hân Lam để nắm tình thế suy vi của Diệp Gia và tin dữ về Tiểu Y Tiên.",
       "intro_log": "Lĩnh ngộ trọn vẹn cả ba tầng Thiên Hỏa Tam Huyền Biến cùng viên Âm Dương Mệnh Hồn Đan trong nạp giới, bạn rời Phần Viêm Cốc tiến vào ngoại vi Đan Vực tới Diệp Thành tìm Diệp Hân Lam — nơi tin dữ kinh hoàng về Tiểu Y Tiên đang chờ đợi!",
       "mode": "dialogue",
       "zone_id": "v3_lang_diep_thanh",
@@ -495,7 +495,7 @@
       "arc_id": "arc11",
       "arc_num": 11,
       "title": "16. Săn Thiên Hạt Độc Long Thú — Phục Sinh Đấu Tôn Thiên Hỏa!",
-      "objective": "Nói chuyện với Tiểu Y Tiên tại Lạc Thần Giản để bước vào Phó Bản săn [Boss] Thiên Hạt Độc Long Thú đoạt Ma Hạch Thất Giai và tái tạo nhục thân phục sinh Thiên Hỏa Tôn Giả!",
+      "objective": "Nói chuyện với Tiểu Y Tiên tại Lạc Thần Giản để bước vào trận huyết chiến săn hạ Thiên Hạt Độc Long Thú đoạt Ma Hạch Thất Giai và tái tạo nhục thân phục sinh Thiên Hỏa Tôn Giả!",
       "intro_log": "Ách Nan Độc Thể của Tiểu Y Tiên sắp bộc phát! Thiên Hỏa Tôn Giả hiến kế Độc Đan Chi Pháp, đồng thời cần Ma Hạch Thất Giai của bá chủ Lạc Thần Giản — Thiên Hạt Độc Long Thú — kết hợp nhục thân Vân Sơn và Âm Dương Mệnh Hồn Đan để trọng sinh thành Nhất Tinh Đấu Tôn hộ pháp!",
       "mode": "boss_trial",
       "zone_id": "v3_grind_lac_than_gian",
@@ -523,7 +523,7 @@
       "arc_id": "arc11",
       "arc_num": 11,
       "title": "17. Bầu Trời Diệp Thành — Độc Đan Hóa Tôn & Tử Chiến Băng Hà · Thanh Hải!",
-      "objective": "Quay về Diệp Thành — Diệp Gia gặp Tiểu Y Tiên hoàn tất Độc Đan Chi Pháp dưới Dương Hỏa Cổ Đàn rồi bước vào Phó Bản bầu trời Diệp Thành nghênh chiến [Boss] Băng Tôn Giả Băng Hà & Thanh Hải Tôn Giả!",
+      "objective": "Quay về Diệp Thành — Diệp Gia gặp Tiểu Y Tiên hoàn tất Độc Đan Chi Pháp dưới Dương Hỏa Cổ Đàn rồi bước vào trận đại chiến trên bầu trời Diệp Thành nghênh chiến Băng Tôn Giả Băng Hà & Thanh Hải Tôn Giả!",
       "intro_log": "Tiểu Y Tiên đã ngưng thành Bổn Mệnh Độc Đan nhảy vọt lên Nhị Tinh Đấu Tôn, hóa giải vĩnh viễn lời nguyền tự bạo! Nhưng cột sáng Độc Đan lập tức dẫn tới Tứ Tinh Đấu Tôn Băng Hà và Nhị Tinh Đấu Tôn Hồn Điện Thanh Hải phong tỏa cả Diệp Thành — bật Thiên Hỏa Tam Huyền Biến Đệ Tam Biến quyết tử!",
       "mode": "boss_trial",
       "zone_id": "v3_lang_diep_thanh",
@@ -579,7 +579,7 @@
       "arc_id": "arc12",
       "arc_num": 12,
       "title": "19. Nhập Thánh Đan Thành — Đấu Khống Hỏa Tào Đan & Gặp Yêu Nữ Tào Dĩnh",
-      "objective": "Bước qua cửa ngõ Đan Vực đặt chân tới Thánh Đan Thành — Đan Tháp Nội Vực (Map Làng An Toàn) và diện kiến Yêu Nữ Tào Dĩnh tại Sảnh Khảo Hạch.",
+      "objective": "Bước qua cửa ngõ Đan Vực đặt chân tới Thánh Đan Thành — Đan Tháp Nội Vực và diện kiến Yêu Nữ Tào Dĩnh tại Sảnh Khảo Hạch.",
       "intro_log": "Hóa giải Ma Độc Ban vọt lên Tứ–Ngũ Tinh Đấu Tông và cầm trọn Ngũ Ấn Đế Ấn Quyết, bạn theo Diệp Trọng cùng Diệp Hân Lam tiến vào thủ phủ Đan Vực — Thánh Đan Thành. Sau màn văn đấu Khống Hỏa đập bẹp Tào Đan giữ thể diện Diệp Gia, thiên kiêu số một Tào Gia là Yêu Nữ Tào Dĩnh đã đích thân chú ý tới bạn!",
       "mode": "visit_zone",
       "zone_id": "v3_lang_thanh_dan_thanh",
@@ -719,7 +719,7 @@
       "arc_id": "arc12",
       "arc_num": 12,
       "title": "24. Huyết Chiến Mộ Cốt Lão Nhân — Long Hùng Trợ Trận & Lên Bát Phẩm Sư!",
-      "objective": "Nói chuyện với Hùng Chiến tại Đan Giới để bước vào Phó Bản: cùng Hùng Chiến và Tử Nghiên đẩy lùi [Boss] Mộ Cốt Lão Nhân (#15 Hải Tâm Diễm), bảo toàn tính mạng đột phá Bát Phẩm Luyện Dược Sư!",
+      "objective": "Nói chuyện với Hùng Chiến tại Đan Giới để bước vào trận quyết chiến, cùng Hùng Chiến và Tử Nghiên đẩy lùi Mộ Cốt Lão Nhân (#15 Hải Tâm Diễm), bảo toàn tính mạng đột phá Bát Phẩm Luyện Dược Sư!",
       "intro_log": "Lợi dụng Đan Giới biệt lập không có Tam Đại Cự Đầu giám sát, Tôn Lão Hồn Điện Mộ Cốt Lão Nhân — kẻ đối địch năm xưa của Dược Trần đang giữ #15 Hải Tâm Diễm — đích thân ra tay diệt khẩu! Đúng lúc ngàn cân treo sợi tóc, Hùng Chiến gầm vang giáng xuống!",
       "mode": "boss_trial",
       "zone_id": "v3_grind_dan_gioi_thao_nguyen",
@@ -778,7 +778,7 @@
       "arc_num": 12,
       "title": "26. Đại Biến Ngân Hà Tinh Vực — Quét Sạch Hồn Điện Hắc Y Hộ Pháp!",
       "objective": "Tiến sang khu vực Ngân Hà Tinh Vực (Đan Giới), tiêu diệt 8 Hồn Điện Hắc Y Hộ Pháp đang tiếp ứng Mộ Cốt phá vỡ đại trận phong ấn, rồi báo cáo Đại Cự Đầu Huyền Không Tử.",
-      "intro_log": "Mang theo đạo Thái Hư Cổ Long Ấn Ký do Tử Nghiên ban tặng, bạn dẫn đầu Top 10 tiến vào Ngân Hà Tinh Vực! Thấy bạn sắp thu phục #9 Tam Thiên Diễm Viêm Hỏa, Mộ Cốt điên cuồng cấu kết tay sai Hồn Điện phá toang phong ấn — mau chặn đứng đám Hắc Y Hộ Pháp trước khi Cự Long thiêu rụi Thánh Đan Thành!",
+      "intro_log": "Mang theo đạo Thái Hư Cổ Long Ấn Ký do Tử Nghiên ban tặng, bạn dẫn đầu Thập Cường tiến vào Ngân Hà Tinh Vực! Thấy bạn sắp thu phục #9 Tam Thiên Diễm Viêm Hỏa, Mộ Cốt điên cuồng cấu kết tay sai Hồn Điện phá toang phong ấn — mau chặn đứng đám Hắc Y Hộ Pháp trước khi Cự Long thiêu rụi Thánh Đan Thành!",
       "mode": "kill_mobs",
       "zone_id": "v3_grind_dan_gioi_thao_nguyen",
       "grind_zone_id": "v3_grind_dan_gioi_thao_nguyen",
@@ -805,7 +805,7 @@
       "arc_id": "arc12",
       "arc_num": 12,
       "title": "27. Nửa Năm Tinh Không — Thu Phục #9 Tam Thiên Diễm Viêm Hỏa!",
-      "objective": "Nói chuyện với Huyền Không Tử tại Thánh Đan Thành để bước vào Phó Bản Lõi Tinh Vực: ấn Long Ấn Thái Hư Cổ Long hàng phục [Boss] Tam Thiên Diễm Viêm Hỏa (Tử Hắc Cự Long), vọt lên Cửu Tinh Đấu Tông Đỉnh Phong!",
+      "objective": "Nói chuyện với Huyền Không Tử tại Thánh Đan Thành để tiến vào Lõi Tinh Vực, ấn Long Ấn Thái Hư Cổ Long hàng phục Tam Thiên Diễm Viêm Hỏa (Tử Hắc Cự Long), vọt lên Cửu Tinh Đấu Tông Đỉnh Phong!",
       "intro_log": "Tam Đại Cự Đầu đã đánh trọng thương Mộ Cốt tháo chạy, nhưng Tử Hắc Cự Long mang Bất Tử Chi Thân vẫn điên cuồng bạo tẩu! Hãy lao thẳng lên đầu rồng ép Long Ấn của Tử Nghiên vào ấn đường nó, vượt qua nửa năm phá nhi hậu lập trong biển sao để luyện thành Tam Thiên Liên Tâm Hỏa!",
       "mode": "boss_trial",
       "zone_id": "v3_lang_thanh_dan_thanh",
@@ -833,7 +833,7 @@
       "arc_id": "arc13",
       "arc_num": 13,
       "title": "28. Hội Quân Tinh Vẫn Giới — Lời Thề Thiết Kiếm Xuất Chinh Cứu Sư!",
-      "objective": "Bước qua Cổ Trận Không Gian tới Tinh Vẫn Giới — Tinh Vẫn Các (Map Làng An Toàn) gặp Phong Tôn Giả để hội quân đội hình tinh nhuệ chuẩn bị đột kích Vong Hồn Sơn Mạch!",
+      "objective": "Bước qua Cổ Trận Không Gian tới Tinh Vẫn Giới — Tinh Vẫn Các gặp Phong Tôn Giả để hội quân đội hình tinh nhuệ chuẩn bị đột kích Vong Hồn Sơn Mạch!",
       "intro_log": "Cửu Tinh Đấu Tông Đỉnh Phong, Tam Thiên Liên Tâm Hỏa, Bát Phẩm Sinh Cốt Dung Huyết Đan và Thiên Yêu Khôi đều đã sẵn sàng! Tại đại bản doanh Tinh Vẫn Các, Phong Tôn Giả, Thiết Kiếm Tôn Giả, Tiểu Y Tiên, Thiên Hỏa và Tử Nghiên đã hội tụ — Lão Sư, đệ tử tới đón người về nhà!",
       "mode": "visit_zone",
       "zone_id": "v3_lang_tinh_van_gioi",
@@ -889,7 +889,7 @@
       "arc_id": "arc13",
       "arc_num": 13,
       "title": "30. Tứ Sắc Hủy Diệt Hỏa Liên — Chặt Tay Trích Tinh Lão Quỷ!",
-      "objective": "Gặp Hồn Ấn Sư Tôn Dược Trần tại Vong Hồn Sơn Mạch để bước vào trận huyết chiến đoạn hậu: đối đầu [Boss] Trích Tinh Lão Quỷ (Ngũ Tinh Đấu Tôn Đỉnh Phong) mở đường máu rút về Tinh Vẫn Các!",
+      "objective": "Gặp Hồn Ấn Sư Tôn Dược Trần tại Vong Hồn Sơn Mạch để bước vào trận huyết chiến đoạn hậu: đối đầu Trích Tinh Lão Quỷ (Ngũ Tinh Đấu Tôn Đỉnh Phong) mở đường máu rút về Tinh Vẫn Các!",
       "intro_log": "Thầy trò trùng phùng đẫm nước mắt giữa Tỏa Hồn Đại Lao, nhưng Ngũ Tinh Đấu Tôn Đỉnh Phong Trích Tinh Lão Quỷ đã hiện thân và bóp ngọc giản triệu hồi Hắc Bạch Thiên Tôn! Thiết Kiếm Tôn Giả khẳng khái ở lại đoạn hậu — còn bạn dốc cạn sinh mệnh dung hợp 3 Dị Hỏa + 1 Hóa Sinh Hỏa tung Tứ Sắc Hủy Diệt Hỏa Liên!",
       "mode": "boss_trial",
       "zone_id": "v3_boss_vong_hon_phan_dien",
@@ -917,7 +917,7 @@
       "arc_id": "arc13",
       "arc_num": 13,
       "title": "31. Một Năm Niết Bàn Hậu Sơn — Phá Hậu Nhi Lập Đột Phá ĐẤU TÔN!",
-      "objective": "Rút về Tinh Vẫn Giới hoàn tất 1 năm Niết Bàn từ Bất Tử Chi Thân & Âm Dương Huyền Long Đan, chính thức đột phá Đấu Tôn (Bậc 9) rồi diện kiến Phong Tôn Giả!",
+      "objective": "Rút về Tinh Vẫn Giới hoàn tất 1 năm Niết Bàn từ Bất Tử Chi Thân & Âm Dương Huyền Long Đan, chính thức đột phá Đấu Tôn rồi diện kiến Phong Tôn Giả!",
       "intro_log": "Tứ Sắc Hỏa Liên đã nổ nát một cánh tay Trích Tinh Lão Quỷ, nhưng cú chưởng cận tử Trích Tinh Thủ cũng làm vỡ nát kinh mạch khiến bạn hôn mê trọn 1 năm tại hậu sơn Tinh Vẫn Các! Giờ đây Bất Tử Chi Thân của #9 Tam Thiên Diễm Viêm Hỏa cộng hưởng dược lực cổ đan đã kích phát kỳ tích Phá Hậu Nhi Lập!",
       "mode": "reach_realm",
       "zone_id": "v3_lang_tinh_van_gioi",
@@ -973,7 +973,7 @@
       "arc_id": "arc13",
       "arc_num": 13,
       "title": "33. Chủ Điện Tạo Hóa Thánh Giả — Đại Thiên Tạo Hóa Chưởng & Thánh Tý!",
-      "objective": "Gặp Thanh Lân Đấu Tôn tại Viễn Cổ Di Tích để tiến vào Chủ Điện đối mặt [Boss] Tàn Hồn Tạo Hóa Thánh Giả, đoạt 3 Xương Sườn Thiên Giai Đấu Kỹ & Cánh Tay Phải Đấu Thánh!",
+      "objective": "Gặp Thanh Lân Đấu Tôn tại Viễn Cổ Di Tích để tiến vào Chủ Điện đối mặt Tàn Hồn Tạo Hóa Thánh Giả, đoạt 3 Xương Sườn Thiên Giai Đấu Kỹ & Cánh Tay Phải Đấu Thánh!",
       "intro_log": "Giữa Chủ Điện khi Trích Tinh cụt tay, Lôi Tôn Giả và Hoàng Tuyền Tôn Giả điên cuồng chém giết vì mấy cuộn trục mồi nhử trên không, chỉ mình bạn nhìn thấu chân truyền Đại Thiên Tạo Hóa Chưởng khắc trên 3 chiếc xương sườn cùng Cánh Tay Phải Đấu Thánh! Nhưng Tàn Hồn Đấu Thánh đã bừng tỉnh!",
       "mode": "boss_trial",
       "zone_id": "v3_boss_vien_co_di_tich",
@@ -1030,7 +1030,7 @@
       "arc_id": "arc13",
       "arc_num": 13,
       "title": "35. Hồn Điện Huyết Tẩy Tinh Vẫn Các — Trảm Trích Tinh & Dược Thánh Xuất Thế!",
-      "objective": "Gặp Phong Tôn Giả tại Tinh Vẫn Giới để bước vào đại chiến bảo vệ Thạch Tháp: giết chết Trích Tinh Lão Quỷ bằng Đại Thiên Tạo Hóa Chưởng và đẩy lui [Boss] Hắc Bạch Thiên Tôn chờ Dược Thánh phá quan!",
+      "objective": "Gặp Phong Tôn Giả tại Tinh Vẫn Giới để bước vào đại chiến bảo vệ Thạch Tháp: giết chết Trích Tinh Lão Quỷ bằng Đại Thiên Tạo Hóa Chưởng và đẩy lui Hắc Bạch Thiên Tôn chờ Dược Thánh phá quan!",
       "intro_log": "Đúng thời khắc Dược Trần bế quan hợp nhất Thánh Khu, Cửu Thiên Tôn (Bát Tinh Đấu Tôn), Song Lục Tinh Hắc Bạch Thiên Tôn cùng Trích Tinh Lão Quỷ xé trời huyết tẩy Tinh Vẫn Các! Hãy tự tay kết liễu Trích Tinh báo thù Vong Hồn và giữ vững Thạch Tháp chờ tiếng hô chấn động Trung Châu: 'Dược Thánh, Dược Trần!'",
       "mode": "boss_trial",
       "zone_id": "v3_lang_tinh_van_gioi",
@@ -1058,7 +1058,7 @@
       "arc_id": "arc13",
       "arc_num": 13,
       "title": "36. Hoa Tông Giải Vây — Tái Ngộ Vân Vận & Sinh Tử Đài Trảm Yêu Hoa Tà Quân!",
-      "objective": "Theo lời cầu cứu của Nạp Lan Yên Nhiên tiến sang Hoa Tông Thánh Địa gặp Vân Vận, bước lên Sinh Tử Đài Bạch Ngọc đánh bại [Boss] Yêu Hoa Tà Quân & Hoa Cẩm, kết lập Minh Ước Bách Hoa — Tinh Vẫn!",
+      "objective": "Theo lời cầu cứu của Nạp Lan Yên Nhiên tiến sang Hoa Tông Thánh Địa gặp Vân Vận, bước lên Sinh Tử Đài Bạch Ngọc đánh bại Yêu Hoa Tà Quân & Hoa Cẩm, kết lập Minh Ước Bách Hoa — Tinh Vẫn!",
       "intro_log": "Uy danh Cao Cấp Bán Thánh Dược Trần và Thiếu Các Chủ Tiêu Viêm vang rền Trung Châu! Nạp Lan Yên Nhiên vội vã tới cầu cứu cho sư phụ Vân Vận đang bị Hoa Cẩm và Lục Tinh Đấu Tôn Yêu Hoa Tà Quân bức hại mưu đoạt truyền thừa Hoa Bà Bà. Mau vượt không gian tới Hoa Giới bảo vệ cố nhân!",
       "mode": "boss_trial",
       "zone_id": "v3_lang_hoa_tong",
@@ -1088,7 +1088,7 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức — Arc 10: Bão Không Gian hất văng Tiêu Viêm xuống hoang nguyên Bắc Vực Trung Châu, thất lạc Tiểu Y Tiên, Tử Nghiên cùng Diệp Hân Lam.",
+            "[Ký Ức Chương 10 — Bắc Vực Trung Châu & Tứ Phương Các]: Bão Không Gian hất văng Tiêu Viêm xuống hoang nguyên Bắc Vực Trung Châu, thất lạc Tiểu Y Tiên, Tử Nghiên cùng Diệp Hân Lam.",
             "Ân cứu mạng của Hàn Tuyết, tái ngộ học tỷ Hàn Nguyệt tại Thiên Bắc Thành, phá Cửu Thiên Lôi Ngục đoạt trọn bộ Tam Thiên Lôi Huyễn Thân dưới mũi Phí Thiên.",
             "Trùng phùng Nạp Lan Yên Nhiên nơi Thiên Mục Sơn, lặn xuống lõi đáy Thiên Sơn Huyết Đàm đột phá Nhất Tinh Đấu Tông rồi lên Đỉnh Lôi Sơn cứu Lâm Diễm, hạ Vương Trần.",
             "Tia Cốt Linh Lãnh Hỏa gọi Phong Tôn Giả chấn nhiếp quần hùng; Tam Sắc Hỏa Liên đập tan Yêu Hoàng Chung của Phượng Thanh Nhi, mở ra kỷ nguyên Trung Châu Phong Vân!"
@@ -1102,7 +1102,7 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức — Arc 11: Lột xác Yêu Hoàng Cốt Dực, Tiêu Viêm bước vào Phần Viêm Cốc hợp luyện Hỏa Bồ Đan cùng Đường Chấn và Huyễn Đại Sư cứu Đường Hỏa Nhi.",
+            "[Ký Ức Chương 11 — Phần Viêm Cốc & Băng Hà Cốc]: Lột xác Yêu Hoàng Cốt Dực, Tiêu Viêm bước vào Phần Viêm Cốc hợp luyện Hỏa Bồ Đan cùng Đường Chấn và Huyễn Đại Sư cứu Đường Hỏa Nhi.",
             "Đánh bại Tam Trưởng Lão Ngô Thần (Bát Tinh Đấu Tông) bằng Tam Sắc Hỏa Liên, đoạt trọn bộ Thiên Hỏa Tam Huyền Biến — bảo bối vốn từ tiên tổ Tiêu Huyền.",
             "Tới Diệp Thành trùng phùng Hân Lam, lao vào Lạc Thần Giản cứu Tiểu Y Tiên, săn Thiên Hạt Độc Long Thú dùng xác Vân Sơn và Âm Dương Mệnh Hồn Đan phục sinh Thiên Hỏa Tôn Giả.",
             "Tiểu Y Tiên ngưng Độc Đan lên Nhị Tinh Đấu Tôn; giữa vòng vây Băng Hà & Thanh Hải, Cổ Huân Nhi xé trời bằng Kim Đế Phần Thiên Viêm, giải Ma Độc Ban, vả mặt Linh Tuyền và trao trọn 5 Ấn Đế Ấn Quyết!"
@@ -1116,7 +1116,7 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức — Arc 12: Đặt chân Thánh Đan Thành, Tiêu Viêm đánh bại Tào Đan giữ thể diện Diệp Gia và làm nổ tung Bia Trắc Hồn Nội Vực với linh hồn lực Linh Cảnh Sơ Kỳ.",
+            "[Ký Ức Chương 12 — Đan Hội Trung Châu & Tam Thiên Diễm Viêm Hỏa]: Đặt chân Thánh Đan Thành, Tiêu Viêm đánh bại Tào Đan giữ thể diện Diệp Gia và làm nổ tung Bia Trắc Hồn Nội Vực với linh hồn lực Linh Cảnh Sơ Kỳ.",
             "Vượt Vòng 1 Linh Hồn Ảo Cảnh, tiến vào Vạn Dặm Đan Giới trùng phùng Tử Nghiên, kết nghĩa Viễn Cổ Long Hùng Hùng Chiến đập chạy Mộ Cốt Lão Nhân và lên Bát Phẩm Luyện Dược Sư.",
             "Chung kết Thánh Đan Quảng Trường, Thăng Linh Thuật gọi Ngũ Sắc Đan Lôi luyện thành Sinh Cốt Dung Huyết Đan, rèn Địa Yêu Khôi hóa Thiên Yêu Khôi, đăng quang Quán Quân Đan Hội Trung Châu!",
             "Đem Long Ấn Thái Hư Cổ Long của Tử Nghiên vào Ngân Hà Tinh Vực, nửa năm phá nhi hậu lập hàng phục #9 Tam Thiên Diễm Viêm Hỏa, nhảy vọt lên Cửu Tinh Đấu Tông Đỉnh Phong!"
@@ -1130,7 +1130,7 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức — Arc 13: Hội quân Tinh Vẫn Các cùng Phong Tôn Giả, Thiết Kiếm Tôn Giả, Tiểu Y Tiên, Thiên Hỏa và Tử Nghiên đột kích Vong Hồn Sơn Mạch chém xiềng cứu Sư Tôn Dược Trần!",
+            "[Ký Ức Chương 13 — Vong Hồn Cứu Sư, Viễn Cổ Di Tích & Hoa Tông]: Hội quân Tinh Vẫn Các cùng Phong Tôn Giả, Thiết Kiếm Tôn Giả, Tiểu Y Tiên, Thiên Hỏa và Tử Nghiên đột kích Vong Hồn Sơn Mạch chém xiềng cứu Sư Tôn Dược Trần!",
             "Thiết Kiếm khẳng khái đoạn hậu trước Hắc Bạch Thiên Tôn; Tứ Sắc Hủy Diệt Hỏa Liên nổ cụt tay Trích Tinh Lão Quỷ; một năm Niết Bàn hậu sơn đưa Tiêu Viêm bước lên Nhất Tinh Đấu Tôn!",
             "Viễn Cổ Di Tích Thú Vực đoạt Hồn Anh Quả, Long Hoàng Quả, tái ngộ Thanh Lân Đấu Tôn, cướp 3 xương sườn Đại Thiên Tạo Hóa Chưởng và Cánh Tay Phải Đấu Thánh.",
             "Tứ Đại Chí Bảo đúc Thánh Khu đưa Dược Trần phục sinh Cao Cấp Bán Thánh quét tan Hồn Điện; sau cùng vượt không gian tới Hoa Tông phá Yêu Hoa Tà Quân đưa Vân Vận đăng cơ Bát Tinh Đấu Tôn Tông Chủ!"
@@ -1273,14 +1273,14 @@
             "Nạp Lan Yên Nhiên (đứng giữa làn sương mù Thiên Mục Sơn, khẽ rũ mi mắt nhìn mũi kiếm trong tay): 'Tiêu Viêm... Không ngờ giữa chốn Trung Châu mênh mông vạn dặm này lại gặp lại ngươi. Chuyện Vân Lam Tông năm xưa đúng sai thế nào trong lòng ta và sư phụ đều rõ — ân oán cũ đã tan theo mây khói rồi.'",
             "Tiêu Viêm (mỉm cười nhẹ nhõm, trút bỏ gánh nặng quá khứ): 'Mấy năm qua cô nương đã chịu không ít khổ cực mới lên tới Đấu Hoàng đỉnh phong. Vừa nãy chạm mặt Phượng Thanh Nhi của Phong Lôi Các dưới chân núi, xem ra kỳ tranh đoạt Thiên Sơn Huyết Đàm lần này chẳng hề êm ả.'",
             "Nạp Lan Yên Nhiên (chỉ về phía sườn núi rền vang tiếng rít chói tai): 'Tứ Đại Thiên Kiêu của Tứ Phương Các — Phượng Thanh Nhi, Mộ Thanh Loan, Vương Trần, Đường Ưng — đều đã tề tựu! Phệ Kim Thử Tộc chỉ nhường 10 suất vào Huyết Đàm cho ai vượt nổi Thử Triều Âm Ba Trận!'",
-            "Tiêu Viêm (phóng thích Linh Hồn Lực Phàm Cảnh Đỉnh Phong che chắn cho cả hai): 'Đi cùng ta! Hãy dùng Sư Hổ Toái Kim Ngâm đối âm ba, đánh tan 8 con Phệ Kim Thử tiên phong đoạt trọn hai suất Top 10!'"
+            "Tiêu Viêm (phóng thích Linh Hồn Lực Phàm Cảnh Đỉnh Phong che chắn cho cả hai): 'Đi cùng ta! Hãy dùng Sư Hổ Toái Kim Ngâm đối âm ba, đánh tan 8 con Phệ Kim Thử tiên phong đoạt trọn hai suất Thập Cường!'"
           ],
           "action": ""
         },
         {
           "default": true,
           "lines": [
-            "Nạp Lan Yên Nhiên (mỉm cười thanh lãnh đầy cảm kích): 'Nhờ linh hồn lực hùng hậu của ngươi mà chúng ta đã thuận lợi đứng vững trong Top 10 vượt Thử Triều Âm Ba Trận! Đến cả Mộ Thanh Loan của Tinh Vẫn Các cũng hết lời tán thưởng ngươi đấy.'",
+            "Nạp Lan Yên Nhiên (mỉm cười thanh lãnh đầy cảm kích): 'Nhờ linh hồn lực hùng hậu của ngươi mà chúng ta đã thuận lợi đứng vững trong Thập Cường vượt Thử Triều Âm Ba Trận! Đến cả Mộ Thanh Loan của Tinh Vẫn Các cũng hết lời tán thưởng ngươi đấy.'",
             "Nạp Lan Yên Nhiên (hạ giọng tiết lộ mật tin): 'Ngươi đang tìm Phong Tôn Giả phải không? Ít lâu nữa Tứ Phương Các Đại Hội sẽ khai mạc tại Đỉnh Lôi Sơn — Phong Tôn Giả chắc chắn đích thân tới dự! Nhưng trước hết hãy gặp Tộc Trưởng Kim Thạch và đột phá Đấu Tông tại Huyết Đàm đã!'",
             "Tiêu Viêm (ánh mắt sáng bừng hy vọng): 'Tứ Phương Các Đại Hội sao... Đa tạ tin tức quý giá này của cô nương! Bước đầu tiên, ta nhất định phải tiến vào hàng ngũ Đấu Tông tại Huyết Đàm này!'"
           ],
@@ -1521,7 +1521,7 @@
           "lines": [
             "Tiểu Y Tiên (ánh mắt tím sáng lên hy vọng giữa mật động vực sâu): 'Thiên Hỏa tiền bối nói thật sao? Độc Đan Chi Pháp thật sự có thể nén toàn bộ độc khí thành Bổn Mệnh Độc Đan, giúp ta hóa giải vĩnh viễn lời nguyền tự bạo và đột phá Đấu Tôn?!'",
             "Thiên Hỏa Tôn Giả (truyền âm sang sảng): 'Không sai! Nhưng cả Độc Đan Chi Pháp lẫn nghi thức tái tạo nhục thân cho lão phu đều cần Ma Hạch & Tinh Huyết Thất Giai Đỉnh Phong của con Thiên Hạt Độc Long Thú ngay dưới vực sâu Lạc Thần Giản!'",
-            "Tiêu Viêm (lấy ra nhục thân Vân Sơn cất giữ từ Quyển II và viên Âm Dương Mệnh Hồn Đan vừa luyện tại Phần Viêm Cốc): 'Rất tốt! Chúng ta hợp lực săn hạ Thiên Hạt Độc Long Thú trước, rồi ta lập tức phục sinh Thiên Hỏa tiền bối thành Nhất Tinh Đấu Tôn hộ pháp chặn đường Thiên Sương Tử!'",
+            "Tiêu Viêm (lấy ra nhục thân Vân Sơn cất giữ từ trận chiến Vân Lam Sơn và viên Âm Dương Mệnh Hồn Đan vừa luyện tại Phần Viêm Cốc): 'Rất tốt! Chúng ta hợp lực săn hạ Thiên Hạt Độc Long Thú trước, rồi ta lập tức phục sinh Thiên Hỏa tiền bối thành Nhất Tinh Đấu Tôn hộ pháp chặn đường Thiên Sương Tử!'",
             "Tiểu Y Tiên (gật đầu kiên định, độc vụ tím bạc cuộn trào): 'Được! Ta sẽ dùng uy áp Ách Nan Độc Thể khắc chế kịch độc của nó, Địa Yêu Khôi cản đuôi bọ cạp, huynh dứt điểm phá lớp vảy rồng!'"
           ],
           "action": ""
@@ -1755,7 +1755,7 @@
           "lines": [
             "Đại Cự Đầu Huyền Không Tử (đứng bật dậy vỗ tay vang rền khắp cửu thiên): 'Ngũ Sắc Đan Lôi giáng thế — Thiên Yêu Khôi độ kiếp thành hình! Ta đại diện Đan Tháp chính thức tuyên bố: QUÁN QUÂN ĐAN HỘI TRUNG CHÂU — TIÊU VIÊM!!'",
             "Yêu Nữ Tào Dĩnh (đôi mắt cong cong mỉm cười đầy ngưỡng mộ): 'Ngũ Sắc Đan Lôi... Quả nhiên là tên yêu nghiệt không thể đo lường bằng lẽ thường. Chúc mừng Quán Quân đại nhân — lần này Tào Dĩnh ta tâm phục khẩu phục!'",
-            "Huyền Không Tử (hạ giọng ngưng trọng): 'Cổng Ngân Hà Tinh Vực sắp mở cho Top 10! Tử Nghiên vừa phát hiện bí mật Thái Hư Cổ Long Ấn Ký trên người #9 Tam Thiên Diễm Viêm Hỏa — nhưng hãy cảnh giác, Mộ Cốt thua trận chắc chắn sẽ kích hoạt âm mưu Hồn Điện!'"
+            "Huyền Không Tử (hạ giọng ngưng trọng): 'Cổng Ngân Hà Tinh Vực sắp mở cho Thập Cường! Tử Nghiên vừa phát hiện bí mật Thái Hư Cổ Long Ấn Ký trên người #9 Tam Thiên Diễm Viêm Hỏa — nhưng hãy cảnh giác, Mộ Cốt thua trận chắc chắn sẽ kích hoạt âm mưu Hồn Điện!'"
           ],
           "action": "heal_full"
         }
@@ -1894,7 +1894,7 @@
           "lines": [
             "Phong Tôn Giả (đứng ngoài thạch thất hậu sơn Tinh Vẫn Các, giọng trầm lắng xúc động): 'Đã tròn một năm kể từ đêm huyết chiến Vong Hồn Sơn Mạch... Chưởng lực Ngũ Tinh Đấu Tôn Đỉnh Phong của Trích Tinh Lão Quỷ gần như đánh tan toàn bộ kinh mạch con.'",
             "Dược Trần (tàn hồn tiều tụy nhưng ánh mắt chợt bừng sáng khi cảm nhận luồng hấp lực thiên địa trăm dặm cuộn xoáy): 'Kỳ tích rồi! Bất Tử Chi Thân của #9 Tam Thiên Diễm Viêm Hỏa đang điên cuồng tái tạo cốt mạch, lại cộng hưởng dược lực Phá Hậu Nhi Lập ẩn tàng của viên Âm Dương Huyền Long Đan năm xưa!'",
-            "Phong Tôn Giả (chỉ lên bầu trời Tinh Vẫn Giới nơi không gian bắt đầu vặn vẹo cộng hưởng): 'Phá nhi hậu lập!! Nắm lấy quy tắc Không Gian Chi Lực và bứt phá thẳng vào đại cảnh giới ĐẤU TÔN (Bậc 9) ngay lúc này đi, Tiêu Viêm!'"
+            "Phong Tôn Giả (chỉ lên bầu trời Tinh Vẫn Giới nơi không gian bắt đầu vặn vẹo cộng hưởng): 'Phá nhi hậu lập!! Nắm lấy quy tắc Không Gian Chi Lực và bứt phá thẳng vào đại cảnh giới ĐẤU TÔN ngay lúc này đi, Tiêu Viêm!'"
           ],
           "action": ""
         },
@@ -2026,7 +2026,7 @@
           "lines": [
             "Tông Chủ Vân Vận (sau khi bạn bật Đệ Tam Biến cùng Đại Thiên Tạo Hóa Chưởng đánh bại Yêu Hoa Tà Quân, dùng Dị Hỏa ôn dưỡng giải phong ấn giúp nàng gây Thiên Địa Dị Tượng đăng cơ Bát Tinh Đấu Tôn Tông Chủ): 'Tiêu Viêm, cảm ơn huynh... Từ giờ trở đi, dù phía trước là Hồn Điện hay ngàn trùng sóng gió, Hoa Tông và ta vĩnh viễn đứng về phía Tinh Vẫn Các!'",
             "Thái Thượng Trưởng Lão Thanh Tiên Tử (Cao Cấp Bán Thánh, âm thầm mỉm cười gật đầu từ hậu sơn): 'Đệ tử của Dược Trần quả nhiên bất phàm... Minh ước Bách Hoa — Tinh Vẫn đã thành, Trung Châu sắp bước sang kỷ nguyên mới rồi!'",
-            "Tiêu Viêm (ngước nhìn bầu trời Bách Hoa Cốc trong đêm hoa đào rơi, lòng đầy hào khí hướng tới Quyển IV): 'Sư tôn đã phục sinh Bán Thánh, Hoa Tông đã kết minh, nhưng Tử Nghiên và lời hẹn Thành Nhân Lễ Cổ Giới vẫn đang chờ phía trước — Hư Không Lôi Trì Cổ Long Đảo, ta tới đây!'"
+            "Tiêu Viêm (ngước nhìn bầu trời Bách Hoa Cốc trong đêm hoa đào rơi, lòng đầy hào khí hướng tới Viễn Cổ Thánh Vực): 'Sư tôn đã phục sinh Bán Thánh, Hoa Tông đã kết minh, nhưng Tử Nghiên và lời hẹn Thành Nhân Lễ Cổ Giới vẫn đang chờ phía trước — Hư Không Lôi Trì Cổ Long Đảo, ta tới đây!'"
           ],
           "action": "heal_full"
         }
@@ -2134,8 +2134,8 @@
           "default": true,
           "lines": [
             "Trưởng Lão Ủy Thác Bắc Vực (vuốt râu chỉ lên tấm bảng truy nã bằng đồng đen): 'Chào vị cường giả Đấu Hoàng! Bắc Vực Trung Châu địa rộng người thưa, từ Vạn Xà Hạp, Thiên Mục Sơn cho tới Đỉnh Lôi Sơn đâu đâu cũng đầy rẫy hung thú và sát thủ Hoàng Tuyền Các!'",
-            "Trưởng Lão Ủy Thác Bắc Vực: 'Thương hội Hàn Gia cùng Trạm Trùng Động luôn treo thưởng hậu hĩnh EXP, Vàng và Đá Cường Hóa cho những ai nhận Hợp Đồng Ủy Thác thanh trừ Yêu Xà Hạ Mãng hay Hoàng Tuyền Đao Khách.'",
-            "Trưởng Lão Ủy Thác Bắc Vực: 'Cày cấp ở Bắc Vực là bước đệm tốt nhất để tích lũy năng lượng trước khi bước chân vào Thiên Sơn Huyết Đàm đột phá Đấu Tông!'"
+            "Trưởng Lão Ủy Thác Bắc Vực: 'Thương hội Hàn Gia cùng Trạm Trùng Động luôn treo thưởng hậu hĩnh tu vi, Kim Tệ và Đá Cường Hóa cho những ai nhận Hợp Đồng Ủy Thác thanh trừ Yêu Xà Hạ Mãng hay Hoàng Tuyền Đao Khách.'",
+            "Trưởng Lão Ủy Thác Bắc Vực: 'Rèn luyện ở Bắc Vực là bước đệm tốt nhất để tích lũy năng lượng trước khi bước chân vào Thiên Sơn Huyết Đàm đột phá Đấu Tông!'"
           ],
           "action": ""
         }
@@ -2328,7 +2328,7 @@
           "default": true,
           "lines": [
             "Chấp Sự Hỏa Đàn Phần Viêm (mặc trường bào đỏ viền kim văn): 'Chào mừng khách quý Phần Viêm Cốc! Hỏa mạch Chích Hỏa Sơn Mạch kết nối trực tiếp với thung lũng băng độc Lạc Thần Giản nên dị biến ma thú diễn ra quanh năm.'",
-            "Chấp Sự Hỏa Đàn Phần Viêm: 'Cốc Chủ Đường Chấn mở lệnh thưởng hậu hĩnh cho các vị cường giả nhận ủy thác thanh trừ Xích Hỏa Thạch Nhân, Băng Hà Cốc Hộ Pháp và đặc biệt là săn World Boss Thiên Hạt Độc Long Thú!'",
+            "Chấp Sự Hỏa Đàn Phần Viêm: 'Cốc Chủ Đường Chấn mở lệnh thưởng hậu hĩnh cho các vị cường giả nhận ủy thác thanh trừ Xích Hỏa Thạch Nhân, Băng Hà Cốc Hộ Pháp và đặc biệt là săn Cự Phách Thiên Hạt Độc Long Thú!'",
             "Chấp Sự Hỏa Đàn Phần Viêm: 'Hoàn thành ủy thác đều đặn sẽ giúp ngài tích trữ dồi dào Bạch Cốt Linh Chi và Tuyết Cốt Hoa chuẩn bị cho Đan Hội Trung Châu!'"
           ],
           "action": ""
@@ -2401,7 +2401,7 @@
           "lines": [
             "Cổ Huân Nhi (mỉm cười tự hào nhớ lại vẻ mặt bẽ bàng của Linh Tuyền): 'Linh Tuyền luôn cậy thế Thất Thống Lĩnh Hắc Yên Quân xem thường huynh — hôm nay bị huynh một chiêu đánh hộc máu trước toàn đội, chắc hẳn hắn đã mở rộng tầm mắt rồi!'",
             "Cổ Huân Nhi (khẽ nắm chặt tay bạn trước khi bước vào khe không gian về Cổ Giới): 'Đế Ấn Quyết Ngũ Ấn Hợp Nhất sánh ngang Thiên Giai! Huân Nhi sẽ chờ tin chiến thắng Quán Quân Đan Hội của huynh tại Cổ Giới — Tiêu Viêm ca ca, nhất định phải giữ gìn sức khỏe nhé!'",
-            "Cổ Huân Nhi (quay đầu mỉm cười dịu dàng lần cuối dưới ánh nắng sớm Diệp Thành): 'Tới Thành Nhân Lễ Cổ Giới ở Quyển IV, chúng ta nhất định sẽ sớm ngày đoàn tụ...'"
+            "Cổ Huân Nhi (quay đầu mỉm cười dịu dàng lần cuối dưới ánh nắng sớm Diệp Thành): 'Tới Thành Nhân Lễ Cổ Giới nơi Viễn Cổ Thánh Vực, chúng ta nhất định sẽ sớm ngày đoàn tụ...'"
           ],
           "action": "heal_full"
         }
@@ -2679,7 +2679,7 @@
           "default": true,
           "lines": [
             "Phong Tôn Giả (cười lớn đầy mãn nguyện, nét cô tịch mấy chục năm tan biến hoàn toàn): 'Cao Cấp Bán Thánh Dược Trần! Cửu Thiên Tôn và Hắc Bạch Thiên Tôn phải hộc máu tháo chạy như chó mất nhà — từ nay toàn Trung Châu ai còn dám coi nhẹ Tinh Vẫn Các ta?!'",
-            "Phong Tôn Giả: 'Con nay đã là Thiếu Các Chủ Tinh Vẫn Các, lại kết minh bền chặt với Đan Tháp, Phần Viêm Cốc và Hoa Tông. Phía Nam Tinh Vẫn Giới có khe hư không nối thẳng Hư Không Lôi Trì Cổ Long Đảo — con đường lớn sang Quyển IV đang rộng mở trước mắt con!'",
+            "Phong Tôn Giả: 'Con nay đã là Thiếu Các Chủ Tinh Vẫn Các, lại kết minh bền chặt với Đan Tháp, Phần Viêm Cốc và Hoa Tông. Phía Nam Tinh Vẫn Giới có khe hư không nối thẳng Hư Không Lôi Trì Cổ Long Đảo — con đường lớn sang Viễn Cổ Thánh Vực đang rộng mở trước mắt con!'",
             "Phong Tôn Giả (mỉm cười tự hào): 'Mỗi khi mệt mỏi cứ quay về Tinh Vẫn Các, nơi đây vĩnh viễn là nhà của con!'"
           ],
           "action": "heal_full"
@@ -2727,7 +2727,7 @@
           "default": true,
           "lines": [
             "Thiết Kiếm Tôn Giả (hình ảnh kiếm ý hào hùng vẫn khắc sâu trong ký ức Tinh Vẫn Các): 'Đừng đau buồn vì sự đoạn hậu nơi Vong Hồn Sơn Mạch — những cường giả có linh hồn lực cực cao quay lại phế tích đều thấy một mảnh vảy rồng tím và dấu vết Không Gian Chi Lực của Thái Hư Cổ Long!'",
-            "Thiết Kiếm Tôn Giả (dư âm kiếm ý): 'Hào kiệt trọng nghĩa trời không tuyệt đường! Một ngày nào đó tại Cổ Long Đảo ở Quyển IV, chắc chắn sẽ có cuộc trùng phùng bất ngờ đầy nước mắt!'",
+            "Thiết Kiếm Tôn Giả (dư âm kiếm ý): 'Hào kiệt trọng nghĩa trời không tuyệt đường! Một ngày nào đó tại Cổ Long Đảo nơi Viễn Cổ Thánh Vực, chắc chắn sẽ có cuộc trùng phùng bất ngờ đầy nước mắt!'",
             "Phong Tôn Giả (khẽ cảm khái khi đi ngang tượng kiếm): 'Nếu thật sự là cường giả Thái Hư Cổ Long cứu được Thiết Kiếm lão hữu, ân tình ấy Tinh Vẫn Các nhất định báo đáp gấp mười!'"
           ],
           "action": "heal_full"
@@ -2777,7 +2777,7 @@
           "default": true,
           "lines": [
             "Tổng Quản Tinh Vẫn Các (cúi chào cung kính vị Thiếu Các Chủ): 'Bẩm Thiếu Các Chủ! Sau chiến thắng vang dội đẩy lui Cửu Thiên Tôn và Hắc Bạch Thiên Tôn, anh hào khắp Trung Châu đang nô nức đổ về đầu quân cho Tinh Vẫn Các!'",
-            "Tổng Quản Tinh Vẫn Các: 'Các Hợp Đồng Ủy Thác cấp Đấu Tôn tại Vong Hồn Sơn Mạch và Viễn Cổ Di Tích Thú Vực hiện thưởng cực kỳ hậu hĩnh Năng Lượng Hạch Cấp 8, Hồn Anh Yêu Quả cùng lượng lớn EXP đột phá!'",
+            "Tổng Quản Tinh Vẫn Các: 'Các Hợp Đồng Ủy Thác cấp Đấu Tôn tại Vong Hồn Sơn Mạch và Viễn Cổ Di Tích Thú Vực hiện thưởng cực kỳ hậu hĩnh Năng Lượng Hạch Cấp 8, Hồn Anh Yêu Quả cùng lượng lớn tu vi đột phá!'",
             "Tổng Quản Tinh Vẫn Các: 'Xin ngài hãy tích cực rèn luyện để chuẩn bị cho hành trình tới Cổ Long Đảo và Cổ Giới!'"
           ],
           "action": ""
@@ -2825,7 +2825,7 @@
           "default": true,
           "lines": [
             "Hồn Ấn Sư Tôn Dược Trần (tỏa ánh ấm áp giữa phế tích Tỏa Hồn Đại Lao): 'Xiềng xích Hồn Điện đã bị đốt cháy tan tành, hàng trăm linh hồn cường giả Trung Châu từng bị giam giữ cũng đã được phóng thích!'",
-            "Hồn Ấn Sư Tôn Dược Trần: 'Nơi đây là tử địa Tự Do PK đầy rẫy sát khí — hãy mau rút qua khe hư không phía Nam trở về Tinh Vẫn Giới!'",
+            "Hồn Ấn Sư Tôn Dược Trần: 'Nơi đây là chiến địa vô pháp đầy rẫy sát khí — hãy mau rút qua khe hư không phía Nam trở về Tinh Vẫn Giới!'",
             "Hồn Ấn Sư Tôn Dược Trần (truyền âm an ủi): 'Phân Điện Vong Hồn đã hóa phế tích, mối nhục Vân Lam Sơn năm xưa cuối cùng cũng bắt đầu được rửa sạch rồi!'"
           ],
           "action": "heal_full"
@@ -2850,7 +2850,7 @@
           "lines": [
             "Thanh Lân Đấu Tôn (mỉm cười dịu dàng như cô bé năm nào ở Thạch Mạc Thành): 'Chủ Điện Tạo Hóa Thánh Giả đã sụp đổ nhưng 3 chiếc xương sườn Đại Thiên Tạo Hóa Chưởng cùng Cánh Tay Phải Đấu Thánh đều đã thuộc về thiếu gia!'",
             "Thanh Lân: 'Từ giờ trở đi Thanh Lân sẽ theo thiếu gia về Tinh Vẫn Các và cùng đi Hoa Tông — không bao giờ để lạc mất thiếu gia thêm lần nào nữa!'",
-            "Thanh Lân (ánh mắt ánh lên quyết tâm): 'Nếu tộc Cửu U Địa Minh Mãng còn dám gây sự ở Quyển IV, muội sẽ đích thân khiến chúng phải hối hận!'"
+            "Thanh Lân (ánh mắt ánh lên quyết tâm): 'Nếu tộc Cửu U Địa Minh Mãng còn dám gây sự nơi Viễn Cổ Thánh Vực, muội sẽ đích thân khiến chúng phải hối hận!'"
           ],
           "action": "heal_full"
         }
@@ -2897,7 +2897,7 @@
           "default": true,
           "lines": [
             "Tông Chủ Vân Vận (khoác trường bào Tông Chủ Hoa Tông trang nhã, khí tức Bát Tinh Đấu Tôn thanh cao mà ấm áp): 'Nhờ huynh đánh bại Yêu Hoa Tà Quân và dùng Dị Hỏa giúp ta luyện hóa trọn vẹn truyền thừa Hoa Bà Bà, Thiên Địa Dị Tượng đã chứng nhận ngôi vị Tông Chủ của ta.'",
-            "Tông Chủ Vân Vận (mỉm cười bâng khuâng giữa mưa cánh hoa đào): 'Hoa Tông và Tinh Vẫn Các đã kết thành minh ước sinh tử. Chặng đường Quyển IV tới Cổ Long Đảo và Cổ Giới đầy rẫy phong ba — xin huynh luôn bình an, Hoa Giới mãi là hậu phương đón huynh trở về!'",
+            "Tông Chủ Vân Vận (mỉm cười bâng khuâng giữa mưa cánh hoa đào): 'Hoa Tông và Tinh Vẫn Các đã kết thành minh ước sinh tử. Chặng đường phía trước tới Cổ Long Đảo và Cổ Giới đầy rẫy phong ba — xin huynh luôn bình an, Hoa Giới mãi là hậu phương đón huynh trở về!'",
             "Tông Chủ Vân Vận (khẽ trao một bình Bách Hoa Ngọc Lộ): 'Khi nào đại chiến Hồn Điện nổ ra, Bách Hoa Cốc nhất định dốc toàn lực sát cánh cùng huynh!'"
           ],
           "action": "heal_full"
@@ -2972,7 +2972,7 @@
           "lines": [
             "Sứ Giả Minh Ước Bách Hoa (mặc áo bào màu hoa đào thanh lịch): 'Minh Ước Bách Hoa — Tinh Vẫn đã chính thức ký kết! Tuy Thiên Minh Tông đã bị đuổi khỏi sơn môn, nhưng tàn dư của Yêu Hoa Tà Quân và các thế lực thù địch vẫn còn rình rập quanh biên giới Thú Vực — Viễn Cổ Di Tích.'",
             "Sứ Giả Minh Ước Bách Hoa: 'Các vị anh hùng có thể nhận ủy thác truy nã Tàn Hồn Tạo Hóa Thánh Giả hay quét sạch phục binh quanh Di Tích để nhận Bách Hoa Ngọc Lộ, Vàng và Đá Cường Hóa cao cấp!'",
-            "Sứ Giả Minh Ước Bách Hoa: 'Cổ Trận Nam Hoa Tông thông thẳng về Tinh Vẫn Giới, từ đó ngài có thể bước tiếp sang Quyển IV — Cổ Long Đảo!'"
+            "Sứ Giả Minh Ước Bách Hoa: 'Cổ Trận Nam Hoa Tông thông thẳng về Tinh Vẫn Giới, từ đó ngài có thể bước tiếp sang Viễn Cổ Thánh Vực — Cổ Long Đảo!'"
           ],
           "action": ""
         }
@@ -3007,8 +3007,8 @@
     {
       "id": "v3_bounty_03",
       "volume": 3,
-      "title": "Truy Nã World Boss: Thiên Hạt Độc Long Thú",
-      "objective": "Hợp lực săn hạ World Boss [Thiên Hạt Độc Long Thú] tại Vực Độc Lạc Thần Giản để đoạt Ma Hạch Thất Giai.",
+      "title": "Truy Nã Cự Phách: Thiên Hạt Độc Long Thú",
+      "objective": "Hợp lực săn hạ Cự Phách Thiên Hạt Độc Long Thú tại Vực Độc Lạc Thần Giản để đoạt Ma Hạch Thất Giai.",
       "zone_id": "v3_grind_lac_than_gian",
       "enemy_id": "v3_boss_thien_hat_doc_long_thu",
       "target_count": 1,
@@ -3032,7 +3032,7 @@
       "id": "v3_bounty_05",
       "volume": 3,
       "title": "Truy Nã Đan Vực: Chặn Đứng Mộ Cốt Lão Nhân",
-      "objective": "Hợp lực đánh bại World Boss [Mộ Cốt Lão Nhân] đang ẩn nấp phá hoại tại Đan Giới — Viễn Cổ Dược Viên.",
+      "objective": "Hợp lực đánh bại Cự Phách Mộ Cốt Lão Nhân đang ẩn nấp phá hoại tại Đan Giới — Viễn Cổ Dược Viên.",
       "zone_id": "v3_grind_dan_gioi_thao_nguyen",
       "enemy_id": "v3_boss_mo_cot_lao_nhan",
       "target_count": 1,
@@ -3044,7 +3044,7 @@
       "id": "v3_bounty_06",
       "volume": 3,
       "title": "Truy Nã Di Tích: Tàn Hồn Tạo Hóa Thánh Giả",
-      "objective": "Hợp lực khiêu chiến World Boss [Tàn Hồn Tạo Hóa Thánh Giả] tại Thú Vực — Viễn Cổ Đấu Thánh Di Tích.",
+      "objective": "Hợp lực khiêu chiến Cự Phách Tàn Hồn Tạo Hóa Thánh Giả tại Thú Vực — Viễn Cổ Đấu Thánh Di Tích.",
       "zone_id": "v3_boss_vien_co_di_tich",
       "enemy_id": "v3_boss_tan_hon_tao_hoa",
       "target_count": 1,

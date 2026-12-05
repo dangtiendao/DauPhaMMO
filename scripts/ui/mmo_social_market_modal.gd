@@ -47,6 +47,7 @@ var _profile: Dictionary = {}
 
 func _ready() -> void:
 	visible = false
+	z_index = 45
 	set_anchors_preset(Control.PRESET_CENTER)
 	offset_left = -495
 	offset_top = -305
@@ -81,7 +82,10 @@ func _build_layout() -> void:
 	hdr.add_child(title)
 	var close_btn := Button.new()
 	close_btn.text = "✖ Đóng [ESC]"
-	close_btn.pressed.connect(func() -> void: visible = false)
+	close_btn.pressed.connect(func() -> void:
+		visible = false
+		MmoUiStyle.play_ui_sfx("ui_close")
+	)
 	hdr.add_child(close_btn)
 
 	status_lbl = Label.new()
@@ -91,6 +95,7 @@ func _build_layout() -> void:
 
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.tab_changed.connect(func(_i: int) -> void: MmoUiStyle.play_ui_sfx("ui_click"))
 	root_vb.add_child(tabs)
 
 	_build_party_tab()
@@ -119,6 +124,7 @@ func _build_party_tab() -> void:
 	var acc_b := Button.new()
 	acc_b.text = "✔ Chấp Nhận"
 	acc_b.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
 		party_invite_bar.visible = false
 		NetworkManager.request_party_respond(true)
 	)
@@ -126,6 +132,7 @@ func _build_party_tab() -> void:
 	var dec_b := Button.new()
 	dec_b.text = "✖ Từ Chối"
 	dec_b.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
 		party_invite_bar.visible = false
 		NetworkManager.request_party_respond(false)
 	)
@@ -142,7 +149,7 @@ func _build_party_tab() -> void:
 	cols.add_child(l_vb)
 	var l_t := Label.new()
 	l_t.text = "TỔ ĐỘI HIỆN TẠI (TỐI ĐA 4 NGƯỜI · +15% EXP & CHIA SẺ SĂN QUÁI CÙNG ZONE)"
-	l_t.add_theme_font_size_override("font_size", 10)
+	l_t.add_theme_font_size_override("font_size", 11)
 	l_t.add_theme_color_override("font_color", Color("#80ED99"))
 	l_vb.add_child(l_t)
 	var sc_m := ScrollContainer.new()
@@ -159,7 +166,7 @@ func _build_party_tab() -> void:
 	cols.add_child(r_vb)
 	var r_t := Label.new()
 	r_t.text = "ĐẤU GIẢ ĐANG ONLINE (MỜI TỔ ĐỘI / GIAO DỊCH 1-1)"
-	r_t.add_theme_font_size_override("font_size", 10)
+	r_t.add_theme_font_size_override("font_size", 11)
 	r_t.add_theme_color_override("font_color", Color("#70D6FF"))
 	r_vb.add_child(r_t)
 	var sc_o := ScrollContainer.new()
@@ -191,6 +198,7 @@ func _build_trade_tab() -> void:
 	var ta_b := Button.new()
 	ta_b.text = "✔ Chấp Nhận Giao Dịch"
 	ta_b.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
 		trade_req_bar.visible = false
 		NetworkManager.request_trade_respond(_pending_trade_from, true)
 	)
@@ -198,6 +206,7 @@ func _build_trade_tab() -> void:
 	var td_b := Button.new()
 	td_b.text = "✖ Từ Chối"
 	td_b.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
 		trade_req_bar.visible = false
 		NetworkManager.request_trade_respond(_pending_trade_from, false)
 	)
@@ -271,12 +280,18 @@ func _build_trade_tab() -> void:
 	trade_confirm_btn = Button.new()
 	trade_confirm_btn.text = "✅ Xác Nhận Giao Dịch"
 	trade_confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	trade_confirm_btn.pressed.connect(func() -> void: NetworkManager.request_trade_confirm())
+	trade_confirm_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		NetworkManager.request_trade_confirm()
+	)
 	foot.add_child(trade_confirm_btn)
 
 	trade_cancel_btn = Button.new()
 	trade_cancel_btn.text = "✖ Hủy"
-	trade_cancel_btn.pressed.connect(func() -> void: NetworkManager.request_trade_cancel())
+	trade_cancel_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		NetworkManager.request_trade_cancel()
+	)
 	foot.add_child(trade_cancel_btn)
 
 
@@ -296,13 +311,16 @@ func _build_auction_tab() -> void:
 	var lt := Label.new()
 	lt.text = "SÀN ĐẤU GIÁ MỄ ĐẶC NHĨ ONLINE (MUA ĐỨT NGAY — TIỀN VỀ HỘP THƯ OFFLINE)"
 	lt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lt.add_theme_font_size_override("font_size", 10)
+	lt.add_theme_font_size_override("font_size", 11)
 	lt.add_theme_color_override("font_color", Color("#FFD166"))
 	lh.add_child(lt)
 	var ref_b := Button.new()
 	ref_b.text = "🔄 Làm Mới"
-	ref_b.add_theme_font_size_override("font_size", 10)
-	ref_b.pressed.connect(func() -> void: NetworkManager.request_market_refresh())
+	ref_b.add_theme_font_size_override("font_size", 11)
+	ref_b.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		NetworkManager.request_market_refresh()
+	)
 	lh.add_child(ref_b)
 
 	var sc_a := ScrollContainer.new()
@@ -368,7 +386,7 @@ func _build_auction_tab() -> void:
 
 	sell_tax_lbl = Label.new()
 	sell_tax_lbl.text = "Thuế sàn (6%): -6 Vàng · Thực nhận: 94 Vàng"
-	sell_tax_lbl.add_theme_font_size_override("font_size", 10)
+	sell_tax_lbl.add_theme_font_size_override("font_size", 11)
 	sell_tax_lbl.add_theme_color_override("font_color", Color("#FFE599"))
 	r_vb.add_child(sell_tax_lbl)
 
@@ -386,7 +404,7 @@ func _build_mail_tab() -> void:
 
 	var mt := Label.new()
 	mt.text = "HỘP THƯ CÁ NHÂN — NHẬN VÀNG BÁN ĐẤU GIÁ & VẬT PHẨM HOÀN TRẢ KỂ CẢ KHI OFFLINE"
-	mt.add_theme_font_size_override("font_size", 10)
+	mt.add_theme_font_size_override("font_size", 11)
 	mt.add_theme_color_override("font_color", Color("#FFD166"))
 	tab_m.add_child(mt)
 
@@ -401,7 +419,8 @@ func _build_mail_tab() -> void:
 
 func open_tab(tab_idx: int, prof_dict: Dictionary) -> void:
 	_profile = prof_dict.duplicate(true)
-	visible = true
+	MmoUiStyle.animate_modal_open(self)
+	MmoUiStyle.play_ui_sfx("ui_open")
 	if tabs != null:
 		tabs.current_tab = clampi(tab_idx, 0, tabs.get_tab_count() - 1)
 	NetworkManager.request_market_refresh()
@@ -412,6 +431,7 @@ func refresh_content(prof_dict: Dictionary) -> void:
 	_profile = prof_dict.duplicate(true)
 	if not visible or _profile.is_empty():
 		return
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
 	status_lbl.text = "%s · 🪙 %s Vàng · Túi Nạp Giới: %d/%d · Tài khoản: %s" % [
 		prof.display_name, MmoUiStyle.fmt_num(float(prof.gold)), prof.gear_bag.size(), PlayerProfile.MAX_GEAR_BAG,
@@ -422,6 +442,7 @@ func refresh_content(prof_dict: Dictionary) -> void:
 	_populate_sell_picker()
 	_refresh_auction_tab()
 	_refresh_mail_tab()
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _clear_nd(nd: Node) -> void:
@@ -438,6 +459,7 @@ func _on_party_invite_received(inv: Dictionary) -> void:
 func _refresh_party_tab() -> void:
 	if party_members_vb == null or online_players_vb == null:
 		return
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	_clear_nd(party_members_vb)
 	var pty: Dictionary = NetworkManager.local_party_cache
 	var members: Array = pty.get("members", []) as Array
@@ -470,11 +492,17 @@ func _refresh_party_tab() -> void:
 				var kick_b := Button.new()
 				kick_b.text = "Đá"
 				var cap_p: int = mpid
-				kick_b.pressed.connect(func() -> void: NetworkManager.request_party_kick(cap_p))
+				kick_b.pressed.connect(func() -> void:
+					MmoUiStyle.play_ui_sfx("ui_click")
+					NetworkManager.request_party_kick(cap_p)
+				)
 				row.add_child(kick_b)
 		var lv_btn := Button.new()
 		lv_btn.text = "↩ Rời Tổ Đội"
-		lv_btn.pressed.connect(func() -> void: NetworkManager.request_party_leave())
+		lv_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_party_leave()
+		)
 		party_members_vb.add_child(lv_btn)
 
 	_clear_nd(online_players_vb)
@@ -495,15 +523,22 @@ func _refresh_party_tab() -> void:
 		row.add_child(lbl)
 		var inv_b := Button.new()
 		inv_b.text = "+ Tổ Đội"
-		inv_b.add_theme_font_size_override("font_size", 10)
+		inv_b.add_theme_font_size_override("font_size", 11)
 		var cap_id: int = pid
-		inv_b.pressed.connect(func() -> void: NetworkManager.request_party_invite(cap_id))
+		inv_b.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_party_invite(cap_id)
+		)
 		row.add_child(inv_b)
 		var tr_b := Button.new()
 		tr_b.text = "🤝 Giao Dịch"
-		tr_b.add_theme_font_size_override("font_size", 10)
-		tr_b.pressed.connect(func() -> void: NetworkManager.request_trade_request(cap_id))
+		tr_b.add_theme_font_size_override("font_size", 11)
+		tr_b.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_trade_request(cap_id)
+		)
 		row.add_child(tr_b)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _on_trade_request_received(req: Dictionary) -> void:
@@ -528,6 +563,9 @@ func _on_trade_state_updated(tr: Dictionary) -> void:
 func _refresh_trade_tab() -> void:
 	if trade_my_item_opt == null:
 		return
+	var prev_meta: String = ""
+	if trade_my_item_opt.selected >= 0 and trade_my_item_opt.selected < trade_my_item_opt.item_count:
+		prev_meta = str(trade_my_item_opt.get_item_metadata(trade_my_item_opt.selected))
 	trade_my_item_opt.clear()
 	if not _profile.is_empty():
 		var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
@@ -542,6 +580,11 @@ func _refresh_trade_tab() -> void:
 			var g: Dictionary = g_v as Dictionary
 			trade_my_item_opt.add_item("Trang bị: %s" % EquipmentSystem.get_item_display_name(g))
 			trade_my_item_opt.set_item_metadata(trade_my_item_opt.item_count - 1, "gear:" + str(g.get("uid", "")))
+	if prev_meta != "":
+		for idx in range(trade_my_item_opt.item_count):
+			if str(trade_my_item_opt.get_item_metadata(idx)) == prev_meta:
+				trade_my_item_opt.select(idx)
+				break
 
 	var in_trade: bool = not _active_trade.is_empty()
 	trade_lock_btn.disabled = not in_trade
@@ -599,18 +642,23 @@ func _on_add_trade_item() -> void:
 
 
 func _on_toggle_trade_lock() -> void:
+	MmoUiStyle.play_ui_sfx("ui_click")
 	var is_a: bool = (int(_active_trade.get("peer_a", 0)) == NetworkManager.local_peer_id)
 	var cur_l: bool = bool(_active_trade.get("locked_a" if is_a else "locked_b", false))
 	NetworkManager.request_trade_set_lock(not cur_l)
 
 
 func _push_trade_offer() -> void:
+	MmoUiStyle.play_ui_sfx("ui_click")
 	NetworkManager.request_trade_update_offer(int(trade_my_gold_spin.value), _draft_items, _draft_gear_uids)
 
 
 func _populate_sell_picker() -> void:
 	if sell_item_opt == null or _profile.is_empty():
 		return
+	var prev_meta: String = ""
+	if sell_item_opt.selected >= 0 and sell_item_opt.selected < sell_item_opt.item_count:
+		prev_meta = str(sell_item_opt.get_item_metadata(sell_item_opt.selected))
 	sell_item_opt.clear()
 	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
 	var is_gear: bool = (sell_kind_opt.selected == 1)
@@ -629,11 +677,17 @@ func _populate_sell_picker() -> void:
 				var nm: String = str(MmoDatabase.get_item_def(ik).get("name", ik))
 				sell_item_opt.add_item("%s (×%d)" % [nm, cnt])
 				sell_item_opt.set_item_metadata(sell_item_opt.item_count - 1, ik)
+	if prev_meta != "":
+		for idx in range(sell_item_opt.item_count):
+			if str(sell_item_opt.get_item_metadata(idx)) == prev_meta:
+				sell_item_opt.select(idx)
+				break
 
 
 func _on_submit_auction_listing() -> void:
 	if sell_item_opt.selected < 0:
 		return
+	MmoUiStyle.play_ui_sfx("ui_click")
 	var kind: String = "gear" if sell_kind_opt.selected == 1 else "item"
 	var target_id: String = str(sell_item_opt.get_item_metadata(sell_item_opt.selected))
 	NetworkManager.request_auction_list(kind, target_id, int(sell_qty_spin.value), int(sell_price_spin.value))
@@ -642,6 +696,7 @@ func _on_submit_auction_listing() -> void:
 func _refresh_auction_tab() -> void:
 	if auction_list_vb == null:
 		return
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	_clear_nd(auction_list_vb)
 	var my_acc: String = str(_profile.get("account_name", ""))
 	var list: Array = NetworkManager.local_auction_cache
@@ -652,6 +707,7 @@ func _refresh_auction_tab() -> void:
 		emp.add_theme_font_size_override("font_size", 11)
 		emp.add_theme_color_override("font_color", Color("#94A3B8"))
 		auction_list_vb.add_child(emp)
+		MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 		return
 
 	for lst_v in list:
@@ -676,18 +732,26 @@ func _refresh_auction_tab() -> void:
 
 		var btn := Button.new()
 		btn.text = "↩ Gỡ Bán" if is_mine else "💰 Mua Đứt"
-		btn.add_theme_font_size_override("font_size", 10)
+		btn.add_theme_font_size_override("font_size", 11)
 		var cap_l: String = lid
 		if is_mine:
-			btn.pressed.connect(func() -> void: NetworkManager.request_auction_cancel(cap_l))
+			btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_auction_cancel(cap_l)
+			)
 		else:
-			btn.pressed.connect(func() -> void: NetworkManager.request_auction_buy(cap_l))
+			btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_auction_buy(cap_l)
+			)
 		row.add_child(btn)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _refresh_mail_tab() -> void:
 	if mail_list_vb == null:
 		return
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	_clear_nd(mail_list_vb)
 	var mails: Array = NetworkManager.local_mailbox_cache
 	if mails.is_empty():
@@ -697,6 +761,7 @@ func _refresh_mail_tab() -> void:
 		emp.add_theme_font_size_override("font_size", 11)
 		emp.add_theme_color_override("font_color", Color("#94A3B8"))
 		mail_list_vb.add_child(emp)
+		MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 		return
 	for i in range(mails.size() - 1, -1, -1):
 		var m: Dictionary = mails[i] as Dictionary
@@ -725,7 +790,7 @@ func _refresh_mail_tab() -> void:
 		var body_l := Label.new()
 		body_l.text = str(m.get("body", ""))
 		body_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body_l.add_theme_font_size_override("font_size", 10)
+		body_l.add_theme_font_size_override("font_size", 11)
 		body_l.add_theme_color_override("font_color", Color("#CBD5E1"))
 		vb.add_child(body_l)
 
@@ -733,5 +798,9 @@ func _refresh_mail_tab() -> void:
 		btn.text = "✔ Đã Nhận" if claimed else "🎁 Nhận Thư"
 		btn.disabled = claimed
 		var cap_mid: String = str(m.get("id", ""))
-		btn.pressed.connect(func() -> void: NetworkManager.request_mail_claim(cap_mid))
+		btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_mail_claim(cap_mid)
+		)
 		row.add_child(btn)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)

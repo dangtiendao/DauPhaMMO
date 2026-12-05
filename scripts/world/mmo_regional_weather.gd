@@ -1,9 +1,104 @@
 class_name MmoRegionalWeather
 extends RefCounted
-## Bộ Xây Dựng Thời Tiết & Khí Quyển Động Theo Vùng cho DauPhaMMO (Sprint 5 — v0.7):
-## - Hỗ trợ đủ 15 bản đồ Quyển I, Thiên Phần Tháp, Hắc Giác Vực, Sa Mạc Tháp Qua Nhĩ, Địa Huyệt Dung Nham,
-##   Vân Lam Sơn, Ma Thú Sơn Mạch, Tâm Ma Boss Rush, Đấu Trường Boss Tông Môn & Quảng Trường Đế Đô.
+## Bộ Xây Dựng Thời Tiết & Khí Quyển Động Theo Vùng cho DauPhaMMO (Sprint 5 + Level 1+3 Overhaul):
+## - Hỗ trợ đủ 61+ bản đồ từ Gia Mã Đế Quốc, Hắc Giác Vực, Sa Mạc Tháp Qua Nhĩ, Thiên Phần Tháp,
+##   Vân Lam Sơn, Ma Thú Sơn Mạch, Trung Châu, Đấu Trường Boss Tông Môn & Quảng Trường Đế Đô.
+## - Kết hợp lớp sương mù thể tích & tia nắng xuyên mây (ambient_mist.gdshader) cùng hạt thời tiết động.
 ## - Tự động bỏ qua trong chế độ Dedicated Server headless để tối ưu hiệu năng.
+
+const SHADER_AMBIENT_MIST_PATH: String = "res://assets/shaders/ambient_mist.gdshader"
+static var _ambient_mist_shader: Shader = null
+
+
+static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, overlay_root: Node2D) -> void:
+	if overlay_root == null or DisplayServer.get_name() == "headless":
+		return
+	if not MmoPlatform.should_enable_atmosphere_mist():
+		return
+	if _ambient_mist_shader == null:
+		if not ResourceLoader.exists(SHADER_AMBIENT_MIST_PATH):
+			return
+		_ambient_mist_shader = load(SHADER_AMBIENT_MIST_PATH) as Shader
+	if _ambient_mist_shader == null:
+		return
+
+	var mist_color := Color(1.0, 0.94, 0.78, 0.28)
+	var mist_density: float = 0.12
+	var wind_dir := Vector2(-0.014, 0.004)
+	var god_ray_strength: float = 0.14
+	var ray_color := Color(1.0, 0.95, 0.80, 1.0)
+	var ray_angle: float = 0.45
+
+	match preset:
+		"forest_fireflies":
+			mist_color = Color(0.54, 0.92, 0.72, 0.34)
+			mist_density = 0.22
+			wind_dir = Vector2(-0.016, 0.005)
+			god_ray_strength = 0.16
+			ray_color = Color(0.84, 0.98, 0.70, 1.0)
+			ray_angle = 0.50
+		"yunlan_clouds":
+			mist_color = Color(0.90, 0.95, 1.0, 0.38)
+			mist_density = 0.42
+			wind_dir = Vector2(-0.028, -0.004)
+			god_ray_strength = 0.10
+			ray_color = Color(0.95, 0.98, 1.0, 1.0)
+			ray_angle = 0.42
+		"blood_rain":
+			mist_color = Color(0.56, 0.16, 0.32, 0.36)
+			mist_density = 0.32
+			wind_dir = Vector2(0.032, -0.024)
+			god_ray_strength = 0.0
+			ray_color = Color(0.85, 0.28, 0.42, 0.60)
+			ray_angle = -0.35
+		"desert_sandstorm":
+			mist_color = Color(0.92, 0.75, 0.44, 0.36)
+			mist_density = 0.34
+			wind_dir = Vector2(-0.072, -0.012)
+			god_ray_strength = 0.05
+			ray_color = Color(1.0, 0.88, 0.62, 0.85)
+			ray_angle = 0.55
+		"tower_embers", "volcanic_embers":
+			mist_color = Color(1.0, 0.42, 0.15, 0.36) if preset == "tower_embers" else Color(0.98, 0.48, 0.18, 0.34)
+			mist_density = 0.28
+			wind_dir = Vector2(-0.008, 0.044)
+			god_ray_strength = 0.0
+			ray_color = Color(1.0, 0.72, 0.34, 0.80)
+			ray_angle = 0.38
+		"arcane_wisps":
+			mist_color = Color(0.50, 0.38, 0.88, 0.34)
+			mist_density = 0.30
+			wind_dir = Vector2(-0.012, 0.018)
+			god_ray_strength = 0.05
+			ray_color = Color(0.58, 0.88, 1.0, 0.85)
+			ray_angle = 0.42
+		_:
+			# golden_qi
+			mist_color = Color(1.0, 0.94, 0.78, 0.28)
+			mist_density = 0.12
+			wind_dir = Vector2(-0.014, 0.004)
+			god_ray_strength = 0.14
+			ray_color = Color(1.0, 0.95, 0.80, 1.0)
+			ray_angle = 0.45
+
+	var mat := ShaderMaterial.new()
+	mat.shader = _ambient_mist_shader
+	mat.set_shader_parameter("mist_color", mist_color)
+	mat.set_shader_parameter("wind_dir", wind_dir)
+	mat.set_shader_parameter("mist_density", mist_density)
+	mat.set_shader_parameter("god_ray_strength", god_ray_strength)
+	mat.set_shader_parameter("ray_color", ray_color)
+	mat.set_shader_parameter("ray_angle", ray_angle)
+
+	var mist_rect := ColorRect.new()
+	mist_rect.name = "AtmosphereMistLayer"
+	mist_rect.position = Vector2.ZERO
+	mist_rect.size = map_size
+	mist_rect.color = Color.WHITE
+	mist_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mist_rect.z_index = -1
+	mist_rect.material = mat
+	overlay_root.add_child(mist_rect)
 
 
 static func make_soft_ambient_gradient(base_col: Color) -> Gradient:
@@ -44,6 +139,9 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 	if DisplayServer.get_name() == "headless":
 		return preset
 
+	var p_scale: float = MmoPlatform.get_weather_particle_scale()
+	_attach_atmosphere_mist_layer(preset, map_size, overlay_root)
+
 	match preset:
 		"tower_embers", "volcanic_embers":
 			var embers := CPUParticles2D.new()
@@ -51,7 +149,7 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			embers.position = map_size * 0.5
 			embers.emitting = true
 			embers.preprocess = 2.0
-			embers.amount = 64 if preset == "tower_embers" else 48
+			embers.amount = maxi(8, int(round(float(64 if preset == "tower_embers" else 48) * p_scale)))
 			embers.lifetime = 3.4
 			embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			embers.emission_rect_extents = Vector2(map_size.x * 0.48, map_size.y * 0.48)
@@ -71,7 +169,7 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			rain.position = map_size * 0.5
 			rain.emitting = true
 			rain.preprocess = 1.4
-			rain.amount = 72
+			rain.amount = maxi(10, int(round(72.0 * p_scale)))
 			rain.lifetime = 1.45
 			rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			rain.emission_rect_extents = Vector2(map_size.x * 0.54, map_size.y * 0.52)
@@ -95,7 +193,7 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			sand.position = map_size * 0.5
 			sand.emitting = true
 			sand.preprocess = 1.6
-			sand.amount = 54
+			sand.amount = maxi(8, int(round(54.0 * p_scale)))
 			sand.lifetime = 2.4
 			sand.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			sand.emission_rect_extents = Vector2(map_size.x * 0.52, map_size.y * 0.50)
@@ -119,7 +217,7 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			mist.position = map_size * 0.5
 			mist.emitting = true
 			mist.preprocess = 2.4
-			mist.amount = 24
+			mist.amount = maxi(6, int(round(24.0 * p_scale)))
 			mist.lifetime = 7.2
 			mist.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			mist.emission_rect_extents = Vector2(map_size.x * 0.52, map_size.y * 0.48)
@@ -142,7 +240,7 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			fireflies.position = map_size * 0.5
 			fireflies.emitting = true
 			fireflies.preprocess = 2.0
-			fireflies.amount = 42
+			fireflies.amount = maxi(8, int(round(42.0 * p_scale)))
 			fireflies.lifetime = 5.0
 			fireflies.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			fireflies.emission_rect_extents = Vector2(map_size.x * 0.46, map_size.y * 0.46)
@@ -162,7 +260,7 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			wisps.position = map_size * 0.5
 			wisps.emitting = true
 			wisps.preprocess = 2.0
-			wisps.amount = 42
+			wisps.amount = maxi(8, int(round(42.0 * p_scale)))
 			wisps.lifetime = 4.6
 			wisps.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			wisps.emission_rect_extents = Vector2(map_size.x * 0.46, map_size.y * 0.44)
@@ -182,7 +280,7 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			qi.position = map_size * 0.5
 			qi.emitting = true
 			qi.preprocess = 2.4
-			qi.amount = 30
+			qi.amount = maxi(6, int(round(30.0 * p_scale)))
 			qi.lifetime = 6.0
 			qi.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 			qi.emission_rect_extents = Vector2(map_size.x * 0.46, map_size.y * 0.46)

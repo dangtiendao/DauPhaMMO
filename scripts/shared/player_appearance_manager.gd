@@ -15,6 +15,10 @@ const TEX_MASK_UNARMORED_IDLE: String = "res://assets/sprites/player/masks/mask_
 const TEX_MASK_UNARMORED_RUN: String = "res://assets/sprites/player/masks/mask_unarmored_run.png"
 const TEX_MASK_UNARMORED_ATTACK: String = "res://assets/sprites/player/masks/mask_unarmored_attack.png"
 const TEX_MASK_ATTACK_DYNAMIC: String = "res://assets/sprites/player/masks/mask_attack_dynamic.png"
+const TEX_MASK_CAST_PALM: String = "res://assets/sprites/player/masks/mask_cast_palm.png"
+const TEX_MASK_CAST_ULT: String = "res://assets/sprites/player/masks/mask_cast_ult.png"
+const TEX_MASK_CAST_BUFF: String = "res://assets/sprites/player/masks/mask_cast_buff.png"
+const TEX_MASK_DASH: String = "res://assets/sprites/player/masks/mask_dash.png"
 const TEX_DEFAULT_IDLE: String = "res://assets/sprites/player/tieu_viem_idle.png"
 const TEX_DEFAULT_RUN: String = "res://assets/sprites/player/tieu_viem_run.png"
 const TEX_ATTACK_DYNAMIC: String = "res://assets/sprites/player/tieu_viem_attack_unarmed.png"
@@ -30,9 +34,29 @@ const CAST_FACE_ANCHORS: Array[Vector2] = [
 	Vector2(1.2, -45.0), Vector2(1.1, -45.0), Vector2(3.1, -47.3), Vector2(9.6, -48.5),
 	Vector2(12.7, -48.8), Vector2(9.3, -50.1), Vector2(5.1, -47.6), Vector2(2.2, -45.5)
 ]
+const CAST_PALM_FACE_ANCHORS: Array[Vector2] = [
+	Vector2(2.0, -48.0), Vector2(2.0, -48.0), Vector2(3.0, -49.0), Vector2(4.0, -50.0),
+	Vector2(6.0, -50.0), Vector2(8.0, -51.0), Vector2(9.0, -51.0), Vector2(9.0, -50.0),
+	Vector2(8.0, -50.0), Vector2(7.0, -50.0), Vector2(6.0, -49.0), Vector2(5.0, -49.0),
+	Vector2(4.0, -49.0), Vector2(3.0, -49.0), Vector2(2.0, -48.0), Vector2(2.0, -48.0)
+]
+const CAST_ULT_FACE_ANCHORS: Array[Vector2] = [
+	Vector2(1.0, -49.0), Vector2(1.0, -51.0), Vector2(1.0, -53.0), Vector2(2.0, -55.0),
+	Vector2(2.0, -56.0), Vector2(3.0, -56.0), Vector2(4.0, -55.0), Vector2(5.0, -54.0),
+	Vector2(6.0, -53.0), Vector2(6.0, -52.0), Vector2(5.0, -51.0), Vector2(4.0, -50.0),
+	Vector2(3.0, -49.0), Vector2(2.0, -49.0), Vector2(1.0, -48.0), Vector2(1.0, -48.0)
+]
+const CAST_BUFF_FACE_ANCHORS: Array[Vector2] = [
+	Vector2(2.0, -46.0), Vector2(2.0, -45.0), Vector2(2.0, -45.0), Vector2(3.0, -46.0),
+	Vector2(4.0, -48.0), Vector2(4.0, -50.0), Vector2(4.0, -51.0), Vector2(4.0, -52.0),
+	Vector2(4.0, -52.0), Vector2(3.0, -51.0), Vector2(3.0, -50.0), Vector2(3.0, -49.0),
+	Vector2(2.0, -49.0), Vector2(2.0, -48.0), Vector2(2.0, -48.0), Vector2(2.0, -48.0)
+]
 const DASH_FACE_ANCHORS: Array[Vector2] = [
-	Vector2(20.8, -35.6), Vector2(19.8, -43.3), Vector2(33.5, -44.0), Vector2(15.3, -58.5),
-	Vector2(10.5, -50.5), Vector2(11.5, -42.1), Vector2(6.9, -34.7), Vector2(2.7, -43.7)
+	Vector2(10.0, -45.0), Vector2(12.0, -45.0), Vector2(14.0, -44.0), Vector2(14.0, -44.0),
+	Vector2(14.0, -44.0), Vector2(13.0, -45.0), Vector2(12.0, -45.0), Vector2(11.0, -46.0),
+	Vector2(10.0, -46.0), Vector2(9.0, -47.0), Vector2(8.0, -47.0), Vector2(7.0, -48.0),
+	Vector2(6.0, -48.0), Vector2(5.0, -48.0), Vector2(4.0, -48.0), Vector2(3.0, -48.0)
 ]
 
 static var _tex_cache: Dictionary = {}
@@ -43,6 +67,12 @@ static func get_face_anchor(anim_mode: String, frame_idx: int, flip_h: bool) -> 
 	var p: Vector2 = Vector2(5.0, -50.0)
 	if anim_mode == "attack":
 		p = ATTACK_FACE_ANCHORS[clampi(frame_idx, 0, ATTACK_FACE_ANCHORS.size() - 1)]
+	elif anim_mode == "cast_palm":
+		p = CAST_PALM_FACE_ANCHORS[clampi(frame_idx, 0, CAST_PALM_FACE_ANCHORS.size() - 1)]
+	elif anim_mode == "cast_ult":
+		p = CAST_ULT_FACE_ANCHORS[clampi(frame_idx, 0, CAST_ULT_FACE_ANCHORS.size() - 1)]
+	elif anim_mode == "cast_buff":
+		p = CAST_BUFF_FACE_ANCHORS[clampi(frame_idx, 0, CAST_BUFF_FACE_ANCHORS.size() - 1)]
 	elif anim_mode == "cast":
 		p = CAST_FACE_ANCHORS[clampi(frame_idx, 0, CAST_FACE_ANCHORS.size() - 1)]
 	elif anim_mode == "dash":
@@ -468,6 +498,14 @@ static func apply_body_shader(mat: ShaderMaterial, state: Dictionary, sheet_kind
 			pmask_tex = (state.get("outfit_idle_mask_tex", null) if is_idle else state.get("outfit_run_mask_tex", null)) as Texture2D
 	elif sheet_kind == "player_attack":
 		pmask_tex = state.get("outfit_attack_mask_tex", _get_tex(TEX_MASK_ATTACK_DYNAMIC)) as Texture2D
+	elif sheet_kind == "cast_palm":
+		pmask_tex = _get_tex(TEX_MASK_CAST_PALM)
+	elif sheet_kind == "cast_ult":
+		pmask_tex = _get_tex(TEX_MASK_CAST_ULT)
+	elif sheet_kind == "cast_buff":
+		pmask_tex = _get_tex(TEX_MASK_CAST_BUFF)
+	elif sheet_kind == "dash":
+		pmask_tex = _get_tex(TEX_MASK_DASH)
 	if pmask_tex != null:
 		mat.set_shader_parameter("part_mask_tex", pmask_tex)
 		mat.set_shader_parameter("use_part_mask", 1.0)
@@ -477,8 +515,8 @@ static func apply_body_shader(mat: ShaderMaterial, state: Dictionary, sheet_kind
 		mat.set_shader_parameter("body_uv_top", 0.36)
 		mat.set_shader_parameter("body_uv_bottom", 0.95)
 		mat.set_shader_parameter("body_uv_half_w", 0.21)
-	elif sheet_kind == "cast_dash":
-		mat.set_shader_parameter("body_uv_top", 0.20)
+	elif sheet_kind == "cast_dash" or sheet_kind.begins_with("cast_") or sheet_kind == "dash":
+		mat.set_shader_parameter("body_uv_top", 0.14)
 		mat.set_shader_parameter("body_uv_bottom", 0.96)
 		mat.set_shader_parameter("body_uv_half_w", 0.50)
 	else:
@@ -690,7 +728,7 @@ static func update_overlays(
 	var f_sign: float = -1.0 if flip_h else 1.0
 	var mode: String = anim_mode if anim_mode != "" else ("dash" if is_dash else ("run" if is_moving else "idle"))
 	var face_pos: Vector2 = get_face_anchor(mode, body_frame, flip_h)
-	var is_dynamic_pose: bool = (mode == "attack" or mode == "cast" or mode == "dash")
+	var is_dynamic_pose: bool = (mode == "attack" or mode == "cast" or mode.begins_with("cast_") or mode == "dash")
 
 	# 1. Áo Choàng (4 mẫu pixel art riêng)
 	var cape: Sprite2D = nodes.get("cape", null) as Sprite2D

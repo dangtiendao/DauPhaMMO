@@ -7,7 +7,7 @@
       "id": "arc17",
       "arc_num": 17,
       "volume": 5,
-      "title": "Arc 17 — Cổ Long Nhất Thống, Dược Giới Huyết Tế & Hội Minh Cổ Giới (Ch. 1539–1588)",
+      "title": "Chương 17 — Cổ Long Nhất Thống, Dược Giới Huyết Tế & Hội Minh Cổ Giới",
       "boss_id": "v5_boss_hu_vo_thon_viem",
       "rec_realm": 11,
       "hp_scale": 1850000.0,
@@ -23,7 +23,7 @@
       "id": "arc18",
       "arc_num": 18,
       "volume": 5,
-      "title": "Arc 18 — Đế Cảnh Linh Hồn, Táng Thiên Cứu Cha & Cổ Đế Động Phủ (Ch. 1589–1632)",
+      "title": "Chương 18 — Đế Cảnh Linh Hồn, Táng Thiên Cứu Cha & Cổ Đế Động Phủ",
       "boss_id": "v5_boss_hon_nguyen_thien",
       "rec_realm": 11,
       "hp_scale": 2150000.0,
@@ -39,7 +39,7 @@
       "id": "arc19",
       "arc_num": 19,
       "volume": 5,
-      "title": "Arc 19 — Truyền Thừa Viêm Đế & Song Đế Quyết Chiến Cửu Tiêu (Ch. 1633–1647)",
+      "title": "Chương 19 — Truyền Thừa Viêm Đế & Song Đế Quyết Chiến Cửu Tiêu",
       "boss_id": "v5_boss_hon_thien_de",
       "rec_realm": 12,
       "hp_scale": 3000000.0,
@@ -55,7 +55,7 @@
       "id": "arc20",
       "arc_num": 20,
       "volume": 5,
-      "title": "Arc 20 — Đại Kết Cục Ô Thản, Song Hậu Đại Hôn & Đại Thiên Thế Giới (Ch. 1648 & Phiên Ngoại)",
+      "title": "Chương 20 — Đại Kết Cục Ô Thản, Song Hậu Đại Hôn & Đại Thiên Thế Giới",
       "boss_id": "v5_wb_ao_anh_muc_tran",
       "rec_realm": 12,
       "hp_scale": 3400000.0,
@@ -102,7 +102,7 @@
       "arc_id": "arc17",
       "arc_num": 17,
       "title": "2. Phá Vây Đông Long Đảo — Dẹp Bắc Đảo Phản Long",
-      "objective": "Tiến tới Thái Hư Cổ Long — Chiến Trường Tam Long Vương (Bãi Train), tiêu diệt 6 Bắc Đảo Phản Long Chiến Sĩ mở đường chi viện Long Hoàng Tử Nghiên.",
+      "objective": "Tiến tới Thái Hư Cổ Long — Chiến Trường Tam Long Vương, tiêu diệt 6 Bắc Đảo Phản Long Chiến Sĩ mở đường chi viện Long Hoàng Tử Nghiên.",
       "intro_log": "Bầu trời Đông Long Đảo đỏ rực huyết khí tà trận! Hồn Tộc đã âm thầm tuồn Huyết Châu kích động Bắc Long Vương phản loạn, khiến chiến sĩ Bắc Đảo hóa điên lao vào tàn sát đồng tộc!",
       "mode": "kill_mobs",
       "zone_id": "v5_grind_dong_long_chien_truong",
@@ -130,7 +130,7 @@
       "arc_id": "arc17",
       "arc_num": 17,
       "title": "3. Hóa Long Ma Trận — Chém Bắc Long Vương & Rèn Bắc Vương",
-      "objective": "Gặp Long Hoàng Tử Nghiên tại Chiến Trường Tam Long Vương, vào Phó Bản Cốt Truyện đánh bại [Bắc Long Vương Hóa Điên (Lục Tinh Đấu Thánh)] để thống nhất Tứ Đại Long Đảo.",
+      "objective": "Gặp Long Hoàng Tử Nghiên tại Chiến Trường Tam Long Vương, bước vào trận quyết đấu đánh bại Bắc Long Vương Hóa Điên (Lục Tinh Đấu Thánh) để thống nhất Tứ Đại Long Đảo.",
       "intro_log": "Bắc Long Vương phát điên dùng Hóa Long Ma Trận cắn nuốt sống cả Tây Long Vương lẫn Nam Long Vương vọt lên Lục Tinh Đấu Thánh! Tiêu Viêm bừng cháy Hủy Diệt Hỏa Thể đứng chắn trước Tử Nghiên!",
       "mode": "boss_trial",
       "zone_id": "v5_grind_dong_long_chien_truong",
@@ -241,7 +241,7 @@
       "arc_id": "arc17",
       "arc_num": 17,
       "title": "7. Biến Cố Đỉnh Dược Sơn — Phá Trận Nội Ứng & Đấu Hồn Hư Tử",
-      "objective": "Tiến sang Dược Giới — Huyết Tế Không Gian, gặp Dược Trần (Hộ Tống Hỏa Chủng) vào Phó Bản Cốt Truyện đối đầu [Hồn Hư Tử (Thất Tinh Đấu Thánh)] vừa lật mặt phá hủy Hộ Tộc Đại Trận!",
+      "objective": "Tiến sang Dược Giới — Huyết Tế Không Gian, gặp Dược Trần (Hộ Tống Hỏa Chủng) bước vào trận quyết đấu đối đầu Hồn Hư Tử (Thất Tinh Đấu Thánh) vừa lật mặt phá hủy Hộ Tộc Đại Trận!",
       "intro_log": "Cơn mưa Đan Vũ vừa dứt, Hồn Hư Tử ngửa mặt cười man rợ bóp nát Không Gian Lệnh Bài! Nội gián đồng loạt kích nổ phá tan Hộ Tộc Đại Trận, bầu trời Vạn Dược Sơn nứt toác trong biển hắc vụ!",
       "mode": "boss_trial",
       "zone_id": "v5_boss_duoc_gioi_huyet_te",
@@ -297,7 +297,7 @@
       "arc_id": "arc17",
       "arc_num": 17,
       "title": "9. Bi Ca Dược Đan & Dược Vạn Hỏa Tự Bạo — Chặn #2 Hư Vô Thôn Viêm",
-      "objective": "Gặp Dược Trần tại Huyết Tế Không Gian, tiến vào Phó Bản Cốt Truyện cầm chân bản thể [#2 Hư Vô Thôn Viêm (Cửu Tinh Đấu Thánh Sơ Kỳ)] để vượt qua khe nứt tự bạo của Dược Đan và Dược Vạn Hỏa!",
+      "objective": "Gặp Dược Trần tại Huyết Tế Không Gian, bước vào trận tử chiến cầm chân bản thể #2 Hư Vô Thôn Viêm (Cửu Tinh Đấu Thánh Sơ Kỳ) để vượt qua khe nứt tự bạo của Dược Đan và Dược Vạn Hỏa!",
       "intro_log": "Cả bầu trời Dược Giới hóa thành cái miệng đen vô biên của #2 Hư Vô Thôn Viêm! Tộc Trưởng Dược Đan trao lại tộc phả cho Dược Trần rồi cùng Dược Vạn Hỏa anh dũng tự bạo xé mở khe nứt sinh tử cứu lấy mầm non Dược Tộc!",
       "mode": "boss_trial",
       "zone_id": "v5_boss_duoc_gioi_huyet_te",
@@ -407,7 +407,7 @@
       "arc_id": "arc18",
       "arc_num": 18,
       "title": "13. Vĩnh Biệt Tiên Tổ Tiêu Huyền — Chứng Đạo ĐẾ CẢNH LINH HỒN!",
-      "objective": "Gặp Tiên Tổ Tiêu Huyền (Tàn Hồn) tại Thiên Mộ Tầng 3, vào Phó Bản Cốt Truyện hợp lực trấn sát [Thiên Mộ Chi Hồn] và tiếp nhận bản nguyên hồn lực chứng đạo Đế Cảnh Linh Hồn!",
+      "objective": "Gặp Tiên Tổ Tiêu Huyền (Tàn Hồn) tại Thiên Mộ Tầng 3, bước vào trận quyết đấu hợp lực trấn sát Thiên Mộ Chi Hồn và tiếp nhận bản nguyên hồn lực chứng đạo Đế Cảnh Linh Hồn!",
       "intro_log": "Tiên Tổ Tiêu Huyền nở nụ cười hào sảng lần cuối cùng trong thiên niên kỷ, chủ động thiêu đốt sạch tia tàn hồn cuối cùng làm lò lửa tinh luyện bản nguyên Thiên Mộ Chi Hồn, đẩy hậu duệ Tiêu Tộc phá tan bức tường vạn cổ bước lên ĐẾ CẢNH LINH HỒN!",
       "mode": "boss_trial",
       "zone_id": "v5_boss_thien_mo_de_canh",
@@ -435,7 +435,7 @@
       "arc_id": "arc18",
       "arc_num": 18,
       "title": "14. Xuất Chinh Táng Thiên Sơn Mạch — Thanh Trừ Phản Đồ Cổ Dương",
-      "objective": "Tiến tới Táng Thiên Sơn Mạch — Hồn Tộc Huyết Vệ (Bãi Train), phối hợp Huyết Phủ Tiêu Thần thanh trừng 4 Phản Đồ Cổ Dương & tàn dư mật thám Hồn Tộc dọc tuyến tiền phương.",
+      "objective": "Tiến tới Táng Thiên Sơn Mạch — Hồn Tộc Huyết Vệ, phối hợp Huyết Phủ Tiêu Thần thanh trừng 4 Phản Đồ Cổ Dương & tàn dư mật thám Hồn Tộc dọc tuyến tiền phương.",
       "intro_log": "Đúng hẹn nửa tháng, đại quân Liên Minh Cổ–Viêm–Lôi–Thiên Phủ áp sát Táng Thiên Sơn Mạch — nơi ngàn năm trước Tiêu Huyền từng đổ máu tử chiến Hồn Thiên Đế! Trước giờ trao đổi con tin, hãy dọn sạch lũ phản đồ Cổ Dương rình rập sườn núi!",
       "mode": "kill_mobs",
       "zone_id": "v5_grind_tang_thien_son",
@@ -518,7 +518,7 @@
       "arc_id": "arc18",
       "arc_num": 18,
       "title": "17. Phá Trận Tử Vong Chi Giới — Đại Chiến Hồn Tộc Tứ Ma Thánh",
-      "objective": "Gặp Huyết Phủ Tiêu Thần tại Táng Thiên Sơn Mạch, tiến vào Phó Bản Cốt Truyện đánh bại [Hồn Tộc Tứ Ma Thánh] để yểm trợ Tiêu Viêm cướp ngược Tử Tịch Chi Môn từ Hồn Nguyên Thiên!",
+      "objective": "Gặp Huyết Phủ Tiêu Thần tại Táng Thiên Sơn Mạch, bước vào trận huyết chiến đánh bại Hồn Tộc Tứ Ma Thánh để yểm trợ Tiêu Viêm cướp ngược Tử Tịch Chi Môn từ Hồn Nguyên Thiên!",
       "intro_log": "Át chủ bài ngàn năm của Hồn Tộc xuất thế: Tứ Nguyên Lão Hoạt Tử Nhân cùng Tứ Ma Thánh hợp lực dựng Tử Vong Chi Giới! Trước mặt Bát Tinh Nguyên Lão Hồn Nguyên Thiên, Tiêu Viêm dùng Đế Cảnh Linh Hồn cưỡng ép xóa ấn ký, chiếm đoạt trắng cánh cửa Tử Tịch Chi Môn!",
       "mode": "boss_trial",
       "zone_id": "v5_grind_tang_thien_son",
@@ -573,7 +573,7 @@
       "arc_id": "arc18",
       "arc_num": 18,
       "title": "19. Phục Dụng Lôi Kiếp Đan — Đột Phá Thất Tinh Đấu Thánh & Tọa Độ Già Nam",
-      "objective": "Đạt cảnh giới Đấu Thánh (Cảnh Giới 11) và đối thoại Tộc Trưởng Viêm Tẫn tại Doanh Trại Liên Minh Tam Tộc để củng cố tu vi Thất Tinh Đấu Thánh Sơ Kỳ và giải mã vị trí thật sự của Cổ Đế Động Phủ!",
+      "objective": "Đạt cảnh giới Đấu Thánh và đối thoại Tộc Trưởng Viêm Tẫn tại Doanh Trại Liên Minh Tam Tộc để củng cố tu vi Thất Tinh Đấu Thánh Sơ Kỳ và giải mã vị trí thật sự của Cổ Đế Động Phủ!",
       "intro_log": "Lôi quang vàng rực cuộn quanh kinh mạch, Tiêu Viêm chính thức bước lên Thất Tinh Đấu Thánh Sơ Kỳ! Ngay khoảnh khắc ấy, ký ức hơn mười năm trước dưới đáy Thiên Phần Luyện Khí Tháp bừng sáng: Cổ Đế Động Phủ nằm ngay tại Học Viện Già Nam!",
       "mode": "reach_realm",
       "zone_id": "v5_lang_lien_minh_tam_toc",
@@ -600,7 +600,7 @@
       "arc_id": "arc18",
       "arc_num": 18,
       "title": "20. Cứu Học Viện Già Nam — Lặn Đáy Dung Nham Dẹp Hỏa Tích Dịch Nhân",
-      "objective": "Tiến tới Đáy Tháp Già Nam — Cổ Đế Ngoại Điện (Bãi Train), tiêu diệt 8 Hỏa Tích Dịch Nhân dọn lối xuống tầng vực dung nham sâu nhất và báo tin cho Đại Trưởng Lão Tô Thiên.",
+      "objective": "Tiến tới Đáy Tháp Già Nam — Cổ Đế Ngoại Điện, tiêu diệt 8 Hỏa Tích Dịch Nhân dọn lối xuống tầng vực dung nham sâu nhất và báo tin cho Đại Trưởng Lão Tô Thiên.",
       "intro_log": "Trở về Hắc Giác Vực cứu Học Viện Già Nam khỏi lưỡi hái tử thần của Hồn Tộc, hội ngộ Tô Thiên, Hổ Gia, Ngô Hạo, Tiêu Ngọc trong nước mắt thanh xuân — Tiêu Viêm lập tức lặn sâu xuống biển dung nham đáy Thiên Phần Luyện Khí Tháp!",
       "mode": "kill_mobs",
       "zone_id": "v5_grind_co_de_ngoai_dien",
@@ -656,7 +656,7 @@
       "arc_id": "arc18",
       "arc_num": 18,
       "title": "22. Động Phủ Chi Chiến — Nhất Địch Nhị Bát Tinh & Khai Môn Cổ Đế",
-      "objective": "Gặp Lão Long Hoàng Chúc Khôn tại Doanh Trại Liên Minh, vào Phó Bản Cốt Truyện nghênh chiến [Hồn Nguyên Thiên (Bát Tinh Đấu Thánh)] tái hiện chiến tích Nhất Địch Nhị trước khi Thạch Môn Cổ Đế mở toang!",
+      "objective": "Gặp Lão Long Hoàng Chúc Khôn tại Doanh Trại Liên Minh, bước vào trận quyết đấu nghênh chiến Hồn Nguyên Thiên (Bát Tinh Đấu Thánh) tái hiện chiến tích Nhất Địch Nhị trước khi Thạch Môn Cổ Đế mở toang!",
       "intro_log": "Hồn Thiên Đế kinh hãi khi thấy Chúc Khôn đứng cạnh Cổ Nguyên! Ôm mối hận mất Tử Tịch Chi Môn, Hồn Nguyên Thiên kéo thêm một Nguyên Lão Bát Tinh vây giết Tiêu Viêm — đúng lúc 8 mảnh Đế Ngọc cộng hưởng xé đôi biển dung nham nâng Cổ Đế Động Phủ hiện thế!",
       "mode": "boss_trial",
       "zone_id": "v5_lang_lien_minh_tam_toc",
@@ -711,7 +711,7 @@
       "arc_id": "arc19",
       "arc_num": 19,
       "title": "24. Lão Giả Bán Đế Xuất Thế — Hỗn Chiến Đế Phẩm Sồ Đan",
-      "objective": "Gặp Chúc Khôn tại Đà Xá Cổ Đế Động Phủ, vào Phó Bản Cốt Truyện quyết đấu [Đế Phẩm Sồ Đan (Bán Đế Vạn Cổ)] và chứng kiến quỷ kế nuốt sống Sồ Đan tẩu thoát của Hồn Thiên Đế!",
+      "objective": "Gặp Chúc Khôn tại Đà Xá Cổ Đế Động Phủ, bước vào trận quyết đấu với Đế Phẩm Sồ Đan (Bán Đế Vạn Cổ) và chứng kiến quỷ kế nuốt sống Sồ Đan tẩu thoát của Hồn Thiên Đế!",
       "intro_log": "Viên Đế Phẩm Sồ Đan tu thành linh trí hóa thân lão giả tóc bạc áp đảo cả sáu vị đỉnh phong đại lục! Giữa hỗn chiến, Hồn Thiên Đế lợi dụng #2 Hư Vô Thôn Viêm cản địch rồi bất chấp bạo thể nuốt sống Sồ Đan rút thẳng về Hồn Giới!",
       "mode": "boss_trial",
       "zone_id": "v5_boss_co_de_dong_phu",
@@ -739,7 +739,7 @@
       "arc_id": "arc19",
       "arc_num": 19,
       "title": "25. Quang Trụ Ép Quỳ Quần Thánh — Truyền Thừa #1 Đế Viêm",
-      "objective": "Tương tác Thạch Tượng Đà Xá Cổ Đế tại Cổ Đế Động Phủ, vào Phó Bản Cốt Truyện vượt qua khảo nghiệm [Hộ Vệ Bản Nguyên 22 Dị Hỏa] để kế thừa Đế Viêm Bản Nguyên & bí mật Bản Nguyên Đế Khí!",
+      "objective": "Tương tác Thạch Tượng Đà Xá Cổ Đế tại Cổ Đế Động Phủ, tiến vào trận khảo nghiệm vượt qua Hộ Vệ Bản Nguyên 22 Dị Hỏa để kế thừa Đế Viêm Bản Nguyên & bí mật Bản Nguyên Đế Khí!",
       "intro_log": "Chúc Khôn vạch trần chân tướng: Đà Xá Cổ Đế chính là #1 Đế Viêm! Quang trụ bảy màu ép quỳ cả Cổ Nguyên, Chúc Khôn, Viêm Tẫn, Lôi Doanh — duy nhất Tiêu Viêm đứng thẳng bất khuất bước vào lồng ngực Thạch Tượng chịu đựng 22 tầng hỏa luyện!",
       "mode": "boss_trial",
       "zone_id": "v5_boss_co_de_dong_phu",
@@ -767,7 +767,7 @@
       "arc_id": "arc19",
       "arc_num": 19,
       "title": "26. Hạo Kiếp Huyết Hải & Hồn Đế Xuất Thế — Tử Thủ Phòng Tuyến Trung Châu",
-      "objective": "Tiến lên Cửu Tiêu Thương Khung — Song Đế Quyết Chiến (Khu Tự Do PK), tiêu diệt 8 Huyết Hải Ma Linh phá vỡ Phệ Linh Tuyệt Sinh Trận và bảo vệ Cổ Huân Nhi cùng hậu phương chờ Viêm Đế xuất quan!",
+      "objective": "Tiến lên Cửu Tiêu Thương Khung — Song Đế Quyết Chiến (Chiến Địa Vô Pháp), tiêu diệt 8 Huyết Hải Ma Linh phá vỡ Phệ Linh Tuyệt Sinh Trận và bảo vệ Cổ Huân Nhi cùng hậu phương chờ Viêm Đế xuất quan!",
       "intro_log": "Hồn Thiên Đế huyết tế hàng triệu sinh linh Trung Châu ép chín Sồ Đan, trở mặt thôn phệ #2 Hư Vô Thôn Viêm chứng đạo Hồn Đế! Trước câu nói 'Đấu Đế chi hạ giai vi lâu nghĩ', Cổ Nguyên và Chúc Khôn đẫm máu gục ngã, cả Trung Châu đứng bên bờ diệt vong!",
       "mode": "kill_mobs",
       "zone_id": "v5_boss_cuu_tieu_song_de",
@@ -795,7 +795,7 @@
       "arc_id": "arc19",
       "arc_num": 19,
       "title": "27. Cột Lửa 22 Sắc Xé Trời — Chứng Đạo Đấu Đế: VIÊM ĐẾ!",
-      "objective": "Đột phá Đại Cảnh Giới cuối cùng lên [Viêm Đế — Đấu Đế (Cảnh Giới 12)] và xác nhận truyền thừa hoàn mỹ trước Thạch Tượng Đà Xá Cổ Đế tại Cổ Đế Động Phủ!",
+      "objective": "Đột phá Đại Cảnh Giới cuối cùng lên Viêm Đế — Đấu Đế và xác nhận truyền thừa hoàn mỹ trước Thạch Tượng Đà Xá Cổ Đế tại Cổ Đế Động Phủ!",
       "intro_log": "ẦM!! Giữa giây phút bàn tay máu của Hồn Đế sắp xóa sổ toàn bộ Liên Minh, cột lửa 22 sắc cầu vồng xé toạc lòng đất Hắc Giác Vực! Vượt thẳng từ Thất Tinh Đấu Thánh chứng đạo ĐẤU ĐẾ — hai chữ bất hủ vang rền cửu châu: VIÊM ĐẾ!!",
       "mode": "reach_realm",
       "zone_id": "v5_boss_co_de_dong_phu",
@@ -850,7 +850,7 @@
       "arc_id": "arc19",
       "arc_num": 19,
       "title": "29. Song Đế Quyết Chiến — Lấy Thân Hóa Dị Hỏa Phong Ấn Hồn Thiên Đế!",
-      "objective": "Gặp Cổ Huân Nhi trên Cửu Tiêu Thương Khung, bước vào Trận Chung Kết Cốt Truyện đánh bại [Hồn Đế — Hồn Thiên Đế (Trảm Đế Quỷ Huyết Nhẫn)], phong ấn hắn vĩnh viễn và khơi thông Nguyên Khí Thiên Địa!",
+      "objective": "Gặp Cổ Huân Nhi trên Cửu Tiêu Thương Khung, bước vào Trận Song Đế Quyết Chiến đánh bại Hồn Đế — Hồn Thiên Đế (Trảm Đế Quỷ Huyết Nhẫn), phong ấn hắn vĩnh viễn và khơi thông Nguyên Khí Thiên Địa!",
       "intro_log": "Điên loạn tột cùng, Hồn Thiên Đế mở Trảm Đế Trận hiến tế toàn bộ Hồn Tộc đúc Trảm Đế Quỷ Huyết Nhẫn rồi tự hóa Đế Thân thành huyết đao diệt thế! Viêm Đế tự thiêu Đế Thân hóa Dị Hỏa Quảng Trường 22 sắc vĩnh phong Hồn Đế, tái sinh từ Đế Cảnh Linh Hồn và mở lại dòng chảy Bản Nguyên Đế Khí cho cả đại lục!",
       "mode": "boss_trial",
       "zone_id": "v5_boss_cuu_tieu_song_de",
@@ -990,7 +990,7 @@
       "arc_id": "arc20",
       "arc_num": 20,
       "title": "34. Ngũ Đế Phá Không — Thanh Trừ Vực Ngoại Tà Linh Đại Thiên Chi Môn",
-      "objective": "Bước tới Đại Thiên Chi Môn — Ngoại Truyện Phá Không, tiêu diệt 6 Vực Ngoại Tà Linh đang rình rập khe nứt vị diện rồi hội tụ trước Cổng Đại Thiên & Bia Ngũ Đế.",
+      "objective": "Bước tới Đại Thiên Chi Môn — Kỳ Duyên Phá Không, tiêu diệt 6 Vực Ngoại Tà Linh đang rình rập khe nứt vị diện rồi hội tụ trước Cổng Đại Thiên & Bia Ngũ Đế.",
       "intro_log": "Trên đỉnh Song Đế Sơn, Ngũ Vị Đấu Đế (Viêm Đế Tiêu Viêm, Tiêu Huân Nhi, Thải Lân, Cổ Nguyên, Chúc Khôn) hợp lực xé toạc bức tường vị diện mở ra Đại Thiên Chi Môn! Quét sạch Vực Ngoại Tà Linh chắn lối trước ngưỡng cửa Đại Thiên Thế Giới!",
       "mode": "kill_mobs",
       "zone_id": "v5_boss_dai_thien_giao_gioi",
@@ -1017,8 +1017,8 @@
       "volume": 5,
       "arc_id": "arc20",
       "arc_num": 20,
-      "title": "35. [Ngoại Truyện] Bia Thời Không Đại Thiên — Luận Võ Võ Tổ Lâm Động",
-      "objective": "Gặp Khí Linh Tiểu Y tại Đại Thiên Chi Môn, vào Phó Bản Ngoại Truyện Vượt Thời Không tỷ thí cùng [[Ảo Ảnh Đại Thiên] Võ Tổ Lâm Động (Bát Đại Tổ Phù)]!",
+      "title": "35. [Đại Thiên Kỳ Duyên] Bia Thời Không Đại Thiên — Luận Võ Võ Tổ Lâm Động",
+      "objective": "Gặp Khí Linh Tiểu Y tại Đại Thiên Chi Môn, bước lên Đấu Đài Vượt Thời Không tỷ thí cùng Ảo Ảnh Đại Thiên — Võ Tổ Lâm Động (Bát Đại Tổ Phù)!",
       "intro_log": "Tấm Bia Chiếu Ảnh Thời Không bên Đại Thiên Chi Môn phát sáng rực rỡ, phản chiếu hình ảnh nhiều năm sau tại Đại Thiên Thế Giới — nơi Viêm Đế kết giao sinh tử cùng Chủ Nhân Võ Cảnh, Võ Tổ Lâm Động chưởng khống Bát Đại Tổ Phù!",
       "mode": "boss_trial",
       "zone_id": "v5_boss_dai_thien_giao_gioi",
@@ -1045,8 +1045,8 @@
       "volume": 5,
       "arc_id": "arc20",
       "arc_num": 20,
-      "title": "36. [Ngoại Truyện] Thương Khung Bảng — Đại Chúa Tể Mục Trần & Vô Tận Hỏa Vực!",
-      "objective": "Tương tác Cổng Đại Thiên & Bia Ngũ Đế, vào Phó Bản Ngoại Truyện Tối Hậu luận đạo cùng [[Ảo Ảnh Đại Thiên] Đại Chúa Tể Mục Trần] và khắc danh Vô Tận Hỏa Vực lên Thương Khung Bảng!",
+      "title": "36. [Đại Thiên Kỳ Duyên] Thương Khung Bảng — Đại Chúa Tể Mục Trần & Vô Tận Hỏa Vực!",
+      "objective": "Tương tác Cổng Đại Thiên & Bia Ngũ Đế, bước lên Đấu Đài Thời Không tối hậu luận đạo cùng Ảo Ảnh Đại Thiên — Đại Chúa Tể Mục Trần và khắc danh Vô Tận Hỏa Vực lên Thương Khung Bảng!",
       "intro_log": "Vô Tận Hỏa Vực, Viêm Đế chấp chưởng, vạn hỏa phần thương khung! Hoàn tất thử thách tối thượng của Bia Thời Không trước Ảo Ảnh Đại Chúa Tể Mục Trần để khép lại hành trình Đấu Phá Thương Khung — 'Kết thúc, cũng chính là một sự khởi đầu mới!'",
       "mode": "boss_trial",
       "zone_id": "v5_boss_dai_thien_giao_gioi",
@@ -1078,7 +1078,7 @@
             "has_flag": "v5_q10_alliance_formed"
           },
           "lines": [
-            "Kính Hồi Ức Viêm Đế (khắc ghi Arc 17 — Ch. 1539–1588): 'Từ chiến trường Tam Long Vương, Hư Không Lôi Trì rèn Bắc Vương đến cơn mưa Đan Vũ rợp trời Dược Giới và khúc tráng ca tự bạo của Dược Đan – Dược Vạn Hỏa...'",
+            "[Ký Ức Chương 17 — Viêm Đế Khắc Ghi]: 'Từ chiến trường Tam Long Vương, Hư Không Lôi Trì rèn Bắc Vương đến cơn mưa Đan Vũ rợp trời Dược Giới và khúc tráng ca tự bạo của Dược Đan – Dược Vạn Hỏa...'",
             "Dược Trần (nhìn lại vầng sáng ký ức, mắt rưng rưng): 'Dược Giới tuy sụp đổ dưới miệng đen #2 Hư Vô Thôn Viêm, nhưng hỏa chủng Dược Tộc với Dược Thiên, Dược Linh vẫn còn sống sót!'",
             "Tiêu Viêm: 'Món nợ máu Dược Giới và bí mật Thôn Linh Tộc năm ấy chính là ngòi nổ dựng nên Liên Minh Cổ – Viêm – Lôi – Thiên Phủ bất khuất!'"
           ],
@@ -1087,7 +1087,7 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức Viêm Đế (Arc 17 — Cổ Long Nhất Thống & Dược Giới Huyết Tế): 'Linh Tộc, Thạch Tộc nối tiếp bị xóa sổ trong đêm, còn Bắc Long Vương hóa điên nuốt sống đồng bọn vọt lên Lục Tinh Đấu Thánh!'",
+            "[Ký Ức Chương 17 — Cổ Long Nhất Thống & Dược Giới Huyết Tế]: 'Linh Tộc, Thạch Tộc nối tiếp bị xóa sổ trong đêm, còn Bắc Long Vương hóa điên nuốt sống đồng bọn vọt lên Lục Tinh Đấu Thánh!'",
             "Tiêu Viêm (ánh lửa trắng hồng #3 Tịnh Liên Yêu Hỏa rực sáng): 'Trước bình định Đông Long Đảo rèn Khôi Lỗi Bắc Vương tại Hư Không Lôi Trì, sau hộ tống sư tôn trở về Dược Giới dự Đại Hội Dược Điển rửa sạch nỗi oan trăm năm!'",
             "Hồn Hư Tử (cười man rợ giữa bầu trời nứt vỡ): 'Cơn mưa Đan Vũ vừa dứt cũng là lúc bản thể #2 Hư Vô Thôn Viêm giáng lâm nuốt chửng cả không gian Dược Giới!'"
           ],
@@ -1102,7 +1102,7 @@
             "has_flag": "v5_q22_beat_hon_nguyen_thien"
           },
           "lines": [
-            "Kính Hồi Ức Viêm Đế (khắc ghi Arc 18 — Ch. 1589–1632): 'Tiên Tổ Tiêu Huyền tự thiêu nốt tia tàn hồn cuối cùng đổi lấy Đế Cảnh Linh Hồn cho hậu bối rồi vĩnh viễn tiêu tán cùng Thiên Mộ...'",
+            "[Ký Ức Chương 18 — Viêm Đế Khắc Ghi]: 'Tiên Tổ Tiêu Huyền tự thiêu nốt tia tàn hồn cuối cùng đổi lấy Đế Cảnh Linh Hồn cho hậu bối rồi vĩnh viễn tiêu tán cùng Thiên Mộ...'",
             "Tiêu Viêm (ánh mắt dịu lại khi nhớ khoảnh khắc Táng Thiên Sơn Mạch): 'Trao mảnh Đế Ngọc thật của Tiêu Tộc đón phụ thân bình an sau gần hai mươi năm, đoạt Tử Tịch Chi Môn, luyện Lôi Kiếp Đan lên Thất Tinh, cứu Học Viện Già Nam và nối duyên cha con Chúc Khôn – Tử Nghiên!'",
             "Lão Long Hoàng Chúc Khôn: 'Ha ha! Khoảnh khắc lão tử xuất hiện trước mặt Hồn Thiên Đế và tiểu tử ngươi một địch hai Bát Tinh Nguyên Lão, thật sảng khoái nhất ngàn năm!'"
           ],
@@ -1111,7 +1111,7 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức Viêm Đế (Arc 18 — Đế Cảnh Linh Hồn, Táng Thiên Cứu Cha & Cổ Đế Động Phủ): 'Nội gián Cổ Dương đâm sau lưng cướp sạch Đế Ngọc tại Cổ Giới; Hồn Thiên Đế tung tối hậu thư nửa tháng bằng sinh mạng phụ thân Tiêu Chiến!'",
+            "[Ký Ức Chương 18 — Đế Cảnh Linh Hồn, Táng Thiên Cứu Cha & Cổ Đế Động Phủ]: 'Nội gián Cổ Dương đâm sau lưng cướp sạch Đế Ngọc tại Cổ Giới; Hồn Thiên Đế tung tối hậu thư nửa tháng bằng sinh mạng phụ thân Tiêu Chiến!'",
             "Tiên Tổ Tiêu Huyền: 'Lão phu lấy tàn hồn cuối cùng làm củi, chắt sạch bản nguyên Thiên Mộ Chi Hồn làm bậc thang cho hậu nhân Tiêu Tộc bước lên Đế Cảnh Linh Hồn!'",
             "Tiêu Viêm: 'Từ cổ chiến trường Táng Thiên tới đáy dung nham Thiên Phần Luyện Khí Tháp — mọi sợi dây định mệnh từ thuở thiếu thời đều hội tụ trước Thạch Môn Đà Xá Cổ Đế Động Phủ!'"
           ],
@@ -1126,7 +1126,7 @@
             "has_flag": "v5_q29_sealed_hon_thien_de"
           },
           "lines": [
-            "Kính Hồi Ức Viêm Đế (khắc ghi Arc 19 — Ch. 1633–1647): 'Quang trụ Cổ Đế ép quỳ tứ đại đỉnh phong, duy nhất Tiêu Viêm đứng thẳng bước vào Thạch Tượng kế thừa #1 Đế Viêm Bản Nguyên!'",
+            "[Ký Ức Chương 19 — Viêm Đế Khắc Ghi]: 'Quang trụ Cổ Đế ép quỳ tứ đại đỉnh phong, duy nhất Tiêu Viêm đứng thẳng bước vào Thạch Tượng kế thừa #1 Đế Viêm Bản Nguyên!'",
             "Viêm Đế Tiêu Viêm: 'Vạn Hỏa Triều Tông quy tụ trọn vẹn 22 loại Dị Hỏa, đến #2 Hư Vô Thôn Viêm cũng xé ngực Hồn Thiên Đế phản phệ trở về ngưng tụ Dị Hỏa Hằng Cổ Xích!'",
             "Cổ Nguyên: 'Tự thiêu Đế Thân hóa Dị Hỏa Quảng Trường vĩnh phong Hồn Đế, rồi tái sinh mở lại Bản Nguyên Đế Khí cho cả Đấu Khí Đại Lục — tôn hiệu Viêm Đế sẽ bất hủ muôn đời!'"
           ],
@@ -1135,7 +1135,7 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức Viêm Đế (Arc 19 — Truyền Thừa Viêm Đế & Song Đế Quyết Chiến): 'Hồn Thiên Đế nuốt sống Đế Phẩm Sồ Đan, huyết tế hàng triệu sinh linh Trung Châu và phản bội nuốt #2 Hư Vô Thôn Viêm chứng đạo Hồn Đế!'",
+            "[Ký Ức Chương 19 — Truyền Thừa Viêm Đế & Song Đế Quyết Chiến]: 'Hồn Thiên Đế nuốt sống Đế Phẩm Sồ Đan, huyết tế hàng triệu sinh linh Trung Châu và phản bội nuốt #2 Hư Vô Thôn Viêm chứng đạo Hồn Đế!'",
             "Lão Long Hoàng Chúc Khôn: 'Nếu Hồn Thiên Đế có thể thành Đế, chẳng lẽ bên chúng ta không thể tạo ra một vị Đấu Đế thứ hai từ chân thân #1 Đế Viêm của Đà Xá Cổ Đế sao?!'",
             "Viêm Đế Tiêu Viêm: 'Hồn Thiên Đế, ngươi xưng Hồn Đế — vậy hôm nay ta tự xưng VIÊM ĐẾ! Song Đế quyết chiến trên Cửu Tiêu Thương Khung, nợ máu ngàn năm thanh toán một lượt!'"
           ],
@@ -1150,7 +1150,7 @@
             "has_flag": "v5_q36_canon_finale_complete"
           },
           "lines": [
-            "Kính Hồi Ức Viêm Đế (khắc ghi Arc 20 — Đại Kết Cục & Phiên Ngoại): 'Pháo hoa rực đỏ Ô Thản Thành trong Song Hậu Đại Hôn, huyết mạch Tiêu Gia tái sinh, chư vị hồng nhan cố nhân đều an yên viên mãn!'",
+            "[Ký Ức Chương 20 — Đại Kết Cục Ô Thản]: 'Pháo hoa rực đỏ Ô Thản Thành trong Song Hậu Đại Hôn, huyết mạch Tiêu Gia tái sinh, chư vị hồng nhan cố nhân đều an yên viên mãn!'",
             "Cổ Huân Nhi & Thải Lân: 'Vài thập kỷ sau nhờ Nguyên Khí chàng dẫn về, Ngũ Vị Đấu Đế tề tựu đỉnh Song Đế Sơn cùng xé toạc Đại Thiên Chi Môn!'",
             "Viêm Đế Tiêu Viêm: 'Vô Tận Hỏa Vực, Viêm Đế chấp chưởng, vạn hỏa phần thương khung! Kết thúc, cũng chính là một sự khởi đầu mới!'"
           ],
@@ -1159,9 +1159,9 @@
         {
           "default": true,
           "lines": [
-            "Kính Hồi Ức Viêm Đế (Arc 20 — Đại Kết Cục Ô Thản & Ngũ Đế Phá Không): 'Bỏ lại quyền bính Trung Châu cho sư tôn Dược Trần và Phong Nhàn, Viêm Đế trở về mái nhà xưa Ô Thản Thành cử hành Song Hậu Đại Hôn cùng Huân Nhi và Thải Lân!'",
+            "[Ký Ức Chương 20 — Đại Kết Cục Ô Thản & Ngũ Đế Phá Không]: 'Bỏ lại quyền bính Trung Châu cho sư tôn Dược Trần và Phong Nhàn, Viêm Đế trở về mái nhà xưa Ô Thản Thành cử hành Song Hậu Đại Hôn cùng Huân Nhi và Thải Lân!'",
             "Tiêu Chiến: 'Nhìn Viêm Nhi thành gia lập thất, có Tiêu Tiêu lanh lợi lại thêm quý tử Tiêu Lâm, cha cả đời này không còn gì mãn nguyện hơn!'",
-            "Bia Ngũ Đế: 'Bước qua Đại Thiên Chi Môn, chiêm nghiệm Ngoại Truyện Thương Khung Bảng cùng Ảo Ảnh Võ Tổ Lâm Động và Đại Chúa Tể Mục Trần!'"
+            "Bia Ngũ Đế: 'Bước qua Đại Thiên Chi Môn, chiêm nghiệm Kỳ Duyên Thương Khung Bảng cùng Ảo Ảnh Võ Tổ Lâm Động và Đại Chúa Tể Mục Trần!'"
           ],
           "action": ""
         }
@@ -1813,7 +1813,7 @@
           "default": true,
           "lines": [
             "Tàn Ảnh Đà Xá Cổ Đế (chứng kiến 22 tầng hỏa luyện rốt cuộc viên mãn, ánh lửa cầu vồng trong cơ thể Tiêu Viêm hội tụ cực hạn): 'Hỏa luyện đã thành, Đế Viêm Bản Nguyên đã hòa làm một với Phần Quyết và Đế Cảnh Linh Hồn của ngươi!'",
-            "Thạch Tượng Đà Xá Cổ Đế (rung chuyển dữ dội khi tiếng kêu cứu ngoài Trung Châu vọng tới): 'Phá tan xiềng xích Thất Tinh Đấu Thánh, bước thẳng lên cảnh giới Đấu Đế (Cảnh Giới 12)! Cả Đấu Khí Đại Lục đang chờ vị tân Đấu Đế xé trời giáng lâm!'",
+            "Thạch Tượng Đà Xá Cổ Đế (rung chuyển dữ dội khi tiếng kêu cứu ngoài Trung Châu vọng tới): 'Phá tan xiềng xích Thất Tinh Đấu Thánh, bước thẳng lên đỉnh cao Đấu Đế! Cả Đấu Khí Đại Lục đang chờ vị tân Đấu Đế xé trời giáng lâm!'",
             "Tiêu Viêm (đôi mắt đen sâu thẳm lóe sáng 22 tầng hỏa văn, đứng bật dậy giữa cột lửa cầu vồng xé toạc lòng đất): 'Huân Nhi, Thải Lân, phụ thân, sư tôn — ta đã trở về rồi!!'"
           ],
           "action": ""
@@ -2006,7 +2006,7 @@
           "lines": [
             "Khí Linh Tiểu Y (lơ lửng bên Tấm Bia Chiếu Ảnh Thời Không rực ánh lam kim): 'Cha ơi nhìn kìa! Không phải người thật đứng ngay cửa cổng đâu — Tấm Bia Thời Không này vừa chiếu xuống hình ảnh nhiều năm về sau khi chúng ta tung hoành tại Đại Thiên Thế Giới!'",
             "Khí Linh Tiểu Y: 'Bóng người đang nắm giữ Bát Đại Tổ Phù và uy thế Võ Cảnh kia chính là hảo hữu sinh tử tương lai của cha — Võ Tổ Lâm Động!'",
-            "Viêm Đế Tiêu Viêm (ánh mắt bừng lên hào khí chinh phục bầu trời mới): 'Võ Cảnh chi nội, Võ Tổ chi uy! Để ta bước vào Phó Bản Ngoại Truyện luận võ một phen với Ảo Ảnh Võ Tổ Lâm Động xem vị diện Đại Thiên kỳ diệu tới nhường nào!'"
+            "Viêm Đế Tiêu Viêm (ánh mắt bừng lên hào khí chinh phục bầu trời mới): 'Võ Cảnh chi nội, Võ Tổ chi uy! Để ta bước lên Đấu Đài Thời Không luận võ một phen với Ảo Ảnh Võ Tổ Lâm Động xem vị diện Đại Thiên kỳ diệu tới nhường nào!'"
           ],
           "action": ""
         }
@@ -2021,16 +2021,16 @@
           "lines": [
             "Cổng Đại Thiên & Bia Ngũ Đế (khắc sáng rực rỡ ba tôn hiệu bất diệt trên Thương Khung Bảng — Viêm Đế Tiêu Viêm · Võ Tổ Lâm Động · Đại Chúa Tể Mục Trần): 'Vô Tận Hỏa Vực, Viêm Đế chấp chưởng, vạn hỏa phần thương khung!'",
             "Viêm Đế Tiêu Viêm (đứng giữa ánh sao Đại Thiên, gió hư không thổi tung vạt hắc bào, nụ cười thanh thản hệt chàng thiếu niên Ô Thản Thành năm nào): 'Từ Tam Đoạn Đấu Chi Khí cho tới Viêm Đế cửu châu, mọi lời thề và ân tình đều đã trọn vẹn.'",
-            "Viêm Đế Tiêu Viêm: 'Chúc mừng hành giả đã đi trọn vẹn 20 Arc Kinh Điển Đấu Phá Thương Khung! Hãy nhớ mãi câu nói cuối cùng này: Kết thúc, cũng chính là một sự khởi đầu mới!'"
+            "Viêm Đế Tiêu Viêm: 'Chúc mừng đạo hữu đã đi trọn vẹn hai mươi chương huyền thoại Đấu Phá Thương Khung! Hãy nhớ mãi câu nói cuối cùng này: Kết thúc, cũng chính là một sự khởi đầu mới!'"
           ],
           "action": ""
         },
         {
           "default": true,
           "lines": [
-            "Cổng Đại Thiên & Bia Ngũ Đế (tỏa ra luồng linh lực Thương Khung Bảng siêu việt vị diện): 'Thử thách tối thượng của Ngoại Truyện Thời Không đã kích hoạt! Ảo Ảnh của hậu bối kiệt xuất tương lai trên Đại Thiên Thế Giới — Đại Chúa Tể Mục Trần với tuyệt học Nhất Khí Hóa Tam Thanh đang chờ luận đạo!'",
+            "Cổng Đại Thiên & Bia Ngũ Đế (tỏa ra luồng linh lực Thương Khung Bảng siêu việt vị diện): 'Thử thách tối thượng của Kỳ Duyên Thời Không đã kích hoạt! Ảo Ảnh của hậu bối kiệt xuất tương lai trên Đại Thiên Thế Giới — Đại Chúa Tể Mục Trần với tuyệt học Nhất Khí Hóa Tam Thanh đang chờ luận đạo!'",
             "Viêm Đế Tiêu Viêm (nắm chặt Dị Hỏa Hằng Cổ Xích, 22 sắc Dị Hỏa hợp nhất hóa thành vầng hào quang #1 Đế Viêm rực sáng tinh hà): 'Nhiều năm sau tại Đại Thiên Thế Giới, ba chúng ta sẽ kề vai đại phá Thiên Tà Thần và khắc danh lên Thương Khung Bảng!'",
-            "Viêm Đế Tiêu Viêm: 'Nào — hãy bước vào trận chiến ngoại truyện cuối cùng này để khép lại trọn vẹn truyền kỳ Đấu Phá Thương Khung!'"
+            "Viêm Đế Tiêu Viêm: 'Nào — hãy bước vào trận chiến vượt thời không cuối cùng này để khép lại trọn vẹn truyền kỳ Đấu Phá Thương Khung!'"
           ],
           "action": ""
         }
@@ -2164,7 +2164,7 @@
           },
           "lines": [
             "Chấp Sự Vạn Dược Đường (cung kính chắp tay): 'Đấu Thánh đại nhân vừa trở về từ Hư Không Lôi Trì sao? Vạn Dược Đường hiện có các Hợp Đồng Ủy Thác săn Cửu Huyền Kim Lôi Thú và thu thập nguyên liệu luyện Cửu Phẩm Huyền Đan!'",
-            "Chấp Sự Vạn Dược Đường: 'Ngài có thể nhận Ủy Thác lặp lại bất cứ lúc nào để tích lũy EXP, Vàng và Đá Cường Hóa trước đại chiến Huyết Tế Dược Giới!'",
+            "Chấp Sự Vạn Dược Đường: 'Ngài có thể nhận Ủy Thác bất cứ lúc nào để tích lũy tu vi, Kim Tệ và Đá Cường Hóa trước đại chiến Huyết Tế Dược Giới!'",
             "Chấp Sự Vạn Dược Đường: 'Hãy giữ gìn thể lực thật tốt tại Vạn Dược Bình trước khi đối đầu Hồn Hư Tử trên Đỉnh Dược Sơn!'"
           ],
           "action": ""
@@ -2173,8 +2173,8 @@
           "default": true,
           "lines": [
             "Chấp Sự Vạn Dược Đường (tất bật kiểm kê rương Sinh Linh Cổ Thảo và Đan Phương Cửu Phẩm): 'Chào mừng khách quý Thiên Phủ Liên Minh tới Vạn Dược Đường! Nơi đây tập trung thảo dược quý hiếm bậc nhất Đấu Khí Đại Lục phục vụ Đại Hội Dược Điển.'",
-            "Chấp Sự Vạn Dược Đường: 'Đừng quên săn quái tại Chiến Trường Tam Long Vương để thu thập Long Huyết Quả và Cửu Huyền Kim Lôi Hạch — những nguyên liệu cực phẩm ấy sẽ giúp ngài đứng vững trước cơn bão Hồn Tộc sắp tới!'",
-            "Chấp Sự Vạn Dược Đường: 'Nếu mệt mỏi sau chuyến đi bãi train, hãy nghỉ ngơi tại Vạn Dược Bình để hồi đầy thể lực trước khi lên Đỉnh Dược Sơn!'"
+            "Chấp Sự Vạn Dược Đường: 'Đừng quên giao chiến tại Chiến Trường Tam Long Vương để thu thập Long Huyết Quả và Cửu Huyền Kim Lôi Hạch — những nguyên liệu cực phẩm ấy sẽ giúp ngài đứng vững trước cơn bão Hồn Tộc sắp tới!'",
+            "Chấp Sự Vạn Dược Đường: 'Nếu mệt mỏi sau chuyến đi vùng luyện công, hãy nghỉ ngơi tại Vạn Dược Bình để hồi đầy thể lực trước khi lên Đỉnh Dược Sơn!'"
           ],
           "action": ""
         }
@@ -2318,7 +2318,7 @@
           "lines": [
             "Tộc Trưởng Lôi Doanh (Bát Tinh Đấu Thánh Hậu Kỳ, tính tình cương trực nóng nảy, tia sét tím bạc nổ lách tách quanh vai): 'Hừ! Hồn Tộc lũ chuột cống chỉ giỏi giở trò nội gián đánh lén! Nếu dám đấu công khai một trận, Cửu Thiên Lôi Kiếp Chưởng của Lôi Doanh ta đập nát sọ chúng từ lâu rồi!'",
             "Tộc Trưởng Lôi Doanh: 'Nghe nói Tiêu Viêm định dùng chính Cửu Huyền Kim Lôi làm dược dẫn luyện Lôi Kiếp Đan — thật là khẩu khí ngất trời! Lôi Tộc ta sẽ dốc toàn lực cùng Viêm Tẫn ngăn Hư Vô Thôn Viêm cho các ngươi yên tâm đột phá!'",
-            "Tộc Trưởng Lôi Doanh: 'Cần thêm nguyên liệu luyện đan hay đạn dược chiến dịch, cứ tới Quân Nhu Quan bên cạnh mà nhận Ủy Thác!'"
+            "Tộc Trưởng Lôi Doanh: 'Cần thêm nguyên liệu luyện đan hay đan dược quân nhu, cứ tới Quân Nhu Quan bên cạnh mà nhận Ủy Thác!'"
           ],
           "action": ""
         }
@@ -2404,8 +2404,8 @@
           },
           "lines": [
             "Quân Nhu Quan Liên Minh (mỉm cười phấn khởi kiểm kê kho báu chiến lợi phẩm): 'Song Đế Chi Chiến toàn thắng! Bầu trời Trung Châu cuối cùng cũng tan sạch mây máu rồi!'",
-            "Quân Nhu Quan Liên Minh: 'Nhưng tàn dư dị thú đáy Tháp Già Nam, Hộ Vệ Cổ Đế và cả Ngoại Truyện Đại Thiên Chi Môn vẫn đang chờ chư vị Đấu Đế chinh phục!'",
-            "Quân Nhu Quan Liên Minh: 'Bảng Ủy Thác Quyển V vẫn mở liên tục với phần thưởng hậu hĩnh nhất Đấu Khí Đại Lục — hãy nhận hợp đồng để rèn bộ trang bị bậc Đế hoàn mỹ nhé!'"
+            "Quân Nhu Quan Liên Minh: 'Nhưng tàn dư dị thú đáy Tháp Già Nam, Hộ Vệ Cổ Đế và cả Kỳ Duyên Đại Thiên Chi Môn vẫn đang chờ chư vị Đấu Đế chinh phục!'",
+            "Quân Nhu Quan Liên Minh: 'Bảng Ủy Thác Liên Minh vẫn mở liên tục với phần thưởng hậu hĩnh nhất Đấu Khí Đại Lục — hãy nhận lệnh bài để rèn bộ bảo giáp bậc Đế hoàn mỹ nhé!'"
           ],
           "action": ""
         },
@@ -2413,7 +2413,7 @@
           "default": true,
           "lines": [
             "Quân Nhu Quan Liên Minh (tất bật điều phối quân nhu cho Liên Quân Cổ – Viêm – Lôi – Thái Hư Cổ Long – Thiên Phủ): 'Chào chiến tướng Liên Minh! Trận chiến cuối cùng chống Hồn Tộc đang ở giai đoạn ác liệt nhất!'",
-            "Quân Nhu Quan Liên Minh: 'Chúng ta cần các cao thủ Đấu Thánh nhận Hợp Đồng Ủy Thác thanh trừng Hồn Tộc Hắc Thánh Vệ, truy nã World Boss Hồn Diệt Sinh tại Táng Thiên Sơn Mạch và dọn bầy Hỏa Tích Dịch Tộc Vương dưới đáy Tháp Già Nam!'",
+            "Quân Nhu Quan Liên Minh: 'Chúng ta cần các cao thủ Đấu Thánh nhận Hợp Đồng Ủy Thác thanh trừng Hồn Tộc Hắc Thánh Vệ, truy nã Cự Phách Hồn Diệt Sinh tại Táng Thiên Sơn Mạch và dọn bầy Hỏa Tích Dịch Tộc Vương dưới đáy Tháp Già Nam!'",
             "Quân Nhu Quan Liên Minh: 'Đừng quên chuẩn bị đủ Lôi Kiếp Huyền Đan và Bồ Đề Cửu Phẩm Kim Đan trước khi tiến vào Đà Xá Cổ Đế Động Phủ!'"
           ],
           "action": ""
@@ -2556,7 +2556,7 @@
         {
           "default": true,
           "lines": [
-            "Cổ Huân Nhi (trên chiến trường Tự Do PK Cửu Tiêu Thương Khung ngập mây máu, ngọn #4 Kim Đế Phần Thiên Viêm tỏa kim quang bảo hộ phòng tuyến): 'Bầu trời Trung Châu suốt mấy tháng nay đều bị Phệ Linh Tuyệt Sinh Trận nhuộm đỏ! Hồn Thiên Đế đã thành Hồn Đế, ngay cả Cổ Nguyên phụ thân và Chúc Khôn tiền bối cũng trọng thương hộc máu!'",
+            "Cổ Huân Nhi (trên chiến địa vô pháp Cửu Tiêu Thương Khung ngập mây máu, ngọn #4 Kim Đế Phần Thiên Viêm tỏa kim quang bảo hộ phòng tuyến): 'Bầu trời Trung Châu suốt mấy tháng nay đều bị Phệ Linh Tuyệt Sinh Trận nhuộm đỏ! Hồn Thiên Đế đã thành Hồn Đế, ngay cả Cổ Nguyên phụ thân và Chúc Khôn tiền bối cũng trọng thương hộc máu!'",
             "Cổ Huân Nhi: 'Đằng kia là Hồn Nguyên Thiên cùng Phệ Linh Huyết Tướng đang khóa trận, còn tận sâu tâm mây máu chính là Hồn Đế Hồn Thiên Đế cầm Trảm Đế Quỷ Huyết Nhẫn!'",
             "Cổ Huân Nhi (đôi mắt ánh lên niềm tin bất diệt): 'Chỉ cần Viêm Đế xuất thế hiệu triệu Vạn Hỏa Triều Tông, ngọn #4 Kim Đế Phần Thiên Viêm của Huân Nhi sẵn sàng bay lên hợp lực cùng huynh ấy định đoạt càn khôn!'"
           ],
@@ -2788,7 +2788,7 @@
           },
           "lines": [
             "Cổng Đại Thiên & Bia Ngũ Đế (tỏa hào quang tinh hà vô tận kết nối Đấu Khí Đại Lục với Đại Thiên Thế Giới): 'Tấm Bia Ngũ Đế ghi danh vĩnh cửu năm vị Đấu Đế phá không: Viêm Đế Tiêu Viêm — Tiêu Huân Nhi — Thải Lân — Cổ Nguyên — Chúc Khôn!'",
-            "Cổng Đại Thiên & Bia Ngũ Đế: 'Thử thách Ngoại Truyện Thời Không với Võ Tổ Lâm Động và Đại Chúa Tể Mục Trần đều đã chinh phục trọn vẹn, khắc sáng danh hiệu Vô Tận Hỏa Vực trên Thương Khung Bảng!'",
+            "Cổng Đại Thiên & Bia Ngũ Đế: 'Thử thách Kỳ Duyên Thời Không với Võ Tổ Lâm Động và Đại Chúa Tể Mục Trần đều đã chinh phục trọn vẹn, khắc sáng danh hiệu Vô Tận Hỏa Vực trên Thương Khung Bảng!'",
             "Cổng Đại Thiên & Bia Ngũ Đế: 'Hành giả có thể tùy ý tái chiến các Ảo Ảnh Đại Thiên bất kỳ lúc nào để tôi luyện cực hạn Đấu Đế — Kết thúc, cũng chính là một sự khởi đầu mới!'"
           ],
           "action": ""
@@ -2798,7 +2798,7 @@
           "lines": [
             "Cổng Đại Thiên & Bia Ngũ Đế (cánh cổng ánh sáng khổng lồ sừng sững trên đỉnh Song Đế Sơn sau khi Ngũ Đế Phá Không): 'Phía bên kia cánh cổng này là Đại Thiên Thế Giới bao la vô tận — nơi tồn tại các cảnh giới Chí Tôn, Địa Chí Tôn, Thiên Chí Tôn và Thương Khung Bảng!'",
             "Cổng Đại Thiên & Bia Ngũ Đế: 'Tấm Bia Thời Không đặt cạnh cổng có thể triệu hồi Ảo Ảnh vượt thời không của những bậc chí tôn mà Viêm Đế sẽ tương ngộ nhiều năm sau khi sáng lập Vô Tận Hỏa Vực: Võ Tổ Lâm Động và Đại Chúa Tể Mục Trần!'",
-            "Cổng Đại Thiên & Bia Ngũ Đế: 'Hãy quét sạch Vực Ngoại Tà Linh nơi giao giới trước khi bước vào võ đài Ngoại Truyện tối thượng!'"
+            "Cổng Đại Thiên & Bia Ngũ Đế: 'Hãy quét sạch Vực Ngoại Tà Linh nơi giao giới trước khi bước lên võ đài Đại Thiên tối thượng!'"
           ],
           "action": ""
         }
@@ -2822,7 +2822,7 @@
           "lines": [
             "Khí Linh Tiểu Y (bay lượn hớn hở bên cạnh Cổng Đại Thiên, đôi mắt trong veo lấp lánh 22 sắc lửa): 'Hì hì! Từ hồi canh cửa Thạch Tượng Đà Xá Cổ Đế cho cha bế quan tới tận lúc lên Đại Thiên Chi Môn, Tiểu Y chưa từng rời cha nửa bước nào đâu!'",
             "Khí Linh Tiểu Y: 'Ở ngoài kia có lũ Vực Ngoại Tà Linh xấu xí và cả hai Tấm Bia Chiếu Ảnh Thời Không của Võ Tổ Lâm Động với Đại Chúa Tể Mục Trần nữa!'",
-            "Khí Linh Tiểu Y: 'Hành giả sẵn sàng vào Phó Bản Ngoại Truyện cùng Tiểu Y thử lửa #1 Đế Viêm chưa nào?!'"
+            "Khí Linh Tiểu Y: 'Hành giả sẵn sàng bước lên Đấu Đài Thời Không cùng Tiểu Y thử lửa #1 Đế Viêm chưa nào?!'"
           ],
           "action": ""
         }
@@ -2846,7 +2846,7 @@
       "id": "v5_bounty_02",
       "volume": 5,
       "title": "Ủy Thác Táng Thiên: Thanh Trừ Hồn Tộc Hắc Thánh Vệ",
-      "objective": "Tiêu diệt 8 Hồn Tộc Hắc Thánh Vệ tại Táng Thiên Sơn Mạch — Hồn Tộc Huyết Vệ để cày EXP & gom Thánh Hồn Tinh Phách.",
+      "objective": "Tiêu diệt 8 Hồn Tộc Hắc Thánh Vệ tại Táng Thiên Sơn Mạch — Hồn Tộc Huyết Vệ để rèn luyện tu vi & gom Thánh Hồn Tinh Phách.",
       "zone_id": "v5_grind_tang_thien_son",
       "enemy_id": "v5_mob_hon_toc_hac_thanh_ve",
       "target_count": 8,
@@ -2857,8 +2857,8 @@
     {
       "id": "v5_bounty_03",
       "volume": 5,
-      "title": "Truy Nã World Boss: Điện Chủ Hồn Điện Hồn Diệt Sinh",
-      "objective": "Hợp lực hạ World Boss [Hồn Diệt Sinh (Tái Tạo Nhục Thân)] tại Táng Thiên Sơn Mạch để xóa sổ tàn dư Hồn Điện.",
+      "title": "Truy Nã Cự Phách: Điện Chủ Hồn Điện Hồn Diệt Sinh",
+      "objective": "Hợp lực hạ Cự Phách Hồn Diệt Sinh (Tái Tạo Nhục Thân) tại Táng Thiên Sơn Mạch để xóa sổ tàn dư Hồn Điện.",
       "zone_id": "v5_grind_tang_thien_son",
       "enemy_id": "v5_wb_hon_diet_sinh",
       "target_count": 1,
@@ -2881,8 +2881,8 @@
     {
       "id": "v5_bounty_05",
       "volume": 5,
-      "title": "Truy Nã World Boss: Hộ Vệ Bản Nguyên 22 Dị Hỏa",
-      "objective": "Hợp lực đánh bại World Boss [Hộ Vệ Bản Nguyên 22 Dị Hỏa] giữa Dị Hỏa Quảng Trường — Đà Xá Cổ Đế Động Phủ.",
+      "title": "Truy Nã Cự Phách: Hộ Vệ Bản Nguyên 22 Dị Hỏa",
+      "objective": "Hợp lực đánh bại Cự Phách Hộ Vệ Bản Nguyên 22 Dị Hỏa giữa Dị Hỏa Quảng Trường — Đà Xá Cổ Đế Động Phủ.",
       "zone_id": "v5_boss_co_de_dong_phu",
       "enemy_id": "v5_wb_ho_ve_di_hoa",
       "target_count": 1,
@@ -2893,8 +2893,8 @@
     {
       "id": "v5_bounty_06",
       "volume": 5,
-      "title": "Truy Nã Mythic Ngoại Truyện: Ảo Ảnh Võ Tổ Lâm Động",
-      "objective": "Chinh phục World Boss Ngoại Truyện [[Ảo Ảnh Đại Thiên] Võ Tổ Lâm Động] tại Đại Thiên Chi Môn để đoạt Đế Viêm Bản Nguyên Hạch & Hồng Trần Đế Tinh!",
+      "title": "Khiêu Chiến Chí Tôn Đại Thiên: Ảo Ảnh Võ Tổ Lâm Động",
+      "objective": "Chinh phục Cự Phách Đại Thiên — Ảo Ảnh Võ Tổ Lâm Động tại Đại Thiên Chi Môn để đoạt Đế Viêm Bản Nguyên Hạch & Hồng Trần Đế Tinh!",
       "zone_id": "v5_boss_dai_thien_giao_gioi",
       "enemy_id": "v5_wb_ao_anh_lam_dong",
       "target_count": 1,

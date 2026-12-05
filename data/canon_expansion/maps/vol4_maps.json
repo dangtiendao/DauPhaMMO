@@ -24,7 +24,7 @@
       "name": "Thái Hư Cổ Long — Hư Không Lôi Trì",
       "region": "Hư Không Loạn Lưu · Đông Long Đảo & Lôi Trì",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Đấu Tôn · Lôi Trì Đoán Thể (Có World Boss Cổ Giới)",
+      "zone_badge": "Vùng Luyện Công Đấu Tôn · Lôi Trì Đoán Thể (Cự Phách Cổ Giới)",
       "recommended_realm": "Đấu Tôn (Ngũ–Bát Tinh)",
       "bgm": "bgm_tinh_van",
       "max_players_per_channel": 40,
@@ -87,7 +87,7 @@
             1080,
             460
           ],
-          "text": "BIỂN SÉT HẮC MA LÔI\n(Bãi Train Hư Không Lôi Giao & Lôi Linh Vương)",
+          "text": "BIỂN SÉT HẮC MA LÔI\n(Vùng Luyện Công Hư Không Lôi Giao & Lôi Linh Vương)",
           "color": "#A78BFA"
         },
         {
@@ -264,9 +264,7 @@
             1140
           ],
           "respawn_sec": 14.0,
-          "name_override": "[TINH ANH] Hắc Ma Lôi Linh Vương",
-          "hp_override": 148000,
-          "atk_override": 740
+          "name_override": "[TINH ANH] Hắc Ma Lôi Linh Vương"
         },
         {
           "enemy_id": "v4_mob_hu_khong_loi_giao",
@@ -275,9 +273,7 @@
             1280
           ],
           "respawn_sec": 14.0,
-          "name_override": "[TINH ANH] Cửu Huyền Lôi Giao Hộ Trì",
-          "hp_override": 152000,
-          "atk_override": 755
+          "name_override": "[TINH ANH] Cửu Huyền Lôi Giao Hộ Trì"
         },
         {
           "enemy_id": "v4_mob_hac_yen_tinh_binh",
@@ -308,7 +304,7 @@
       "portals": [
         {
           "id": "pt_v4_loitri_to_v3_tinhvan",
-          "label": "Về Tinh Vẫn Giới (Về Quyển III)",
+          "label": "Về Tinh Vẫn Giới (Về Trung Châu)",
           "pos": [
             170,
             800
@@ -346,7 +342,7 @@
       "name": "Cổ Thánh Thành — Cổ Giới",
       "region": "Đông Vực Trung Châu · Vị Diện Cổ Tộc",
       "zone_type": "safe",
-      "zone_badge": "Làng An Toàn · Thành Trì Viễn Cổ Cổ Tộc (0 Quái · Chỉ NPC)",
+      "zone_badge": "Làng An Toàn · Thành Trì Viễn Cổ Cổ Tộc",
       "recommended_realm": "Đấu Tôn (Ngũ–Bát Tinh · Khu An Toàn)",
       "bgm": "bgm_zhongzhou",
       "max_players_per_channel": 60,
@@ -623,7 +619,7 @@
       "portals": [
         {
           "id": "pt_v4_cothanh_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub Thế Giới)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             1280,
             170
@@ -691,7 +687,7 @@
       "name": "Thiên Mộ Tam Tầng — Vực Năng Lượng Thể",
       "region": "Cổ Giới · Tiểu Thế Giới Thiên Mộ",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Đấu Tôn Cửu Chuyển · Tầng 1–3 Thiên Mộ (2 World Boss)",
+      "zone_badge": "Vùng Luyện Công Đấu Tôn Cửu Chuyển · Tầng 1–3 Thiên Mộ (2 Cự Phách)",
       "recommended_realm": "Đấu Tôn (Thất–Cửu Tinh & Cửu Chuyển)",
       "bgm": "bgm_thien_mo",
       "max_players_per_channel": 40,
@@ -762,7 +758,7 @@
             1740,
             910
           ],
-          "text": "TẦNG 3 THÂM UYÊN — HUYẾT ĐAO THÁNH GIẢ\n(World Boss Cao Cấp Bán Thánh · Cực Kỳ Nguy Hiểm!)",
+          "text": "TẦNG 3 THÂM UYÊN — HUYẾT ĐAO THÁNH GIẢ\n(Cự Phách Cao Cấp Bán Thánh · Cực Kỳ Nguy Hiểm!)",
           "color": "#F87171"
         }
       ],
@@ -1008,7 +1004,7 @@
       "name": "Huyền Hoàng Yếu Tắc — Doanh Trại Viêm Minh",
       "region": "Tây Bắc Đại Lục · Gia Mã & Phòng Tuyến Viêm Minh",
       "zone_type": "safe",
-      "zone_badge": "Làng An Toàn · Đại Bản Doanh Đoàn Tụ Viêm Minh (0 Quái · Chỉ NPC)",
+      "zone_badge": "Làng An Toàn · Đại Bản Doanh Đoàn Tụ Viêm Minh",
       "recommended_realm": "Đấu Tôn (Bát–Cửu Tinh · Khu An Toàn)",
       "bgm": "bgm_capital",
       "max_players_per_channel": 60,
@@ -1298,7 +1294,7 @@
       "portals": [
         {
           "id": "pt_v4_viemminh_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub Thế Giới)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             520,
             170
@@ -1381,7 +1377,7 @@
       "name": "Mãng Hoang Cổ Vực — Cổ Lâm Viễn Cổ",
       "region": "Trung Châu Cấm Địa · Mãng Hoang Cổ Vực",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Đấu Tôn Cửu Chuyển → Bán Thánh (World Boss Ma Thú)",
+      "zone_badge": "Vùng Luyện Công Đấu Tôn Cửu Chuyển → Bán Thánh (Cự Phách Ma Thú)",
       "recommended_realm": "Đấu Tôn Cửu Chuyển → Bán Thánh",
       "bgm": "bgm_poison",
       "max_players_per_channel": 40,
@@ -1452,7 +1448,7 @@
             1740,
             910
           ],
-          "text": "ĐẦM LẦY VIỄN CỔ THIÊN MA MÃNG\n(World Boss Ma Thú Cấp 8 Đỉnh · Cơ Duyên Thanh Lân)",
+          "text": "ĐẦM LẦY VIỄN CỔ THIÊN MA MÃNG\n(Cự Phách Ma Thú Cấp 8 Đỉnh · Cơ Duyên Thanh Lân)",
           "color": "#D8B4FE"
         }
       ],
@@ -1704,7 +1700,7 @@
       "name": "Bồ Đề Cổ Thụ Thánh Địa",
       "region": "Mãng Hoang Cổ Vực · Thung Lũng Bồ Đề Thần Thụ",
       "zone_type": "contest",
-      "zone_badge": "Thánh Địa World Boss · Bồ Đề Hóa Thánh & Bách Thế Luân Hồi",
+      "zone_badge": "Thánh Địa Cự Phách · Bồ Đề Hóa Thánh & Bách Thế Luân Hồi",
       "recommended_realm": "Bán Thánh → Nhất Tinh Đấu Thánh",
       "bgm": "bgm_bo_de",
       "max_players_per_channel": 40,
@@ -1973,7 +1969,7 @@
       "name": "Chiến Trường Tinh Vẫn & Viêm Minh",
       "region": "Trung Châu · Phòng Tuyến Tinh Vẫn Giới & Huyền Hoàng",
       "zone_type": "contest",
-      "zone_badge": "Chiến Trường World Boss · Phá Quan Nhất Tinh Đấu Thánh Diệt Minh Hà Minh",
+      "zone_badge": "Chiến Trường Cự Phách · Phá Quan Nhất Tinh Đấu Thánh Diệt Minh Hà Minh",
       "recommended_realm": "Cao Cấp Bán Thánh → Nhất Tinh Đấu Thánh",
       "bgm": "bgm_boss",
       "max_players_per_channel": 40,
@@ -2044,7 +2040,7 @@
             1380,
             360
           ],
-          "text": "TRẬN ĐỊA MINH HÀ MINH — THIÊN MINH LÃO YÊU\n(World Boss Cao Cấp Bán Thánh · Tế Phẩm Đấu Thánh!)",
+          "text": "TRẬN ĐỊA MINH HÀ MINH — THIÊN MINH LÃO YÊU\n(Cự Phách Cao Cấp Bán Thánh · Tế Phẩm Đấu Thánh!)",
           "color": "#D8B4FE"
         }
       ],
@@ -2272,7 +2268,7 @@
       "name": "Thiên Phủ Liên Minh Thành",
       "region": "Trung Châu · Tổng Đàn Thiên Phủ Liên Minh (Tinh Vẫn — Đan Tháp — Phần Viêm — Hoa Tông)",
       "zone_type": "safe",
-      "zone_badge": "Làng An Toàn · Tổng Bộ Chính Đạo Trung Châu (0 Quái · Chỉ NPC)",
+      "zone_badge": "Làng An Toàn · Tổng Bộ Chính Đạo Trung Châu",
       "recommended_realm": "Đấu Thánh (Nhất–Ngũ Tinh · Khu An Toàn)",
       "bgm": "bgm_thien_phu",
       "max_players_per_channel": 60,
@@ -2354,7 +2350,7 @@
             1120,
             1320
           ],
-          "text": "CỔNG NAM → PHÁO ĐÀI NHÂN ĐIỆN (PK) & YÊU HỎA KHÔNG GIAN\n(Huyết Tẩy Hồn Điện · Song Nguyệt Đồng Hiện)",
+          "text": "CỔNG NAM → PHÁO ĐÀI NHÂN ĐIỆN (CHIẾN ĐỊA VÔ PHÁP) & YÊU HỎA KHÔNG GIAN\n(Huyết Tẩy Hồn Điện · Song Nguyệt Đồng Hiện)",
           "color": "#FDA4AF"
         },
         {
@@ -2362,7 +2358,7 @@
             1960,
             680
           ],
-          "text": "CỔNG ĐÔNG → DƯỢC GIỚI — VẠN DƯỢC BÌNH (QUYỂN V)\n(Khởi Hành Đại Chiến Viễn Cổ Bát Tộc & Cổ Đế Động Phủ)",
+          "text": "CỔNG ĐÔNG → DƯỢC GIỚI — VẠN DƯỢC BÌNH (ĐẤU ĐẾ CỔ ĐẠO)\n(Khởi Hành Đại Chiến Viễn Cổ Bát Tộc & Cổ Đế Động Phủ)",
           "color": "#7DD3FC"
         }
       ],
@@ -2563,7 +2559,7 @@
       "portals": [
         {
           "id": "pt_v4_thienphu_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub Thế Giới)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             560,
             170
@@ -2608,7 +2604,7 @@
         },
         {
           "id": "pt_v4_thienphu_to_nhandien",
-          "label": "Công Phá Pháo Đài Nhân Điện (Tự Do PK)",
+          "label": "Công Phá Pháo Đài Nhân Điện (Chiến Địa Vô Pháp)",
           "pos": [
             1280,
             1430
@@ -2638,7 +2634,7 @@
         },
         {
           "id": "pt_v4_thienphu_to_v5_duocgioi",
-          "label": "Tiến tới Dược Giới — Vạn Dược Bình (Sang Quyển V)",
+          "label": "Tiến tới Dược Giới — Vạn Dược Bình (Sang Đấu Đế Cổ Đạo)",
           "pos": [
             2390,
             800
@@ -2661,7 +2657,7 @@
       "name": "Cửu U Địa Minh Mãng — Hoàng Tuyền Huyết Đàm",
       "region": "Thú Vực · Lãnh Địa Cửu U Địa Minh Mãng",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Nhất–Tam Tinh Đấu Thánh · Hoàng Tuyền Thạch Bia (World Boss)",
+      "zone_badge": "Vùng Luyện Công Nhất–Tam Tinh Đấu Thánh · Hoàng Tuyền Thạch Bia (Cự Phách)",
       "recommended_realm": "Cao Cấp Bán Thánh → Nhị–Tam Tinh Đấu Thánh",
       "bgm": "bgm_vong_hon",
       "max_players_per_channel": 40,
@@ -2724,7 +2720,7 @@
             940,
             900
           ],
-          "text": "ĐÁY HUYẾT ĐÀM HOÀNG TUYỀN\n(Bãi Train Cửu U Phản Tộc Trưởng Lão)",
+          "text": "ĐÁY HUYẾT ĐÀM HOÀNG TUYỀN\n(Vùng Luyện Công Cửu U Phản Tộc Trưởng Lão)",
           "color": "#FDBA74"
         },
         {
@@ -2732,7 +2728,7 @@
             1780,
             210
           ],
-          "text": "HOÀNG TUYỀN THẠCH BIA — TÀN ẢNH HOÀNG TUYỀN YÊU THÁNH\n(World Boss Bán Đế Tàn Niệm · Lĩnh Ngộ Hoàng Tuyền Tam Tuyệt)",
+          "text": "HOÀNG TUYỀN THẠCH BIA — TÀN ẢNH HOÀNG TUYỀN YÊU THÁNH\n(Cự Phách Bán Đế Tàn Niệm · Lĩnh Ngộ Hoàng Tuyền Tam Tuyệt)",
           "color": "#FBBF24"
         }
       ],
@@ -2902,9 +2898,7 @@
             1020
           ],
           "respawn_sec": 14.0,
-          "name_override": "[TINH ANH] Hoàng Tuyền Âm Hồn Sứ",
-          "hp_override": 330000,
-          "atk_override": 1240
+          "name_override": "[TINH ANH] Hoàng Tuyền Âm Hồn Sứ"
         },
         {
           "enemy_id": "v4_elite_nhan_dien_ton_lao",
@@ -2913,9 +2907,7 @@
             1080
           ],
           "respawn_sec": 14.0,
-          "name_override": "[TINH ANH] Cửu U Huyết Đàm Hộ Pháp",
-          "hp_override": 340000,
-          "atk_override": 1260
+          "name_override": "[TINH ANH] Cửu U Huyết Đàm Hộ Pháp"
         },
         {
           "enemy_id": "v4_elite_nhan_dien_ton_lao",
@@ -2924,9 +2916,7 @@
             1280
           ],
           "respawn_sec": 14.0,
-          "name_override": "[TINH ANH] Hoàng Tuyền Hồn Khôi",
-          "hp_override": 350000,
-          "atk_override": 1280
+          "name_override": "[TINH ANH] Hoàng Tuyền Hồn Khôi"
         },
         {
           "enemy_id": "v4_boss_hoang_tuyen_yeu_thanh",
@@ -2956,7 +2946,7 @@
         },
         {
           "id": "pt_v4_hoangtuyen_to_nhandien",
-          "label": "Tiến Quân → Pháo Đài Nhân Điện (Tự Do PK)",
+          "label": "Tiến Quân → Pháo Đài Nhân Điện (Chiến Địa Vô Pháp)",
           "pos": [
             2390,
             800
@@ -2979,7 +2969,7 @@
       "name": "Nhân Điện — Tổng Bộ Phân Điện Hồn Điện",
       "region": "Trung Châu Hồn Vực · Pháo Đài Nhân Điện",
       "zone_type": "free_pk",
-      "zone_badge": "Khu Tự Do PK · Huyết Tẩy Nhân Điện (Đoạt #15 Hải Tâm Diễm)",
+      "zone_badge": "Chiến Địa Vô Pháp · Huyết Tẩy Nhân Điện (Đoạt #15 Hải Tâm Diễm)",
       "recommended_realm": "Đấu Thánh (Nhất–Tam Tinh · Tự Do PK)",
       "bgm": "bgm_nhan_dien",
       "max_players_per_channel": 40,
@@ -3023,7 +3013,7 @@
             260,
             560
           ],
-          "text": "PHÁO ĐÀI NHÂN ĐIỆN — KHU VỰC TỰ DO PK!\n(Giải Phóng Vạn Linh Hồn · Đề Phòng Đấu Giả Khác Đánh Lén)",
+          "text": "PHÁO ĐÀI NHÂN ĐIỆN — CHIẾN ĐỊA VÔ PHÁP!\n(Giải Phóng Vạn Linh Hồn · Đề Phòng Đấu Giả Khác Đánh Lén)",
           "color": "#FCA5A5"
         },
         {
@@ -3253,7 +3243,7 @@
       "name": "Yêu Hỏa Không Gian — Biển Sen Hồng",
       "region": "Yêu Hỏa Bình Nguyên · Yêu Hỏa Cổ Thành & Đỉnh Vẫn Lạc",
       "zone_type": "contest",
-      "zone_badge": "Đại Chiến World Boss Cuối Quyển IV · #3 Tịnh Liên Yêu Hỏa & Hồn Diệt Sinh",
+      "zone_badge": "Đại Chiến Cự Phách · #3 Tịnh Liên Yêu Hỏa & Hồn Diệt Sinh",
       "recommended_realm": "Đấu Thánh (Tam–Lục Tinh · Final Boss Quyển IV)",
       "bgm": "bgm_yeu_hoa",
       "max_players_per_channel": 40,
@@ -3324,7 +3314,7 @@
             1680,
             835
           ],
-          "text": "ĐỈNH VẪN LẠC — FINAL BOSS QUYỂN IV: ĐIỆN CHỦ HỒN DIỆT SINH\n(Ngũ Tinh Đấu Thánh Hậu Kỳ · Thiên Hồn Dung Huyết Đỉnh!)",
+          "text": "ĐỈNH VẪN LẠC — CỰ PHÁCH TỐI THƯỢNG: ĐIỆN CHỦ HỒN DIỆT SINH\n(Ngũ Tinh Đấu Thánh Hậu Kỳ · Thiên Hồn Dung Huyết Đỉnh!)",
           "color": "#F87171"
         }
       ],
@@ -3513,7 +3503,7 @@
       "portals": [
         {
           "id": "pt_v4_yeuhoa_to_nhandien",
-          "label": "Về Pháo Đài Nhân Điện (Tự Do PK)",
+          "label": "Về Pháo Đài Nhân Điện (Chiến Địa Vô Pháp)",
           "pos": [
             170,
             800

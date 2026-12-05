@@ -1,20 +1,27 @@
 class_name MmoServerOpsService
 extends RefCounted
-## Dịch Vụ Tối Ưu Tải, Phân Kênh, Bảo Mật Anti-Spam & Công Cụ Quản Trị GM (Sprint 6 — v1.0):
+## Dịch Vụ Tối Ưu Tải, Phân Khu (Server -> Khu 0..X-1), Bảo Mật Anti-Spam & Công Cụ Quản Trị GM:
 ## 1. AOI Spatial Hash Grid (512×512 px): chỉ gửi Snapshot người chơi/quái trong vùng lân cận quanh màn hình!
-## 2. Phân Kênh (Channel 1 / 2 / 3): tự động tách kênh khi Zone vượt max_players_per_channel + chuyển kênh thủ công.
+## 2. Phân Khu (mặc định 5 Khu/Map, đếm từ 0: Khu 0 .. Khu X-1, tùy chỉnh qua cấu hình): tự tách Khu & chuyển Khu thủ công.
 ## 3. Rate-Limit RPC & Kiểm tra gói tin hợp lệ: chặn spam/hack gói tin, tự ngắt kết nối client gửi bất thường.
-## 4. Công cụ GM (/announce, /spawn_boss, /kick, /ban, /unban, /tp, /stats) + Giám sát CCU/TPS/RAM & Audit Log.
+## 4. Công cụ GM (/announce, /spawn_boss, /kick, /ban, /unban, /tp, /unlock_maps, /stats) + Giám sát CCU/TPS/RAM & Audit Log.
 
 const AOI_CELL_SIZE: float = 512.0
 const AOI_RANGE_CELLS: int = 2         # 5×5 ô (2560×2560 px quanh người xem, luôn giữ World Boss!)
-const MAX_CHANNELS: int = 3
+const DEFAULT_KHU_PER_MAP: int = 5
+const MAX_KHU_PER_MAP: int = 50
+const MAX_CHANNELS: int = DEFAULT_KHU_PER_MAP
 const MAX_RPC_PER_SEC: int = 45
 const MAX_SECURITY_STRIKES: int = 5
+const AUTH_MAX_FAILS: int = 5
+const AUTH_WINDOW_SEC: int = 120
+const AUTH_LOCKOUT_SEC: int = 60
 
 var net: Node = null
+var default_khu_per_map: int = DEFAULT_KHU_PER_MAP
 var _rpc_windows: Dictionary = {}      # peer_id -> { "sec_start_ms": int, "count": int }
 var _security_strikes: Dictionary = {} # peer_id -> int
+var _auth_failures: Dictionary = {}    # key -> { "window_start": int, "count": int, "locked_until": int }
 var _start_unix: int = 0
 var _tps_tick_count: int = 0
 var _tps_accum_sec: float = 0.0
@@ -31,6 +38,7 @@ func _init(network_mgr: Node) -> void:
 func clear_all() -> void:
 	_rpc_windows.clear()
 	_security_strikes.clear()
+	_auth_failures.clear()
 	_tps_tick_count = 0
 	_tps_accum_sec = 0.0
 	current_tps = 20.0
@@ -107,32 +115,50 @@ func build_aoi_filtered_snapshot(
 
 
 # ==============================================================================
-# 2. PHÂN KÊNH (CHANNEL 1 / 2 / 3)
+# 2. PHÂN KHU THEO MAP (SERVER -> KHU 0 .. X-1, MẶC ĐỊNH 5 KHU/MAP)
 # ==============================================================================
 
+func set_default_khu_per_map(count: int) -> void:
+	default_khu_per_map = clampi(count, 1, MAX_KHU_PER_MAP)
+
+
+func get_max_khu_for_zone(zone_id: String) -> int:
+	if _is_instanced_zone(zone_id):
+		return 1
+	if MmoDatabase != null and MmoDatabase.has_method("get_zone_khu_count"):
+		return MmoDatabase.get_zone_khu_count(zone_id, default_khu_per_map)
+	return clampi(default_khu_per_map, 1, MAX_KHU_PER_MAP)
+
+
 func get_channel_counts_for_zone(zone_id: String) -> Dictionary:
-	var counts: Dictionary = { 1: 0, 2: 0, 3: 0 }
+	var max_khu: int = get_max_khu_for_zone(zone_id)
+	var counts: Dictionary = {}
+	for k in range(max_khu):
+		counts[k] = 0
 	for pid_v in net.server_players.keys():
 		var p: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
 		if p != null and p.zone_id == zone_id:
-			var ch: int = clampi(p.channel_id, 1, MAX_CHANNELS)
+			var ch: int = clampi(p.channel_id, 0, max_khu - 1)
 			counts[ch] = int(counts.get(ch, 0)) + 1
 	return counts
 
 
 func pick_auto_channel_for_zone(zone_id: String, cap_override: int = 0) -> int:
 	if _is_instanced_zone(zone_id):
-		return 1
+		return 0
+	var max_khu: int = get_max_khu_for_zone(zone_id)
+	if max_khu <= 1:
+		return 0
 	var zdef: Dictionary = MmoDatabase.get_zone_def(zone_id)
 	var cap: int = cap_override if cap_override > 0 else maxi(1, int(zdef.get("max_players_per_channel", 40)))
 	var counts: Dictionary = get_channel_counts_for_zone(zone_id)
-	for ch in range(1, MAX_CHANNELS + 1):
+	for ch in range(max_khu):
 		if int(counts.get(ch, 0)) < cap:
 			return ch
-	# Nếu cả 3 kênh đều đạt cap -> chọn kênh ít người nhất
-	var best_ch: int = 1
-	var best_cnt: int = int(counts.get(1, 0))
-	for ch2 in range(2, MAX_CHANNELS + 1):
+	# Nếu tất cả các Khu đều đạt cap -> chọn Khu ít người nhất
+	var best_ch: int = 0
+	var best_cnt: int = int(counts.get(0, 0))
+	for ch2 in range(1, max_khu):
 		if int(counts.get(ch2, 0)) < best_cnt:
 			best_cnt = int(counts.get(ch2, 0))
 			best_ch = ch2
@@ -143,16 +169,20 @@ func handle_switch_channel(peer_id: int, target_channel: int) -> bool:
 	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
 	if prof == null:
 		return false
-	var ch: int = clampi(target_channel, 1, MAX_CHANNELS)
-	if ch == prof.channel_id:
-		return false
 	if _is_instanced_zone(prof.zone_id):
-		net._server_send_notice(peer_id, "Không thể đổi Kênh khi đang trong Phó Bản riêng hoặc Lôi Đài!")
+		net._server_send_notice(peer_id, "Không thể đổi Khu khi đang trong Phó Bản riêng hoặc Lôi Đài!")
+		return false
+	var max_khu: int = get_max_khu_for_zone(prof.zone_id)
+	if max_khu <= 1:
+		net._server_send_notice(peer_id, "Bản đồ này chỉ có duy nhất Khu 0!")
+		return false
+	var ch: int = clampi(target_channel, 0, max_khu - 1)
+	if ch == prof.channel_id:
 		return false
 
 	var old_ch: int = prof.channel_id
 	var zid: String = prof.zone_id
-	# Thông báo rời mắt các người chơi ở Kênh cũ
+	# Thông báo rời mắt các người chơi ở Khu cũ
 	for other_v in net.server_players.keys():
 		var oid: int = int(other_v)
 		if oid == peer_id:
@@ -162,10 +192,12 @@ func handle_switch_channel(peer_id: int, target_channel: int) -> bool:
 			net._send_player_left_zone(oid, peer_id)
 
 	prof.channel_id = ch
+	if net.combat_sim != null:
+		net.combat_sim.ensure_zone_populated(zid, false, ch)
 	net.persist_player_now(prof)
 
 	var new_ch_players: Array = net._server_collect_zone_profiles(zid, ch)
-	var zone_enemies_arr: Array = net.combat_sim.collect_zone_enemy_snapshots(zid) if net.combat_sim != null else []
+	var zone_enemies_arr: Array = net.combat_sim.collect_zone_enemy_snapshots(zid, ch) if net.combat_sim != null else []
 	net._send_zone_entered(peer_id, zid, new_ch_players, zone_enemies_arr)
 	net._send_profile_sync(peer_id, prof)
 
@@ -179,17 +211,66 @@ func handle_switch_channel(peer_id: int, target_channel: int) -> bool:
 			net._send_player_entered_zone(oid, p_dict)
 
 	net._server_broadcast_roster()
-	net._server_send_notice(peer_id, "✦ Đã chuyển sang [%s — Kênh %d]!" % [MmoDatabase.get_zone_display_name(zid), ch])
+	net._server_send_notice(peer_id, "✦ Đã chuyển sang [%s · %s — Khu %d]!" % [net.server_name, MmoDatabase.get_zone_display_name(zid), ch])
 	return true
 
 
 static func _is_instanced_zone(zone_id: String) -> bool:
-	return zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_") or zone_id.begins_with("mem_inst_") or zone_id.begins_with("story_")
+	return zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_") or zone_id.begins_with("mem_inst_") or zone_id.begins_with("mem_") or zone_id.begins_with("story_") or zone_id.begins_with("territory_war_")
 
 
 # ==============================================================================
 # 3. BẢO MẬT, RATE-LIMIT RPC & CHỐNG GÓI TIN BẤT THƯỜNG
 # ==============================================================================
+
+func check_auth_rate_limit(key: String) -> Dictionary:
+	var clean_key: String = key.strip_edges()
+	if clean_key.is_empty() or not _auth_failures.has(clean_key):
+		return { "allowed": true, "retry_after_sec": 0 }
+	var now: int = int(Time.get_unix_time_from_system())
+	var rec: Dictionary = _auth_failures[clean_key] as Dictionary
+	var locked_until: int = int(rec.get("locked_until", 0))
+	if locked_until > now:
+		return { "allowed": false, "retry_after_sec": maxi(1, locked_until - now) }
+	if locked_until > 0 and locked_until <= now:
+		_auth_failures.erase(clean_key)
+		return { "allowed": true, "retry_after_sec": 0 }
+	if now - int(rec.get("window_start", now)) >= AUTH_WINDOW_SEC:
+		_auth_failures.erase(clean_key)
+		return { "allowed": true, "retry_after_sec": 0 }
+	return { "allowed": true, "retry_after_sec": 0 }
+
+
+func record_auth_failure(key: String, peer_id: int = 0) -> Dictionary:
+	var clean_key: String = key.strip_edges()
+	if clean_key.is_empty():
+		return { "locked": false, "fails": 0, "retry_after_sec": 0 }
+	var now: int = int(Time.get_unix_time_from_system())
+	var rec: Dictionary = _auth_failures.get(clean_key, { "window_start": now, "count": 0, "locked_until": 0 }) as Dictionary
+	var locked_until: int = int(rec.get("locked_until", 0))
+	if locked_until > now:
+		return { "locked": true, "fails": int(rec.get("count", AUTH_MAX_FAILS)), "retry_after_sec": maxi(1, locked_until - now) }
+	if (locked_until > 0 and locked_until <= now) or (now - int(rec.get("window_start", now)) >= AUTH_WINDOW_SEC):
+		rec = { "window_start": now, "count": 0, "locked_until": 0 }
+	var fails: int = int(rec.get("count", 0)) + 1
+	rec["count"] = fails
+	var locked: bool = false
+	var retry_after: int = 0
+	if fails >= AUTH_MAX_FAILS:
+		locked = true
+		retry_after = AUTH_LOCKOUT_SEC
+		rec["locked_until"] = now + AUTH_LOCKOUT_SEC
+		if net != null and net.persistence != null:
+			net.persistence.append_admin_audit("AUTH_LOCKOUT key=%s peer=%d" % [clean_key, peer_id])
+	_auth_failures[clean_key] = rec
+	return { "locked": locked, "fails": fails, "retry_after_sec": retry_after }
+
+
+func clear_auth_failures(key: String) -> void:
+	var clean_key: String = key.strip_edges()
+	if not clean_key.is_empty():
+		_auth_failures.erase(clean_key)
+
 
 func check_rpc_rate_limit(peer_id: int, rpc_name: String, max_per_sec: int = MAX_RPC_PER_SEC) -> bool:
 	if peer_id <= 0:
@@ -227,7 +308,7 @@ func _record_security_violation(peer_id: int, reason: String) -> void:
 func _disconnect_peer_with_reason(peer_id: int, reason: String) -> void:
 	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
 	if prof != null:
-		net.persist_player_now(prof)
+		net.persist_player_now(prof, true)
 	if peer_id > 1 and net._is_remote_peer_connected(peer_id):
 		net._send_auth_failed(peer_id, reason)
 		if net.multiplayer.multiplayer_peer is ENetMultiplayerPeer:
@@ -245,8 +326,8 @@ func is_peer_gm(peer_id: int) -> bool:
 	if prof == null:
 		return false
 	var acc: String = PersistenceStore.sanitize_username(prof.account_name)
-	if acc == "admin" or acc == "gm":
-		return true
+	if acc.is_empty():
+		return false
 	if net.persistence != null and bool(net.persistence.gm_accounts.get(acc, false)):
 		return true
 	return false
@@ -254,18 +335,29 @@ func is_peer_gm(peer_id: int) -> bool:
 
 func compute_server_stats() -> Dictionary:
 	var zones_map: Dictionary = {}
-	var ch_counts: Dictionary = { 1: 0, 2: 0, 3: 0 }
+	var ch_counts: Dictionary = {}
+	for k in range(default_khu_per_map):
+		ch_counts[k] = 0
+	var plat_counts: Dictionary = {}
 	for pid_v in net.server_players.keys():
-		var p: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
+		var pid_i: int = int(pid_v)
+		var p: PlayerProfile = net.server_players[pid_i] as PlayerProfile
 		if p == null:
 			continue
 		zones_map[p.zone_id] = int(zones_map.get(p.zone_id, 0)) + 1
-		var ch: int = clampi(p.channel_id, 1, MAX_CHANNELS)
+		var max_khu_p: int = get_max_khu_for_zone(p.zone_id)
+		var ch: int = clampi(p.channel_id, 0, max_khu_p - 1)
 		ch_counts[ch] = int(ch_counts.get(ch, 0)) + 1
+		var ptag: String = str(net.server_peer_platforms.get(pid_i, "desktop"))
+		plat_counts[ptag] = int(plat_counts.get(ptag, 0)) + 1
 	var ram_mb: float = snappedf(float(OS.get_static_memory_usage()) / (1024.0 * 1024.0), 0.1)
 	var uptime_sec: int = maxi(0, int(Time.get_unix_time_from_system()) - _start_unix)
 	return {
+		"server_name": str(net.server_name),
+		"default_khu_per_map": default_khu_per_map,
+		"protocol_version": int(NetworkManager.PROTOCOL_VERSION),
 		"ccu": net.server_players.size(),
+		"platforms": plat_counts,
 		"tps": current_tps,
 		"ram_mb": ram_mb,
 		"uptime_sec": uptime_sec,
@@ -275,7 +367,9 @@ func compute_server_stats() -> Dictionary:
 		"total_guilds": net.persistence.guilds.size() if net.persistence != null else 0,
 		"banned_count": net.persistence.banned_accounts.size() if net.persistence != null else 0,
 		"aoi_cell_size": int(AOI_CELL_SIZE),
-		"aoi_culled": total_entities_culled_by_aoi
+		"aoi_culled": total_entities_culled_by_aoi,
+		"dtls_enabled": bool(net.dtls_enabled),
+		"deferred_persistence": bool(net.deferred_persistence_enabled)
 	}
 
 
@@ -297,8 +391,9 @@ func handle_gm_command(peer_id: int, raw_cmd: String) -> Dictionary:
 	if cmd == "/stats":
 		var st: Dictionary = compute_server_stats()
 		send_server_stats(peer_id)
-		var msg: String = "📊 [Server] CCU: %d · TPS: %.1f · RAM: %.1f MB · Uptime: %ds · Zones: %d · Tài khoản: %d · Tông Môn: %d · AOI 512px (đã lọc %d)" % [
-			int(st["ccu"]), float(st["tps"]), float(st["ram_mb"]), int(st["uptime_sec"]),
+		var msg: String = "📊 [%s] CCU: %d · TPS: %.1f · RAM: %.1f MB · Uptime: %ds · %d Khu/Map (0..%d) · Zones: %d · Tài khoản: %d · Tông Môn: %d · AOI 512px (đã lọc %d)" % [
+			str(st["server_name"]), int(st["ccu"]), float(st["tps"]), float(st["ram_mb"]), int(st["uptime_sec"]),
+			int(st["default_khu_per_map"]), maxi(0, int(st["default_khu_per_map"]) - 1),
 			int(st["active_zones"]), int(st["total_accounts"]), int(st["total_guilds"]), int(st["aoi_culled"])
 		]
 		net._server_send_notice(peer_id, msg)
@@ -329,14 +424,15 @@ func handle_gm_command(peer_id: int, raw_cmd: String) -> Dictionary:
 		var spawned: Dictionary = net.combat_sim.spawn_custom_enemy(prof.zone_id, bid, spawn_p, {
 			"is_boss": true,
 			"is_instance_enemy": false,
+			"khu_id": prof.channel_id,
 			"respawn_sec": 9999.0
 		})
-		net._server_broadcast_system_chat("world", "", "⚡ [GM Sự Kiện] Boss [%s] vừa giáng lâm tại %s!" % [
-			str(spawned.get("name", bid)), MmoDatabase.get_zone_display_name(prof.zone_id)
+		net._server_broadcast_system_chat("world", "", "⚡ [GM Sự Kiện] Boss [%s] vừa giáng lâm tại %s — Khu %d!" % [
+			str(spawned.get("name", bid)), MmoDatabase.get_zone_display_name(prof.zone_id), prof.channel_id
 		])
 		if net.persistence != null:
-			net.persistence.append_admin_audit("SPAWN_BOSS by=%s boss=%s zone=%s" % [gm_tag, bid, prof.zone_id])
-		return { "ok": true, "cmd": "spawn_boss", "enemy_uid": int(spawned.get("uid", 0)) }
+			net.persistence.append_admin_audit("SPAWN_BOSS by=%s boss=%s zone=%s khu=%d" % [gm_tag, bid, prof.zone_id, prof.channel_id])
+		return { "ok": true, "cmd": "spawn_boss", "enemy_uid": int(spawned.get("uid", 0)), "khu_id": prof.channel_id }
 
 	if cmd == "/tp":
 		if parts.size() < 2:

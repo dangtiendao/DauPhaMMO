@@ -3,12 +3,15 @@ extends Node2D
 ## Toàn bộ HP, Poise, Phase, AI Aggro do Server quyết định và gửi xuống ở 20 Hz.
 
 const TEX_LIGHT_RADIAL: Texture2D = preload("res://assets/sprites/vfx/light_radial_128.png")
+const DEATH_FX_DURATION: float = 0.36
 
 var uid: int = 0
 var enemy_id: String = ""
 var display_name: String = "Ma Thú"
 var realm_label: String = "Đấu Chi Khí"
 var is_boss: bool = false
+var is_elite: bool = false
+var is_selected_target: bool = false
 
 var target_pos: Vector2 = Vector2.ZERO
 var hp: float = 100.0
@@ -26,8 +29,14 @@ var base_scale: float = 1.0
 var base_tint: Color = Color.WHITE
 var sig_color: Color = Color("#FF6B35")
 
+var _death_fx_timer: float = 0.0
+var _death_sparks: Array[Dictionary] = []
+var _base_sprite_pos: Vector2 = Vector2(0.0, 8.0)
+var _fx_time: float = 0.0
+
 @onready var body_sprite: Sprite2D = $BodySprite
 var name_lbl: Label = null
+var windup_warn_lbl: Label = null
 var boss_light: PointLight2D = null
 
 
@@ -43,6 +52,8 @@ func setup_from_snapshot(snap: Array) -> void:
 	display_name = str(edef.get("name", enemy_id))
 	realm_label = str(edef.get("realm_label", "Đấu Chi Khí"))
 	sig_color = MmoDatabase.get_boss_signature_color(enemy_id)
+	var tier_s: String = str(edef.get("tier", "")).to_lower()
+	is_elite = is_boss or bool(edef.get("is_elite", false)) or tier_s in ["elite", "boss", "world_boss"] or enemy_id.find("elite") != -1
 	var smult: float = clampf(float(edef.get("scale_mult", 1.0)), 0.75, 1.85)
 	base_scale = (1.24 if is_boss else 1.0) * smult
 	var thex: String = str(edef.get("tint_hex", "")).strip_edges()
@@ -85,6 +96,7 @@ func _build_visuals(edef: Dictionary) -> void:
 
 	body_sprite.scale = Vector2(base_scale, base_scale)
 	body_sprite.modulate = base_tint
+	_base_sprite_pos = body_sprite.position
 
 	if is_boss and boss_light == null:
 		boss_light = PointLight2D.new()
@@ -109,12 +121,74 @@ func _build_visuals(edef: Dictionary) -> void:
 	name_lbl.position = Vector2(-140.0, label_y)
 	name_lbl.text = "%s [%s]" % [display_name, realm_label]
 
+	if windup_warn_lbl == null:
+		windup_warn_lbl = Label.new()
+		windup_warn_lbl.text = "!"
+		windup_warn_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		windup_warn_lbl.custom_minimum_size = Vector2(48.0, 0.0)
+		windup_warn_lbl.add_theme_font_size_override("font_size", 24 if is_boss else 20)
+		windup_warn_lbl.add_theme_color_override("font_color", Color("#FF3355"))
+		windup_warn_lbl.add_theme_color_override("font_outline_color", Color("#FFE599"))
+		windup_warn_lbl.add_theme_constant_override("outline_size", 5)
+		windup_warn_lbl.visible = false
+		add_child(windup_warn_lbl)
+	windup_warn_lbl.position = Vector2(-24.0, label_y - 34.0)
+
+
+func set_selected_target(selected: bool) -> void:
+	if is_selected_target == selected:
+		return
+	is_selected_target = selected
+	queue_redraw()
+
+
+func contains_world_point(world_pt: Vector2) -> bool:
+	if not alive:
+		return false
+	var sc: float = clampf(base_scale, 0.75, 2.0)
+	var cell_h: float = float(anim_meta.get("cell_h", 96)) * sc
+	var half_w: float = maxf(34.0, 36.0 * sc)
+	var top_h: float = maxf(84.0, cell_h + 6.0)
+	var dx: float = world_pt.x - global_position.x
+	var dy: float = world_pt.y - global_position.y
+	return absf(dx) <= half_w and dy >= -top_h and dy <= 18.0 * sc
+
+
+func _spawn_death_sparks() -> void:
+	_death_sparks.clear()
+	var origin := Vector2(0.0, -24.0 * clampf(base_scale, 0.8, 1.6))
+	var burst_mult: float = 1.25 if is_boss else 1.0
+	for i in range(6):
+		var ang: float = (TAU * float(i) / 6.0) + randf_range(-0.22, 0.22)
+		var spd: float = randf_range(62.0, 112.0) * burst_mult
+		var col: Color = Color("#FFD166") if (i % 2 == 0) else (sig_color.lightened(0.32) if is_boss else Color("#72EFDD"))
+		_death_sparks.append({
+			"pos": origin + Vector2(cos(ang), sin(ang)) * 6.0,
+			"vel": Vector2(cos(ang), sin(ang)) * spd,
+			"col": col,
+			"radius": randf_range(3.2, 5.2) * (1.18 if is_boss else 1.0)
+		})
+
+
+func _restore_alive_visuals() -> void:
+	_death_fx_timer = 0.0
+	_death_sparks.clear()
+	if body_sprite != null:
+		body_sprite.position = _base_sprite_pos
+		body_sprite.scale = Vector2(base_scale, base_scale)
+		body_sprite.modulate = base_tint
+	if name_lbl != null:
+		name_lbl.visible = true
+	if boss_light != null:
+		boss_light.enabled = true
+
 
 func apply_snapshot(snap: Array, instant: bool = false) -> void:
 	if snap.size() < 13:
 		return
 	var prev_hp: float = hp
 	var prev_alive: bool = alive
+	var prev_state: int = state_code
 	target_pos = Vector2(float(snap[2]), float(snap[3]))
 	hp = float(snap[4])
 	max_hp = maxf(1.0, float(snap[5]))
@@ -128,15 +202,71 @@ func apply_snapshot(snap: Array, instant: bool = false) -> void:
 
 	if instant or (not prev_alive and alive):
 		global_position = target_pos
+		_restore_alive_visuals()
+		visible = alive
+	elif prev_alive and not alive:
+		is_selected_target = false
+		if windup_warn_lbl != null:
+			windup_warn_lbl.visible = false
+		if DisplayServer.get_name() != "headless":
+			_death_fx_timer = DEATH_FX_DURATION
+			_spawn_death_sparks()
+			if name_lbl != null:
+				name_lbl.visible = false
+			if boss_light != null:
+				boss_light.enabled = false
+			visible = true
+		else:
+			_death_fx_timer = 0.0
+			_death_sparks.clear()
+			visible = false
+	elif not alive:
+		visible = (_death_fx_timer > 0.0)
+	else:
+		visible = true
+
 	if alive and hp < prev_hp - 0.5:
 		hit_flash_timer = 0.14
-	visible = alive
+		if not instant and MmoAudioManager != null:
+			MmoAudioManager.play_sfx("hit_impact", 0.10)
+	if not instant and alive and state_code == 4 and prev_state != 4:
+		if MmoAudioManager != null:
+			MmoAudioManager.play_sfx("poise_break", 0.05)
+
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
+	_fx_time += delta
 	if not alive:
+		if _death_fx_timer > 0.0:
+			_death_fx_timer = maxf(0.0, _death_fx_timer - delta)
+			var progress: float = 1.0 - clampf(_death_fx_timer / DEATH_FX_DURATION, 0.0, 1.0)
+			if body_sprite != null:
+				var fade_a: float = clampf(1.0 - progress, 0.0, 1.0)
+				var d_sc: float = base_scale * lerpf(1.0, 0.78, progress)
+				body_sprite.scale = Vector2(d_sc, d_sc)
+				body_sprite.position = _base_sprite_pos + Vector2(0.0, -18.0 * progress)
+				body_sprite.modulate = Color(base_tint.r * 1.35, base_tint.g * 1.26, base_tint.b * 1.10, fade_a)
+			var drag: float = maxf(0.0, 1.0 - delta * 3.8)
+			for sp_d in _death_sparks:
+				var spos: Vector2 = sp_d["pos"] as Vector2
+				var svel: Vector2 = sp_d["vel"] as Vector2
+				spos += svel * delta
+				spos.y -= 28.0 * delta
+				svel *= drag
+				sp_d["pos"] = spos
+				sp_d["vel"] = svel
+			if _death_fx_timer <= 0.0:
+				visible = false
+				_death_sparks.clear()
+				if body_sprite != null:
+					body_sprite.position = _base_sprite_pos
+					body_sprite.scale = Vector2(base_scale, base_scale)
+					body_sprite.modulate = base_tint
+			queue_redraw()
 		return
+
 	if global_position.distance_to(target_pos) > 240.0:
 		global_position = target_pos
 	else:
@@ -144,6 +274,14 @@ func _process(delta: float) -> void:
 
 	if hit_flash_timer > 0.0:
 		hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
+
+	if windup_warn_lbl != null:
+		var show_warn: bool = (state_code == 2) and (is_boss or is_elite)
+		windup_warn_lbl.visible = show_warn
+		if show_warn:
+			var cell_h: float = float(anim_meta.get("cell_h", 96)) * base_scale
+			var label_y: float = -maxf(78.0, cell_h + 18.0)
+			windup_warn_lbl.position.y = label_y - 34.0 + sin(_fx_time * 18.0) * 4.0
 
 	if body_sprite != null:
 		var state_name: String = "idle"
@@ -166,6 +304,10 @@ func _process(delta: float) -> void:
 		elif state_code == 4:
 			body_sprite.modulate = Color("#FFE599")
 			body_sprite.scale = Vector2(sc, sc)
+		elif state_code == 2:
+			var wp: float = 0.5 + 0.5 * sin(_fx_time * 20.0)
+			body_sprite.modulate = base_tint.lerp(Color(1.42, 0.72, 0.72, 1.0), 0.30 + wp * 0.25)
+			body_sprite.scale = body_sprite.scale.lerp(Vector2(sc * 1.05, sc * 0.96), minf(1.0, delta * 14.0))
 		else:
 			body_sprite.modulate = (base_tint * Color(1.12, 0.86, 0.92, 1.0)) if phase >= 2 else base_tint
 			body_sprite.scale = body_sprite.scale.lerp(Vector2(sc, sc), minf(1.0, delta * 14.0))
@@ -175,12 +317,44 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if not alive:
+		if _death_fx_timer > 0.0 and not _death_sparks.is_empty():
+			var fade: float = clampf(_death_fx_timer / DEATH_FX_DURATION, 0.0, 1.0)
+			for sp_d in _death_sparks:
+				var spos: Vector2 = sp_d["pos"] as Vector2
+				var scol: Color = sp_d["col"] as Color
+				var srad: float = float(sp_d["radius"]) * (0.55 + 0.45 * fade)
+				draw_circle(spos, srad * 2.1, Color(scol.r, scol.g, scol.b, fade * 0.24))
+				draw_circle(spos, srad, Color(scol.r, scol.g, scol.b, fade * 0.92))
+				draw_circle(spos, srad * 0.45, Color(1.0, 1.0, 1.0, fade * 0.88))
 		return
+
+	# Vòng mục tiêu đang khóa chọn (Selected Target Reticle)
+	if is_selected_target:
+		draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.45))
+		var sel_r: float = (44.0 if is_boss else 28.0) * clampf(base_scale, 0.85, 1.45) + sin(_fx_time * 6.5) * 2.4
+		var rot_a: float = _fx_time * 1.8
+		draw_circle(Vector2.ZERO, sel_r * 0.88, Color(0.45, 0.94, 0.87, 0.10))
+		draw_arc(Vector2.ZERO, sel_r * 0.84, 0.0, TAU, 32, Color(0.45, 0.94, 0.87, 0.65), 1.6)
+		for seg_i in range(4):
+			var a0: float = rot_a + float(seg_i) * (PI * 0.5)
+			draw_arc(Vector2.ZERO, sel_r, a0, a0 + 0.95, 10, Color(1.0, 0.82, 0.36, 0.92), 2.8)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 	# Hào quang chân Boss
 	if is_boss:
 		draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.45))
 		var rcol: Color = Color("#FF4D6D") if phase >= 2 else sig_color
 		draw_arc(Vector2.ZERO, 36.0, 0.0, TAU, 32, Color(rcol.r, rcol.g, rcol.b, 0.72), 2.8)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# Vòng cảnh báo đỏ khi Quái / Boss đang gồng đòn (Windup Telegraph state_code == 2)
+	if state_code == 2:
+		draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.45))
+		var wp_pulse: float = 0.5 + 0.5 * sin(_fx_time * 18.0)
+		var danger_r: float = (68.0 if (is_boss or is_elite) else 42.0) * clampf(base_scale, 0.85, 1.45) + wp_pulse * 5.0
+		draw_circle(Vector2.ZERO, danger_r, Color(1.0, 0.14, 0.24, 0.14 + wp_pulse * 0.12))
+		draw_arc(Vector2.ZERO, danger_r, 0.0, TAU, 36, Color(1.0, 0.22, 0.34, 0.88), 3.2 if (is_boss or is_elite) else 2.2)
+		draw_arc(Vector2.ZERO, danger_r * 0.68, _fx_time * 4.0, _fx_time * 4.0 + TAU * 0.75, 24, Color(1.0, 0.82, 0.38, 0.72), 1.8)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Thanh HP & Poise đặt ngay phía trên đỉnh đầu quái theo đúng cell_h

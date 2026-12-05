@@ -10,5 +10,7 @@ position = Vector2(0, 11)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 enabled = false
+process_callback = 0
+limit_smoothed = true
 position_smoothing_enabled = true
-position_smoothing_speed = 9.0
+position_smoothing_speed = 10.0

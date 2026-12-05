@@ -316,6 +316,11 @@ static func _infer_grid_from_dimensions(w: int, h: int, kind: String, fallback_h
 		var est_cols: int = clampi(int(round(float(w) / maxf(1.0, row_h * 1.15))), 1, 16)
 		return Vector2i(est_cols, est_v)
 
+	if kind == "vfx_4x4":
+		if w >= 256 and h >= 256 and w == h and w % 4 == 0:
+			return Vector2i(4, 4)
+		return Vector2i(fallback_h, fallback_v)
+
 	# Mặc định "square" (Idle / Run / Cast / Dash — ô chuẩn ~96×96 hoặc vuông 1:1)
 	# 1. Ưu tiên nhận diện lưới 2 chiều chuẩn ô 96×96 (ví dụ 288×192=3×2, 384×192=4×2, 576×192=6×2, 384×384=4×4)
 	if w % 96 == 0 and h % 96 == 0 and h >= 192:

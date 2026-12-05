@@ -281,7 +281,7 @@ func _load_canon_expansion() -> void:
 		if not has_canon_gate:
 			hub_portals.append({
 				"id": "portal_to_canon_vol1",
-				"label": "Khởi Hành Cốt Truyện: Tiêu Gia Trạch Viện (Q1)",
+				"label": "Khởi Hành Hành Trình: Tiêu Gia Trạch Viện",
 				"pos": [180, 800],
 				"radius": 78,
 				"target_zone": "v1_lang_tieu_gia",
@@ -1325,7 +1325,7 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 	if bdef.is_empty():
 		boss_id = "gia_liet_ao_boss"
 		bdef = get_enemy_def(boss_id)
-	var bname: String = str(bdef.get("name", boss_id))
+	var bname: String = StoryQuestDirector.clean_boss_display_name(str(bdef.get("name", boss_id)))
 	var ret_zone: String = str(plan.get("turnin_zone_id", ""))
 	if ret_zone == "" or not mmo_zones_by_id.has(ret_zone):
 		ret_zone = str(plan.get("zone_id", default_zone_id))
@@ -1333,16 +1333,16 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 		ret_zone = default_zone_id
 	var hp_val: float = float(bdef.get("max_hp", float(ch_def.get("hp_scale", 1200.0)) * 0.72))
 	var atk_val: float = float(bdef.get("atk", float(ch_def.get("atk_scale", 15.0)) * 0.85))
-	var total_q: int = maxi(1, memory_quests_list.size())
+	var clean_q_title: String = StoryQuestDirector.strip_quest_number_prefix(str(plan.get("title", quest_id)))
 	return {
 		"id": "story_" + quest_id,
 		"story_quest_id": quest_id,
 		"is_story_instance": true,
 		"is_memory_instance": true,
-		"name": "Phó Bản Cốt Truyện · Arc %02d: %s" % [ch_num, bname],
-		"region": "Mạch Cốt Truyện Chính (5 Quyển · 20 Arc)",
+		"name": "Lôi Đài Chương %02d: %s" % [ch_num, bname],
+		"region": "Hành Trình Chính Tuyến · Đấu Khí Đại Lục",
 		"zone_type": "safe",
-		"zone_badge": "Phó Bản Cốt Truyện Chính (Solo / Co-op · Cấm PK)",
+		"zone_badge": "Lôi Đài Quyết Đấu (Solo / Tổ Đội · Cấm PK)",
 		"bgm": "bgm_boss",
 		"max_players_per_channel": 4,
 		"size": [1440, 960],
@@ -1360,7 +1360,7 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 		"signs": [
 			{
 				"pos": [380, 78],
-				"text": "NHIỆM VỤ CHÍNH (%d/%d) — %s\n(Đánh bại [%s] để tiếp tục mạch cốt truyện!)" % [q_idx + 1, total_q, str(plan.get("title", quest_id)), bname],
+				"text": "THỬ THÁCH CHÍNH TUYẾN — %s\n(Đánh bại [%s] để tiếp tục hành trình!)" % [clean_q_title, bname],
 				"color": "#FFD166"
 			}
 		],
@@ -1409,6 +1409,31 @@ func has_zone(zone_id: String) -> bool:
 	if zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_"):
 		return true
 	return mmo_zones_by_id.has(zone_id) or world_maps_by_id.has(zone_id)
+
+
+const DEFAULT_KHU_PER_MAP: int = 5
+const MAX_KHU_PER_MAP: int = 50
+
+
+func get_zone_khu_count(zone_id: String, default_count: int = DEFAULT_KHU_PER_MAP) -> int:
+	if (
+		zone_id.begins_with("tower_inst_")
+		or zone_id.begins_with("bossrush_inst_")
+		or zone_id.begins_with("arena_inst_")
+		or zone_id.begins_with("guild_boss_")
+		or zone_id.begins_with("mem_inst_")
+		or zone_id.begins_with("mem_")
+		or zone_id.begins_with("story_")
+		or zone_id.begins_with("territory_war_")
+	):
+		return 1
+	var zdef: Dictionary = get_zone_def(zone_id)
+	if bool(zdef.get("is_instanced_dungeon", false)) or bool(zdef.get("is_memory_instance", false)):
+		return 1
+	var map_override: int = int(zdef.get("max_khu", zdef.get("khu_count", 0)))
+	if map_override > 0:
+		return clampi(map_override, 1, MAX_KHU_PER_MAP)
+	return clampi(default_count, 1, MAX_KHU_PER_MAP)
 
 
 func get_zone_bounds(zone_id: String) -> Rect2:
@@ -1666,17 +1691,43 @@ const _COMPANION_BOSS_ALIASES: Dictionary = {
 	"bac_long_vuong_boss": "v5_boss_bac_long_vuong"
 }
 
+# Chuẩn Lực Chiến Người Chơi Trung Bình 12 Cảnh Giới (BALANCE_REPORT_V2.md Bảng 3 — Stage 5 / Giữa Cảnh Giới)
+const REALM_COMBAT_BASELINES: Dictionary = {
+	1: { "hp": 490.0, "dps": 335.0, "def": 29.0, "exp_unit": 150, "gold_unit": 60 },
+	2: { "hp": 1318.0, "dps": 914.0, "def": 108.0, "exp_unit": 600, "gold_unit": 160 },
+	3: { "hp": 2915.0, "dps": 3722.0, "def": 215.0, "exp_unit": 1800, "gold_unit": 350 },
+	4: { "hp": 6030.0, "dps": 8706.0, "def": 464.0, "exp_unit": 4800, "gold_unit": 720 },
+	5: { "hp": 13609.0, "dps": 20905.0, "def": 883.0, "exp_unit": 11000, "gold_unit": 1400 },
+	6: { "hp": 28713.0, "dps": 49301.0, "def": 1748.0, "exp_unit": 26000, "gold_unit": 2600 },
+	7: { "hp": 61790.0, "dps": 105809.0, "def": 3627.0, "exp_unit": 68000, "gold_unit": 4800 },
+	8: { "hp": 120375.0, "dps": 241513.0, "def": 7164.0, "exp_unit": 165000, "gold_unit": 9000 },
+	9: { "hp": 250195.0, "dps": 573364.0, "def": 14475.0, "exp_unit": 440000, "gold_unit": 16500 },
+	10: { "hp": 388583.0, "dps": 1196424.0, "def": 23008.0, "exp_unit": 820000, "gold_unit": 26000 },
+	11: { "hp": 884675.0, "dps": 3182655.0, "def": 50526.0, "exp_unit": 2400000, "gold_unit": 45000 },
+	12: { "hp": 2196236.0, "dps": 13184046.0, "def": 115043.0, "exp_unit": 6000000, "gold_unit": 85000 }
+}
+
+
+static func get_realm_combat_baseline(r_idx: int) -> Dictionary:
+	var key: int = clampi(r_idx, 1, 12)
+	return (REALM_COMBAT_BASELINES[key] as Dictionary).duplicate()
+
+
 const TERRITORY_DEFS: Array = [
 	{
 		"id": "terr_gia_ma_thanh",
 		"name": "Gia Mã Thánh Thành",
 		"volume": 1,
+		"recommended_realm": 4,
 		"zone_id": "v1_lang_gia_ma_thanh_thanh",
 		"boss_id": "v1_boss_van_lang",
 		"fallback_boss_id": "van_lang_boss",
-		"boss_hp": 6500.0,
-		"boss_atk": 36.0,
+		"boss_hp": 480000.0,
+		"boss_atk": 950.0,
+		"boss_def": 750.0,
 		"fund_reward": 500,
+		"exp_reward": 18000,
+		"gold_reward": 2500,
 		"atk_pct": 0.04,
 		"def_pct": 0.04,
 		"hp_pct": 0.05,
@@ -1689,12 +1740,16 @@ const TERRITORY_DEFS: Array = [
 		"id": "terr_hac_an_thanh",
 		"name": "Hắc Ấn Thành (Hắc Giác Vực)",
 		"volume": 2,
+		"recommended_realm": 7,
 		"zone_id": "v2_pk_hac_an_thanh",
 		"boss_id": "v2_boss_han_phong",
 		"fallback_boss_id": "pham_lang_boss",
-		"boss_hp": 12000.0,
-		"boss_atk": 54.0,
+		"boss_hp": 4500000.0,
+		"boss_atk": 8200.0,
+		"boss_def": 6800.0,
 		"fund_reward": 800,
+		"exp_reward": 180000,
+		"gold_reward": 14000,
 		"atk_pct": 0.07,
 		"def_pct": 0.03,
 		"hp_pct": 0.05,
@@ -1707,12 +1762,16 @@ const TERRITORY_DEFS: Array = [
 		"id": "terr_tinh_van_gioi",
 		"name": "Tinh Vẫn Giới (Trung Châu)",
 		"volume": 3,
+		"recommended_realm": 9,
 		"zone_id": "v3_lang_tinh_van_gioi",
 		"boss_id": "v3_boss_trich_tinh_lao_quy",
 		"fallback_boss_id": "trich_tinh_lao_quy_boss",
-		"boss_hp": 20000.0,
-		"boss_atk": 78.0,
+		"boss_hp": 26000000.0,
+		"boss_atk": 38000.0,
+		"boss_def": 32000.0,
 		"fund_reward": 1200,
+		"exp_reward": 1200000,
+		"gold_reward": 48000,
 		"atk_pct": 0.06,
 		"def_pct": 0.07,
 		"hp_pct": 0.08,
@@ -1725,12 +1784,16 @@ const TERRITORY_DEFS: Array = [
 		"id": "terr_thien_phu_thanh",
 		"name": "Thiên Phủ Liên Minh Thành",
 		"volume": 4,
+		"recommended_realm": 11,
 		"zone_id": "v4_lang_thien_phu_thanh",
 		"boss_id": "v4_boss_hon_diet_sinh",
 		"fallback_boss_id": "hon_diet_sinh_boss",
-		"boss_hp": 32000.0,
-		"boss_atk": 110.0,
+		"boss_hp": 150000000.0,
+		"boss_atk": 128000.0,
+		"boss_def": 125000.0,
 		"fund_reward": 1800,
+		"exp_reward": 6500000,
+		"gold_reward": 120000,
 		"atk_pct": 0.10,
 		"def_pct": 0.08,
 		"hp_pct": 0.10,
@@ -1862,7 +1925,7 @@ const ACHIEVEMENT_DEFS: Array = [
 	{
 		"id": "ach_story_36",
 		"name": "Khắc Dấu Quyển I",
-		"desc": "Hoàn thành 36 mốc Nhiệm Vụ Cốt Truyện Chính.",
+		"desc": "Hoàn thành 36 chặng Hành Trình Chính Tuyến tại Gia Mã Đế Quốc.",
 		"metric": "main_quest_index",
 		"target": 36,
 		"reward_gold": 900,
@@ -2021,8 +2084,8 @@ func build_territory_war_zone_def(zone_id: String) -> Dictionary:
 		"is_territory_war_instance": true,
 		"name": "Công Thành Chiến · %s" % tname,
 		"region": "Lãnh Địa Tông Môn · Quyển %d" % vol_n,
-		"zone_type": "contest",
-		"zone_badge": "⚔ CÔNG THÀNH CHIẾN · Hạ Thủ Thành Hộ Thú Để Chiếm Thành!",
+		"zone_type": "territory_war",
+		"zone_badge": "⚔ CÔNG THÀNH CHIẾN (GvG · Không Sát Khí) · Hạ Thủ Thành Hộ Thú Để Chiếm Thành!",
 		"bgm": "bgm_boss",
 		"max_players_per_channel": 40,
 		"size": [1440, 960],

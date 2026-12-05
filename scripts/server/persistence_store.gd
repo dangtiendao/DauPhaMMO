@@ -16,6 +16,10 @@ var territories: Dictionary = {}       # territory_id -> { "territory_id", "guil
 var banned_accounts: Dictionary = {}   # username_lower -> { "reason", "banned_by", "at" } (Sprint 6)
 var gm_accounts: Dictionary = {}       # username_lower -> true (Sprint 6)
 var _next_uid_seq: int = 1
+var _dirty_accounts: bool = false
+var _dirty_market: bool = false
+var _dirty_guilds: bool = false
+var _dirty_admin: bool = false
 
 
 func _init(custom_dir: String = "") -> void:
@@ -147,6 +151,10 @@ func load_all() -> void:
 					banned_accounts = (aparsed["banned_accounts"] as Dictionary).duplicate(true)
 				if aparsed.get("gm_accounts") is Dictionary:
 					gm_accounts = (aparsed["gm_accounts"] as Dictionary).duplicate(true)
+	_dirty_accounts = false
+	_dirty_market = false
+	_dirty_guilds = false
+	_dirty_admin = false
 
 
 func _atomic_write_json(main_p: String, bak_p: String, payload: Dictionary) -> bool:
@@ -173,43 +181,96 @@ func _atomic_write_json(main_p: String, bak_p: String, payload: Dictionary) -> b
 	return err == OK
 
 
+func mark_accounts_dirty() -> void:
+	_dirty_accounts = true
+
+
+func mark_market_dirty() -> void:
+	_dirty_market = true
+
+
+func mark_guilds_dirty() -> void:
+	_dirty_guilds = true
+
+
+func mark_admin_dirty() -> void:
+	_dirty_admin = true
+
+
+func has_dirty() -> bool:
+	return _dirty_accounts or _dirty_market or _dirty_guilds or _dirty_admin
+
+
+func flush_dirty() -> bool:
+	var all_ok: bool = true
+	if _dirty_accounts:
+		if not save_accounts():
+			all_ok = false
+	if _dirty_market:
+		if not save_market():
+			all_ok = false
+	if _dirty_guilds:
+		if not save_guilds():
+			all_ok = false
+	if _dirty_admin:
+		if not save_admin():
+			all_ok = false
+	return all_ok
+
+
 func save_all() -> bool:
-	var ok_acc: bool = _atomic_write_json(_accounts_path(), _backup_path(), {
-		"version": "1.2-mmo-db",
-		"updated_at": int(Time.get_unix_time_from_system()),
-		"accounts": accounts
-	})
+	var ok_acc: bool = save_accounts()
 	var ok_mkt: bool = save_market()
 	var ok_gld: bool = save_guilds()
 	var ok_adm: bool = save_admin()
 	return ok_acc and ok_mkt and ok_gld and ok_adm
 
 
+func save_accounts() -> bool:
+	var ok: bool = _atomic_write_json(_accounts_path(), _backup_path(), {
+		"version": "1.2-mmo-db",
+		"updated_at": int(Time.get_unix_time_from_system()),
+		"accounts": accounts
+	})
+	if ok:
+		_dirty_accounts = false
+	return ok
+
+
 func save_market() -> bool:
-	return _atomic_write_json(_market_path(), _market_backup_path(), {
+	var ok: bool = _atomic_write_json(_market_path(), _market_backup_path(), {
 		"version": "1.1-mmo-market",
 		"updated_at": int(Time.get_unix_time_from_system()),
 		"auction_listings": auction_listings,
 		"mailboxes": mailboxes
 	})
+	if ok:
+		_dirty_market = false
+	return ok
 
 
 func save_guilds() -> bool:
-	return _atomic_write_json(_guilds_path(), _guilds_backup_path(), {
+	var ok: bool = _atomic_write_json(_guilds_path(), _guilds_backup_path(), {
 		"version": "1.1-mmo-guilds",
 		"updated_at": int(Time.get_unix_time_from_system()),
 		"guilds": guilds,
 		"territories": territories
 	})
+	if ok:
+		_dirty_guilds = false
+	return ok
 
 
 func save_admin() -> bool:
-	return _atomic_write_json(_admin_path(), _admin_backup_path(), {
+	var ok: bool = _atomic_write_json(_admin_path(), _admin_backup_path(), {
 		"version": "1.0-mmo-admin",
 		"updated_at": int(Time.get_unix_time_from_system()),
 		"banned_accounts": banned_accounts,
 		"gm_accounts": gm_accounts
 	})
+	if ok:
+		_dirty_admin = false
+	return ok
 
 
 func ban_account(raw_user: String, reason: String, by_gm: String = "GM") -> bool:
@@ -221,6 +282,7 @@ func ban_account(raw_user: String, reason: String, by_gm: String = "GM") -> bool
 		"banned_by": by_gm,
 		"at": int(Time.get_unix_time_from_system())
 	}
+	_dirty_admin = true
 	append_admin_audit("BAN user=%s by=%s reason=%s" % [uname, by_gm, reason])
 	return save_admin()
 
@@ -230,6 +292,7 @@ func unban_account(raw_user: String, by_gm: String = "GM") -> bool:
 	if uname.is_empty() or not banned_accounts.has(uname):
 		return false
 	banned_accounts.erase(uname)
+	_dirty_admin = true
 	append_admin_audit("UNBAN user=%s by=%s" % [uname, by_gm])
 	return save_admin()
 
@@ -271,6 +334,7 @@ func add_mail(account_name: String, sender: String, subject: String, body: Strin
 		"created_at": int(Time.get_unix_time_from_system())
 	}
 	(mailboxes[uname] as Array).append(mail_rec)
+	_dirty_market = true
 	save_market()
 	return mail_rec
 
@@ -314,7 +378,8 @@ func register_account(raw_user: String, password: String, initial_profile: Playe
 		"created_at": int(Time.get_unix_time_from_system()),
 		"character": char_dict
 	}
-	save_all()
+	_dirty_accounts = true
+	save_accounts()
 	return { "ok": true, "error": "", "username": uname, "character": char_dict.duplicate(true) }
 
 
@@ -345,6 +410,7 @@ func save_character(prof: PlayerProfile, flush_disk: bool = true) -> bool:
 	var rec: Dictionary = accounts[uname] as Dictionary
 	rec["character"] = prof.to_dict()
 	accounts[uname] = rec
+	_dirty_accounts = true
 	if flush_disk:
-		return save_all()
+		return save_accounts()
 	return true

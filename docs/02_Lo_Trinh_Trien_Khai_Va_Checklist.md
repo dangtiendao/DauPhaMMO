@@ -1,6 +1,6 @@
-# Lộ Trình Triển Khai & Checklist Hoàn Thiện `DauPhaMMO` (v0.1 → v2.2)
+# Lộ Trình Triển Khai & Checklist Hoàn Thiện `DauPhaMMO` (v0.1 → v2.3)
 
-Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất từ **Mốc 0 → Sprint 7 (`v2.0 Canon Expansion`) + Nhóm 2 (`v2.1 MMO UX`) + Nhóm 3 (`v2.2 Endgame Liên Tông`)**, đưa `DauPhaMMO` lên phiên bản MMORPG Thế Giới Mở trọn bộ **5 Quyển · 20 Arc · 61 Bản Đồ Canon · 180 Nhiệm Vụ Chính · 8 Bạn Đồng Hành · 4 Thành Trì Công Thành · 12 Thành Tựu & 6 Khung Chân Dung**.
+Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất từ **Mốc 0 → Sprint 7 (`v2.0 Canon Expansion`) + Nhóm 2 (`v2.1 MMO UX`) + Nhóm 3 (`v2.2 Endgame Liên Tông`) + Hotfix `v2.2.1` + Bản Nâng Cấp `v2.3` (Cân Bằng Endgame, Bảo Mật, Dirty-Save & Dữ Liệu Canon)**, đưa `DauPhaMMO` lên phiên bản MMORPG Thế Giới Mở hoàn chỉnh **5 Quyển · 20 Arc · 61 Bản Đồ Canon · 130 Quái/Boss · 180 Nhiệm Vụ Chính · 35 Ủy Thác · 57 Đấu Kỹ 6 Hệ · 8 Bạn Đồng Hành · 4 Thành Trì Công Thành GvG · 12 Thành Tựu & 6 Khung Chân Dung · 86/86 Mỹ Thuật P2**.
 
 ---
 
@@ -210,8 +210,40 @@ Tài liệu theo dõi toàn bộ hạng mục đã hoàn tất từ **Mốc 0 �
 
 ---
 
-### ✅ Kiểm Thử Tự Động (Suites 1–15 + Live Multi-Process ENet) & Tiến Độ Mỹ Thuật P2
+### ✅ Kiểm Thử Tự Động (Suites 1–15 + Live Multi-Process ENet) & Hoàn Thiện Mỹ Thuật Phase P2
 - [x] **Bộ Kiểm Thử Headless Suites 1–15 (`tests\run_mmo_smoke_test.bat`)**: Xác minh toàn bộ hợp đồng dữ liệu & logic Server từ Sprint 1 → v2.0 Canon Expansion + toàn bộ **v2.1** (Cửa Hàng Làng Q1–Q5, `visited_zones` & Cổng tiến độ `[M]`, World Boss Tracker, Auto-Farm) và **v2.2** (8 Bạn Đồng Hành mở khóa từ Boss, Công Thành 4 Thành Trì lưu bền vững, 12 Thành Tựu / Danh Hiệu / 6 Khung Chân Dung).
 - [x] **Kiểm Thử Tích Hợp Live Multi-Process ENet (`tests\run_mmo_live_test.bat`)**: Xác minh thực chiến Dedicated Server + nhiều tiến trình Client kết nối UDP/ENet, chuyển vùng, Cổng tiến độ, Dịch vụ NPC Làng, `kill_mobs` và đồng bộ mạng thời gian thực.
-- [ ] **Tiến Độ Mỹ Thuật Phase P2 (`docs/story_canon/PENDING_ART_ASSETS.md`)**: Đã hoàn thiện **`65/86` thực thể (`ready`: `43/43` NPC + `22/43` Quái/Boss)**; **`21` Quái thường/Tinh Anh còn lại** đang chạy mượt bằng sprite fallback 100% hợp lệ trên đĩa và đã được lên lịch tự động tạo bổ sung (quota retry) khi hạn mức mở lại.
-- [x] **Đồng Bộ Tài Liệu `v2.2`**: Cập nhật đầy đủ `README.md` và `docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md` (phím `[Z]`, `[C]`, `[G]`, `[M]`, `[V]`, Suites 1–15 + Live ENet & tiến độ P2 Art `65/86`).
+- [x] **Hoàn Thiện 100% Mỹ Thuật Phase P2 (`docs/story_canon/PENDING_ART_ASSETS.md`, commit `c1c374a`)**: Đã hoàn thiện **`86/86` thực thể (`ready`: `43/43` NPC + `43/43` Quái/Boss, `0` chờ vẽ)**; `data/canon_expansion/pending_art_manifest.json` trống hoàn toàn (`0` pending).
+- [x] **Đồng Bộ Tài Liệu `v2.2`**: Cập nhật đầy đủ `README.md` và `docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md` (phím `[Z]`, `[C]`, `[G]`, `[M]`, `[V]`, Suites 1–15 + Live ENet).
+
+---
+
+### ✅ Bản Cập Nhật `v2.2.1` — Hotfix & Đồng Bộ (Khởi Đầu Nguyên Tác · Khóa Bản Đồ 180 Mốc · Mỹ Thuật 86/86)
+**Mục tiêu**: Đưa người chơi mới vào đúng điểm khởi đầu cốt truyện nguyên tác và đồng nhất tuyệt đối luật mở khóa bản đồ 180 mốc trên mọi giao diện lẫn cổng vật lý.
+
+- [x] **Khởi đầu tài khoản mới tại Map #1 Tiêu Gia Trạch Viện (`v1_lang_tieu_gia`, commit `002c3f4`)**: `PlayerProfile` & `NetworkManager._create_fresh_profile()` đặt nhân vật mới lập vào trực tiếp `v1_lang_tieu_gia` (`0` quái, NPC Nạp Lan Yên Nhiên mang dấu `[!]`) và xếp `v1_lang_tieu_gia` đứng đầu trên Bản Đồ Thế Giới `[M]`.
+- [x] **Mở khóa chặt 61+ Bản Đồ theo 180 Mốc Nhiệm Vụ Chính (Phương án 1, commit `3a8a3dc`)**: Đồng nhất quy tắc `is_zone_unlocked_for_profile()` trên **Cổng Không Gian vật lý** (chặn & đẩy nhẹ ra ngoài mép cổng), **Bản Đồ Thế Giới `[M]`**, **Bảng World Boss**, **HUD** và cả chế độ **Host Listen Server** (không tự miễn khóa khi chơi thường); mở khóa vĩnh viễn sau khi đã đặt chân (`visited_zones`).
+- [x] **Bổ sung lệnh GM `/unlock_maps [tên_người_chơi]`**: Cho phép GM chủ động bật/tắt cờ `gm_unlock_all_maps` mở tự do toàn bộ bản đồ cho mục đích kiểm thử/sự kiện và ghi nhận `gm_audit.log`.
+- [x] **Đóng sổ Mỹ Thuật Phase P2 (`86/86` ready, commit `c1c374a`)**: Hoàn thiện 100% `43/43` NPC + `43/43` Quái/Boss Canon (0 pending).
+
+---
+
+### ✅ Bản Cập Nhật `v2.3` — Cân Bằng Endgame, Bảo Mật, Dirty-Save & Dữ Liệu Canon
+**Mục tiêu**: Gia cố bảo mật vận hành VPS công cộng, tối ưu hiệu năng ghi đĩa Dedicated Server ở CCU cao, chuẩn hóa dữ liệu cảnh giới R10/R12 và nâng cấp cân bằng Endgame + Công Thành Chiến GvG thực thụ.
+
+1. **Tăng Cường Bảo Mật Vận Hành & Truyền Tải (`NetworkManager` · `MmoServerOpsService` · `main.gd`)**
+   - [x] **Gỡ bỏ cơ chế tự động cấp quyền GM cho `admin`/`gm`**: Quyền GM trên Dedicated Server nay **bắt buộc** khai báo tường minh qua cờ **`--gm=<username>`** hoặc trường `gm_accounts` trong `admin.json` (Listen Server cục bộ chỉ giữ quyền Host `peer_id == 1`).
+   - [x] **Khóa Chống Brute-Force Đăng Nhập (Auth Lockout)**: Chặn đoán mật khẩu liên tiếp — quá **5 lần sai trong 120 giây** tự động khóa tạm đăng nhập **60 giây** và ghi nhật ký bảo mật `gm_audit.log`.
+   - [x] **Tùy Chọn Mã Hóa Kênh Truyền DTLS**: Hỗ trợ cờ khởi chạy **`--dtls-cert=<path>`** và **`--dtls-key=<path>`** mã hóa lưu lượng ENet/UDP khi triển khai Dedicated Server trên VPS công cộng.
+
+2. **Tối Ưu Lưu Trữ & Chuẩn Hóa Dữ Liệu Cảnh Giới (`PersistenceStore` · `PlayerProfile` · `realms.json`)**
+   - [x] **Dirty-Flag Batched Persistence (Chu Kỳ 3 Giây trên Dedicated Server)**: Đánh dấu bẩn (`dirty`) các tài khoản có thay đổi trạng thái và gom xả ghi nguyên tử xuống `accounts.json` định kỳ mỗi **3 giây** giảm áp lực I/O đĩa khi đông người chơi (vẫn xả đĩa ngay khi thoát game, kick/ban hoặc tắt Server).
+   - [x] **Chuẩn Hóa `max_stage` Cảnh Giới R10/R12**: Sửa logic tăng cấp/đột phá tôn trọng đúng `max_stage` trong `data/realms.json` (**Bán Thánh R10** tối đa `3` Bậc, **Viêm Đế / Đấu Đế R12** tối đa `1` Cực Hạn).
+
+3. **Cân Bằng Động Endgame & Công Thành Chiến GvG (`MmoEndgamePvpService` · `MmoGuildService` · `ZoneCombatSim`)**
+   - [x] **Dynamic Scaling cho Endgame**: Tính toán độ khó & chỉ số động cho **Thiên Phần Luyện Khí Tháp Co-op**, **Tâm Ma Boss Rush**, **Boss Tông Môn** và **4 Thủ Thành Hộ Thú Công Thành Chiến** theo cảnh giới/đội hình tham chiến.
+   - [x] **Công Thành Chiến GvG (`zone_type = "territory_war"`) & Khiên Bảo Hộ Chiếm Thành**: Cho phép **Guild-vs-Guild PvP** trực tiếp giữa các Tông Môn đối địch trong phó bản `territory_war_<id>` (**miễn sát thương đồng minh cùng Tông Môn/Tổ Đội**, **không tăng Sát Khí / PK Karma**) và kích hoạt **Khiên Bảo Hộ Chiếm Thành (Capture Shield)** sau khi chiếm lĩnh Thành Trì (lưu bền vững trong `guilds.json`).
+
+4. **Đóng Gói Phát Hành & Đồng Bộ Tài Liệu `v2.3.0.0`**
+   - [x] Nâng cấp **`export_presets.cfg`** lên **`v2.3.0.0`** (`file_version="2.3.0.0"`, `product_version="2.3.0.0"`, `file_description="Đấu Phá Thương Khung MMORPG Client v2.3 Canon"`, `copyright="DauPhaMMO v2.3"`) kèm biểu tượng `application/icon="res://icon.ico"`, giữ nguyên `include_filter` (`*.json`) & `exclude_filter="tests/*,docs/*,builds/*,data_*/*"`.
+   - [x] Đồng bộ toàn diện 4 tài liệu chính lên **`v2.3`**: `README.md`, `docs/01_Kien_Truc_MMORPG_DauPhaMMO.md`, `docs/02_Lo_Trinh_Trien_Khai_Va_Checklist.md` và `docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md`.

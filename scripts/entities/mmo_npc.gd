@@ -16,8 +16,10 @@ var marker_symbol: String = ""
 var marker_color: Color = Color("#FFD166")
 var has_main_marker: bool = false
 var is_player_near: bool = false
+var is_mouse_hovered: bool = false
 
 var body_sprite: Sprite2D
+var npc_motion_mat: ShaderMaterial = null
 var name_lbl: Label
 var title_lbl: Label
 var marker_lbl: Label
@@ -51,6 +53,14 @@ func _build_visuals() -> void:
 		_base_sprite_y = -float(tex.get_height()) * 0.44
 	body_sprite.position = Vector2(0.0, _base_sprite_y)
 	add_child(body_sprite)
+
+	if DisplayServer.get_name() != "headless" and body_sprite != null:
+		npc_motion_mat = VfxAssets.create_char_motion_material(Color("#72EFDD"), 0.0055, 0.0)
+		if npc_motion_mat != null:
+			npc_motion_mat.set_shader_parameter("hframes", 1.0)
+			npc_motion_mat.set_shader_parameter("vframes", 1.0)
+			body_sprite.material = npc_motion_mat
+			_update_npc_rim_glow()
 
 	var top_head: float = _base_sprite_y * 2.0 - 10.0
 
@@ -87,10 +97,10 @@ func _build_visuals() -> void:
 	add_child(marker_lbl)
 
 	prompt_lbl = Label.new()
-	prompt_lbl.text = "[V] Đối Thoại — %s" % npc_name
+	prompt_lbl.text = "[V / Click] Đối Thoại — %s" % npc_name
 	prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt_lbl.custom_minimum_size = Vector2(280, 0)
-	prompt_lbl.position = Vector2(-140, 14.0)
+	prompt_lbl.custom_minimum_size = Vector2(320, 0)
+	prompt_lbl.position = Vector2(-160, 14.0)
 	prompt_lbl.add_theme_font_size_override("font_size", 12)
 	prompt_lbl.add_theme_color_override("font_color", Color("#80ED99"))
 	prompt_lbl.add_theme_color_override("font_outline_color", Color("#05060A"))
@@ -147,16 +157,54 @@ func update_quest_marker(prof_dict: Dictionary) -> void:
 		marker_lbl.visible = (marker_symbol != "")
 		marker_lbl.text = marker_symbol
 		marker_lbl.add_theme_color_override("font_color", marker_color)
+	_update_npc_rim_glow()
 	queue_redraw()
+
+
+func _update_npc_rim_glow() -> void:
+	if npc_motion_mat == null:
+		return
+	if is_mouse_hovered:
+		npc_motion_mat.set_shader_parameter("rim_color", Color("#FFD166"))
+		npc_motion_mat.set_shader_parameter("rim_strength", 0.55)
+	elif is_player_near:
+		npc_motion_mat.set_shader_parameter("rim_color", Color("#80ED99"))
+		npc_motion_mat.set_shader_parameter("rim_strength", 0.35)
+	elif has_main_marker:
+		npc_motion_mat.set_shader_parameter("rim_color", Color("#FFD166"))
+		npc_motion_mat.set_shader_parameter("rim_strength", 0.22)
+	else:
+		npc_motion_mat.set_shader_parameter("rim_strength", 0.0)
+
+
+func _refresh_prompt_and_tint() -> void:
+	if prompt_lbl != null:
+		prompt_lbl.visible = is_player_near or is_mouse_hovered
+	if body_sprite != null:
+		body_sprite.modulate = Color(1.12, 1.10, 1.04) if is_mouse_hovered else Color.WHITE
+	_update_npc_rim_glow()
 
 
 func set_player_near(near: bool) -> void:
 	if is_player_near == near:
 		return
 	is_player_near = near
-	if prompt_lbl != null:
-		prompt_lbl.visible = near
+	_refresh_prompt_and_tint()
 	queue_redraw()
+
+
+func set_mouse_hovered(hovered: bool) -> void:
+	if is_mouse_hovered == hovered:
+		return
+	is_mouse_hovered = hovered
+	_refresh_prompt_and_tint()
+	queue_redraw()
+
+
+func contains_world_point(world_pt: Vector2) -> bool:
+	var dx: float = world_pt.x - global_position.x
+	var dy: float = world_pt.y - global_position.y
+	return absf(dx) <= 42.0 and dy >= -110.0 and dy <= 18.0
 
 
 func _process(delta: float) -> void:
@@ -166,14 +214,19 @@ func _process(delta: float) -> void:
 	if marker_lbl != null and marker_lbl.visible:
 		var top_head: float = _base_sprite_y * 2.0 - 10.0
 		marker_lbl.position.y = top_head - 54.0 + sin(_t * 5.0) * 4.0
-	if has_main_marker or is_player_near:
+	if has_main_marker or is_player_near or is_mouse_hovered:
 		queue_redraw()
 
 
 func _draw() -> void:
-	if has_main_marker or is_player_near:
+	if has_main_marker or is_player_near or is_mouse_hovered:
 		draw_set_transform(Vector2(0.0, 8.0), 0.0, Vector2(1.0, 0.42))
 		var r: float = 28.0 + sin(_t * 4.5) * 3.0
-		var col: Color = Color("#FFD166") if has_main_marker else Color("#80ED99")
-		draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, Color(col.r, col.g, col.b, 0.72), 2.2)
+		if is_mouse_hovered:
+			var hover_r: float = 34.0 + sin(_t * 6.0) * 2.5
+			draw_circle(Vector2.ZERO, hover_r * 0.92, Color(1.0, 0.85, 0.36, 0.18 + 0.06 * sin(_t * 5.0)))
+			draw_arc(Vector2.ZERO, hover_r, 0.0, TAU, 32, Color(1.0, 0.86, 0.40, 0.90), 2.6)
+		if has_main_marker or is_player_near:
+			var col: Color = Color("#FFD166") if has_main_marker else Color("#80ED99")
+			draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, Color(col.r, col.g, col.b, 0.72), 2.2)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

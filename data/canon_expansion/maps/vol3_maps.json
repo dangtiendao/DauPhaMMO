@@ -26,7 +26,7 @@
       "name": "Hoang Mạc Vạn Phong — Vạn Xà Hạp",
       "region": "Trung Châu · Bắc Vực Hoang Nguyên",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Bắc Vực · Hộ Tống Thương Đội & Săn Độc Xà",
+      "zone_badge": "Vùng Luyện Công Bắc Vực · Hộ Tống Thương Đội & Săn Độc Xà",
       "recommended_realm": "Đấu Hoàng (1–6 Tinh)",
       "bgm": "bgm_desert",
       "max_players_per_channel": 40,
@@ -100,7 +100,7 @@
             760,
             180
           ],
-          "text": "HẺM NÚI VẠN XÀ HẠP\n(Bãi Train Vạn Xà Độc Mãng · Đấu Hoàng 1–5 Tinh)",
+          "text": "HẺM NÚI VẠN XÀ HẠP\n(Vùng Luyện Công Vạn Xà Độc Mãng · Đấu Hoàng 1–5 Tinh)",
           "color": "#80ED99"
         },
         {
@@ -314,7 +314,7 @@
       "portals": [
         {
           "id": "pt_v3_van_phong_to_vol2",
-          "label": "Về Thiên Nhai Trùng Động (Về Quyển II)",
+          "label": "Về Thiên Nhai Trùng Động (Về Hắc Giác Vực)",
           "pos": [
             170,
             800
@@ -352,7 +352,7 @@
       "name": "Thiên Bắc Thành — Hàn Gia",
       "region": "Trung Châu · Bắc Vực Thiên Bắc Thành",
       "zone_type": "safe",
-      "zone_badge": "Thành Trì An Toàn · Không Có Quái (Cấm PK)",
+      "zone_badge": "Thành Trì An Toàn · Khu Hòa Bình",
       "recommended_realm": "Đấu Hoàng (An Toàn)",
       "bgm": "bgm_zhongzhou",
       "max_players_per_channel": 60,
@@ -418,7 +418,7 @@
             930,
             360
           ],
-          "text": "PHỦ HÀN GIA — THIÊN BẮC THÀNH\n(Làng An Toàn · Nói Chuyện NPC [V])",
+          "text": "PHỦ HÀN GIA — THIÊN BẮC THÀNH\n(Làng An Toàn · Đàm Đạo [V])",
           "color": "#FFE599"
         },
         {
@@ -640,7 +640,7 @@
         },
         {
           "id": "pt_v3_thien_bac_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             1120,
             170
@@ -663,7 +663,7 @@
       "name": "Thiên Mục Sơn Mạch — Phệ Kim Thử Triều",
       "region": "Trung Châu · Bắc Vực Thiên Mục Sơn",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Đỉnh Phong · Thử Triều Âm Ba & Thiên Sơn Huyết Đàm",
+      "zone_badge": "Vùng Luyện Công Đỉnh Phong · Thử Triều Âm Ba & Thiên Sơn Huyết Đàm",
       "recommended_realm": "Đấu Hoàng (6–9 Tinh) → Đấu Tông (1–2 Tinh)",
       "bgm": "bgm_wild",
       "max_players_per_channel": 40,
@@ -737,7 +737,7 @@
             760,
             180
           ],
-          "text": "THỬ TRIỀU ÂM BA TRẬN\n(Bãi Train Phệ Kim Thử · Tộc Phệ Kim Thử)",
+          "text": "THỬ TRIỀU ÂM BA TRẬN\n(Vùng Luyện Công Phệ Kim Thử · Tộc Phệ Kim Thử)",
           "color": "#FFD166"
         },
         {
@@ -745,7 +745,7 @@
             1620,
             180
           ],
-          "text": "MIỆNG NÚI LỬA — THIÊN SƠN HUYẾT ĐÀM\n(World Boss Phượng Thanh Nhi · Cơ Duyên Phá Đấu Tông!)",
+          "text": "MIỆNG NÚI LỬA — THIÊN SƠN HUYẾT ĐÀM\n(Cự Phách Phượng Thanh Nhi · Cơ Duyên Phá Đấu Tông!)",
           "color": "#FF6B6B"
         }
       ],
@@ -990,7 +990,7 @@
       "name": "Phong Lôi Sơn — Tứ Phương Các Đại Hội",
       "region": "Trung Châu · Bắc Vực Đỉnh Lôi Sơn",
       "zone_type": "contest",
-      "zone_badge": "Chiến Trường Đại Hội · World Boss Phí Thiên & Vương Trần",
+      "zone_badge": "Chiến Trường Đại Hội · Cự Phách Phí Thiên & Vương Trần",
       "recommended_realm": "Đấu Tông (1–4 Tinh)",
       "bgm": "bgm_boss",
       "max_players_per_channel": 40,
@@ -1064,7 +1064,7 @@
             1260,
             380
           ],
-          "text": "LÔI ĐÀI TỨ PHƯƠNG CÁC\n(World Boss Vương Trần & Thiên Lôi Tử Phí Thiên)",
+          "text": "LÔI ĐÀI TỨ PHƯƠNG CÁC\n(Cự Phách Vương Trần & Thiên Lôi Tử Phí Thiên)",
           "color": "#E0AAFF"
         },
         {
@@ -1072,7 +1072,7 @@
             1120,
             1340
           ],
-          "text": "XUỐNG NÚI NAM TIẾN → PHẦN VIÊM CỐC\n(Chích Hỏa Sơn Mạch · Arc 11)",
+          "text": "XUỐNG NÚI NAM TIẾN → PHẦN VIÊM CỐC\n(Chích Hỏa Sơn Mạch)",
           "color": "#FF9F1C"
         }
       ],
@@ -1276,7 +1276,7 @@
         },
         {
           "id": "pt_v3_loi_son_to_phan_viem",
-          "label": "Nam Tiến Phần Viêm Cốc — Nội Điện (Arc 11)",
+          "label": "Nam Tiến Phần Viêm Cốc — Nội Điện",
           "pos": [
             1280,
             1430
@@ -1299,7 +1299,7 @@
       "name": "Phần Viêm Cốc — Nội Điện",
       "region": "Trung Châu · Chích Hỏa Sơn Mạch (Tam Cốc)",
       "zone_type": "safe",
-      "zone_badge": "Thánh Địa Luyện Hỏa · Không Có Quái (Cấm PK)",
+      "zone_badge": "Thánh Địa Luyện Hỏa · Khu Hòa Bình",
       "recommended_realm": "Đấu Tông (An Toàn)",
       "bgm": "bgm_lava",
       "max_players_per_channel": 60,
@@ -1600,7 +1600,7 @@
         },
         {
           "id": "pt_v3_phan_viem_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             170,
             720
@@ -1623,7 +1623,7 @@
       "name": "Lạc Thần Giản — Sương Băng Băng Hà",
       "region": "Trung Châu · Bắc Đan Vực Lạc Thần Giản",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Băng Độc · Cứu Tiểu Y Tiên & World Boss Băng Hà",
+      "zone_badge": "Vùng Luyện Công Băng Độc · Cứu Tiểu Y Tiên & Cự Phách Băng Hà",
       "recommended_realm": "Đấu Tông (2–6 Tinh)",
       "bgm": "bgm_poison",
       "max_players_per_channel": 40,
@@ -1705,7 +1705,7 @@
             1560,
             170
           ],
-          "text": "HÀN BĂNG VƯƠNG TỌA\n(World Boss Băng Tôn Giả Băng Hà & Thanh Hải Tôn Giả)",
+          "text": "HÀN BĂNG VƯƠNG TỌA\n(Cự Phách Băng Tôn Giả Băng Hà & Thanh Hải Tôn Giả)",
           "color": "#70D6FF"
         },
         {
@@ -1713,7 +1713,7 @@
             1580,
             920
           ],
-          "text": "VỰC ĐỘC LẠC THẦN\n(World Boss Thiên Hạt Độc Long Thú · Ma Hạch Thất Giai)",
+          "text": "VỰC ĐỘC LẠC THẦN\n(Cự Phách Thiên Hạt Độc Long Thú · Ma Hạch Thất Giai)",
           "color": "#E0AAFF"
         }
       ],
@@ -1982,7 +1982,7 @@
       "name": "Diệp Thành — Diệp Gia",
       "region": "Trung Châu · Ngoại Vi Đan Vực Diệp Thành",
       "zone_type": "safe",
-      "zone_badge": "Thành Trì An Toàn · Không Có Quái (Cấm PK)",
+      "zone_badge": "Thành Trì An Toàn · Khu Hòa Bình",
       "recommended_realm": "Đấu Tông (An Toàn)",
       "bgm": "bgm_peaceful",
       "max_players_per_channel": 60,
@@ -2268,7 +2268,7 @@
         },
         {
           "id": "pt_v3_diep_thanh_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             1120,
             1270
@@ -2291,7 +2291,7 @@
       "name": "Thánh Đan Thành — Đan Tháp Nội Vực",
       "region": "Trung Châu · Trung Tâm Đan Vực",
       "zone_type": "safe",
-      "zone_badge": "Thủ Phủ Đan Vực · Không Có Quái (Trung Tâm Trung Châu)",
+      "zone_badge": "Thủ Phủ Đan Vực · Khu Hòa Bình (Trung Tâm Trung Châu)",
       "recommended_realm": "Đấu Tông (5–9 Tinh · An Toàn)",
       "bgm": "bgm_capital",
       "max_players_per_channel": 60,
@@ -2627,7 +2627,7 @@
         },
         {
           "id": "pt_v3_thanh_dan_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             560,
             1430
@@ -2650,7 +2650,7 @@
       "name": "Đan Giới — Viễn Cổ Dược Viên",
       "region": "Trung Châu · Tiểu Thế Giới Đan Giới & Tinh Vực",
       "zone_type": "contest",
-      "zone_badge": "Bãi Train Đan Hội · Vạn Dặm Dược Hải & Ngân Hà Tinh Vực",
+      "zone_badge": "Vùng Luyện Công Đan Hội · Vạn Dặm Dược Hải & Ngân Hà Tinh Vực",
       "recommended_realm": "Đấu Tông (6–9 Tinh)",
       "bgm": "bgm_zhongzhou",
       "max_players_per_channel": 40,
@@ -2732,7 +2732,7 @@
             1600,
             170
           ],
-          "text": "NGÂN HÀ TINH VỰC — PHONG ẤN DỊ HỎA #9\n(World Boss Tam Thiên Diễm Viêm Hỏa · Tử Hắc Cự Long!)",
+          "text": "NGÂN HÀ TINH VỰC — PHONG ẤN DỊ HỎA #9\n(Cự Phách Tam Thiên Diễm Viêm Hỏa · Tử Hắc Cự Long!)",
           "color": "#E0AAFF"
         },
         {
@@ -2740,7 +2740,7 @@
             1520,
             920
           ],
-          "text": "PHỤC KÍCH HỒN ĐIỆN & HUYỀN MINH TÔNG\n(World Boss Mộ Cốt Lão Nhân · Hải Tâm Diễm #15)",
+          "text": "PHỤC KÍCH HỒN ĐIỆN & HUYỀN MINH TÔNG\n(Cự Phách Mộ Cốt Lão Nhân · Hải Tâm Diễm #15)",
           "color": "#FF6B6B"
         }
       ],
@@ -2970,7 +2970,7 @@
         },
         {
           "id": "pt_v3_dan_gioi_to_tinh_van",
-          "label": "Tiến Vào Tinh Vẫn Giới — Tinh Vẫn Các (Đông · Arc 13)",
+          "label": "Tiến Vào Tinh Vẫn Giới — Tinh Vẫn Các (Đông)",
           "pos": [
             2390,
             800
@@ -2993,7 +2993,7 @@
       "name": "Tinh Vẫn Giới — Tinh Vẫn Các",
       "region": "Trung Châu · Vị Diện Tinh Vẫn Giới",
       "zone_type": "safe",
-      "zone_badge": "Đại Bản Doanh Tinh Vẫn Các · Không Có Quái (Cấm PK)",
+      "zone_badge": "Đại Bản Doanh Tinh Vẫn Các · Khu Hòa Bình",
       "recommended_realm": "Đấu Tôn (An Toàn)",
       "bgm": "bgm_tinh_van",
       "max_players_per_channel": 60,
@@ -3075,7 +3075,7 @@
             1060,
             1310
           ],
-          "text": "HƯ KHÔNG LOẠN LƯU NAM → CỔ LONG ĐẢO (QUYỂN IV)\n(Hư Không Lôi Trì · Khởi Hành Sang Quyển IV!)",
+          "text": "HƯ KHÔNG LOẠN LƯU NAM → CỔ LONG ĐẢO (VIỄN CỔ THÁNH VỰC)\n(Hư Không Lôi Trì · Khởi Hành Sang Viễn Cổ Thánh Vực!)",
           "color": "#FFD166"
         }
       ],
@@ -3352,7 +3352,7 @@
         },
         {
           "id": "pt_v3_tinh_van_to_vol4",
-          "label": "Tiến tới Hư Không Lôi Trì Cổ Long (Sang Quyển IV)",
+          "label": "Tiến tới Hư Không Lôi Trì Cổ Long (Sang Viễn Cổ Thánh Vực)",
           "pos": [
             1280,
             1430
@@ -3367,7 +3367,7 @@
         },
         {
           "id": "pt_v3_tinh_van_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             600,
             1430
@@ -3390,7 +3390,7 @@
       "name": "Vong Hồn Sơn Mạch — Phân Điện Hồn Điện",
       "region": "Trung Châu · Tử Địa Vong Hồn Sơn Mạch",
       "zone_type": "free_pk",
-      "zone_badge": "Tử Địa Hồn Điện · Tự Do PK & World Boss Thiên Tôn",
+      "zone_badge": "Tử Địa Hồn Điện · Chiến Địa Vô Pháp & Cự Phách Thiên Tôn",
       "recommended_realm": "Đấu Tông Đỉnh → Đấu Tôn (1–5 Tinh)",
       "bgm": "bgm_vong_hon",
       "max_players_per_channel": 40,
@@ -3445,7 +3445,7 @@
             1080,
             1140
           ],
-          "text": "PHỆ HỒN MÊ VỤ — ĐỘI ĐỘT KÍCH CỨU SƯ TÔN\n(Khu Tự Do PK · Thiết Kiếm Tôn Giả Trấn Thủ Lối Rút)",
+          "text": "PHỆ HỒN MÊ VỤ — ĐỘI ĐỘT KÍCH CỨU SƯ TÔN\n(Chiến Địa Vô Pháp · Thiết Kiếm Tôn Giả Trấn Thủ Lối Rút)",
           "color": "#FF6B6B"
         },
         {
@@ -3453,7 +3453,7 @@
             1040,
             180
           ],
-          "text": "TỎA HỒN ĐẠI LAO — PHÂN ĐIỆN HỒN ĐIỆN\n(World Boss Trích Tinh Lão Quỷ & Hắc Bạch Thiên Tôn!)",
+          "text": "TỎA HỒN ĐẠI LAO — PHÂN ĐIỆN HỒN ĐIỆN\n(Cự Phách Trích Tinh Lão Quỷ & Hắc Bạch Thiên Tôn!)",
           "color": "#E0AAFF"
         }
       ],
@@ -3665,7 +3665,7 @@
       "name": "Thú Vực — Viễn Cổ Đấu Thánh Di Tích",
       "region": "Trung Châu · Thú Vực Hài Cốt Sơn Mạch",
       "zone_type": "contest",
-      "zone_badge": "Di Tích Đấu Thánh · World Boss Tàn Hồn Tạo Hóa & Thiên Minh",
+      "zone_badge": "Di Tích Đấu Thánh · Cự Phách Tàn Hồn Tạo Hóa & Thiên Minh",
       "recommended_realm": "Đấu Tôn (1–6 Tinh)",
       "bgm": "bgm_boss",
       "max_players_per_channel": 40,
@@ -3739,7 +3739,7 @@
             1520,
             190
           ],
-          "text": "CHỦ ĐIỆN TẠO HÓA THÁNH GIẢ\n(World Boss Tàn Hồn Tạo Hóa · 3 Thánh Cốt Đại Thiên Chưởng!)",
+          "text": "CHỦ ĐIỆN TẠO HÓA THÁNH GIẢ\n(Cự Phách Tàn Hồn Tạo Hóa · 3 Thánh Cốt Đại Thiên Chưởng!)",
           "color": "#FFD166"
         },
         {
@@ -3747,7 +3747,7 @@
             1500,
             920
           ],
-          "text": "PHỤC KÍCH THIÊN MINH TÔNG (ĐƯỜNG TỚI HOA TÔNG)\n(World Boss Yêu Hoa Tà Quân & Hoa Cẩm)",
+          "text": "PHỤC KÍCH THIÊN MINH TÔNG (ĐƯỜNG TỚI HOA TÔNG)\n(Cự Phách Yêu Hoa Tà Quân & Hoa Cẩm)",
           "color": "#FF6B6B"
         }
       ],
@@ -3974,7 +3974,7 @@
       "name": "Hoa Tông Thánh Địa",
       "region": "Trung Châu · Hoa Giới Bách Hoa Cốc (Nhị Tông)",
       "zone_type": "safe",
-      "zone_badge": "Thánh Địa Bách Hoa · Không Có Quái (Cấm PK)",
+      "zone_badge": "Thánh Địa Bách Hoa · Khu Hòa Bình",
       "recommended_realm": "Đấu Tôn (An Toàn)",
       "bgm": "bgm_peaceful",
       "max_players_per_channel": 60,
@@ -4239,7 +4239,7 @@
         },
         {
           "id": "pt_v3_hoa_tong_to_hub",
-          "label": "Về Quảng Trường Ô Thản (Hub)",
+          "label": "Về Quảng Trường Ô Thản",
           "pos": [
             2070,
             720

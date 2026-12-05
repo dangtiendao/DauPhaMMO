@@ -90,7 +90,7 @@ func _ready() -> void:
 
 func _run_offline_and_unit_suites() -> void:
 	print("============================================================")
-	print("  DAUPHAMMO v2.2 — FULL SUITE 1..15 (CANON 5 VOLUMES · v2.1 MMO UX · v2.2 COMPANIONS · TERRITORY · ACHIEVEMENTS)")
+	print("  DAUPHAMMO v2.6 — FULL SUITE 1..19 (CANON 5 VOL · v2.4 UI/UX · v2.5-v2.6 GRAPHICS · ANDROID CROSS-PLAY)")
 	print("============================================================")
 
 	# Suite 1: Shared Data & Tách Biệt Tuyến A / Tuyến B / Canon v2.0
@@ -802,11 +802,11 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(aoi_pl.has(1) and aoi_pl.has(10) and not aoi_pl.has(11), "AOI 512×512 phải giữ bản thân & người gần, lọc bỏ người ở xa ngoài lưới")
 	_assert(aoi_en.size() == 2 and int(aoi_res.get("culled", 0)) == 2, "AOI 512×512 phải lọc bỏ quái thường ở xa nhưng luôn giữ World Boss (culled=2)")
 
-	# 10.2 Phân Kênh Tự Động & Thủ Công (Channel 1 / 2 / 3)
-	_assert(host.channel_id == 1, "Người chơi đầu tiên vào Ô Thản Thành phải được xếp vào Kênh 1")
-	_assert(NetworkManager.ops_svc.pick_auto_channel_for_zone("mmo_o_than_thanh", 1) == 2, "Khi Kênh 1 đạt giới hạn cap=1, Server phải tự động chọn Kênh 2")
-	_assert(NetworkManager.ops_svc.handle_switch_channel(1, 2) and host.channel_id == 2, "Chuyển kênh thủ công sang Kênh 2 phải thành công")
-	_assert(NetworkManager.ops_svc.handle_switch_channel(1, 1) and host.channel_id == 1, "Chuyển kênh thủ công quay lại Kênh 1 phải thành công")
+	# 10.2 Phân Khu Tự Động & Thủ Công (Server -> Khu 0..4, mặc định 5 Khu/Map)
+	_assert(host.channel_id == 0, "Người chơi đầu tiên vào Ô Thản Thành phải được xếp vào Khu 0")
+	_assert(NetworkManager.ops_svc.pick_auto_channel_for_zone("mmo_o_than_thanh", 1) == 1, "Khi Khu 0 đạt giới hạn cap=1, Server phải tự động chọn Khu 1")
+	_assert(NetworkManager.ops_svc.handle_switch_channel(1, 2) and host.channel_id == 2, "Chuyển Khu thủ công sang Khu 2 phải thành công")
+	_assert(NetworkManager.ops_svc.handle_switch_channel(1, 0) and host.channel_id == 0, "Chuyển Khu thủ công quay lại Khu 0 phải thành công")
 
 	# 10.3 Bảo Mật Rate-Limit RPC & Kiểm Tra Gói Tin Hợp Lệ
 	_assert(not NetworkManager.ops_svc.validate_input_vector(2, Vector2(NAN, 0.0)) and not NetworkManager.ops_svc.validate_input_vector(2, Vector2(999.0, 0.0)), "Bộ lọc bảo mật phải chặn gói tin vector NaN hoặc biên độ bất thường")
@@ -826,7 +826,7 @@ func _run_offline_and_unit_suites() -> void:
 	ban_prof.account_name = "ban_target_s6"
 	ban_prof.display_name = "KePhaHoaiS6"
 	ban_prof.zone_id = "mmo_o_than_thanh"
-	ban_prof.channel_id = 1
+	ban_prof.channel_id = 0
 	ban_prof.grant_starter_kit()
 	NetworkManager.persistence.register_account("ban_target_s6", "pass6666", ban_prof)
 	NetworkManager.server_players[2] = ban_prof
@@ -856,8 +856,8 @@ func _run_offline_and_unit_suites() -> void:
 	var auth_unbanned: Dictionary = store_adm2.authenticate_account("ban_target_s6", "pass6666")
 	_assert(bool(r_unban.get("ok", false)) and not store_adm2.is_account_banned("ban_target_s6") and bool(auth_unbanned.get("ok", false)), "GM thực thi /unban phải mở khóa tài khoản và cho đăng nhập trở lại")
 
-	# 10.5 UI Kênh 1/2/3, Telemetry Server, Export Presets & Tài Liệu Triển Khai VPS
-	_assert(hud_inst.channel_opt != null and hud_inst.channel_opt.item_count == 3, "HUD phải có bộ chuyển Kênh 1 / 2 / 3")
+	# 10.5 UI Khu 0..4 (mặc định 5 Khu), Telemetry Server, Export Presets & Tài Liệu Triển Khai VPS
+	_assert(hud_inst.channel_opt != null and hud_inst.channel_opt.item_count == 5 and hud_inst.channel_opt.get_item_text(0).find("Khu 0") != -1 and hud_inst.channel_opt.get_item_text(4).find("Khu 4") != -1, "HUD phải có bộ chuyển 5 Khu mặc định đếm từ 0 (Khu 0 .. Khu 4)")
 	_assert(hud_inst.guild_world_modal.server_stats_rtl != null, "Cửa sổ Hệ Thống phải có khung Giám Sát Máy Chủ Real-Time")
 	_assert(FileAccess.file_exists("res://export_presets.cfg") and FileAccess.file_exists("res://docs/03_Huong_Dan_Trien_Khai_VPS_Va_Dong_Goi.md"), "Phải có đầy đủ export_presets.cfg (Linux Server + Windows Client) và tài liệu triển khai VPS")
 
@@ -1211,9 +1211,13 @@ func _run_offline_and_unit_suites() -> void:
 	)
 	_assert(MmoDatabase.open_world_zones_order.size() >= 76, "P3 Tổng danh sách bản đồ open_world_zones_order phải >= 76 (%d)" % MmoDatabase.open_world_zones_order.size())
 
-	# Suite 14 (v2.1) & Suite 15 (v2.2)
+	# Suite 14 (v2.1), Suite 15 (v2.2), Suite 16 (v2.3), Suite 17 (v2.4 UI/UX), Suite 18 (v2.5/v2.6 Graphics) & Suite 19 (Android Cross-Play)
 	await _suite_14_v21_mmo_ux(host)
 	await _suite_15_v22_companions_territory_achievements(host, tmp_db)
+	await _suite_16_v23_phase_ab_hardening(host, tmp_db)
+	await _suite_17_v24_ui_ux_overhaul(host, world_inst, hud_inst, tmp_db)
+	await _suite_18_v25_v26_graphics_overhaul(host, world_inst, hud_inst)
+	await _suite_19_android_crossplay(host, world_inst, hud_inst)
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()
@@ -1443,6 +1447,10 @@ func _suite_14_v21_mmo_ux(host: PlayerProfile) -> void:
 				break
 		_assert(not wb_en.is_empty() and bool(wb_en.get("alive", false)), "Phải tìm thấy World Boss đang sống [%s] tại [%s]" % [wb_eid, wb_zid])
 		if not wb_en.is_empty():
+			var wb_khu: int = int(wb_en.get("khu_id", 0))
+			_assert(wb_khu == int(chosen_wb.get("khu_id", -1)), "Khu xuất hiện của World Boss [%s] phải khớp giữa bảng theo dõi (%d) và thực thể trong map (%d)" % [wb_eid, int(chosen_wb.get("khu_id", -1)), wb_khu])
+			if host.channel_id != wb_khu:
+				NetworkManager.ops_svc.handle_switch_channel(1, wb_khu)
 			wb_en["hp"] = 1.0
 			host.pos = (wb_en["pos"] as Vector2) + Vector2(-42.0, 0.0)
 			NetworkManager.combat_sim.player_atk_cds[1] = 0.0
@@ -1778,6 +1786,893 @@ func _suite_15_v22_companions_territory_achievements(host: PlayerProfile, tmp_db
 	await get_tree().process_frame
 
 
+func _suite_16_v23_phase_ab_hardening(_host: PlayerProfile, tmp_db: String) -> void:
+	print("[Suite 16] v2.3 — Security Hardening, Dirty-Save, R10/R12 max_stage, Endgame Rebalance, GvG Shield & Canon Data...")
+
+	# 16.1 Security Hardening: No hardcoded auto-GM for "admin"/"gm", territory_war_ channel lock, auth brute-force & DTLS API
+	var p_adm_pid: int = 61
+	var p_adm := PlayerProfile.new()
+	p_adm.peer_id = p_adm_pid
+	p_adm.account_name = "admin"
+	p_adm.display_name = "FakeAdmin"
+	p_adm.zone_id = "territory_war_terr_gia_ma_thanh"
+	p_adm.channel_id = 0
+	p_adm.realm_index = 10
+	p_adm.stage = 2
+	p_adm.recalc_stats(true)
+	NetworkManager.server_players[p_adm_pid] = p_adm
+	NetworkManager.combat_sim.init_player(p_adm_pid)
+
+	var p_gm_pid: int = 62
+	var p_gm := PlayerProfile.new()
+	p_gm.peer_id = p_gm_pid
+	p_gm.account_name = "gm"
+	p_gm.display_name = "FakeGM"
+	p_gm.zone_id = "v1_lang_tieu_gia"
+	p_gm.recalc_stats(true)
+	NetworkManager.server_players[p_gm_pid] = p_gm
+	NetworkManager.combat_sim.init_player(p_gm_pid)
+
+	_assert(
+		not NetworkManager.ops_svc.is_peer_gm(p_adm_pid) and not NetworkManager.ops_svc.is_peer_gm(p_gm_pid),
+		"Tài khoản tên 'admin' hoặc 'gm' không nằm trong gm_accounts tuyệt đối KHÔNG được tự cấp quyền GM"
+	)
+	NetworkManager.persistence.gm_accounts["admin"] = true
+	_assert(
+		NetworkManager.ops_svc.is_peer_gm(p_adm_pid),
+		"Tài khoản được cấp rõ trong persistence.gm_accounts phải có quyền GM hợp lệ"
+	)
+	NetworkManager.persistence.gm_accounts.erase("admin")
+
+	_assert(
+		MmoServerOpsService._is_instanced_zone("territory_war_terr_gia_ma_thanh")
+		and not NetworkManager.ops_svc.handle_switch_channel(p_adm_pid, 1),
+		"territory_war_* phải được nhận diện là Phó Bản riêng (chỉ Khu 0) và chặn đổi Khu"
+	)
+
+	var bf_key: String = "s16_bruteforce_test"
+	NetworkManager.ops_svc.clear_auth_failures(bf_key)
+	var bf_last: Dictionary = {}
+	for _bf_i in range(MmoServerOpsService.AUTH_MAX_FAILS):
+		bf_last = NetworkManager.ops_svc.record_auth_failure(bf_key, p_adm_pid)
+	var bf_chk_locked: Dictionary = NetworkManager.ops_svc.check_auth_rate_limit(bf_key)
+	NetworkManager.ops_svc.clear_auth_failures(bf_key)
+	var bf_chk_open: Dictionary = NetworkManager.ops_svc.check_auth_rate_limit(bf_key)
+	_assert(
+		bool(bf_last.get("locked", false))
+		and not bool(bf_chk_locked.get("allowed", true))
+		and int(bf_chk_locked.get("retry_after_sec", 0)) > 0
+		and bool(bf_chk_open.get("allowed", false)),
+		"Auth Brute-Force Rate-Limit phải khóa đăng nhập sau 5 lần sai và mở lại khi clear_auth_failures()"
+	)
+
+	var dtls_probe_peer := ENetMultiplayerPeer.new()
+	var dtls_bad_err: Error = NetworkManager.configure_server_dtls(dtls_probe_peer, "res://nonexistent_cert.crt", "res://nonexistent_key.key")
+	var s16_stats: Dictionary = NetworkManager.ops_svc.compute_server_stats()
+	_assert(
+		dtls_bad_err != OK and s16_stats.has("dtls_enabled") and s16_stats.has("deferred_persistence"),
+		"DTLS setup phải báo lỗi sạch với đường dẫn không tồn tại & compute_server_stats phải có dtls_enabled, deferred_persistence"
+	)
+
+	# 16.2 Dirty-Flag Batched Persistence
+	var dirty_p := PlayerProfile.new()
+	dirty_p.peer_id = 63
+	dirty_p.display_name = "DirtySaveTest"
+	dirty_p.gold = 500
+	dirty_p.recalc_stats(true)
+	var dirty_reg: Dictionary = NetworkManager.persistence.register_account("s16_dirty_user", "pass1616", dirty_p)
+	_assert(bool(dirty_reg.get("ok", false)), "Đăng ký tài khoản kiểm thử Dirty-Flag Persistence phải thành công")
+	dirty_p.account_name = "s16_dirty_user"
+	NetworkManager.set_deferred_persistence(true)
+	dirty_p.gold = 1234
+	NetworkManager.persist_player_now(dirty_p, false)
+	var dirty_before_flush: bool = NetworkManager.persistence.has_dirty()
+	var pre_flush_store := PersistenceStore.new(tmp_db)
+	var pre_flush_auth: Dictionary = pre_flush_store.authenticate_account("s16_dirty_user", "pass1616")
+	var pre_flush_gold: int = int((pre_flush_auth.get("character", {}) as Dictionary).get("gold", -1))
+	var flush_ok: bool = NetworkManager.flush_persistence_now()
+	var dirty_after_flush: bool = NetworkManager.persistence.has_dirty()
+	var post_flush_store := PersistenceStore.new(tmp_db)
+	var post_flush_auth: Dictionary = post_flush_store.authenticate_account("s16_dirty_user", "pass1616")
+	var post_flush_gold: int = int((post_flush_auth.get("character", {}) as Dictionary).get("gold", -1))
+	NetworkManager.set_deferred_persistence(false)
+	_assert(
+		dirty_before_flush and pre_flush_gold == 500 and flush_ok and not dirty_after_flush and post_flush_gold == 1234,
+		"Dirty-Flag Persistence phải trì hoãn ghi đĩa (500) rồi ghi nguyên tử đúng (1234) sau flush_persistence_now()"
+	)
+
+	# 16.3 Bug max_stage R10 Bán Thánh (3 bậc) & R12 Viêm Đế (1 bậc)
+	_assert(
+		PlayerProfile.get_realm_max_stage(10) == 3
+		and PlayerProfile.get_realm_max_stage(12) == 1
+		and PlayerProfile.get_realm_max_stage(1) == 9,
+		"PlayerProfile.get_realm_max_stage() phải đọc đúng max_stage (R10=3, R12=1, R1=9)"
+	)
+	var p_r10 := PlayerProfile.new()
+	p_r10.realm_index = 10
+	p_r10.stage = 3
+	p_r10.recalc_stats(true)
+	p_r10.grant_exp(p_r10.exp_required)
+	var p_r12 := PlayerProfile.new()
+	p_r12.realm_index = 12
+	p_r12.stage = 1
+	p_r12.recalc_stats(true)
+	p_r12.grant_exp(999999999)
+	_assert(
+		p_r10.realm_index == 11 and p_r10.stage == 1 and p_r12.realm_index == 12 and p_r12.stage == 1,
+		"grant_exp() phải đột phá R10 Bậc 3 -> R11 Tinh 1 (không bắt cày 9 bậc) và giữ trần R12 Bậc 1"
+	)
+
+	# 16.4 Rebalanced Endgame Scaling (Tower, Boss Rush, Territory War) & GvG PvP + Shield + Siege Window
+	var q4_terr: Dictionary = MmoDatabase.get_territory_def("terr_thien_phu_thanh")
+	var q4_zdef: Dictionary = MmoDatabase.build_territory_war_zone_def("territory_war_terr_thien_phu_thanh")
+	_assert(
+		float(q4_terr.get("boss_hp", 0.0)) >= 100000000.0
+		and float(q4_terr.get("boss_atk", 0.0)) >= 100000.0
+		and int(q4_terr.get("recommended_realm", 0)) == 11
+		and str(q4_zdef.get("zone_type", "")) == "territory_war",
+		"Công Thành Q4 (terr_thien_phu_thanh) phải cân bằng chuẩn R11 (>=100M HP, >=100k ATK) và dùng zone_type='territory_war'"
+	)
+
+	p_adm.zone_id = "v1_lang_tieu_gia"
+	var tw10_res: Dictionary = NetworkManager.endgame_svc.handle_start_tower(p_adm_pid)
+	var tw10_zid: String = str(tw10_res.get("zone_id", ""))
+	var tw10_enemies: Array = NetworkManager.combat_sim.zone_enemies.get(tw10_zid, []) as Array
+	var tw10_e0: Dictionary = (tw10_enemies[0] as Dictionary) if not tw10_enemies.is_empty() else {}
+	_assert(
+		bool(tw10_res.get("ok", false)) and float(tw10_e0.get("max_hp", 0.0)) >= 1000000.0 and float(tw10_e0.get("atk", 0.0)) >= 20000.0,
+		"Thiên Phần Tháp ở R10 phải scale động HP/ATK theo đường cong v2.0 (HP=%.0f, ATK=%.0f)" % [float(tw10_e0.get("max_hp", 0.0)), float(tw10_e0.get("atk", 0.0))]
+	)
+	NetworkManager.endgame_svc.tower_instances.erase(tw10_zid)
+	NetworkManager.combat_sim.zone_enemies.erase(tw10_zid)
+
+	var br10_res: Dictionary = NetworkManager.endgame_svc.handle_start_boss_rush(p_adm_pid, "normal")
+	var br10_zid: String = str(br10_res.get("zone_id", ""))
+	var br10_enemies: Array = NetworkManager.combat_sim.zone_enemies.get(br10_zid, []) as Array
+	var br10_e0: Dictionary = (br10_enemies[0] as Dictionary) if not br10_enemies.is_empty() else {}
+	_assert(
+		bool(br10_res.get("ok", false)) and float(br10_e0.get("max_hp", 0.0)) >= 10000000.0 and float(br10_e0.get("atk", 0.0)) >= 20000.0,
+		"Tâm Ma Boss Rush ở R10 phải scale động HP/ATK theo đường cong v2.0 (HP=%.0f, ATK=%.0f)" % [float(br10_e0.get("max_hp", 0.0)), float(br10_e0.get("atk", 0.0))]
+	)
+	NetworkManager.endgame_svc.boss_rush_instances.erase(br10_zid)
+	NetworkManager.combat_sim.zone_enemies.erase(br10_zid)
+
+	# GvG PvP inside territory_war (rival guilds can attack, same guild safe, 0 PK karma)
+	p_adm.guild_id = "s16_guild_alpha"
+	p_adm.pk_karma = 0
+	p_gm.guild_id = "s16_guild_beta"
+	dirty_p.guild_id = "s16_guild_alpha"
+	var gvg_rival_ok: bool = NetworkManager.endgame_svc.can_player_attack_player(p_adm, p_gm, "territory_war")
+	var gvg_ally_blocked: bool = not NetworkManager.endgame_svc.can_player_attack_player(p_adm, dirty_p, "territory_war")
+	NetworkManager.endgame_svc.on_player_killed_by_player(p_adm, p_gm, "territory_war")
+	_assert(
+		gvg_rival_ok and gvg_ally_blocked and p_adm.pk_karma == 0,
+		"PvP Công Thành (territory_war) phải cho đánh Tông Môn đối địch, cấm đánh cùng Tông Môn và không tăng Sát Khí"
+	)
+
+	# Territory Protection Shield (terr_gia_ma_thanh was captured in Suite 15) & Siege Schedule Window
+	var shield_rem: int = NetworkManager.guild_svc.get_territory_shield_remaining("terr_gia_ma_thanh")
+	NetworkManager.persistence.guilds["s16_guild_alpha"] = { "id": "s16_guild_alpha", "name": "AlphaS16", "members": {}, "halls": {}, "fund_gold": 0 }
+	var blocked_tw_res: Dictionary = NetworkManager.guild_svc.handle_enter_territory_war(p_adm_pid, "terr_gia_ma_thanh")
+	NetworkManager.persistence.guilds.erase("s16_guild_alpha")
+	var prev_win_en: bool = NetworkManager.guild_svc.siege_window_enabled
+	NetworkManager.guild_svc.siege_window_enabled = true
+	NetworkManager.guild_svc.siege_start_hour = 20
+	NetworkManager.guild_svc.siege_end_hour = 22
+	var win_open_20: bool = NetworkManager.guild_svc.is_siege_window_open(20)
+	var win_closed_10: bool = not NetworkManager.guild_svc.is_siege_window_open(10)
+	NetworkManager.guild_svc.siege_window_enabled = prev_win_en
+	_assert(
+		shield_rem > 0 and not bool(blocked_tw_res.get("ok", true)) and int(blocked_tw_res.get("shield_remaining_sec", 0)) > 0
+		and win_open_20 and win_closed_10,
+		"Khiên bảo hộ Công Thành phải chặn tái đánh ngay sau khi chiếm (%ds) & khung giờ Công Thành hoạt động chuẩn" % shield_rem
+	)
+
+	# 16.5 Canon Data Integrity: Vol4 0 overrides, Alchemy 0 tier mismatches, Flames & Realms
+	var vol4_f := FileAccess.open("res://data/canon_expansion/maps/vol4_maps.json", FileAccess.READ)
+	var vol4_txt: String = vol4_f.get_as_text() if vol4_f != null else ""
+	_assert(
+		vol4_txt != "" and vol4_txt.find("\"hp_override\"") == -1 and vol4_txt.find("\"atk_override\"") == -1,
+		"vol4_maps.json phải gỡ sạch 5 cặp hp_override / atk_override legacy"
+	)
+
+	var tier_mismatches: int = 0
+	for rec_v in MmoDatabase.recipes_list:
+		if not (rec_v is Dictionary):
+			continue
+		var rec: Dictionary = rec_v as Dictionary
+		var out_id: String = str(rec.get("result_id", rec.get("output_id", "")))
+		var it_def: Dictionary = MmoDatabase.get_item_def(out_id)
+		if not it_def.is_empty() and int(it_def.get("tier", -1)) != int(rec.get("tier", -2)):
+			tier_mismatches += 1
+	_assert(
+		tier_mismatches == 0
+		and int(MmoDatabase.get_item_def("pill_tam_van_thanh_linh").get("tier", 0)) == 4
+		and int(MmoDatabase.get_item_def("pill_pha_ach_dan").get("tier", 0)) == 6
+		and int(MmoDatabase.get_item_def("pill_pha_tong_dan").get("tier", 0)) == 6
+		and int(MmoDatabase.get_item_def("pill_thien_hon_dung_huyet").get("tier", 0)) == 7
+		and int(MmoDatabase.get_item_def("pill_bo_de_dai_hoan").get("tier", 0)) == 9,
+		"alchemy_items.json phải sạch lệch tier item/recipe (mismatches=%d) và đúng phẩm cấp Canon" % tier_mismatches
+	)
+
+	var f18: Dictionary = MmoDatabase.get_flame_def("di_hoa_18_phong_loi")
+	var f20: Dictionary = MmoDatabase.get_flame_def("di_hoa_20_u_minh_doc")
+	var f21: Dictionary = MmoDatabase.get_flame_def("di_hoa_21_am_duong")
+	_assert(
+		str(f18.get("name", "")).find("Phong Nộ Long Diễm") != -1
+		and bool(f20.get("non_canon_placeholder", false))
+		and bool(f21.get("non_canon_placeholder", false)),
+		"flames.json phải chuẩn tên #18 Phong Nộ Long Diễm và gắn non_canon_placeholder cho #20/#21"
+	)
+
+	var r_dau_de_name: String = ""
+	var r_dau_ton_unit: String = ""
+	for r_v in MmoDatabase.realms_list:
+		if r_v is Dictionary:
+			var rd: Dictionary = r_v as Dictionary
+			if str(rd.get("id", "")) == "dau_de":
+				r_dau_de_name = str(rd.get("name", ""))
+			elif str(rd.get("id", "")) == "dau_ton":
+				r_dau_ton_unit = str(rd.get("stage_unit", ""))
+	_assert(
+		r_dau_de_name == "Đấu Đế" and r_dau_ton_unit == "Tinh",
+		"realms.json phải chuẩn hóa tên Đại Cảnh Giới dau_de='Đấu Đế' và dau_ton stage_unit='Tinh'"
+	)
+
+	# 16.6 HUD Icons, Camera2D, Pending Art 0 & Export Presets v2.3.0.0
+	_assert(
+		ResourceLoader.exists("res://assets/sprites/icons/skill_tam_huyen_tam_bien.png")
+		and ResourceLoader.exists("res://assets/sprites/icons/skill_co_de_an.png")
+		and ResourceLoader.exists("res://assets/sprites/icons/skill_thap_tuyet_kim_khoi_tran.png"),
+		"Cả 3 tệp icon HUD vừa vá ([T], [G], [C]) phải tồn tại trên đĩa"
+	)
+	var np_scene: PackedScene = load("res://scenes/entities/network_player.tscn") as PackedScene
+	var np_inst: Node = np_scene.instantiate() if np_scene != null else null
+	var np_cam: Camera2D = np_inst.get_node_or_null("Camera2D") as Camera2D if np_inst != null else null
+	_assert(
+		np_cam != null and np_cam.process_callback == Camera2D.CAMERA2D_PROCESS_PHYSICS,
+		"Camera2D trong network_player.tscn phải dùng CAMERA2D_PROCESS_PHYSICS (hết cảnh báo physics_interpolation)"
+	)
+	if np_inst != null:
+		np_inst.free()
+
+	var pm_f := FileAccess.open("res://data/canon_expansion/pending_art_manifest.json", FileAccess.READ)
+	var pm_d: Dictionary = JSON.parse_string(pm_f.get_as_text()) as Dictionary if pm_f != null else {}
+	var ep_f := FileAccess.open("res://export_presets.cfg", FileAccess.READ)
+	var ep_txt: String = ep_f.get_as_text() if ep_f != null else ""
+	_assert(
+		(pm_d.get("enemies_and_bosses", []) as Array).is_empty()
+		and (pm_d.get("npcs", []) as Array).is_empty()
+		and ep_txt.find("2.3.0.0") != -1 and ep_txt.find("res://icon.ico") != -1,
+		"pending_art_manifest.json phải rỗng (86/86 Art P2) và export_presets.cfg phải ở v2.3.0.0 kèm res://icon.ico"
+	)
+
+	# 16.7 Phân Cấp Server -> Khu (0..X-1, mặc định 5 Khu) & Boss Xuất Hiện Ngẫu Nhiên 1 Khu (Cô Lập Hoàn Toàn)
+	_assert(
+		NetworkManager.server_name == "Server 1"
+		and NetworkManager.get_default_khu_per_map() == 5
+		and NetworkManager.get_zone_max_khu("mmo_ma_thu_son_mach") == 5
+		and NetworkManager.get_zone_max_khu("tower_inst_999") == 1,
+		"Cấu hình mặc định phải là Server 1 · 5 Khu/Map (0..4) và Phó Bản riêng chỉ có 1 Khu (Khu 0)"
+	)
+	NetworkManager.set_server_config("Server Test", 7)
+	var mt_zdef_ref: Dictionary = MmoDatabase.mmo_zones_by_id["mmo_ma_thu_son_mach"] as Dictionary
+	var khu_from_srv: int = NetworkManager.get_zone_max_khu("mmo_ma_thu_son_mach")
+	mt_zdef_ref["max_khu"] = 4
+	var khu_from_map_override: int = NetworkManager.get_zone_max_khu("mmo_ma_thu_son_mach")
+	mt_zdef_ref.erase("max_khu")
+	NetworkManager.set_server_config("Server 1", 5)
+	_assert(
+		khu_from_srv == 7 and khu_from_map_override == 4 and NetworkManager.get_zone_max_khu("mmo_ma_thu_son_mach") == 5,
+		"Số Khu tối đa X mỗi map phải đọc đúng từ cấu hình Server (--khu-per-map=7) và ghi đè riêng từng map (max_khu=4)"
+	)
+
+	# Kiểm chứng Boss chỉ xuất hiện DUY NHẤT 1 bản tại 1 Khu ngẫu nhiên (0..4) & cô lập Snapshot + Chiến Đấu theo Khu
+	for k_pop in range(5):
+		NetworkManager.combat_sim.ensure_zone_populated("mmo_ma_thu_son_mach", false, k_pop)
+	var mt_bosses: Array = []
+	for en_v in NetworkManager.combat_sim.zone_enemies.get("mmo_ma_thu_son_mach", []):
+		var en_d: Dictionary = en_v as Dictionary
+		if str(en_d.get("enemy_id", "")) == "tieu_tu_tinh_su_boss" and not bool(en_d.get("is_instance_enemy", false)):
+			mt_bosses.append(en_d)
+	_assert(mt_bosses.size() == 1, "Mỗi Boss trên 1 map chỉ được tồn tại DUY NHẤT 1 bản trên toàn bộ các Khu (found=%d)" % mt_bosses.size())
+	if mt_bosses.size() == 1:
+		var boss_en: Dictionary = mt_bosses[0] as Dictionary
+		boss_en["alive"] = true
+		boss_en["hp"] = float(boss_en["max_hp"])
+		var b_khu: int = int(boss_en.get("khu_id", -1))
+		var other_khu: int = (b_khu + 1) % 5
+		var snap_boss_khu: Array = NetworkManager.combat_sim.collect_zone_enemy_snapshots("mmo_ma_thu_son_mach", b_khu)
+		var snap_other_khu: Array = NetworkManager.combat_sim.collect_zone_enemy_snapshots("mmo_ma_thu_son_mach", other_khu)
+		var seen_in_boss_khu: bool = false
+		var seen_in_other_khu: bool = false
+		for s_v in snap_boss_khu:
+			if (s_v as Array).size() >= 2 and str((s_v as Array)[1]) == "tieu_tu_tinh_su_boss":
+				seen_in_boss_khu = true
+		for s_v2 in snap_other_khu:
+			if (s_v2 as Array).size() >= 2 and str((s_v2 as Array)[1]) == "tieu_tu_tinh_su_boss":
+				seen_in_other_khu = true
+		_assert(
+			b_khu >= 0 and b_khu < 5 and seen_in_boss_khu and not seen_in_other_khu,
+			"Boss ở Khu %d phải chỉ xuất hiện trong Snapshot Khu %d và vắng mặt hoàn toàn ở Khu %d" % [b_khu, b_khu, other_khu]
+		)
+
+		# Cô lập chiến đấu: người chơi ở other_khu KHÔNG thể đánh trúng Boss ở b_khu; chuyển sang b_khu thì đánh trúng!
+		p_adm.zone_id = "mmo_ma_thu_son_mach"
+		p_adm.channel_id = other_khu
+		p_adm.pos = (boss_en["pos"] as Vector2) + Vector2(-36.0, 0.0)
+		var hp_before_wrong_khu: float = float(boss_en["hp"])
+		NetworkManager.combat_sim.player_atk_cds[p_adm_pid] = 0.0
+		NetworkManager.combat_sim.handle_player_attack(p_adm_pid, Vector2.RIGHT)
+		var hp_after_wrong_khu: float = float(boss_en["hp"])
+		p_adm.channel_id = b_khu
+		NetworkManager.combat_sim.player_atk_cds[p_adm_pid] = 0.0
+		NetworkManager.combat_sim.handle_player_attack(p_adm_pid, Vector2.RIGHT)
+		var hp_after_right_khu: float = float(boss_en["hp"])
+		_assert(
+			is_equal_approx(hp_after_wrong_khu, hp_before_wrong_khu) and hp_after_right_khu < hp_before_wrong_khu,
+			"Cô lập Khu chiến đấu: đánh từ Khu khác phải không gây sát thương (%.0f==%.0f), sang đúng Khu %d phải trúng Boss (%.0f)" % [hp_after_wrong_khu, hp_before_wrong_khu, b_khu, hp_after_right_khu]
+		)
+
+		# Kiểm chứng Boss random Khu trên [0..4] qua nhiều lượt xuất hiện
+		var rolled_khus: Dictionary = {}
+		var all_in_range: bool = true
+		for _rk in range(25):
+			var rk_val: int = NetworkManager.combat_sim._pick_random_boss_khu("mmo_ma_thu_son_mach")
+			if rk_val < 0 or rk_val >= 5:
+				all_in_range = false
+			rolled_khus[rk_val] = true
+		_assert(
+			all_in_range and rolled_khus.size() >= 2,
+			"Boss phải xuất hiện ngẫu nhiên trong các Khu [0..4] (đã sinh %d Khu khác nhau: %s)" % [rolled_khus.size(), str(rolled_khus.keys())]
+		)
+
+	_cleanup_temp_peer(p_adm_pid)
+	_cleanup_temp_peer(p_gm_pid)
+	await get_tree().process_frame
+
+
+func _suite_17_v24_ui_ux_overhaul(host: PlayerProfile, world_inst: Node2D, hud_inst: CanvasLayer, tmp_db: String) -> void:
+	print("[Suite 17] v2.4 — UI/UX Overhaul (ClientPrefs, Keybind, Combat Feel, World Click, Redesigned HUD, Paper-Doll, Visual Map & Lobby DTLS)...")
+
+	# 17.1 MmoClientPrefs persistence roundtrip & Key Rebinding
+	var tmp_prefs: String = tmp_db.path_join("client_prefs_test.json")
+	MmoClientPrefs.ensure_loaded(tmp_prefs)
+	MmoClientPrefs.set_val("last_host", "10.0.0.42", false)
+	MmoClientPrefs.set_val("last_username", "tieu_viem_ux", false)
+	MmoClientPrefs.set_val("camera_zoom", 1.15, false)
+	MmoClientPrefs.set_action_keycode("skill_q", KEY_U, false)
+	var saved_prefs_ok: bool = MmoClientPrefs.save(tmp_prefs)
+	MmoClientPrefs.set_val("last_host", "0.0.0.0", false)
+	MmoClientPrefs.ensure_loaded(tmp_prefs)
+	var rebind_lbl: String = MmoClientPrefs.get_action_key_label("skill_q", "Q")
+	MmoClientPrefs.reset_default_keybinds(false)
+	var reset_lbl: String = MmoClientPrefs.get_action_key_label("skill_q", "Q")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_prefs))
+	_assert(
+		saved_prefs_ok
+		and str(MmoClientPrefs.get_val("last_host", "")) == "10.0.0.42"
+		and str(MmoClientPrefs.get_val("last_username", "")) == "tieu_viem_ux"
+		and is_equal_approx(float(MmoClientPrefs.get_val("camera_zoom", 1.0)), 1.15)
+		and rebind_lbl == "U" and reset_lbl == "Q",
+		"MmoClientPrefs phải lưu/nạp cài đặt, nhớ phiên & đổi/khôi phục phím tắt chuẩn (rebind=%s, reset=%s)" % [rebind_lbl, reset_lbl]
+	)
+
+	# 17.2 MmoUiStyle smart pill lookup & MmoAudioManager SFX aliases
+	var sample_inv: Dictionary = {
+		"pill_ngung_huyet_tan": 2,
+		"pill_hoi_xuan_tan": 3,
+		"pill_hoi_khi_dan": 4
+	}
+	var best_hp_pill: String = MmoUiStyle.find_best_owned_pill(sample_inv, "consumable_hp", "pill_ngung_huyet_tan")
+	var total_hp_pills: int = MmoUiStyle.count_owned_pills_of_type(sample_inv, "consumable_hp", "pill_ngung_huyet_tan")
+	_assert(
+		best_hp_pill != "" and total_hp_pills >= 2
+		and MmoAudioManager.SFX_ALIASES.has("attack_light")
+		and MmoAudioManager.SFX_ALIASES.has("attack_heavy")
+		and MmoAudioManager.SFX_ALIASES.has("skill_lotus")
+		and MmoAudioManager.SFX_ALIASES.has("ui_open"),
+		"MmoUiStyle.find_best_owned_pill (%s, sum=%d) & MmoAudioManager.SFX_ALIASES phải hoạt động chuẩn" % [best_hp_pill, total_hp_pills]
+	)
+
+	# 17.3 NetworkPlayer, NetworkEnemy, MmoNpcNode Combat Feel & Interaction Contracts
+	var np_scene2: PackedScene = load("res://scenes/entities/network_player.tscn") as PackedScene
+	var np2: Node2D = np_scene2.instantiate() as Node2D
+	add_child(np2)
+	np2.call("setup_from_profile", host.to_dict(), true)
+	np2.call("add_camera_shake", 6.0, 0.20)
+	np2.call("apply_camera_zoom", 1.50)
+	np2.call("set_click_move_target", np2.global_position + Vector2(180.0, 0.0), "npc_duoc_lao", false)
+	var aim_hud: Vector2 = np2.call("get_aim_direction_for_hud") as Vector2
+	var hit_self: bool = bool(np2.call("contains_world_point", np2.global_position + Vector2(0.0, -30.0)))
+	np2.call("cancel_click_move")
+	_assert(
+		np2.has_method("add_camera_shake") and np2.has_method("set_click_move_target")
+		and aim_hud.length() > 0.5 and hit_self,
+		"NetworkPlayer v2.4 phải hỗ trợ Camera Shake, Zoom, Click-to-Move, HUD Aim & Hitbox"
+	)
+	remove_child(np2)
+	np2.free()
+
+	var ne_scene2: PackedScene = load("res://scenes/entities/network_enemy.tscn") as PackedScene
+	var ne2: Node2D = ne_scene2.instantiate() as Node2D
+	add_child(ne2)
+	ne2.call("setup_from_snapshot", [9001, "v1_mob_son_lang", 400.0, 400.0, 100.0, 100.0, 0.0, 60.0, 1, 2, 0, 1, 0])
+	ne2.call("set_selected_target", true)
+	var ne_sel_before: bool = bool(ne2.get("is_selected_target"))
+	var ne_hit: bool = bool(ne2.call("contains_world_point", Vector2(400.0, 370.0)))
+	ne2.call("apply_snapshot", [9001, "v1_mob_son_lang", 400.0, 400.0, 0.0, 100.0, 0.0, 60.0, 1, 0, 0, 0, 0], false)
+	_assert(
+		ne_sel_before and ne_hit and not bool(ne2.get("alive")) and not bool(ne2.get("is_selected_target")),
+		"NetworkEnemy v2.4 phải hỗ trợ chọn mục tiêu, hitbox, đánh dấu alive=false & tự bỏ chọn khi chết"
+	)
+	remove_child(ne2)
+	ne2.free()
+
+	var npc_u := MmoNpcNode.new()
+	add_child(npc_u)
+	npc_u.setup_from_def({ "id": "npc_ux_test", "name": "Dược Lão", "pos": [300, 300] })
+	npc_u.set_mouse_hovered(true)
+	var npc_hit: bool = npc_u.contains_world_point(Vector2(300.0, 270.0))
+	_assert(
+		npc_u.is_mouse_hovered and npc_u.prompt_lbl.visible and npc_u.prompt_lbl.text.find("Click") != -1 and npc_hit,
+		"MmoNpcNode v2.4 phải hiện gợi ý [V / Click] khi rê chuột & kiểm tra hitbox chính xác"
+	)
+	remove_child(npc_u)
+	npc_u.free()
+
+	# 17.4 MmoZoneWorld & MmoScreenFxOverlay Signals + Waypoint + Fade
+	var qg_info: Dictionary = world_inst.call("get_quest_guide_info") as Dictionary
+	world_inst.screen_fx.call("trigger_zone_fade", 0.20)
+	world_inst.screen_fx.call("trigger_breakthrough_flash")
+	_assert(
+		world_inst.has_signal("entity_target_selected")
+		and world_inst.has_signal("remote_player_clicked")
+		and world_inst.has_signal("zone_transition_banner")
+		and qg_info.has("has_quest_target") and qg_info.has("quest_target_pos"),
+		"MmoZoneWorld & MmoScreenFxOverlay v2.4 phải có đủ signals mục tiêu/người chơi/chuyển vùng & quest guide"
+	)
+
+	# 17.5 MmoHud Redesign, Blocking Contract, Notifications, Target Frame, Context Menu, Minimap & Dialogue
+	hud_inst.call("bind_world_stage", world_inst)
+	hud_inst.call("_close_all_modals")
+	var block_idle: bool = bool(hud_inst.call("is_blocking_world_input"))
+	hud_inst.gear_skills_modal.open_tab(0, host.to_dict())
+	var block_modal: bool = bool(hud_inst.call("is_blocking_world_input"))
+	hud_inst.call("_sync_modal_backdrop")
+	var backdrop_on: bool = hud_inst.get("modal_backdrop") != null and bool((hud_inst.get("modal_backdrop") as Control).visible)
+	hud_inst.call("_close_all_modals")
+	var block_after: bool = bool(hud_inst.call("is_blocking_world_input"))
+	hud_inst.call("show_center_banner", "ĐỘT PHÁ CẢNH GIỚI", "Đấu Giả Nhất Tinh", "#FFD166", 1.5)
+	hud_inst.call("push_toast", "Mở khóa bản đồ mới!", "#80ED99", 1.5)
+	hud_inst.call("show_target_frame", { "uid": 1, "name": "Sơn Lang", "realm_label": "Đấu Chi Khí", "hp": 80.0, "max_hp": 100.0, "poise": 20.0, "max_poise": 60.0, "phase": 1, "is_boss": false, "alive": true })
+	hud_inst.call("show_target_frame", {})
+	hud_inst.call("show_player_context_menu", 99, "Huân Nhi", "Đấu Giả", Vector2(300.0, 220.0))
+	var block_ctx: bool = bool(hud_inst.call("is_blocking_world_input"))
+	var pctx: Control = hud_inst.get("player_ctx_panel") as Control
+	if pctx != null:
+		pctx.visible = false
+	(hud_inst.skill_slots_ui["Q"] as MmoSlotButton).set_key_label("Q")
+	_assert(
+		hud_inst.is_in_group("mmo_hud")
+		and not block_idle and block_modal and backdrop_on and not block_after and block_ctx
+		and hud_inst.sys_slots_ui.size() == 10
+		and hud_inst.minimap_widget.has_signal("minimap_world_map_requested")
+		and hud_inst.dialogue_overlay.has_method("trigger_choice_index"),
+		"MmoHud v2.4 phải chặn input khi mở modal/menu, đồng bộ backdrop, 10 nút hệ thống, minimap & dialogue hotkeys"
+	)
+
+	# 17.6 Modals z_index, Paper-Doll/Visual Map & Lobby DTLS UI
+	var lobby_scene: PackedScene = load("res://scenes/ui/lobby_screen.tscn") as PackedScene
+	var lobby_inst: Control = lobby_scene.instantiate() as Control if lobby_scene != null else null
+	var lobby_dtls_ok: bool = false
+	if lobby_inst != null:
+		add_child(lobby_inst)
+		if lobby_inst.has_method("apply_cli_defaults"):
+			lobby_inst.call("apply_cli_defaults", "192.168.1.10", 24561, true, "cert.pem")
+		var dtls_chk: CheckBox = lobby_inst.get("dtls_chk") as CheckBox
+		var dtls_ca: LineEdit = lobby_inst.get("dtls_ca_input") as LineEdit
+		lobby_dtls_ok = (dtls_chk != null and dtls_chk.button_pressed and dtls_ca != null and dtls_ca.text == "cert.pem")
+		remove_child(lobby_inst)
+		lobby_inst.free()
+	_assert(
+		lobby_dtls_ok
+		and hud_inst.gear_skills_modal.z_index == 45
+		and hud_inst.guild_world_modal.z_index == 45
+		and hud_inst.alchemy_flames_modal.z_index == 45
+		and hud_inst.social_market_modal.z_index == 45
+		and hud_inst.endgame_arena_modal.z_index == 45
+		and hud_inst.village_shop_modal.z_index == 45
+		and hud_inst.companion_achieve_modal.z_index == 45,
+		"LobbyScreen phải hỗ trợ Client DTLS UI/CLI và toàn bộ 7 Modal phải đặt z_index=45 trên lớp nền mờ"
+	)
+	await get_tree().process_frame
+
+
+func _suite_18_v25_v26_graphics_overhaul(host: PlayerProfile, world_inst: Node2D, hud_inst: CanvasLayer) -> void:
+	print("[Suite 18] v2.5/v2.6 — Graphics Overhaul (Level 1 Shaders/VFX/Theme · Level 2 HD UI/Frames/Map · Level 3 Architecture/Decals/6 Portraits)...")
+
+	# 18.1 Level 1 Shaders & Complete Godot Pixel Theme
+	var req_shaders: Array[String] = [
+		"res://assets/shaders/screen_post_fx.gdshader",
+		"res://assets/shaders/world_surface_anim.gdshader",
+		"res://assets/shaders/world_ground_detail.gdshader",
+		"res://assets/shaders/prop_wind_sway.gdshader",
+		"res://assets/shaders/ambient_mist.gdshader",
+		"res://assets/shaders/ui_bar_flow.gdshader",
+	]
+	var all_shaders_ok: bool = true
+	for spath in req_shaders:
+		var sh: Shader = load(spath) as Shader if ResourceLoader.exists(spath) else null
+		if sh == null:
+			all_shaders_ok = false
+	var theme_res: Theme = load("res://assets/ui/dptk_pixel_theme.tres") as Theme
+	var theme_ok: bool = (
+		theme_res != null
+		and theme_res.has_stylebox("panel", "TabContainer")
+		and theme_res.has_stylebox("normal", "LineEdit")
+		and theme_res.has_stylebox("normal", "OptionButton")
+		and theme_res.has_stylebox("panel", "PopupMenu")
+		and theme_res.has_stylebox("panel", "TooltipPanel")
+		and theme_res.has_stylebox("fill", "ProgressBar")
+	)
+	_assert(
+		all_shaders_ok and theme_ok,
+		"Cả 6 Shader v2.5 & Theme dptk_pixel_theme.tres (TabContainer/LineEdit/OptionButton/PopupMenu/Tooltip/ProgressBar) phải nạp sạch"
+	)
+
+	# 18.2 Level 2 HD UI 9-Slice Textures, 6 Ornate Avatar Frames & Painted Continental World Map
+	var px_panel: Texture2D = MmoUiStyle.get_tex(MmoUiStyle.TEX_PANEL_XIANXIA)
+	var px_slot: Texture2D = MmoUiStyle.get_tex(MmoUiStyle.TEX_MOBA_SLOT)
+	var px_btn: Texture2D = MmoUiStyle.get_tex("res://assets/sprites/ui/ui_btn_normal.png")
+	var px_map: Texture2D = MmoUiStyle.get_tex("res://assets/sprites/ui/world_map_continent.png")
+	var frames_ok: bool = true
+	for fid in ["frame_default", "frame_dau_vuong", "frame_boss_hunter", "frame_companion_master", "frame_guild_conqueror", "frame_viem_de"]:
+		var ftex: Texture2D = MmoUiStyle.get_avatar_frame_tex(fid)
+		if ftex == null or ftex.get_width() < 96 or ftex.get_height() < 96:
+			frames_ok = false
+	_assert(
+		px_panel != null and px_panel.get_width() >= 96
+		and px_slot != null and px_slot.get_width() >= 64
+		and px_btn != null and px_btn.get_width() >= 64
+		and px_map != null and px_map.get_width() >= 960
+		and frames_ok,
+		"Toàn bộ HD UI 9-Slice (96x96/64x64/64x40), 6 Khung Avatar 96x96 & Bản Đồ Đại Lục (960x540) phải nạp đầy đủ"
+	)
+
+	# 18.3 Level 3 Village Architecture Props (5), Ground Decals (4) & 6 Element Hero Portraits
+	var arch_and_decals: Array[String] = [
+		"res://assets/sprites/props/prop_xianxia_pavilion.png",
+		"res://assets/sprites/props/prop_alchemy_house.png",
+		"res://assets/sprites/props/prop_market_stall.png",
+		"res://assets/sprites/props/prop_sect_banner.png",
+		"res://assets/sprites/props/prop_stone_fence.png",
+		"res://assets/sprites/props/decal_wildflowers.png",
+		"res://assets/sprites/props/decal_mossy_stones.png",
+		"res://assets/sprites/props/decal_fallen_petals.png",
+		"res://assets/sprites/props/decal_rune_circle.png",
+	]
+	var world_art_ok: bool = true
+	for apath in arch_and_decals:
+		var atex: Texture2D = MmoUiStyle.get_tex(apath)
+		if atex == null or atex.get_width() < 64:
+			world_art_ok = false
+	var portraits_ok: bool = true
+	var distinct_paths: Dictionary = {}
+	for ek in ["hoa", "bang", "loi", "phong", "doc", "moc"]:
+		var ptex: Texture2D = MmoUiStyle.get_element_portrait_tex(ek)
+		if ptex == null or ptex.get_width() < 96:
+			portraits_ok = false
+		else:
+			distinct_paths[ptex.resource_path] = true
+		var p_test := PlayerProfile.new()
+		p_test.element_id = ek
+		if MmoUiStyle.get_hero_portrait_tex(p_test) == null:
+			portraits_ok = false
+	_assert(
+		world_art_ok and portraits_ok and distinct_paths.size() == 6,
+		"5 Kiến trúc Làng/Thành, 4 Decal mặt đất & 6 Chân Dung Đấu Giả 6 Hệ độc lập phải nạp sạch (distinct_portraits=%d)" % distinct_paths.size()
+	)
+
+	# 18.4 Runtime Integration: Post-FX Multi-Volume, HUD Ornate Frame Overlay, Companion Frame Preview, Lobby Element Portrait & SkillVfxBurst
+	var fx_bode: Dictionary = world_inst.screen_fx.call("_resolve_zone_post_fx_target", "v4_boss_bo_de_co_thu") as Dictionary
+	var fx_thap: Dictionary = world_inst.screen_fx.call("_resolve_zone_post_fx_target", "v2_boss_thien_phan_luyen_khi_thap") as Dictionary
+	var fx_loi: Dictionary = world_inst.screen_fx.call("_resolve_zone_post_fx_target", "v4_boss_hu_khong_loi_tri") as Dictionary
+	var fx_othan: Dictionary = world_inst.screen_fx.call("_resolve_zone_post_fx_target", "mmo_o_than_thanh") as Dictionary
+	var post_fx_biomes_ok: bool = (
+		float(fx_bode.get("ink_wash", 0.0)) >= 0.15
+		and float(fx_thap.get("bloom", 0.0)) >= 0.20
+		and float(fx_loi.get("bloom", 0.0)) >= 0.20
+		and not fx_othan.is_empty()
+	)
+	var prev_fid: String = host.active_frame_id
+	var prev_el: String = host.element_id
+	host.active_frame_id = "frame_viem_de"
+	host.element_id = "bang"
+	hud_inst.call("_on_profile_updated", host.to_dict())
+	var hud_frame_ov: TextureRect = hud_inst.get("hero_frame_overlay") as TextureRect
+	var hud_portrait_rc: TextureRect = hud_inst.get("hero_portrait_rect") as TextureRect
+	var hud_v25_ok: bool = (
+		hud_frame_ov != null and hud_frame_ov.texture != null
+		and hud_portrait_rc != null and hud_portrait_rc.texture == MmoUiStyle.get_element_portrait_tex("bang")
+	)
+	hud_inst.companion_achieve_modal.open_tab(1, host.to_dict())
+	var comp_frames_cnt: int = hud_inst.companion_achieve_modal.frames_hb.get_child_count()
+	hud_inst.companion_achieve_modal.visible = false
+	host.active_frame_id = prev_fid
+	host.element_id = prev_el
+	hud_inst.call("_on_profile_updated", host.to_dict())
+
+	var vfx_b := SkillVfxBurst.new()
+	add_child(vfx_b)
+	vfx_b.configure("melee_slash", Vector2.ZERO, Vector2.RIGHT, 120.0, 0.28, Color("#FFF3B0"), Color("#FF7B00"), Color("#9E2A2B"), { "combo_idx": 3 })
+	vfx_b.configure("lotus_detonate", Vector2.ZERO, Vector2.RIGHT, 140.0, 0.45, Color("#E0FBFC"), Color("#52B788"), Color("#1B4332"), {})
+	remove_child(vfx_b)
+	vfx_b.free()
+
+	var lobby_sc2: PackedScene = load("res://scenes/ui/lobby_screen.tscn") as PackedScene
+	var lobby_v25: Control = lobby_sc2.instantiate() as Control if lobby_sc2 != null else null
+	var lobby_portrait_ok: bool = false
+	if lobby_v25 != null:
+		add_child(lobby_v25)
+		lobby_v25.call("_on_element_selected", 2) # "loi"
+		var pv_pr: TextureRect = lobby_v25.get("preview_portrait_rect") as TextureRect
+		lobby_portrait_ok = (pv_pr != null and pv_pr.texture == MmoUiStyle.get_element_portrait_tex("loi"))
+		remove_child(lobby_v25)
+		lobby_v25.free()
+
+	_assert(
+		post_fx_biomes_ok and hud_v25_ok and comp_frames_cnt == 6 and lobby_portrait_ok,
+		"Tích hợp runtime v2.5/v2.6 (Post-FX 5 Quyển, HUD Khung Avatar + Chân Dung 6 Hệ, 6 thẻ Khung Avatar [C], Lobby Preview & SkillVfxBurst) phải hoạt động chuẩn"
+	)
+	await get_tree().process_frame
+
+
+func _suite_19_android_crossplay(_host: PlayerProfile, world_inst: Node2D, hud_inst: CanvasLayer) -> void:
+	print("[Suite 19] v2.6 — Android Cross-Play (PC Non-Regression · MmoPlatform · Lazy Audio · MobileControls · SafeArea · Protocol Handshake · Export Presets)...")
+
+	# 19.1 Đảm bảo PC Desktop giữ nguyên thanh chiêu ngang & hỗ trợ chuyển chế độ HUD Tối Giản (Thoáng) / Đầy Đủ (Cổ Điển)
+	MmoPlatform.set_mobile_override(null)
+	MmoPlatform.set_safe_area_override(Rect2i())
+	MmoPlatform.set_virtual_keyboard_override(-1)
+	var pc_dock: Control = hud_inst.get("moba_dock_panel") as Control
+	var pc_mob_ctrl: Control = hud_inst.get("mobile_controls") as Control
+	var pc_hero: Control = hud_inst.get("hero_panel") as Control
+	var pc_tr: Control = hud_inst.get("tr_panel") as Control
+	MmoClientPrefs.set_val("pc_hud_mode", "clean", false)
+	var clean_ok: bool = (pc_hero != null and pc_hero.custom_minimum_size.x <= 360.0 and pc_tr != null and pc_tr.custom_minimum_size.x <= 240.0 and bool(hud_inst.get("_sys_menu_collapsed")) and bool(hud_inst.get("_chat_collapsed")))
+	MmoClientPrefs.set_val("pc_hud_mode", "classic", false)
+	var classic_ok: bool = (pc_hero != null and pc_hero.custom_minimum_size.x >= 390.0 and pc_tr != null and pc_tr.custom_minimum_size.x >= 260.0 and not bool(hud_inst.get("_sys_menu_collapsed")) and not bool(hud_inst.get("_chat_collapsed")))
+	MmoClientPrefs.set_val("pc_hud_mode", "clean", false)
+	_assert(
+		not MmoPlatform.is_mobile()
+		and MmoPlatform.get_graphics_tier() == "high"
+		and MmoPlatform.should_enable_screen_post_fx(true)
+		and is_equal_approx(MmoPlatform.get_weather_particle_scale(), 1.0)
+		and MmoPlatform.should_enable_atmosphere_mist()
+		and pc_dock != null and pc_dock.visible
+		and pc_mob_ctrl != null and not pc_mob_ctrl.visible
+		and clean_ok and classic_ok,
+		"Bản PC phải giữ nguyên thanh skill ngang, graphics_tier=high, Post-FX bật & chuyển mượt giữa HUD Tối Giản/Đầy Đủ"
+	)
+
+	# 19.2 Chế độ Android/Mobile: tối ưu đồ họa tiết kiệm pin, Safe Area tai thỏ & Virtual Keyboard lift
+	MmoPlatform.set_mobile_override(true)
+	var vp: Viewport = get_viewport()
+	MmoPlatform.set_safe_area_override(Rect2i(64, 12, 1152, 696))
+	MmoPlatform.set_virtual_keyboard_override(240)
+	var insets: Dictionary = MmoPlatform.get_safe_area_insets(vp)
+	var kb_h: float = MmoPlatform.get_virtual_keyboard_height_vp(vp)
+	_assert(
+		MmoPlatform.is_mobile()
+		and MmoPlatform.get_graphics_tier() == "low"
+		and not MmoPlatform.should_enable_screen_post_fx(true)
+		and MmoPlatform.get_weather_particle_scale() <= 0.45
+		and not MmoPlatform.should_enable_atmosphere_mist()
+		and float(insets.get("left", 0.0)) > 0.0
+		and float(insets.get("right", 0.0)) > 0.0
+		and kb_h > 0.0,
+		"MmoPlatform Mobile Mode phải tự hạ đồ họa tiết kiệm pin (low), tính đúng Safe Area insets & Virtual Keyboard height"
+	)
+
+	# 19.3 Lazy Audio per-track & LRU Cache trên Mobile + Pause/Resume
+	MmoAudioManager.bgm_tracks.clear()
+	MmoAudioManager._bgm_lru_order.clear()
+	for tr_n in ["bgm_peaceful", "bgm_wild", "bgm_boss", "bgm_desert", "bgm_lava"]:
+		var st_m: AudioStream = MmoAudioManager.ensure_bgm_track(tr_n)
+		_assert(st_m != null, "Lazy Audio phải tổng hợp thành công bản nhạc '%s'" % tr_n)
+	MmoAudioManager.set_app_paused(true)
+	MmoAudioManager.set_app_paused(false)
+	_assert(
+		MmoAudioManager.bgm_tracks.size() <= MmoAudioManager.MOBILE_MAX_CACHED_BGMS + 1,
+		"LRU Cache BGM trên Mobile phải giới hạn số bản nhạc giữ trong RAM (%d)" % MmoAudioManager.bgm_tracks.size()
+	)
+
+	# 19.4 HUD Mobile, Virtual Joystick đa chạm, Cụm nút ARPG/MOBA, Back Button & Lobby Mobile
+	var hud_mob_scene: PackedScene = load("res://scenes/ui/mmo_hud.tscn")
+	var hud_mob: CanvasLayer = hud_mob_scene.instantiate() as CanvasLayer
+	add_child(hud_mob)
+	var m_dock: Control = hud_mob.get("moba_dock_panel") as Control
+	var m_ctrl: MmoMobileControls = hud_mob.get("mobile_controls") as MmoMobileControls
+	var m_gwm: Control = hud_mob.get("guild_world_modal") as Control
+	var m_kb_card: Control = m_gwm.get("_keybind_card") as Control if m_gwm != null else null
+	var m_mob_card: Control = m_gwm.get("_mobile_settings_card") as Control if m_gwm != null else null
+	_assert(
+		m_dock != null and not m_dock.visible
+		and m_ctrl != null and m_ctrl.visible
+		and bool(hud_mob.get("_chat_collapsed")) and bool(hud_mob.get("_sys_menu_collapsed"))
+		and m_kb_card != null and not m_kb_card.visible
+		and m_mob_card != null and m_mob_card.visible,
+		"HUD Mobile phải ẩn thanh skill PC, bật MmoMobileControls, thu gọn Chat/Menu & thay card Phím tắt bằng card Cài đặt Di động"
+	)
+
+	# Mô phỏng đa chạm & kiểm tra hình học MOBA/ARPG chuẩn công thái học (Attack r>=48, khe hở 4 chiêu >= 18px, Nhiệm Vụ đã dời sang trái!)
+	m_ctrl.recompute_layout()
+	var m_q_panel: Control = hud_mob.get("mobile_quest_panel") as Control
+	var m_tr_panel: Control = hud_mob.get("tr_panel") as Control
+	var atk_r_m: float = float((m_ctrl._buttons["attack"] as Dictionary)["radius"])
+	var min_sk_gap: float = 999.0
+	var sk_arr: Array[String] = ["Q", "E", "R", "F"]
+	for si in range(sk_arr.size() - 1):
+		var b1: Dictionary = m_ctrl._buttons[sk_arr[si]] as Dictionary
+		var b2: Dictionary = m_ctrl._buttons[sk_arr[si + 1]] as Dictionary
+		var gap: float = (b1["center"] as Vector2).distance_to(b2["center"] as Vector2) - float(b1["radius"]) - float(b2["radius"])
+		min_sk_gap = minf(min_sk_gap, gap)
+	_assert(
+		atk_r_m >= 48.0 and min_sk_gap >= 18.0
+		and m_q_panel != null and m_q_panel.visible
+		and m_tr_panel != null and m_tr_panel.custom_minimum_size.x <= 225.0,
+		"Bố cục MOBA/ARPG Mobile phải có Attack r>=48 (%.1f), khe hở chiêu >=18px (%.1f), Nhiệm Vụ dời sang trái & Minimap phải gọn thoáng" % [atk_r_m, min_sk_gap]
+	)
+	var joy_start: Vector2 = m_ctrl._joy_default_center
+	m_ctrl._handle_pointer_down(0, joy_start)
+	m_ctrl._handle_pointer_move(0, joy_start + Vector2(60.0, 0.0))
+	var jv: Vector2 = m_ctrl.get_joystick_vector()
+	var q_center: Vector2 = (m_ctrl._buttons["Q"] as Dictionary)["center"] as Vector2
+	var hit_q: bool = m_ctrl._handle_pointer_down(1, q_center)
+	m_ctrl._handle_pointer_move(1, q_center + Vector2(40.0, -10.0))
+	var td_q: Dictionary = m_ctrl._active_touches.get(1, {}) as Dictionary
+	var drag_aim_ok: bool = bool(td_q.get("dragging_aim", false)) and not bool(td_q.get("cancelled", false))
+	m_ctrl._handle_pointer_up(1, q_center + Vector2(40.0, -10.0))
+	m_ctrl._handle_pointer_up(0, joy_start + Vector2(60.0, 0.0))
+	_assert(
+		jv.x > 0.7 and hit_q and drag_aim_ok and m_ctrl.get_joystick_vector() == Vector2.ZERO,
+		"MmoMobileControls phải hỗ trợ đa chạm đồng thời (Joystick analog + Drag-to-Aim Skillshot) và reset sạch khi nhả tay"
+	)
+
+	# Nút Back Android đóng Modal thay [ESC]
+	hud_mob.call("_on_system_slot_pressed", "I")
+	var back_closed_ok: bool = bool(hud_mob.call("handle_back_request"))
+	_assert(back_closed_ok and not bool(hud_mob.call("is_blocking_world_input")), "handle_back_request() phải đóng Modal đang mở đúng chuẩn nút Back Android")
+	remove_child(hud_mob)
+	hud_mob.free()
+
+	# Lobby Mobile: ẩn nút Host & đường dẫn CA cục bộ, hiện danh sách Server từ data/servers.json
+	var lobby_mob_scene: PackedScene = load("res://scenes/ui/lobby_screen.tscn")
+	var lobby_mob: Control = lobby_mob_scene.instantiate() as Control
+	add_child(lobby_mob)
+	var mob_host_btn: Button = lobby_mob.get("host_btn") as Button
+	var mob_srv_opt: OptionButton = lobby_mob.get("server_preset_opt") as OptionButton
+	var mob_ca_inp: LineEdit = lobby_mob.get("dtls_ca_input") as LineEdit
+	_assert(
+		mob_host_btn != null and not mob_host_btn.visible
+		and mob_srv_opt != null and mob_srv_opt.item_count >= 2
+		and mob_ca_inp != null and not mob_ca_inp.visible,
+		"Lobby trên Android phải ẩn nút Tự Mở Phòng (Host), ẩn ô path CA cục bộ & nạp danh sách Server từ data/servers.json"
+	)
+	remove_child(lobby_mob)
+	lobby_mob.free()
+
+	# 19.5 Cross-Play Protocol Version Handshake & Platform Telemetry trên Server
+	var old_peer_id: int = 99191
+	NetworkManager._server_handle_auth(old_peer_id, {
+		"auth_mode": "guest",
+		"protocol_version": 100,
+		"client_version": "1.0.0",
+		"platform": "android",
+		"profile": { "display_name": "OldApkTest" }
+	})
+	var old_rejected: bool = not NetworkManager.server_players.has(old_peer_id)
+
+	var android_peer_id: int = 99192
+	NetworkManager._server_handle_auth(android_peer_id, {
+		"auth_mode": "guest",
+		"protocol_version": NetworkManager.PROTOCOL_VERSION,
+		"client_version": NetworkManager.CLIENT_VERSION,
+		"platform": "android",
+		"profile": { "display_name": "AndroidDaoHuu", "element_id": "loi" }
+	})
+	var android_joined: bool = NetworkManager.server_players.has(android_peer_id) and str(NetworkManager.server_peer_platforms.get(android_peer_id, "")) == "android"
+	var st_cp: Dictionary = NetworkManager.ops_svc.compute_server_stats()
+	var plats_d: Dictionary = st_cp.get("platforms", {}) as Dictionary
+	var plat_counted: bool = int(plats_d.get("android", 0)) >= 1 and int(st_cp.get("protocol_version", 0)) == NetworkManager.PROTOCOL_VERSION
+	_cleanup_temp_peer(android_peer_id)
+	NetworkManager.server_peer_platforms.erase(android_peer_id)
+	_assert(
+		old_rejected and android_joined and plat_counted,
+		"Cross-Play Handshake phải chặn Client quá cũ (proto 100), chấp nhận Client Android hợp lệ & thống kê nền tảng trong /stats"
+	)
+
+	# 19.6 Kiểm tra world helper cho Mobile (nearby interactable & cycle target) + cấu hình Export Android & tài liệu
+	var nearby_v: Variant = world_inst.call("get_nearby_interactable")
+	var proj_txt: String = FileAccess.get_file_as_string("res://project.godot")
+	var exp_txt: String = FileAccess.get_file_as_string("res://export_presets.cfg")
+	_assert(
+		nearby_v is Dictionary
+		and proj_txt.find("window/handheld/orientation=4") != -1
+		and proj_txt.find("emulate_mouse_from_touch=true") != -1
+		and proj_txt.find("import_etc2_astc=true") != -1
+		and exp_txt.find("Windows Client (x86_64)") != -1
+		and exp_txt.find("Linux Dedicated Server (Headless)") != -1
+		and exp_txt.find("Android Client (APK Direct)") != -1
+		and exp_txt.find("Android Client (Google Play AAB)") != -1
+		and FileAccess.file_exists("res://data/servers.json")
+		and FileAccess.file_exists("res://CHAY_CLIENT_MOBILE_PREVIEW.bat")
+		and FileAccess.file_exists("res://BUILD_ANDROID.bat")
+		and FileAccess.file_exists("res://docs/04_Huong_Dan_Phat_Hanh_Android_CrossPlay.md"),
+		"Cấu hình project.godot, export_presets.cfg (PC+Linux+Android APK/AAB), data/servers.json, script preview/build & docs Android phải đầy đủ"
+	)
+
+	# Khôi phục trạng thái nền tảng sạch sau test
+	MmoPlatform.set_mobile_override(null)
+	MmoPlatform.set_safe_area_override(Rect2i())
+	MmoPlatform.set_virtual_keyboard_override(-1)
+	await get_tree().process_frame
+
+	# 20. Kiểm tra hạ tầng Skill Cast Pose (57/57 chiêu), Icon (57+3), VFX 4x4 (57/57), 28 Hỏa Chủng (28/28), Anchor 16-frame, và SkillVfxBurst
+	var valid_poses: Array[String] = ["weapon", "cast_palm", "cast_ult", "cast_buff", "dash"]
+	var pose_ok_cnt: int = 0
+	var icon_ok_cnt: int = 0
+	var vfx_ok_cnt: int = 0
+	for sk_id in MmoDatabase.skills_by_id.keys():
+		var sk_s: String = str(sk_id)
+		var sdef_k: Dictionary = MmoDatabase.get_skill_def(sk_s)
+		var p_mode: String = ZoneCombatSim.resolve_skill_cast_pose(sk_s, str(sdef_k.get("behavior", "")))
+		if p_mode in valid_poses:
+			pose_ok_cnt += 1
+		var ic_path: String = str(sdef_k.get("icon", ""))
+		if ic_path != "" and ResourceLoader.exists(ic_path):
+			icon_ok_cnt += 1
+		var vfx_path: String = "res://assets/sprites/vfx/vfx_%s.png" % sk_s
+		if ResourceLoader.exists(vfx_path) and load(vfx_path) != null:
+			vfx_ok_cnt += 1
+	var flame_ok_cnt: int = 0
+	for fl_v in MmoDatabase.flames_ordered:
+		if fl_v is Dictionary:
+			var fid: String = str((fl_v as Dictionary).get("id", ""))
+			var fp: String = "res://assets/sprites/vfx/flame_%s.png" % fid
+			if ResourceLoader.exists(fp) and load(fp) != null:
+				flame_ok_cnt += 1
+	var extra_icons_ok: bool = (
+		ResourceLoader.exists("res://assets/sprites/icons/skill_dash.png")
+		and ResourceLoader.exists("res://assets/sprites/icons/skill_duoc_lao_assist.png")
+		and ResourceLoader.exists("res://assets/sprites/icons/skill_unarmed.png")
+	)
+	var total_sk: int = MmoDatabase.skills_by_id.size()
+	var total_fl: int = MmoDatabase.flames_ordered.size()
+	var anc_palm: Vector2 = PlayerAppearanceManager.get_face_anchor("cast_palm", 15, false)
+	var anc_ult: Vector2 = PlayerAppearanceManager.get_face_anchor("cast_ult", 15, true)
+	var anc_buff: Vector2 = PlayerAppearanceManager.get_face_anchor("cast_buff", 10, false)
+	var anc_dash: Vector2 = PlayerAppearanceManager.get_face_anchor("dash", 12, false)
+	var vfx_grid: Vector2i = SpriteAnimHelper._infer_grid_from_dimensions(512, 512, "vfx_4x4", 4, 4)
+	var p384_grid: Vector2i = SpriteAnimHelper._infer_grid_from_dimensions(384, 384, "square", 4, 2)
+	var test_burst := SkillVfxBurst.new()
+	add_child(test_burst)
+	test_burst.configure("toai_thach", Vector2.ZERO, Vector2.RIGHT, 110.0, 0.45, Color.WHITE, Color("#FF7B00"), Color("#9E2A2B"), {
+		"skill_id": "toai_thach_chuong",
+		"flame_id": "di_hoa_19_thanh_lien"
+	})
+	var vfx_cfg_ok: bool = test_burst.skill_id == "toai_thach_chuong" and test_burst.flame_id == "di_hoa_19_thanh_lien"
+	test_burst.queue_free()
+	_assert(
+		total_sk == 57 and pose_ok_cnt == 57 and icon_ok_cnt == 57 and vfx_ok_cnt == 57
+		and total_fl == 28 and flame_ok_cnt == 28 and extra_icons_ok
+		and anc_palm != Vector2.ZERO and anc_ult.x < 0.0 and anc_buff != Vector2.ZERO and anc_dash != Vector2.ZERO
+		and vfx_grid == Vector2i(4, 4) and p384_grid == Vector2i(4, 4) and vfx_cfg_ok,
+		"57/57 Đấu Kỹ (pose/icon/VFX 4x4), 28/28 Hỏa Chủng 4x4 & 3 extra icons phải đầy đủ, load thành công và SkillVfxBurst hỗ trợ skill_id/flame_id"
+	)
+
+
 func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_other_chat: String, role: String, auth_mode: String, username: String, password: String) -> void:
 	print("[LiveClient:%s] Connecting 127.0.0.1:%d (role=%s, mode=%s, user=%s)..." % [cname, port, role, auth_mode, username])
 	_live_connected = false
@@ -1861,7 +2756,7 @@ func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_oth
 			_live_got_server_stats = true
 	)
 	NetworkManager.local_profile_updated.connect(func(pd: Dictionary) -> void:
-		if int(pd.get("channel_id", 1)) == 2:
+		if int(pd.get("khu_id", pd.get("channel_id", 0))) == 2:
 			_live_switched_ch2 = true
 	)
 	NetworkManager.zone_snapshot_received.connect(func(zid: String, p_snaps: Dictionary, e_snaps: Array) -> void:

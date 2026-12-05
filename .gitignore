@@ -16,3 +16,8 @@ builds/
 *.exe
 *.pck
 *.apk
+
+# Python & Art pipeline staging
+__pycache__/
+*.pyc
+tools/_staging/

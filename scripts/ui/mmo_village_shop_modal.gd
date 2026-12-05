@@ -24,6 +24,7 @@ var gold_lbl: Label
 var status_lbl: Label
 var vol_desc_lbl: Label
 var items_vb: VBoxContainer
+var _items_sc: ScrollContainer
 
 var _vol_btns: Dictionary = {}
 var _selected_vol: int = 1
@@ -32,6 +33,7 @@ var _profile: Dictionary = {}
 
 func _ready() -> void:
 	visible = false
+	z_index = 45
 	set_anchors_preset(Control.PRESET_CENTER)
 	offset_left = -430
 	offset_top = -270
@@ -77,7 +79,10 @@ func _build_layout() -> void:
 	var close_btn := Button.new()
 	close_btn.text = "✖ Đóng [ESC]"
 	close_btn.custom_minimum_size = Vector2(104, 30)
-	close_btn.pressed.connect(func() -> void: visible = false)
+	close_btn.pressed.connect(func() -> void:
+		visible = false
+		MmoUiStyle.play_ui_sfx("ui_close")
+	)
 	hdr.add_child(close_btn)
 
 	# 2. Thanh lọc 5 Quyển
@@ -94,9 +99,10 @@ func _build_layout() -> void:
 		v_btn.add_theme_font_size_override("font_size", 11)
 		var cap_vol: int = vol_num
 		v_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			_selected_vol = cap_vol
 			_set_default_status()
-			_rebuild_view()
+			_rebuild_view(false)
 		)
 		vol_hb.add_child(v_btn)
 		_vol_btns[vol_num] = v_btn
@@ -120,15 +126,15 @@ func _build_layout() -> void:
 	info_hb.add_child(status_lbl)
 
 	# 4. Danh sách vật phẩm bày bán
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root_vb.add_child(sc)
+	_items_sc = ScrollContainer.new()
+	_items_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_items_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root_vb.add_child(_items_sc)
 
 	items_vb = VBoxContainer.new()
 	items_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	items_vb.add_theme_constant_override("separation", 6)
-	sc.add_child(items_vb)
+	_items_sc.add_child(items_vb)
 
 
 func open_shop(profile_dict: Dictionary, default_vol: int = 1) -> void:
@@ -137,21 +143,22 @@ func open_shop(profile_dict: Dictionary, default_vol: int = 1) -> void:
 	else:
 		_profile = profile_dict.duplicate(true)
 	_selected_vol = clampi(default_vol, 1, 5)
-	visible = true
+	MmoUiStyle.animate_modal_open(self)
+	MmoUiStyle.play_ui_sfx("ui_open")
 	_set_default_status()
-	_rebuild_view()
+	_rebuild_view(false)
 
 
 func refresh_content(profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
 	if visible:
-		_rebuild_view()
+		_rebuild_view(true)
 
 
 func _on_local_profile_updated(profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
 	if visible:
-		_rebuild_view()
+		_rebuild_view(true)
 
 
 func _set_default_status() -> void:
@@ -262,6 +269,7 @@ func _style_buy_button(btn: Button, can_afford: bool, is_bulk: bool) -> void:
 
 
 func _on_buy_pressed(item_id: String, qty: int, item_name: String, total_cost: int) -> void:
+	MmoUiStyle.play_ui_sfx("ui_click")
 	var gold: int = _get_gold()
 	if gold < total_cost:
 		if status_lbl != null:
@@ -274,10 +282,11 @@ func _on_buy_pressed(item_id: String, qty: int, item_name: String, total_cost: i
 	NetworkManager.request_shop_buy(item_id, qty)
 
 
-func _rebuild_view() -> void:
+func _rebuild_view(preserve_scroll: bool = true) -> void:
 	if items_vb == null:
 		return
 
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self) if preserve_scroll else {}
 	var gold: int = _get_gold()
 	var inv: Dictionary = _get_inventory()
 
@@ -302,6 +311,10 @@ func _rebuild_view() -> void:
 		empty_lbl.add_theme_font_size_override("font_size", 12)
 		empty_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		empty_card.add_child(empty_lbl)
+		if preserve_scroll:
+			MmoUiStyle.restore_scroll_positions(self, saved_scroll)
+		elif _items_sc != null:
+			_items_sc.scroll_vertical = 0
 		return
 
 	for entry_v in catalog:
@@ -393,7 +406,7 @@ func _rebuild_view() -> void:
 
 		var badge_lbl := Label.new()
 		badge_lbl.text = badge_lbl_text
-		badge_lbl.add_theme_font_size_override("font_size", 10)
+		badge_lbl.add_theme_font_size_override("font_size", 11)
 		badge_lbl.add_theme_color_override("font_color", badge_col)
 		badge_pill.add_child(badge_lbl)
 
@@ -457,3 +470,8 @@ func _rebuild_view() -> void:
 		_style_buy_button(buy5_btn, gold >= cost_5, true)
 		buy5_btn.pressed.connect(func() -> void: _on_buy_pressed(cap_id, 5, cap_name, cap_c5))
 		btn_hb.add_child(buy5_btn)
+
+	if preserve_scroll:
+		MmoUiStyle.restore_scroll_positions(self, saved_scroll)
+	elif _items_sc != null:
+		_items_sc.scroll_vertical = 0

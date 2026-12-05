@@ -16,6 +16,8 @@ var push_heat_btn: Button
 var quick_craft_btn: Button
 var result_lbl: Label
 var flames_vb: VBoxContainer
+var _flame_preview_atlases: Array[AtlasTexture] = []
+var _flame_preview_t: float = 0.0
 
 var _profile: Dictionary = {}
 var _selected_recipe_id: String = "recipe_ngung_huyet_tan"
@@ -32,6 +34,7 @@ const ZONE_MAX: float = 68.0
 
 func _ready() -> void:
 	visible = false
+	z_index = 45
 	set_anchors_preset(Control.PRESET_CENTER)
 	offset_left = -495
 	offset_top = -305
@@ -60,11 +63,13 @@ func _build_layout() -> void:
 	close_btn.pressed.connect(func() -> void:
 		_mg_active = false
 		visible = false
+		MmoUiStyle.play_ui_sfx("ui_close")
 	)
 	hdr.add_child(close_btn)
 
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.tab_changed.connect(func(_i: int) -> void: MmoUiStyle.play_ui_sfx("ui_click"))
 	root_vb.add_child(tabs)
 
 	# TAB 1: Lò Luyện Đan [L]
@@ -81,7 +86,7 @@ func _build_layout() -> void:
 
 	var rec_title := Label.new()
 	rec_title.text = "DANH SÁCH %d ĐAN PHƯƠNG (PHẨM 1 → PHẨM 10)" % MmoDatabase.recipes_list.size()
-	rec_title.add_theme_font_size_override("font_size", 10)
+	rec_title.add_theme_font_size_override("font_size", 11)
 	rec_title.add_theme_color_override("font_color", Color("#FFE599"))
 	left_vb.add_child(rec_title)
 
@@ -127,7 +132,7 @@ func _build_layout() -> void:
 
 	heat_status_lbl = Label.new()
 	heat_status_lbl.text = "Nhiệt độ: 52% · Bấm [Khai Lô Khống Hỏa] để bắt đầu giữ lửa 3.4 giây!"
-	heat_status_lbl.add_theme_font_size_override("font_size", 10)
+	heat_status_lbl.add_theme_font_size_override("font_size", 11)
 	heat_status_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 	mg_vb.add_child(heat_status_lbl)
 
@@ -152,6 +157,7 @@ func _build_layout() -> void:
 	quick_craft_btn.text = "⚡ Luyện Nhanh"
 	quick_craft_btn.pressed.connect(func() -> void:
 		if not _mg_active:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			NetworkManager.request_craft_alchemy(_selected_recipe_id, 0.55)
 	)
 	btn_hb.add_child(quick_craft_btn)
@@ -169,8 +175,8 @@ func _build_layout() -> void:
 	tabs.add_child(tab_fl)
 
 	var fl_note := Label.new()
-	fl_note.text = "Thú Hỏa / Phân Hỏa có thể tinh luyện từ Ma Hạch hoặc săn Boss Ma Thú; 23 Bản Nguyên Dị Hỏa mở khóa từ Boss Cốt Truyện & World Boss!"
-	fl_note.add_theme_font_size_override("font_size", 10)
+	fl_note.text = "Thú Hỏa / Phân Hỏa có thể tinh luyện từ Ma Hạch hoặc săn Ma Thú; 23 Bản Nguyên Dị Hỏa mở khóa từ Đại Chiến Thủ Lĩnh & Bí Cảnh Đại Lục."
+	fl_note.add_theme_font_size_override("font_size", 11)
 	fl_note.add_theme_color_override("font_color", Color("#72EFDD"))
 	tab_fl.add_child(fl_note)
 
@@ -185,7 +191,8 @@ func _build_layout() -> void:
 
 func open_tab(tab_idx: int, prof_dict: Dictionary) -> void:
 	_profile = prof_dict.duplicate(true)
-	visible = true
+	MmoUiStyle.animate_modal_open(self)
+	MmoUiStyle.play_ui_sfx("ui_open")
 	if tabs != null:
 		tabs.current_tab = clampi(tab_idx, 0, 1)
 	refresh_content(_profile)
@@ -195,6 +202,7 @@ func refresh_content(prof_dict: Dictionary) -> void:
 	_profile = prof_dict.duplicate(true)
 	if not visible or _profile.is_empty():
 		return
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
 	var rank_s: String = MmoDatabase.get_alchemist_rank_label(prof.soul)
 	var fdef: Dictionary = MmoDatabase.get_flame_def(prof.active_flame_id)
@@ -204,6 +212,7 @@ func refresh_content(prof_dict: Dictionary) -> void:
 	_rebuild_recipes_list(prof)
 	_refresh_selected_recipe_detail(prof)
 	_rebuild_flames_list(prof)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _clear_node(nd: Node) -> void:
@@ -247,6 +256,7 @@ func _rebuild_recipes_list(prof: PlayerProfile) -> void:
 		var cap_r: String = rid
 		btn.pressed.connect(func() -> void:
 			if not _mg_active:
+				MmoUiStyle.play_ui_sfx("ui_click")
 				_selected_recipe_id = cap_r
 				refresh_content(_profile)
 		)
@@ -293,6 +303,7 @@ func _refresh_selected_recipe_detail(prof: PlayerProfile) -> void:
 func _start_minigame() -> void:
 	if _mg_active:
 		return
+	MmoUiStyle.play_ui_sfx("ui_click")
 	_mg_active = true
 	_mg_elapsed = 0.0
 	_mg_heat = 50.0
@@ -307,9 +318,19 @@ func _start_minigame() -> void:
 func _push_heat() -> void:
 	if _mg_active:
 		_mg_heat = minf(100.0, _mg_heat + 14.0)
+		MmoUiStyle.play_ui_sfx("alchemy_tick", 0.08)
 
 
 func _process(delta: float) -> void:
+	if visible and tabs != null and tabs.current_tab == 1 and not _flame_preview_atlases.is_empty():
+		_flame_preview_t += delta * 14.0
+		var fidx: int = int(floor(_flame_preview_t)) % 16
+		var col: int = fidx % 4
+		var row: int = fidx / 4
+		var rx := Rect2(float(col * 128), float(row * 128), 128.0, 128.0)
+		for at in _flame_preview_atlases:
+			if at != null:
+				at.region = rx
 	if not _mg_active:
 		return
 	_mg_elapsed += delta
@@ -344,6 +365,7 @@ func _on_alchemy_result(res: Dictionary) -> void:
 
 func _rebuild_flames_list(prof: PlayerProfile) -> void:
 	_clear_node(flames_vb)
+	_flame_preview_atlases.clear()
 	for fl_v in MmoDatabase.flames_ordered:
 		if not (fl_v is Dictionary):
 			continue
@@ -369,10 +391,35 @@ func _rebuild_flames_list(prof: PlayerProfile) -> void:
 		row.add_theme_constant_override("separation", 9)
 		card.add_child(row)
 
-		var swatch := ColorRect.new()
-		swatch.custom_minimum_size = Vector2(28, 28)
-		swatch.color = mid_col if owned else mid_col.darkened(0.65)
-		row.add_child(swatch)
+		var flame_vfx_path: String = "res://assets/sprites/vfx/flame_%s.png" % fid
+		if ResourceLoader.exists(flame_vfx_path):
+			var f_holder := PanelContainer.new()
+			f_holder.custom_minimum_size = Vector2(40, 40)
+			var f_sb := StyleBoxFlat.new()
+			f_sb.bg_color = Color(0.03, 0.04, 0.07, 0.96)
+			f_sb.border_color = mid_col if owned else Color("#283244")
+			f_sb.set_border_width_all(1)
+			f_sb.set_corner_radius_all(5)
+			f_holder.add_theme_stylebox_override("panel", f_sb)
+			var f_tex := load(flame_vfx_path) as Texture2D
+			if f_tex != null:
+				var at := AtlasTexture.new()
+				at.atlas = f_tex
+				at.region = Rect2(256.0, 128.0, 128.0, 128.0)
+				_flame_preview_atlases.append(at)
+				var tr := TextureRect.new()
+				tr.texture = at
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				tr.modulate = Color.WHITE if owned else Color(0.45, 0.45, 0.55, 0.65)
+				f_holder.add_child(tr)
+			row.add_child(f_holder)
+		else:
+			var swatch := ColorRect.new()
+			swatch.custom_minimum_size = Vector2(36, 36)
+			swatch.color = mid_col if owned else mid_col.darkened(0.65)
+			row.add_child(swatch)
 
 		var info_vb := VBoxContainer.new()
 		info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -390,7 +437,7 @@ func _rebuild_flames_list(prof: PlayerProfile) -> void:
 		st_lbl.text = "+%d%% ATK · +%d%% Luyện Đan · +%d%% EXP · Nguồn: %s" % [
 			atk_b, int(fl.get("alchemy_bonus_pct", 0)), int(fl.get("exp_bonus_pct", 0)), str(fl.get("chapter_source", ""))
 		]
-		st_lbl.add_theme_font_size_override("font_size", 10)
+		st_lbl.add_theme_font_size_override("font_size", 11)
 		st_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if owned else Color("#475569"))
 		info_vb.add_child(st_lbl)
 
@@ -399,7 +446,10 @@ func _rebuild_flames_list(prof: PlayerProfile) -> void:
 			eq_btn.text = "Đang dùng" if equipped else "★ Trang Bị"
 			eq_btn.disabled = equipped
 			var cap_f: String = fid
-			eq_btn.pressed.connect(func() -> void: NetworkManager.request_equip_flame(cap_f))
+			eq_btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_equip_flame(cap_f)
+			)
 			row.add_child(eq_btn)
 		elif MmoEconomyPartyService.FLAME_REFINE_RECIPES.has(fid):
 			var ref_def: Dictionary = MmoEconomyPartyService.FLAME_REFINE_RECIPES[fid] as Dictionary
@@ -407,11 +457,14 @@ func _rebuild_flames_list(prof: PlayerProfile) -> void:
 			ref_btn.text = "🔥 Tinh Luyện"
 			ref_btn.tooltip_text = str(ref_def.get("desc", ""))
 			var cap_f2: String = fid
-			ref_btn.pressed.connect(func() -> void: NetworkManager.request_refine_flame(cap_f2))
+			ref_btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
+				NetworkManager.request_refine_flame(cap_f2)
+			)
 			row.add_child(ref_btn)
 		else:
 			var lk_lbl := Label.new()
 			lk_lbl.text = "🔒 Săn Boss"
-			lk_lbl.add_theme_font_size_override("font_size", 10)
+			lk_lbl.add_theme_font_size_override("font_size", 11)
 			lk_lbl.add_theme_color_override("font_color", Color("#64748B"))
 			row.add_child(lk_lbl)

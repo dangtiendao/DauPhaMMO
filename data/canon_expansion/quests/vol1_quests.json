@@ -7,7 +7,7 @@
       "id": "arc01",
       "arc_num": 1,
       "volume": 1,
-      "title": "Arc 01 — Ô Thản Thành & Đại Sảnh Từ Hôn (Ch. 1–106)",
+      "title": "Chương 01 — Ô Thản Thành & Đại Sảnh Từ Hôn",
       "boss_id": "v1_boss_lieu_tich",
       "rec_realm": 1,
       "hp_scale": 1600.0,
@@ -23,7 +23,7 @@
       "id": "arc02",
       "arc_num": 2,
       "volume": 1,
-      "title": "Arc 02 — Ma Thú Sơn Mạch & Mỹ Nhân Vân Chi (Ch. 105–161)",
+      "title": "Chương 02 — Ma Thú Sơn Mạch & Mỹ Nhân Vân Chi",
       "boss_id": "v1_boss_muc_xa",
       "rec_realm": 2,
       "hp_scale": 3400.0,
@@ -39,7 +39,7 @@
       "id": "arc03",
       "arc_num": 3,
       "volume": 1,
-      "title": "Arc 03 — Sa Mạc Tháp Qua Nhĩ & Thanh Liên Hỏa (Ch. 163–245)",
+      "title": "Chương 03 — Sa Mạc Tháp Qua Nhĩ & Thanh Liên Hỏa",
       "boss_id": "v1_boss_la_bo",
       "rec_realm": 3,
       "hp_scale": 5800.0,
@@ -55,7 +55,7 @@
       "id": "arc04",
       "arc_num": 4,
       "volume": 1,
-      "title": "Arc 04 — Hắc Nham Thành, Mặc Gia & Đan Hội Gia Mã (Ch. 246–326)",
+      "title": "Chương 04 — Hắc Nham Thành, Mặc Gia & Đan Hội Gia Mã",
       "boss_id": "v1_boss_mac_thua",
       "rec_realm": 4,
       "hp_scale": 8200.0,
@@ -71,7 +71,7 @@
       "id": "arc05",
       "arc_num": 5,
       "volume": 1,
-      "title": "Arc 05 — Ước Hẹn Ba Năm & Đào Vong Gia Mã (Ch. 321–385)",
+      "title": "Chương 05 — Ước Hẹn Ba Năm & Đào Vong Gia Mã",
       "boss_id": "v1_boss_van_lang",
       "rec_realm": 4,
       "hp_scale": 11200.0,
@@ -91,7 +91,7 @@
       "arc_id": "arc01",
       "arc_num": 1,
       "title": "1. Đại Sảnh Từ Hôn — Mạc Khi Thiếu Niên Cùng!",
-      "objective": "Gặp Nạp Lan Yên Nhiên tại Tiêu Gia Trạch Viện (Map Làng) để chứng kiến lễ từ hôn, từ chối Tứ Phẩm Tụ Khí Tán và rạch tay viết Hưu Thư.",
+      "objective": "Gặp Nạp Lan Yên Nhiên tại Tiêu Gia Trạch Viện để chứng kiến lễ từ hôn, từ chối Tứ Phẩm Tụ Khí Tán và rạch tay viết Hưu Thư.",
       "intro_log": "Ba năm trước là thiên tài trăm năm có một, ba năm sau rơi xuống Đấu Chi Khí Tam Đoạn trước Ma Thạch Bi. Giữa đại sảnh Tiêu Gia, phái đoàn Vân Lam Tông đã tới đòi hủy hôn!",
       "mode": "dialogue",
       "zone_id": "v1_lang_tieu_gia",
@@ -145,8 +145,8 @@
       "volume": 1,
       "arc_id": "arc01",
       "arc_num": 1,
-      "title": "3. Cày Cấp Rừng Thiết Mộc — Săn Sơn Lang Rèn Cốt",
-      "objective": "Tiến ra Rừng Thiết Mộc Ngoại Ô (Map Up Quái), tiêu diệt 6 Hoang Dã Sơn Lang để rèn gân cốt & thu thập thảo dược, rồi về báo Dược Lão tại Tiêu Gia Trạch Viện.",
+      "title": "3. Rèn Luyện Rừng Thiết Mộc — Săn Sơn Lang Rèn Cốt",
+      "objective": "Tiến ra Rừng Thiết Mộc Ngoại Ô, tiêu diệt 6 Hoang Dã Sơn Lang để rèn gân cốt & thu thập thảo dược, rồi về báo Dược Lão tại Tiêu Gia Trạch Viện.",
       "intro_log": "Dược Lão: 'Muốn rửa sạch nỗi nhục Tam Đoạn trước Lễ Thành Niên, trước hết hãy ra Rừng Thiết Mộc Ngoại Ô rèn gân cốt và tích góp nguyên liệu Trúc Cơ!'",
       "mode": "kill_mobs",
       "zone_id": "v1_grind_rung_thiet_moc",
@@ -203,7 +203,7 @@
       "arc_id": "arc01",
       "arc_num": 1,
       "title": "5. Hắc Bào Tiên Sinh — Đấu Giá Mễ Đặc Nhĩ & Hắc Thiết Phiến",
-      "objective": "Sang Phố Chợ Ô Thản (Map Làng) gặp Đấu Giá Sư Nhã Phi ký gửi Trúc Cơ Linh Dịch dưới vỏ bọc Hắc Bào Tiên Sinh và đoạt mảnh Hắc Thiết Phiến chứa Hấp Chưởng.",
+      "objective": "Sang Phố Chợ Ô Thản gặp Đấu Giá Sư Nhã Phi ký gửi Trúc Cơ Linh Dịch dưới vỏ bọc Hắc Bào Tiên Sinh và đoạt mảnh Hắc Thiết Phiến chứa Hấp Chưởng.",
       "intro_log": "Khoác hắc bào che mặt, Dược Lão giả giọng khàn trầm: vừa ký gửi Trúc Cơ Linh Dịch gài bẫy Tiêu Ninh mua Tăng Khí Tán cắt cổ, vừa săn được Hắc Thiết Phiến ẩn giấu Hấp Chưởng ở sạp đồ cổ!",
       "mode": "dialogue",
       "zone_id": "v1_lang_o_than_cho",
@@ -231,7 +231,7 @@
       "arc_id": "arc01",
       "arc_num": 1,
       "title": "6. Lễ Thành Niên Tiêu Gia — Quyết Đấu Tiêu Ninh",
-      "objective": "Về Tiêu Gia Trạch Viện gặp Tộc Trưởng Tiêu Chiến, bước vào Phó Bản Lôi Đài đánh bại Tiêu Ninh (cắn Tăng Khí Tán) sau khi đo đạt Thất Đoạn Cao Cấp!",
+      "objective": "Về Tiêu Gia Trạch Viện gặp Tộc Trưởng Tiêu Chiến, bước lên Lôi Đài quyết đấu đánh bại Tiêu Ninh (cắn Tăng Khí Tán) sau khi đo đạt Thất Đoạn Cao Cấp!",
       "intro_log": "Một năm khổ tu nhảy vọt từ Tam Đoạn lên Thất Đoạn Cao Cấp chấn động toàn tộc! Tiêu Ninh đố kỵ nuốt cấm dược Tăng Khí Tán nhảy lên lôi đài — hãy dùng Nhất Hấp Nhất Xuy hạ gục hắn!",
       "mode": "boss_trial",
       "zone_id": "v1_lang_tieu_gia",
@@ -259,7 +259,7 @@
       "arc_id": "arc01",
       "arc_num": 1,
       "title": "7. Ngưng Tụ Khí Toàn — Đột Phá Đấu Giả & Thần Công Phần Quyết",
-      "objective": "Dùng viên Tứ Phẩm Tụ Khí Tán do Dược Lão luyện chế để đột phá Đại Cảnh Giới lên Đấu Giả (Bậc 2), rồi gặp Dược Lão nhận kỳ công Phần Quyết & rèn Bát Cực Băng.",
+      "objective": "Dùng viên Tứ Phẩm Tụ Khí Tán do Dược Lão luyện chế để đột phá Đại Cảnh Giới lên Đấu Giả, rồi gặp Dược Lão nhận kỳ công Phần Quyết & rèn Bát Cực Băng.",
       "intro_log": "Từ Đấu Khí Các chọn Lộng Viêm Quyết che mắt người ngoài, Dược Lão đích thân dùng Cốt Linh Lãnh Hỏa luyện thành Tứ Phẩm Tụ Khí Tán — thời khắc bước vào Đấu Giả và chọn con đường Phần Quyết đã điểm!",
       "mode": "reach_realm",
       "zone_id": "v1_lang_tieu_gia",
@@ -287,7 +287,7 @@
       "arc_id": "arc01",
       "arc_num": 1,
       "title": "8. Thương Chiến Phường Thị — Bán Lộ Hủy Dược Gia Liệt Gia",
-      "objective": "Lên Hậu Sơn Rừng Trúc Tiêu Gia (Map Up Quái), tiêu diệt 6 Gia Đinh Gia Liệt Gia hộ tống dược liệu để cắt mạch sống của Gia Liệt Gia, rồi báo tin cho Nhã Phi tại Phố Chợ Ô Thản.",
+      "objective": "Lên Hậu Sơn Rừng Trúc Tiêu Gia, tiêu diệt 6 Gia Đinh Gia Liệt Gia hộ tống dược liệu để cắt mạch sống của Gia Liệt Gia, rồi báo tin cho Nhã Phi tại Phố Chợ Ô Thản.",
       "intro_log": "Mẻ Ngưng Huyết Tán của Hắc Bào Tiên Sinh kết hợp đòn gom sạch thảo dược của Mễ Đặc Nhĩ đã đẩy Gia Liệt Gia vào bước đường cùng — đêm nay chặn đánh đường vận dược cuối cùng của chúng!",
       "mode": "kill_mobs",
       "zone_id": "v1_grind_hau_son_truc",
@@ -315,7 +315,7 @@
       "arc_id": "arc01",
       "arc_num": 1,
       "title": "9. Nguyệt Hắc Phong Cao — Trảm Liễu Tịch & Sụp Đổ Gia Liệt Gia",
-      "objective": "Gặp Tộc Trưởng Tiêu Chiến tại Tiêu Gia Trạch Viện, tiến vào Phó Bản đêm tối hạ sát Nhất Phẩm Luyện Dược Sư Liễu Tịch (Lăng Ảnh xóa dấu hậu sự) và chấm dứt mối họa Gia Liệt Gia.",
+      "objective": "Gặp Tộc Trưởng Tiêu Chiến tại Tiêu Gia Trạch Viện, tiến vào trận phục kích đêm tối hạ sát Nhất Phẩm Luyện Dược Sư Liễu Tịch (Lăng Ảnh xóa dấu hậu sự) và chấm dứt mối họa Gia Liệt Gia.",
       "intro_log": "Tên háo sắc Liễu Tịch — đệ tử Áo Thác Đại Sư — dám buông lời dâm ô nhắm vào Huân Nhi! Đêm không trăng gió lớn, Hắc Bào Tiên Sinh hạ sát Liễu Tịch, đẩy Gia Liệt Gia tới ngày tan rã!",
       "mode": "boss_trial",
       "zone_id": "v1_lang_tieu_gia",
@@ -371,7 +371,7 @@
       "arc_id": "arc02",
       "arc_num": 2,
       "title": "11. Thanh Sơn Trấn — Vạn Dược Trai & Nụ Cười Tiểu Y Tiên",
-      "objective": "Rời Ô Thản Thành vác Huyền Trọng Xích tiến tới Thanh Sơn Trấn — Vạn Dược Trai (Map Làng), gặp Tiểu Y Tiên và ghi danh vào đoàn hộ tống hái thuốc Ma Thú Sơn Mạch.",
+      "objective": "Rời Ô Thản Thành vác Huyền Trọng Xích tiến tới Thanh Sơn Trấn — Vạn Dược Trai, gặp Tiểu Y Tiên và ghi danh vào đoàn hộ tống hái thuốc Ma Thú Sơn Mạch.",
       "intro_log": "Xuyên rừng khổ tu ám kình Bát Cực Băng và hái được kỳ dược Huyết Liên Tinh, ngươi bước chân vào thị trấn dong binh Thanh Sơn Trấn — nơi y sư váy trắng Tiểu Y Tiên tỏa sáng giữa chốn đao kiếm!",
       "mode": "visit_zone",
       "zone_id": "v1_lang_thanh_son_tran",
@@ -399,7 +399,7 @@
       "arc_id": "arc02",
       "arc_num": 2,
       "title": "12. Huyền Nhai Sơn Động — Ưng Chi Dực & Tàn Đồ #1",
-      "objective": "Tiến vào Ma Thú Sơn Mạch — Ngoại Vi & Huyền Nhai (Map Up Quái), tiêu diệt 6 Độc Giác Ma Lang mở đường hái Băng Linh Diễm Thảo, đoạt Ưng Chi Dực & Mảnh Tàn Đồ #1/4, rồi về báo Tiểu Y Tiên.",
+      "objective": "Tiến vào Ma Thú Sơn Mạch — Ngoại Vi & Huyền Nhai, tiêu diệt 6 Độc Giác Ma Lang mở đường hái Băng Linh Diễm Thảo, đoạt Ưng Chi Dực & Mảnh Tàn Đồ #1/4, rồi về báo Tiểu Y Tiên.",
       "intro_log": "Đoàn hái thuốc tiến sâu rừng rậm; Tiểu Y Tiên tiết lộ sơn động Độc Sư tiền bối ẩn sau dây leo vách đá — nhưng ánh mắt độc ác của Mục Lực đã sớm bám theo sau lưng!",
       "mode": "kill_mobs",
       "zone_id": "v1_grind_ma_thu_ngoai_vi",
@@ -427,7 +427,7 @@
       "arc_id": "arc02",
       "arc_num": 2,
       "title": "13. Huyết Chiến Rừng Đêm — Du Kích Lang Đầu Dong Binh Đoàn",
-      "objective": "Tại Ma Thú Sơn Mạch — Ngoại Vi (Map Up Quái), tiêu diệt 6 Dong Binh Lang Đầu Đoàn (phục kích toán truy sát của Hách Mông), rồi gặp Tạp Cương tại Thanh Sơn Trấn nắm động tĩnh Mục Xà.",
+      "objective": "Tại Ma Thú Sơn Mạch — Ngoại Vi, tiêu diệt 6 Dong Binh Lang Đầu Đoàn (phục kích toán truy sát của Hách Mông), rồi gặp Tạp Cương tại Thanh Sơn Trấn nắm động tĩnh Mục Xà.",
       "intro_log": "Đã khắc thành Phi Hành Đấu Kỹ Tử Vân Dực và lĩnh ngộ Địa Giai Đê Cấp Diễm Phân Phệ Lãng Xích! Trước lệnh truy nã đỏ của Mục Xà, ngươi chủ động hóa thành tử thần rừng đêm chặt đứt cánh tay Hách Mông!",
       "mode": "kill_mobs",
       "zone_id": "v1_grind_ma_thu_ngoai_vi",
@@ -482,7 +482,7 @@
       "arc_id": "arc02",
       "arc_num": 2,
       "title": "15. Điệu Hổ Ly Sơn — Đoạt Bán Sinh Tử Tinh Nguyên & Hải Tâm Giáp",
-      "objective": "Gặp Mỹ Nhân Vân Chi tại Sơn Động Bờ Suối (Nội Vi Ma Thú), tiến vào Phó Bản Sào Huyệt Tử Tinh đánh bại Tiểu Tử Tinh Dực Sư Vương đoạt Tử Linh Tinh & Bán Sinh Tử Tinh Nguyên!",
+      "objective": "Gặp Mỹ Nhân Vân Chi tại Sơn Động Bờ Suối (Nội Vi Ma Thú), tiến vào Sào Huyệt Tử Tinh đánh bại Tiểu Tử Tinh Dực Sư Vương đoạt Tử Linh Tinh & Bán Sinh Tử Tinh Nguyên!",
       "intro_log": "Vân Chi bay lên chín tầng mây dụ Lục Giai Sư Vương rời hang! Thời cơ chỉ tính bằng giây — đột nhập tầng sâu sào huyệt hạ Tiểu Sư Vương đoạt chí bảo Bán Sinh Tử Tinh Nguyên trước khi Sư Vương quay về!",
       "mode": "boss_trial",
       "zone_id": "v1_grind_ma_thu_noi_vi",
@@ -510,7 +510,7 @@
       "arc_id": "arc02",
       "arc_num": 2,
       "title": "16. Huyết Tẩy Lang Đầu — Chém Nhị Tinh Đấu Sư Mục Xà",
-      "objective": "Về Thanh Sơn Trấn gặp Tiểu Y Tiên, tiến vào Phó Bản Tổng Bộ Lang Đầu Dong Binh Đoàn hạ sát Mục Lực và Đoàn Trưởng Mục Xà (phá Cuồng Sư Ngâm bằng Diễm Phân Phệ Lãng Xích)!",
+      "objective": "Về Thanh Sơn Trấn gặp Tiểu Y Tiên, đột kích Tổng Bộ Lang Đầu Dong Binh Đoàn hạ sát Mục Lực và Đoàn Trưởng Mục Xà (phá Cuồng Sư Ngâm bằng Diễm Phân Phệ Lãng Xích)!",
       "intro_log": "Hấp thu tinh hoa Tử Tinh đột phá Cửu Tinh Đấu Giả và chém gục Nhị Đoàn Trưởng Cam Mục dọc đường — nay vác Huyền Trọng Xích đá nát đại môn Lang Đầu Đoàn tính sổ máu với cha con Mục Xà!",
       "mode": "boss_trial",
       "zone_id": "v1_lang_thanh_son_tran",
@@ -538,7 +538,7 @@
       "arc_id": "arc02",
       "arc_num": 2,
       "title": "17. Tiểu Sơn Cốc — Nuốt Tử Hỏa, Đột Phá Đấu Sư & Ly Biệt Độc Cốc",
-      "objective": "Dùng Hộ Mạch Đan đột phá Đại Cảnh Giới lên Đấu Sư (Bậc 3) để tiến hóa Phần Quyết lên Hoàng Giai Trung Cấp, rồi gặp Tiểu Y Tiên tại Thanh Sơn Trấn nghe lời từ biệt sang Xuất Vân Đế Quốc.",
+      "objective": "Dùng Hộ Mạch Đan đột phá Đại Cảnh Giới lên Đấu Sư để tiến hóa Phần Quyết lên Hoàng Giai Trung Cấp, rồi gặp Tiểu Y Tiên tại Thanh Sơn Trấn nghe lời từ biệt sang Xuất Vân Đế Quốc.",
       "intro_log": "Giữa Tiểu Sơn Cốc thanh u, bí mật Ách Nan Độc Thể xé lòng được hé mở. Thôn phệ Thú Hỏa Lục Giai Tử Hỏa, ngưng tụ Khí Tuyền và Đấu Khí Sa Y — rồi nhìn Tiểu Lam chở bóng áo trắng khuất dần về hướng Xuất Vân!",
       "mode": "reach_realm",
       "zone_id": "v1_lang_thanh_son_tran",
@@ -566,7 +566,7 @@
       "arc_id": "arc03",
       "arc_num": 3,
       "title": "18. Hắc Nham Thành — Hóa Danh Nham Kiêu & Băng Linh Hàn Tuyền",
-      "objective": "Di chuyển tới Hắc Nham Thành — Công Hội Luyện Dược Sư (Map Làng), gặp Hội Trưởng Phất Lan Khắc khảo hạch Nhị Phẩm Luyện Dược Sư bằng Tử Hỏa và đổi Băng Linh Hàn Tuyền từ Cổ Đặc.",
+      "objective": "Di chuyển tới Hắc Nham Thành — Công Hội Luyện Dược Sư, gặp Hội Trưởng Phất Lan Khắc khảo hạch Nhị Phẩm Luyện Dược Sư bằng Tử Hỏa và đổi Băng Linh Hàn Tuyền từ Cổ Đặc.",
       "intro_log": "Muốn sống sót khi nuốt Thanh Liên Địa Tâm Hỏa cần đủ 3 bảo vật: Huyết Liên Đan, Băng Linh Hàn Tuyền và Nạp Linh. Trước khi vào đại mạc, khoác hắc bào lấy hiệu 'Nham Kiêu' chinh phục Công Hội Hắc Nham Thành!",
       "mode": "visit_zone",
       "zone_id": "v1_lang_hac_nham_thanh",
@@ -594,7 +594,7 @@
       "arc_id": "arc03",
       "arc_num": 3,
       "title": "19. Thạch Mạc Thành — Giao Ước Băng Hoàng & Đoàn Tụ Huynh Đệ",
-      "objective": "Tiến tới Thạch Mạc Thành — Tổng Bộ Mạc Thiết Đoàn (Map Làng), gặp Đại Đoàn Trưởng Tiêu Đỉnh để hội ngộ Tiêu Đỉnh, Tiêu Lệ, Thanh Lân và nhận manh mối Băng Hoàng Hải Ba Đông.",
+      "objective": "Tiến tới Thạch Mạc Thành — Tổng Bộ Mạc Thiết Đoàn, gặp Đại Đoàn Trưởng Tiêu Đỉnh để hội ngộ Tiêu Đỉnh, Tiêu Lệ, Thanh Lân và nhận manh mối Băng Hoàng Hải Ba Đông.",
       "intro_log": "Sau cuộc chạm trán nghẹt thở tại Tiệm Bản Đồ Cổ Mạc Thành với Băng Hoàng Hải Ba Đông (giao ước tìm Sa Chi Mạn Đà La & luyện Phá Ách Đan đổi Tàn Đồ #2/4), ngươi băng qua bão cát hội ngộ hai huynh trưởng ruột!",
       "mode": "dialogue",
       "zone_id": "v1_lang_thach_mac_thanh",
@@ -622,7 +622,7 @@
       "arc_id": "arc03",
       "arc_num": 3,
       "title": "20. Biển Cát Tháp Qua Nhĩ — Săn Sa Độc Hạt Tìm Mạn Đà La",
-      "objective": "Ra Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham (Map Up Quái), tiêu diệt 6 Sa Độc Hạt để đoạt kỳ hoa Sa Chi Mạn Đà La, rồi mang về giao Băng Hoàng Hải Ba Đông tại Thạch Mạc Thành.",
+      "objective": "Ra Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham, tiêu diệt 6 Sa Độc Hạt để đoạt kỳ hoa Sa Chi Mạn Đà La, rồi mang về giao Băng Hoàng Hải Ba Đông tại Thạch Mạc Thành.",
       "intro_log": "Giữa cái nắng thiêu đốt của Sa Mạc Tháp Qua Nhĩ, vừa khổ tu dưới Huyền Trọng Xích củng cố căn cơ Đấu Sư, vừa săn Sa Độc Hạt tìm Sa Chi Mạn Đà La giữ lời hứa với Băng Hoàng!",
       "mode": "kill_mobs",
       "zone_id": "v1_grind_sa_mac_xa_nhan",
@@ -650,7 +650,7 @@
       "arc_id": "arc03",
       "arc_num": 3,
       "title": "21. Địa Huyệt Dung Nham — Bích Xà Tam Hoa Đồng & Thanh Liên Tọa",
-      "objective": "Xuống Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham (Map Up Quái), tiêu diệt 6 Dung Nham Hỏa Xà mở đường xuống sông dung nham đoạt Thanh Liên Tọa & 11 Thanh Liên Tử, rồi báo Thanh Lân tại Thạch Mạc Thành.",
+      "objective": "Xuống Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham, tiêu diệt 6 Dung Nham Hỏa Xà mở đường xuống sông dung nham đoạt Thanh Liên Tọa & 11 Thanh Liên Tử, rồi báo Thanh Lân tại Thạch Mạc Thành.",
       "intro_log": "Đôi mắt xanh lục của Thanh Lân bất ngờ xoay ba cánh hoa — Bích Xà Tam Hoa Đồng thượng cổ thu phục Song Đầu Hỏa Linh Xà! Lặn sâu đáy dung nham đoạt Thanh Liên Tọa, lần ra dấu vết Dị Hỏa về Thánh Thành Xà Nhân!",
       "mode": "kill_mobs",
       "zone_id": "v1_grind_sa_mac_xa_nhan",
@@ -678,7 +678,7 @@
       "arc_id": "arc03",
       "arc_num": 3,
       "title": "22. Thánh Trì Đảo Tâm Hồ — Hổ Khẩu Đoạt #19 Thanh Liên Địa Tâm Hỏa",
-      "objective": "Đột nhập Thánh Thành Xà Nhân — Thánh Trì Đảo Tâm Hồ, tiêu diệt 4 Xà Vệ Bộ Lạc Nguyệt Mị lợi dụng hỗn chiến Cổ Hà – Vân Vận vs Xà Tộc, rồi gặp Nữ Vương Mỹ Đỗ Toa chứng kiến độ kiếp & đoạt Dị Hỏa!",
+      "objective": "Đột nhập Thánh Thành Xà Nhân — Thánh Trì Đảo Tâm Hồ, tiêu diệt 4 Xà Vệ Bộ Lạc Nguyệt Mị lợi dụng hỗn chiến giữa Cổ Hà – Vân Vận và Xà Tộc, rồi gặp Nữ Vương Mỹ Đỗ Toa chứng kiến độ kiếp & đoạt Dị Hỏa!",
       "intro_log": "Bầu trời Thánh Thành rền vang hỗn chiến Đấu Vương – Đấu Hoàng! Lẻn vào Đảo Tâm Hồ đúng khoảnh khắc Mỹ Đỗ Toa độ kiếp hóa Thất Thải Thôn Thiên Mãng — đoạt Thanh Liên Địa Tâm Hỏa & tiểu xà Thải Lân trước mũi Cổ Hà!",
       "mode": "kill_mobs",
       "zone_id": "v1_boss_thanh_thanh_xa_nhan",
@@ -734,7 +734,7 @@
       "arc_id": "arc03",
       "arc_num": 3,
       "title": "24. Dị Biến Thạch Mạc Thành — Vượt Cấp Trảm Đại Đấu Sư La Bố",
-      "objective": "Gặp Nhị Đoàn Trưởng Tiêu Lệ tại Thạch Mạc Thành, bước vào Phó Bản giải vây Mạc Thiết Đoàn chém chết Đại Đấu Sư La Bố (Sa Chi Đoàn) và truy dấu Mặc Gia bắt cóc Thanh Lân!",
+      "objective": "Gặp Nhị Đoàn Trưởng Tiêu Lệ tại Thạch Mạc Thành, bước vào trận huyết chiến giải vây Mạc Thiết Đoàn chém chết Đại Đấu Sư La Bố (Sa Chi Đoàn) và truy dấu Mặc Gia bắt cóc Thanh Lân!",
       "intro_log": "Thạch Mạc Thành nhuốm máu! La Bố được Mặc Gia giật dây dẫn Sa Chi Đoàn vây đánh Mạc Thiết Đoàn và bắt cóc Thanh Lân. Bùng phát Thanh Liên Địa Tâm Hỏa đốt nát Đấu Khí Khải Giáp, vượt cấp trảm Đại Đấu Sư!",
       "mode": "boss_trial",
       "zone_id": "v1_lang_thach_mac_thanh",
@@ -762,7 +762,7 @@
       "arc_id": "arc04",
       "arc_num": 4,
       "title": "25. Đại Náo Mặc Gia — Đạp Tiệc Thọ & Phá Hộ Vệ Thú Hóa",
-      "objective": "Tiến ra tuyến biên cảnh Trấn Quỷ Quan (Map Tự Do PK) dẹp 4 Hộ Vệ Thú Hóa Mặc Gia để phá vòng vây địa lao Diêm Thành, rồi báo Băng Hoàng Hải Ba Đông tại Gia Mã Thánh Thành.",
+      "objective": "Tiến ra tuyến biên cảnh Trấn Quỷ Quan (Chiến Địa Vô Pháp) dẹp 4 Hộ Vệ Thú Hóa Mặc Gia để phá vòng vây địa lao Diêm Thành, rồi báo Băng Hoàng Hải Ba Đông tại Gia Mã Thánh Thành.",
       "intro_log": "Băng Hoàng Hải Ba Đông vỗ cánh băng đưa ngươi vượt ngàn dặm đạp nát đại tiệc Mặc Gia Trang ngay trước mặt Nạp Lan Yên Nhiên và Cát Diệp — dọn sạch đám Hộ Vệ Thú Hóa mở đường xuống Địa Lao cứu Thanh Lân!",
       "mode": "kill_mobs",
       "zone_id": "v1_pk_tran_quy_quan",
@@ -790,7 +790,7 @@
       "arc_id": "arc04",
       "arc_num": 4,
       "title": "26. Địa Lao Mặc Phủ — Trảm Mặc Thừa & Khai Sinh Phật Nộ Hỏa Liên",
-      "objective": "Gặp Băng Hoàng Hải Ba Đông tại Gia Mã Thánh Thành, tiến vào Phó Bản chém chết Đại Trưởng Lão Mặc Thừa dị biến và chứng kiến Song Sắc Phật Nộ Hỏa Liên phá Bát Dực Hắc Xà Hoàng!",
+      "objective": "Gặp Băng Hoàng Hải Ba Đông tại Gia Mã Thánh Thành, bước vào trận quyết đấu chém chết Đại Trưởng Lão Mặc Thừa dị biến và chứng kiến Song Sắc Phật Nộ Hỏa Liên phá Bát Dực Hắc Xà Hoàng!",
       "intro_log": "Mặc Thừa xé da hóa quái nhân cấy ghép Ma Thú bị chém chết giữa sân! Nhưng Lục Man cùng Bát Dực Hắc Xà Hoàng (Thiên Xà Phủ) bất ngờ cướp Thanh Lân — Song Sắc Phật Nộ Hỏa Liên lần đầu xuất thế, Dược Lão cạn linh hồn rơi vào giấc ngủ say!",
       "mode": "boss_trial",
       "zone_id": "v1_lang_gia_ma_thanh_thanh",
@@ -818,7 +818,7 @@
       "arc_id": "arc04",
       "arc_num": 4,
       "title": "27. Gia Mã Thánh Thành — Trùng Phùng Nhã Phi & Dằn Mặt Mộc Chiến",
-      "objective": "Gặp Thủ Lĩnh Nhã Phi tại Tổng Bộ Mễ Đặc Nhĩ (Gia Mã Thánh Thành), bước vào Phó Bản Sảnh Đấu Giá đánh bật Nhị Thiếu Gia Mộc Chiến (Nhị Tinh Đại Đấu Sư) và nhận tin Thất Huyễn Thanh Linh Tiên!",
+      "objective": "Gặp Thủ Lĩnh Nhã Phi tại Tổng Bộ Mễ Đặc Nhĩ (Gia Mã Thánh Thành), bước vào Sảnh Đấu Giá đánh bật Nhị Thiếu Gia Mộc Chiến (Nhị Tinh Đại Đấu Sư) và nhận tin Thất Huyễn Thanh Linh Tiên!",
       "intro_log": "Mất đi chỗ dựa Dược Lão, ngươi dịch dung thành 'Nham Kiêu' theo Hải Ba Đông tiến vào Hoàng Đô Gia Mã! Tại Tổng Bộ Mễ Đặc Nhĩ, Băng Hoàng chấn kinh Đằng Sơn còn ngươi vượt cấp dạy cho Mộc Chiến một bài học nhớ đời!",
       "mode": "boss_trial",
       "zone_id": "v1_lang_gia_ma_thanh_thanh",
@@ -902,7 +902,7 @@
       "arc_id": "arc04",
       "arc_num": 4,
       "title": "30. Đấu Khí Hóa Tinh — Đột Phá Đại Đấu Sư Trước Giờ Hẹn",
-      "objective": "Bế quan tại Gia Mã Thánh Thành phục dụng đan dược đột phá Đại Cảnh Giới lên Đại Đấu Sư (Bậc 4 — mở Đấu Khí Khải Giáp), rồi gặp Băng Hoàng Hải Ba Đông chuẩn bị lên đỉnh Vân Lam Sơn!",
+      "objective": "Bế quan tại Gia Mã Thánh Thành phục dụng đan dược đột phá Đại Cảnh Giới lên Đại Đấu Sư (mở Đấu Khí Khải Giáp), rồi gặp Băng Hoàng Hải Ba Đông chuẩn bị lên đỉnh Vân Lam Sơn!",
       "intro_log": "Thất Huyễn Thanh Linh Tiên đã nhỏ vào Hắc Giới Chỉ dưỡng hồn sư phụ, Lục Phẩm Dung Linh Đan Phương đã nắm chắc giao kèo với Mỹ Đỗ Toa. Phục dụng Tam Văn Thanh Linh Đan nén dư dược lực — Đấu Khí Hóa Tinh, tấn giai Đại Đấu Sư!",
       "mode": "reach_realm",
       "zone_id": "v1_lang_gia_ma_thanh_thanh",
@@ -930,7 +930,7 @@
       "arc_id": "arc05",
       "arc_num": 5,
       "title": "31. Nhất Thượng Vân Lam Sơn — Ngàn Bậc Đá Trắng & Cởi Hắc Bào",
-      "objective": "Bước lên Đỉnh Vân Lam Sơn — Quảng Trường Cự Kiếm (Chiến Trường Boss), kháng kiếm ý ngàn đệ tử và gặp Nạp Lan Yên Nhiên cởi hắc bào xưng danh 'Ô Thản Thành Tiêu Gia — Tiêu Viêm!'",
+      "objective": "Bước lên Đỉnh Vân Lam Sơn — Quảng Trường Cự Kiếm, kháng kiếm ý ngàn đệ tử và gặp Nạp Lan Yên Nhiên cởi hắc bào xưng danh 'Ô Thản Thành Tiêu Gia — Tiêu Viêm!'",
       "intro_log": "Ba năm ước hẹn cuối cùng đã điểm! Dưới ánh mắt của Gia Hình Thiên, Pháp Mã, Cổ Hà, Hải Ba Đông và Nạp Lan Kiệt (Tông chủ Vân Vận đang vắng mặt), ngươi cắm phập Huyền Trọng Xích lên nền cẩm thạch Vân Lam Sơn!",
       "mode": "visit_zone",
       "zone_id": "v1_boss_van_lam_son",
@@ -957,7 +957,7 @@
       "arc_id": "arc05",
       "arc_num": 5,
       "title": "32. Quyết Đấu Ước Hẹn Ba Năm — Tiểu Hỏa Liên Phá Lạc Nhật Diệu!",
-      "objective": "Gặp Nạp Lan Yên Nhiên trên Đỉnh Vân Lam Sơn, tiến vào Phó Bản 1v1 đánh bại Thiếu Tông Chủ Vân Lam Tông, xé bỏ tờ Hưu Thư và chứng kiến Đấu Tông Mỹ Đỗ Toa đối đầu Vân Sơn!",
+      "objective": "Gặp Nạp Lan Yên Nhiên trên Đỉnh Vân Lam Sơn, bước vào trận quyết đấu sinh tử đánh bại Thiếu Tông Chủ Vân Lam Tông, xé bỏ tờ Hưu Thư và chứng kiến Đấu Tông Mỹ Đỗ Toa đối đầu Vân Sơn!",
       "intro_log": "Thanh Liên Hỏa cùng Tử Hỏa xoay tròn thành Tiểu Phật Nộ Hỏa Liên phá nát Phong Chi Cực: Lạc Nhật Diệu! Toàn đế quốc chết lặng khi nhận ra Nham Kiêu chính là Tiêu Viêm — và sau trận, Vân Lăng trở mặt kéo theo đại chiến hai vị Đấu Tông!",
       "mode": "boss_trial",
       "zone_id": "v1_boss_van_lam_son",
@@ -985,7 +985,7 @@
       "arc_id": "arc05",
       "arc_num": 5,
       "title": "33. Huyết Án Ô Thản Thành — Phụ Thân Mất Tích & Tàn Dư Hắc Vụ",
-      "objective": "Quay về Phố Chợ Ô Thản (Map Làng) gặp Trưởng Lão Ủy Thác Ô Thản nghe Tam Trưởng Lão thuật lại đêm Vân Lăng đánh úp Tiêu Gia, phụ thân Tiêu Chiến bị Hắc Vụ quỷ dị cuốn mất tích!",
+      "objective": "Quay về Phố Chợ Ô Thản gặp Trưởng Lão Ủy Thác Ô Thản nghe Tam Trưởng Lão thuật lại đêm Vân Lăng đánh úp Tiêu Gia, phụ thân Tiêu Chiến bị Hắc Vụ quỷ dị cuốn mất tích!",
       "intro_log": "Rời Vân Lam Sơn trở về thăm nhà, trước mắt ngươi chỉ còn tường đổ tro tàn! Đại Trưởng Lão Vân Lăng lén dẫn người tập kích Tiêu Gia, còn một luồng Hắc Vụ lạnh lẽo đã cuốn mất phụ thân Tiêu Chiến không một dấu vết!",
       "mode": "dialogue",
       "zone_id": "v1_lang_o_than_cho",
@@ -1013,7 +1013,7 @@
       "arc_id": "arc05",
       "arc_num": 5,
       "title": "34. Nhị Thượng Vân Lam Sơn — Đạp Sơn Môn & 'Dược Nham, Vân Chi!'",
-      "objective": "Đánh thẳng lên Đỉnh Vân Lam Sơn (Chiến Trường Boss), tiêu diệt 5 Kiếm Sĩ Ngoại Môn Vân Lam Tông mở đường máu lên Quảng Trường Cự Kiếm rồi đối mặt Tông Chủ Vân Vận vừa trở về!",
+      "objective": "Đánh thẳng lên Đỉnh Vân Lam Sơn, tiêu diệt 5 Kiếm Sĩ Ngoại Môn Vân Lam Tông mở đường máu lên Quảng Trường Cự Kiếm rồi đối mặt Tông Chủ Vân Vận vừa trở về!",
       "intro_log": "Đụng vào phụ thân ta, đốt nát Tiêu Gia ta — máu nợ phải trả bằng máu! Giữa tiếng kiếm vang xé mây trên đỉnh Vân Lam, vết rách áo ngực để lộ Hải Tâm Giáp khiến Tông Chủ Vân Vận chết lặng gọi khẽ hai chữ: 'Dược Nham?!'",
       "mode": "kill_mobs",
       "zone_id": "v1_boss_van_lam_son",
@@ -1041,7 +1041,7 @@
       "arc_id": "arc05",
       "arc_num": 5,
       "title": "35. Dược Lão Thức Tỉnh — Nổ Xác Vân Lăng & Đấu Tông Đại Chiến!",
-      "objective": "Gặp Tông Chủ Vân Vận trên Đỉnh Vân Lam Sơn, tiến vào Phó Bản tung Song Sắc Phật Nộ Hỏa Liên nổ tan xác Đại Trưởng Lão Vân Lăng và chứng kiến Dược Lão nhập thể đại chiến Đấu Tông Vân Sơn!",
+      "objective": "Gặp Tông Chủ Vân Vận trên Đỉnh Vân Lam Sơn, bước vào trận huyết chiến tung Song Sắc Phật Nộ Hỏa Liên nổ tan xác Đại Trưởng Lão Vân Lăng và chứng kiến Dược Lão nhập thể đại chiến Đấu Tông Vân Sơn!",
       "intro_log": "Vân Lăng trơ tráo chế giễu Tiêu Gia giữa đại điện! Ngay khoảnh khắc sinh tử, tàn hồn Dược Lão chính thức thức tỉnh truyền Cốt Linh Lãnh Hỏa — Song Sắc Phật Nộ Hỏa Liên san phẳng quảng trường, rồi trận Đấu Tông Đại Chiến bùng nổ gần Sinh Tử Môn!",
       "mode": "boss_trial",
       "zone_id": "v1_boss_van_lam_son",
@@ -1068,8 +1068,8 @@
       "volume": 1,
       "arc_id": "arc05",
       "arc_num": 5,
-      "title": "36. [KẾT QUYỂN I] Vượt Ải Trấn Quỷ Quan — Chân Tướng Hồn Điện!",
-      "objective": "Phá vòng vây tại Biên Ải Trấn Quỷ Quan (Khu Tự Do PK), tiêu diệt 4 Chấp Sự Bạch Y Vân Lam Tông truy sát, rồi gặp Dược Lão tại Biên Ải nghe vạch trần Hồn Điện & mở đường sang Quyển II (Hắc Giác Vực)!",
+      "title": "36. [HỒI KẾT GIA MÃ] Vượt Ải Trấn Quỷ Quan — Chân Tướng Hồn Điện!",
+      "objective": "Phá vòng vây tại Biên Ải Trấn Quỷ Quan (Chiến Địa Vô Pháp), tiêu diệt 4 Chấp Sự Bạch Y Vân Lam Tông truy sát, rồi gặp Dược Lão tại Biên Ải nghe vạch trần Hồn Điện & mở đường tiến sang Hắc Giác Vực!",
       "intro_log": "Dưỡng thương tại Ma Thú Sơn Mạch học Thiên Hỏa Tam Huyền Biến (Sơ Biến), được Vân Vận rơi lệ ôm mảnh Hải Tâm Giáp lén thả thoát thân, rồi phá vây qua Đại Lĩnh Thành tới Trấn Quỷ Quan — ngày trở lại sẽ là ngày san bằng Vân Lam Tông!",
       "mode": "kill_mobs",
       "zone_id": "v1_pk_tran_quy_quan",
@@ -1099,7 +1099,7 @@
         {
           "default": true,
           "lines": [
-            "[Kính Hồi Ức · Arc 01 — Ô Thản Thành (Ch. 1–106)]: Từ đáy vực Đấu Chi Khí Tam Đoạn bị Nạp Lan Yên Nhiên mang Tứ Phẩm Tụ Khí Tán ép từ hôn, thiếu niên Tiêu Viêm rạch tay viết Hưu Thư lập Ước Hẹn Ba Năm.",
+            "[Ký Ức Chương 01 — Ô Thản Thành]: Từ đáy vực Đấu Chi Khí Tam Đoạn bị Nạp Lan Yên Nhiên mang Tứ Phẩm Tụ Khí Tán ép từ hôn, thiếu niên Tiêu Viêm rạch tay viết Hưu Thư lập Ước Hẹn Ba Năm.",
             "Đêm Vách Đá Hậu Sơn, Hắc Giới Chỉ thức tỉnh tàn hồn Dược Trần — mở ra con đường Luyện Dược Sư, Trúc Cơ Linh Dịch, Hấp Chưởng trong Hắc Thiết Phiến và thần công Phần Quyết.",
             "Đánh bại Tiêu Ninh ở Lễ Thành Niên, phá vỡ Gia Liệt Gia bằng Ngưng Huyết Tán và trận ám sát Liễu Tịch trong đêm Nguyệt Hắc Phong Cao, chàng vượt thử thách Nhược Lâm xin nghỉ phép 1 năm Già Nam, vác Huyền Trọng Xích bước ra giang hồ!"
           ],
@@ -1112,7 +1112,7 @@
         {
           "default": true,
           "lines": [
-            "[Kính Hồi Ức · Arc 02 — Ma Thú Sơn Mạch (Ch. 105–161)]: Rời Ô Thản Thành vác Huyền Trọng Xích rèn ám kình Bát Cực Băng, Tiêu Viêm tới Thanh Sơn Trấn kết giao Tiểu Y Tiên và Tạp Cương tại Vạn Dược Trai.",
+            "[Ký Ức Chương 02 — Ma Thú Sơn Mạch]: Rời Ô Thản Thành vác Huyền Trọng Xích rèn ám kình Bát Cực Băng, Tiêu Viêm tới Thanh Sơn Trấn kết giao Tiểu Y Tiên và Tạp Cương tại Vạn Dược Trai.",
             "Giữa Huyền Nhai Sơn Động, chàng đoạt Ưng Chi Dực (Tử Vân Dực), Băng Linh Diễm Thảo và Mảnh Tàn Đồ Tịnh Liên Yêu Hỏa #1/4; bị Lang Đầu Đoàn truy sát vào Nội Vi, chàng cứu Tam Tinh Đấu Hoàng Vân Chi (Vân Vận), đoạt Bán Sinh Tử Tinh Nguyên và nhận Hải Tâm Giáp.",
             "Quay ra huyết tẩy Lang Đầu Đoàn chém Nhị Tinh Đấu Sư Mục Xà bằng Diễm Phân Phệ Lãng Xích, Tiêu Viêm nuốt Tử Hỏa ở Tiểu Sơn Cốc đẩy Phần Quyết lên Hoàng Giai Trung Cấp, đột phá Nhất Tinh Đấu Sư trước khi chia tay Tiểu Y Tiên sang Xuất Vân!"
           ],
@@ -1125,8 +1125,8 @@
         {
           "default": true,
           "lines": [
-            "[Kính Hồi Ức · Arc 03 — Sa Mạc Tháp Qua Nhĩ (Ch. 163–245)]: Ghé Hắc Nham Thành lấy hóa danh 'Nham Kiêu' thi đậu Nhị Phẩm LĐS trẻ nhất Gia Mã và đổi Băng Linh Hàn Tuyền từ Cổ Đặc, Tiêu Viêm tiến về Mạc Thành giao ước Băng Hoàng Hải Ba Đông rồi đoàn tụ Tiêu Đỉnh, Tiêu Lệ tại Thạch Mạc Thành.",
-            "Nhờ Bích Xà Tam Hoa Đồng của Thanh Lân, chàng tìm thấy Địa Huyệt Dung Nham đoạt Thanh Liên Tọa, rồi lẻn vào Thánh Trì Đảo Tâm Hồ giữa hỗn chiến Cổ Hà – Vân Vận vs Xà Tộc, hổ khẩu đoạt #19 Thanh Liên Địa Tâm Hỏa và Thất Thải Thôn Thiên Mãng (Thải Lân).",
+            "[Ký Ức Chương 03 — Sa Mạc Tháp Qua Nhĩ]: Ghé Hắc Nham Thành lấy hóa danh 'Nham Kiêu' thi đậu Nhị Phẩm Luyện Dược Sư trẻ nhất Gia Mã và đổi Băng Linh Hàn Tuyền từ Cổ Đặc, Tiêu Viêm tiến về Mạc Thành giao ước Băng Hoàng Hải Ba Đông rồi đoàn tụ Tiêu Đỉnh, Tiêu Lệ tại Thạch Mạc Thành.",
+            "Nhờ Bích Xà Tam Hoa Đồng của Thanh Lân, chàng tìm thấy Địa Huyệt Dung Nham đoạt Thanh Liên Tọa, rồi lẻn vào Thánh Trì Đảo Tâm Hồ giữa hỗn chiến của Cổ Hà – Vân Vận và Xà Tộc, hổ khẩu đoạt #19 Thanh Liên Địa Tâm Hỏa và Thất Thải Thôn Thiên Mãng (Thải Lân).",
             "Cửu tử nhất sinh thôn phệ Dị Hỏa đẩy Phần Quyết lên Huyền Giai Trung Cấp, luyện Lục Phẩm Phá Ách Đan giải phong ấn thu nhận bảo tiêu Đấu Hoàng Hải Ba Đông 1 năm, chàng trở lại vượt cấp trảm Đại Đấu Sư La Bố trước khi hay tin Mặc Gia bắt cóc Thanh Lân!"
           ],
           "action": ""
@@ -1138,7 +1138,7 @@
         {
           "default": true,
           "lines": [
-            "[Kính Hồi Ức · Arc 04 — Mặc Gia & Đan Hội Gia Mã (Ch. 246–326)]: Cùng Hải Ba Đông đạp nát tiệc thọ Mặc Gia chém chết Mặc Thừa dị biến, nhưng Lục Man cùng Bát Dực Hắc Xà Hoàng (Thiên Xà Phủ) cướp mất Thanh Lân — Tiêu Viêm lần đầu tung Song Sắc Phật Nộ Hỏa Liên làm gãy 3 cánh Xà Hoàng, còn Dược Lão cạn linh hồn rơi vào giấc ngủ say.",
+            "[Ký Ức Chương 04 — Mặc Gia & Đan Hội Gia Mã]: Cùng Hải Ba Đông đạp nát tiệc thọ Mặc Gia chém chết Mặc Thừa dị biến, nhưng Lục Man cùng Bát Dực Hắc Xà Hoàng (Thiên Xà Phủ) cướp mất Thanh Lân — Tiêu Viêm lần đầu tung Song Sắc Phật Nộ Hỏa Liên làm gãy 3 cánh Xà Hoàng, còn Dược Lão cạn linh hồn rơi vào giấc ngủ say.",
             "Độc lập bước vào Gia Mã Thánh Thành dưới danh xưng 'Nham Kiêu', chàng hỗ trợ Nhã Phi dằn mặt Mộc Chiến, dùng Thanh Liên Hỏa rút Lạc Độc cứu Nạp Lan Kiệt trước mắt Nạp Lan Yên Nhiên, rồi thi triển Tam Tầng Chuyển Hỏa luyện Tam Văn Thanh Linh Đan đánh bại Phó Hội Trưởng Xuất Vân Viêm Lợi đăng quang Quán Quân Đan Hội!",
             "Nắm trong tay Lục Phẩm Dung Linh Đan Phương và Thất Huyễn Thanh Linh Tiên dưỡng hồn sư phụ, Tiêu Viêm phục dụng Tam Văn Thanh Linh Đan ngưng tụ Đấu Tinh — chính thức đột phá Đại Đấu Sư trước giờ hẹn Vân Lam Sơn!"
           ],
@@ -1151,7 +1151,7 @@
         {
           "default": true,
           "lines": [
-            "[Kính Hồi Ức · Arc 05 — Ước Hẹn Ba Năm & Đào Vong Gia Mã (Ch. 321–385)]: Bước lên ngàn bậc đá trắng Vân Lam Sơn, Tiêu Viêm dùng Tiểu Phật Nộ Hỏa Liên đánh bại Nạp Lan Yên Nhiên, lộ chân thân 'Nham Kiêu = Tiêu Viêm!' và xé tan tờ Hưu Thư ba năm.",
+            "[Ký Ức Chương 05 — Ước Hẹn Ba Năm & Đào Vong Gia Mã]: Bước lên ngàn bậc đá trắng Vân Lam Sơn, Tiêu Viêm dùng Tiểu Phật Nộ Hỏa Liên đánh bại Nạp Lan Yên Nhiên, lộ chân thân 'Nham Kiêu = Tiêu Viêm!' và xé tan tờ Hưu Thư ba năm.",
             "Vân Lăng lật lọng bày Vân Yên Phúc Nhật Trận kéo theo Hải Ba Đông, Lăng Ảnh, Đấu Tông Mỹ Đỗ Toa đối đầu Lão Tông Chủ Vân Sơn; càng tàn khốc hơn khi Vân Lăng lén tập kích Ô Thản Thành khiến Tiêu Chiến bị Hắc Vụ Hồn Điện cuốn mất tích!",
             "Hóa tu la Nhị Thượng Vân Lam Sơn đối diện bi kịch 'Dược Nham — Vân Chi!', Dược Lão thức tỉnh trợ uy Song Sắc Hỏa Liên nổ tan xác Vân Lăng và đại chiến Đấu Tông Vân Sơn. Học Thiên Hỏa Tam Huyền Biến, được Vân Vận rơi lệ thả đi, Tiêu Viêm phá vây Trấn Quỷ Quan thề ba năm quay lại san bằng Vân Lam Tông!"
           ],
@@ -1267,7 +1267,7 @@
           },
           "lines": [
             "Cốc Ni Đại Sư (hai tay run run nâng bình ngọc xanh biếc): 'Dược lực tinh thuần ôn hòa bậc này... Vị Hắc Bào tiên sinh, xin thứ cho lão hủ mạo muội, ngài tuyệt đối là Luyện Dược Đại Sư ít nhất Nhị Phẩm đỉnh phong!'",
-            "Nhã Phi (cười cong khóe mắt như hồ ly tinh, dâng Thẻ Quý Khách VIP): 'Ô Thản Thành bé nhỏ bỗng đón một vị đại sư ẩn thế — Mễ Đặc Nhĩ xin giảm phí đấu giá xuống chỉ còn 2%, mong được kết thiện duyên lâu dài cùng tiên sinh!'",
+            "Nhã Phi (cười cong khóe mắt như hồ ly tinh, dâng Hắc Kim Quý Tân Bài): 'Ô Thản Thành bé nhỏ bỗng đón một vị đại sư ẩn thế — Mễ Đặc Nhĩ xin giảm phí đấu giá xuống chỉ còn 2%, mong được kết thiện duyên lâu dài cùng tiên sinh!'",
             "Giữa phiên đấu giá náo nhiệt, bình Trúc Cơ Linh Dịch được Tiêu Chiến mua lại cho con trai trong cảnh dở khóc dở cười, còn Tiêu Viêm ẩn trong bóng tối khéo léo nâng giá gài bẫy Tiêu Ninh phải bỏ số tiền cắt cổ mua viên cấm dược Tăng Khí Tán!",
             "Dược Lão (truyền âm đầy phấn khích khi đi ngang sạp đồ cổ): 'Hắc hắc, mảnh Hắc Thiết Phiến rỉ sét mua rẻ bèo ngoài kia bọc trọn quyển Đấu Kỹ Huyền Giai Đê Cấp [Hấp Chưởng]! Vi sư truyền thêm [Xuy Hỏa Chưởng] ghép thành Nhất Hấp Nhất Xuy — đủ để con quét sạch Lễ Thành Niên!'"
           ],
@@ -2039,7 +2039,7 @@
             "Vượt qua Trấn Quỷ Quan dưới ánh hoàng hôn đỏ rực, lần đầu tiên sắc mặt Dược Lão trở nên căm phẫn thấu xương khi vạch trần luồng Hắc Vụ đã bắt cóc Tiêu Chiến tại Ô Thản Thành: 'Kẻ đứng sau giúp Vân Sơn lên Đấu Tông và bắt cha con chính là thế lực kinh khủng nhất đại lục — HỒN ĐIỆN! Năm xưa chính nghịch đồ Hàn Phong đã cấu kết Hồn Điện hạ sát vi sư!'",
             "Dược Lão (trầm giọng): 'Cha con bị chúng bắt vì bí mật Đà Xá Cổ Đế Ngọc nên tạm thời vẫn giữ được tính mạng — nhưng thực lực Đại Đấu Sư hiện tại còn chưa đủ tư cách nhìn thấy ngưỡng cửa Hồn Điện đâu!'",
             "Tiêu Viêm (cắm chặt Huyền Trọng Xích xuống tảng đá biên giới, ngoái nhìn về phương Đông nơi đỉnh Vân Lam Sơn khuất sau mây đen, giọng vang như lời thề thép): 'Vân Sơn, Vân Lam Tông! Cứ rửa sạch cổ mà chờ đi — nhiều nhất ba năm, ngày Tiêu Viêm ta từ Học Viện Già Nam trở về, nhất định sẽ san bằng Vân Lam Sơn, khiến Vân Lam Tông gà chó không còn!!'",
-            "Mỹ Đỗ Toa (lạnh lùng nhìn biển cát đen phía trước): 'Phía sau Trấn Quỷ Quan là vùng đất vô pháp Hắc Giác Vực — đừng chết trước khi luyện xong Lục Phẩm Dung Linh Đan cho bổn vương đấy, tiểu tử!' [Hoàn Tất Quyển I — Mở Cổng Sang Quyển II: Hắc Giác Vực & Học Viện Già Nam!]"
+            "Mỹ Đỗ Toa (lạnh lùng nhìn biển cát đen phía trước): 'Phía sau Trấn Quỷ Quan là vùng đất vô pháp Hắc Giác Vực — đừng chết trước khi luyện xong Lục Phẩm Dung Linh Đan cho bổn vương đấy, tiểu tử!' [Khép Lại Hành Trình Gia Mã Đế Quốc — Mở Đường Tiến Vào Hắc Giác Vực & Học Viện Già Nam!]"
           ],
           "action": "flag:v1_q36_vol1_completed"
         }
@@ -2159,7 +2159,7 @@
           "lines": [
             "Dược Lão (lơ lửng cười hiền từ pha chút tinh quái): 'Hắc hắc đồ nhi, nhớ kỹ lời vi sư dặn: luyện đan quý ở linh hồn trầm ổn, chiến đấu quý ở tâm cảnh bất loạn!'",
             "Dược Lão: 'Đừng quên rèn luyện Bát Cực Băng, kiểm tra Lò Luyện Đan [L] và tích lũy Đấu Khí đều đặn — mục tiêu của chúng ta không chỉ là Vân Lam Sơn mà là đỉnh cao của Đấu Khí Đại Lục!'",
-            "Dược Lão: 'Nào, vi sư truyền một luồng hồn lực giúp con điều tức hồi phục toàn bộ HP và Đấu Khí!'"
+            "Dược Lão: 'Nào, vi sư truyền một luồng hồn lực giúp con điều tức hồi phục toàn bộ khí huyết và Đấu Khí!'"
           ],
           "action": "heal_full"
         }
@@ -2206,8 +2206,8 @@
           "default": true,
           "lines": [
             "Nhã Phi (mỉm cười đầy ẩn ý): 'Nhờ thương vụ Trúc Cơ Linh Dịch và cơn lốc Ngưng Huyết Tán đánh sập Gia Liệt Gia cùng Hắc Bào tiên sinh, tổng bộ Mễ Đặc Nhĩ ở Gia Mã Thánh Thành sắp triệu hồi ta về Đế Đô rồi!'",
-            "Nhã Phi: 'Thẻ Khách Quý VIP này giữ cẩn thận nhé — mai này gặp lại ở Tổng Bộ Hoàng Đô, tỷ sẽ tiếp đón đệ thật hậu hĩnh!'",
-            "Nhã Phi: 'Ghé phòng nghỉ VIP uống chén linh trà hồi phục thể lực đi nào!'"
+            "Nhã Phi: 'Hắc Kim Quý Tân Bài này giữ cẩn thận nhé — mai này gặp lại ở Tổng Bộ Hoàng Đô, tỷ sẽ tiếp đón đệ thật hậu hĩnh!'",
+            "Nhã Phi: 'Ghé nhã gian thượng hạng uống chén linh trà hồi phục thể lực đi nào!'"
           ],
           "action": "heal_full"
         }
@@ -2245,7 +2245,7 @@
           },
           "lines": [
             "Trưởng Lão Ủy Thác Ô Thản (giơ cuộn giấy treo thưởng): 'Gần đây Rừng Thiết Mộc Ngoại Ô và Hậu Sơn Rừng Trúc náo loạn hẳn lên! Đám Thiết Bối Sơn Trư phá nát thương lộ, còn thiếu gia Gia Liệt Áo dẫn người chặn đường cướp dược liệu!'",
-            "Trưởng Lão Ủy Thác Ô Thản: 'Các tu luyện giả trẻ muốn cày Đấu Chi Khí và kiếm Kim Tệ cứ nhận Ủy Thác Săn Quái hoặc Truy Nã Mini-Boss mà làm — phần thưởng Đá Cường Hóa không thiếu đâu!'",
+            "Trưởng Lão Ủy Thác Ô Thản: 'Các tu luyện giả trẻ muốn tu luyện Đấu Chi Khí và kiếm Kim Tệ cứ nhận Ủy Thác Săn Thú hoặc Truy Nã Thủ Lĩnh mà làm — phần thưởng Đá Cường Hóa không thiếu đâu!'",
             "Trưởng Lão Ủy Thác Ô Thản: 'Nhớ mang theo đủ Ngưng Huyết Tán trước khi ra khỏi cổng thành nhé!'"
           ],
           "action": "heal_full"
@@ -2328,7 +2328,7 @@
           "default": true,
           "lines": [
             "Dược Lão (Vách Đá Hậu Sơn) (cầm cây thước gỗ đen đặc gõ nhẹ vào lòng bàn tay cười ha hả): 'Vách đá rừng trúc Hậu Sơn này chính là nơi vi sư thức tỉnh từ Hắc Giới Chỉ và cũng là bãi rèn Bát Cực Băng cho con!'",
-            "Dược Lão (Vách Đá Hậu Sơn): 'Phía trên sân đá kia có đám gia đinh Gia Liệt Gia và Mini-Boss [Gia Liệt Áo] đang lén lút tụ tập — đánh sạch chúng đi để kiểm nghiệm ám kình Bát Cực Băng!'",
+            "Dược Lão (Vách Đá Hậu Sơn): 'Phía trên sân đá kia có đám gia đinh Gia Liệt Gia và Thủ Lĩnh Gia Liệt Áo đang lén lút tụ tập — đánh sạch chúng đi để kiểm nghiệm ám kình Bát Cực Băng!'",
             "Dược Lão (Vách Đá Hậu Sơn): 'Nhớ kỹ: Bát Cực Băng quý ở kình lực âm trầm bùng nổ từ trong ra ngoài. Ngồi xuống vi sư truyền khí hồi đầy thương thế cho rồi luyện tiếp!'"
           ],
           "action": "heal_full"
@@ -2413,7 +2413,7 @@
           "default": true,
           "lines": [
             "Quản Sự Ủy Thác Thanh Sơn (chỉ tay lên tấm bảng gỗ đầy lệnh truy nã): 'Muốn kiếm Ma Hạch Nhất – Nhị Giai và Kim Tệ nhanh nhất ở biên trấn thì cứ xem Bảng Ủy Thác Dong Binh Thanh Sơn!'",
-            "Quản Sự Ủy Thác Thanh Sơn: 'Ngoại Vi Ma Thú đang có hợp đồng săn Hỏa Tinh Viên, còn sâu trong Nội Vi có lệnh truy nã cực lớn nhắm vào [World Boss: Tiểu Tử Tinh Dực Sư Vương]!'",
+            "Quản Sự Ủy Thác Thanh Sơn: 'Ngoại Vi Ma Thú đang có hợp đồng săn Hỏa Tinh Viên, còn sâu trong Nội Vi có lệnh truy nã cực lớn nhắm vào Cự Phách Tiểu Tử Tinh Dực Sư Vương!'",
             "Quản Sự Ủy Thác Thanh Sơn: 'Nhớ kiểm tra kỹ Kim Sang Dược và Hồi Khí Đan trước khi vượt cổng Đông vào rừng sâu nhé!'"
           ],
           "action": "heal_full"
@@ -2703,8 +2703,8 @@
           "default": true,
           "lines": [
             "Đội Viên Tuyết Lam (trinh sát nhanh nhẹn đeo đoản đao, cười tươi đầy cảm kích): 'Đa tạ tam thiếu gia lần trước ra tay giải vây cho tiểu đội trinh sát tụi em khỏi đám Sa Chi Đoàn ngoài cửa thành!'",
-            "Đội Viên Tuyết Lam: 'Ngoài Sa Mạc Tháp Qua Nhĩ cực kỳ khắc nghiệt — đầy Sa Độc Hạt, Chiến Binh Xà Nhân tuần tiêu và cả World Boss [Song Đầu Hỏa Linh Xà] dưới tầng dung nham! Ai muốn săn thưởng cứ xem Bảng Ủy Thác Sa Mạc nhé!'",
-            "Đội Viên Tuyết Lam: 'Ngài uống chút nước ốc đảo mát lạnh hồi đầy HP và Đấu Khí trước khi ra biển cát đi!'"
+            "Đội Viên Tuyết Lam: 'Ngoài Sa Mạc Tháp Qua Nhĩ cực kỳ khắc nghiệt — đầy Sa Độc Hạt, Chiến Binh Xà Nhân tuần tiêu và cả Cự Phách Song Đầu Hỏa Linh Xà dưới tầng dung nham! Ai muốn săn thưởng cứ xem Bảng Ủy Thác Sa Mạc nhé!'",
+            "Đội Viên Tuyết Lam: 'Ngài uống chút nước ốc đảo mát lạnh hồi đầy khí huyết và Đấu Khí trước khi ra biển cát đi!'"
           ],
           "action": "heal_full"
         }
@@ -2789,7 +2789,7 @@
           "lines": [
             "Hội Trưởng Pháp Mã (cười hiền hậu đầy tự hào): 'Tam Tầng Chuyển Hỏa đúc nên Tam Văn Thanh Linh Đan nghiền nát Viêm Lợi! Trưởng Lão Danh Dự Nham Kiêu, Công Hội Luyện Dược Sư Gia Mã vĩnh viễn nợ ngươi một đại ân tình!'",
             "Hội Trưởng Pháp Mã: 'Dù ngươi là Nham Kiêu hay Tiêu Viêm của Tiêu Gia, kẻ nào dám vô cớ bắt nạt Quán Quân Đan Hội của Công Hội ta, lão già này tuyệt đối không ngồi yên đâu!'",
-            "Hội Trưởng Pháp Mã: 'Mời tiểu hữu dùng linh trà dưỡng hồn hồi đầy HP và Đấu Khí!'"
+            "Hội Trưởng Pháp Mã: 'Mời tiểu hữu dùng linh trà dưỡng hồn hồi đầy khí huyết và Đấu Khí!'"
           ],
           "action": "heal_full"
         }
@@ -2828,7 +2828,7 @@
           "lines": [
             "Thủ Lĩnh Nhã Phi (vẻ đẹp mặn mà sắc sảo giữa Tổng Bộ Đấu Giá Mễ Đặc Nhĩ năm tầng nguy nga): 'Tiêu Viêm đệ đệ, cuối cùng đệ cũng đặt chân tới Gia Mã Thánh Thành rồi! Từ thương vụ Ô Thản Thành năm nào, tỷ đã biết đệ tuyệt không phải cá trong ao cạn!'",
             "Thủ Lĩnh Nhã Phi: 'Nhưng tổng bộ nhiều trưởng lão cổ hủ cứ muốn gả tỷ cho tên võ biền Mộc Chiến của Mộc Gia để liên hôn chính trị — may mà Hải lão tổ trở về cùng đệ đúng lúc!'",
-            "Thủ Lĩnh Nhã Phi: 'Nghỉ ngơi tại sảnh VIP đi rồi tỷ sẽ tra toàn bộ tình báo Thất Huyễn Thanh Linh Tiên cho đệ!'"
+            "Thủ Lĩnh Nhã Phi: 'Nghỉ ngơi tại nhã gian thượng hạng đi rồi tỷ sẽ tra toàn bộ tình báo Thất Huyễn Thanh Linh Tiên cho đệ!'"
           ],
           "action": "heal_full"
         },
@@ -2985,16 +2985,16 @@
           "lines": [
             "Dược Lão (Biên Ải Trấn Quỷ Quan) (linh hồn đã hoàn toàn tỉnh táo ngưng thực hơn hẳn, ánh mắt uy nghiêm sáng rực): 'Hắc hắc, sống sót qua trận Đấu Tông Đại Chiến với Vân Sơn, lại lĩnh ngộ xong Thiên Hỏa Tam Huyền Biến — đồ nhi của ta thật sự trưởng thành rồi!'",
             "Dược Lão (Biên Ải Trấn Quỷ Quan): 'Trước mắt là Trấn Quỷ Quan — cửa ải cuối cùng ngăn cách Gia Mã Đế Quốc với vùng đất vô pháp Hắc Giác Vực! Phá tan đội Chấp Sự Bạch Y Vân Lam Tông đang chặn cổng đi, rồi vi sư sẽ nói cho con biết toàn bộ chân tướng về Hồn Điện!'",
-            "Dược Lão (Biên Ải Trấn Quỷ Quan): 'Lại đây vi sư điều tức hồi đầy Đấu Khí cho con trước trận phá vây cuối cùng của Quyển I!'"
+            "Dược Lão (Biên Ải Trấn Quỷ Quan): 'Lại đây vi sư điều tức hồi đầy Đấu Khí cho con trước trận phá vây cuối cùng tại Gia Mã Đế Quốc!'"
           ],
           "action": "heal_full"
         },
         {
           "default": true,
           "lines": [
-            "Dược Lão (Biên Ải Trấn Quỷ Quan) (ánh mắt rực cháy chiến ý nhìn về Cổng Đông sang Hẻm Núi Hắc Phong): 'Quyển I tại Gia Mã Đế Quốc đã khép lại bằng máu và lời thề! Phía trước là Hắc Giác Vực cường giả như mây và thánh địa Học Viện Già Nam!'",
+            "Dược Lão (Biên Ải Trấn Quỷ Quan) (ánh mắt rực cháy chiến ý nhìn về Cổng Đông sang Hẻm Núi Hắc Phong): 'Hành trình tại Gia Mã Đế Quốc đã khép lại bằng máu và lời thề! Phía trước là Hắc Giác Vực cường giả như mây và thánh địa Học Viện Già Nam!'",
             "Dược Lão (Biên Ải Trấn Quỷ Quan): 'Tại Nội Viện Già Nam không chỉ có Huân Nhi đang chờ con, mà còn ẩn giấu ngọn Dị Hỏa thứ hai trên con đường Phần Quyết — #14 Vẫn Lạc Tâm Viêm!'",
-            "Dược Lão (Biên Ải Trấn Quỷ Quan): 'Nghỉ ngơi hồi đầy thể lực đi tiểu tử — bước qua cổng Đông kia là chính thức mở màn Quyển II rồi!'"
+            "Dược Lão (Biên Ải Trấn Quỷ Quan): 'Nghỉ ngơi hồi đầy thể lực đi tiểu tử — bước qua cổng Đông kia là chính thức mở màn hành trình Hắc Giác Vực rồi!'"
           ],
           "action": "heal_full"
         }
@@ -3019,7 +3019,7 @@
       "id": "v1_bounty_01_son_tru_thiet_moc",
       "volume": 1,
       "title": "Ủy Thác Ô Thản: Săn Thiết Bối Sơn Trư",
-      "objective": "Tiêu diệt 6 Thiết Bối Sơn Trư tại Rừng Thiết Mộc Ngoại Ô (Map Up Quái) để bảo vệ thương đạo và gom Tẩy Cốt Hoa.",
+      "objective": "Tiêu diệt 6 Thiết Bối Sơn Trư tại Rừng Thiết Mộc Ngoại Ô để bảo vệ thương đạo và gom Tẩy Cốt Hoa.",
       "zone_id": "v1_grind_rung_thiet_moc",
       "enemy_id": "v1_mob_thiet_boi_son_tru",
       "target_count": 6,
@@ -3030,8 +3030,8 @@
     {
       "id": "v1_bounty_02_boss_gia_liet_ao",
       "volume": 1,
-      "title": "Truy Nã Mini-Boss: Thiếu Gia Gia Liệt Áo",
-      "objective": "Đánh bại Mini-Boss [Thiếu Gia Gia Liệt Áo] đang tụ tập phục kích tại Hậu Sơn Rừng Trúc Tiêu Gia.",
+      "title": "Truy Nã Thủ Lĩnh: Thiếu Gia Gia Liệt Áo",
+      "objective": "Đánh bại Thủ Lĩnh Thiếu Gia Gia Liệt Áo đang tụ tập phục kích tại Hậu Sơn Rừng Trúc Tiêu Gia.",
       "zone_id": "v1_grind_hau_son_truc",
       "enemy_id": "v1_boss_gia_liet_ao",
       "target_count": 1,
@@ -3054,8 +3054,8 @@
     {
       "id": "v1_bounty_04_boss_tieu_tu_tinh_su",
       "volume": 1,
-      "title": "Truy Nã World Boss: Tiểu Tử Tinh Dực Sư Vương",
-      "objective": "Hợp lực đánh bại World Boss [Tiểu Tử Tinh Dực Sư Vương] tại Nội Vi Ma Thú & Hang Sư Vương để đoạt Tử Tinh Nguyên.",
+      "title": "Truy Nã Cự Phách: Tiểu Tử Tinh Dực Sư Vương",
+      "objective": "Hợp lực đánh bại Cự Phách Tiểu Tử Tinh Dực Sư Vương tại Nội Vi Ma Thú & Hang Sư Vương để đoạt Tử Tinh Nguyên.",
       "zone_id": "v1_grind_ma_thu_noi_vi",
       "enemy_id": "v1_boss_tieu_tu_tinh_su",
       "target_count": 1,
@@ -3066,8 +3066,8 @@
     {
       "id": "v1_bounty_05_boss_song_dau_hoa_linh_xa",
       "volume": 1,
-      "title": "Truy Nã World Boss: Song Đầu Hỏa Linh Xà",
-      "objective": "Hợp lực hạ gục World Boss [Song Đầu Hỏa Linh Xà] canh giữ sông dung nham tại Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham.",
+      "title": "Truy Nã Cự Phách: Song Đầu Hỏa Linh Xà",
+      "objective": "Hợp lực hạ gục Cự Phách Song Đầu Hỏa Linh Xà canh giữ sông dung nham tại Sa Mạc Tháp Qua Nhĩ & Địa Huyệt Dung Nham.",
       "zone_id": "v1_grind_sa_mac_xa_nhan",
       "enemy_id": "v1_boss_song_dau_hoa_linh_xa",
       "target_count": 1,
@@ -3079,7 +3079,7 @@
       "id": "v1_bounty_06_chap_su_van_lam_tran_quy",
       "volume": 1,
       "title": "Ủy Thác Biên Ải: Phá Vòng Vây Chấp Sự Bạch Y Vân Lam Tông",
-      "objective": "Tiêu diệt 5 Chấp Sự Bạch Y Vân Lam Tông phong tỏa tại Biên Ải Trấn Quỷ Quan (Khu Tự Do PK).",
+      "objective": "Tiêu diệt 5 Chấp Sự Bạch Y Vân Lam Tông phong tỏa tại Biên Ải Trấn Quỷ Quan (Chiến Địa Vô Pháp).",
       "zone_id": "v1_pk_tran_quy_quan",
       "enemy_id": "v1_elite_chap_su_van_lam",
       "target_count": 5,

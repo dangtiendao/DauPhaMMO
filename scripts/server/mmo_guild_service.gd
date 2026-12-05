@@ -13,6 +13,7 @@ extends RefCounted
 const CREATE_GUILD_COST: int = 200
 const MAX_GUILD_MEMBERS: int = 30
 const MAX_HALL_LEVEL: int = 5
+const TERRITORY_SHIELD_SEC: int = 300
 
 const HALL_DEFS: Dictionary = {
 	"dan_duong": { "name": "Đan Đường", "desc": "+4% Tỷ Lệ Luyện Đan · +6% HP tối đa / cấp", "color": "#80ED99" },
@@ -30,8 +31,12 @@ const GUILD_BOSS_CYCLE: Array = [
 ]
 
 var net: Node = null
+var territory_shield_enabled: bool = true
+var siege_window_enabled: bool = false
+var siege_start_hour: int = 20
+var siege_end_hour: int = 22
 var pending_guild_invites: Dictionary = {}   # target_pid -> { "guild_id", "guild_name", "inviter_name" }
-var active_guild_bosses: Dictionary = {}     # zone_id -> { "guild_id", "boss_id", "started_ms" }
+var active_guild_bosses: Dictionary = {}     # zone_id -> { "guild_id", "boss_id", "avg_realm", "started_ms" }
 var active_territory_wars: Dictionary = {}   # "territory_war_<tid>" -> { "territory_id", "boss_id", "started_ms" }
 
 
@@ -442,13 +447,32 @@ func handle_start_guild_boss(peer_id: int) -> Dictionary:
 	var g: Dictionary = net.persistence.guilds[gid] as Dictionary
 	var zid: String = "guild_boss_" + gid
 
-	# Nếu phòng Boss Tông Môn chưa mở -> triệu hồi Boss mới
+	# Tập hợp thành viên Tông Môn cùng khu vào Đấu Trường & tính Cảnh Giới trung bình
+	var origin_zone: String = prof.zone_id
+	var entering: Array = []
+	var realm_sum: int = 0
+	for pid_v in net.server_players.keys():
+		var op: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
+		if op != null and op.guild_id == gid and not op.is_dead and (op.peer_id == peer_id or op.zone_id == origin_zone):
+			entering.append(op)
+			realm_sum += clampi(op.realm_index, 1, 12)
+	var avg_realm: int = clampi(int(round(float(realm_sum) / float(maxi(1, entering.size())))), 1, 12)
+
+	# Nếu phòng Boss Tông Môn chưa mở -> triệu hồi Boss mới theo Canon v2.0 power curve
 	var need_spawn: bool = not active_guild_bosses.has(zid)
 	if need_spawn and net.combat_sim != null:
 		var clears: int = int(g.get("boss_clears", 0))
 		var bid: String = str(GUILD_BOSS_CYCLE[clears % GUILD_BOSS_CYCLE.size()])
-		var hp_val: float = 2800.0 + float(clears) * 1400.0
-		var atk_val: float = 26.0 + float(clears) * 6.0
+		var base: Dictionary = MmoDatabase.get_realm_combat_baseline(avg_realm)
+		var b_hp: float = float(base["hp"])
+		var b_dps: float = float(base["dps"])
+		var b_def: float = float(base["def"])
+		var b_exp: int = int(base["exp_unit"])
+		var b_gold: int = int(base["gold_unit"])
+		var clear_scale: float = 1.0 + minf(float(clears), 15.0) * 0.12
+		var hp_val: float = roundf(b_dps * 34.0 * clear_scale)
+		var atk_val: float = roundf(b_def * 0.35 + b_hp * 0.13)
+		var def_val: float = roundf(b_def * 1.2)
 		net.combat_sim.zone_enemies[zid] = []
 		net.combat_sim.zone_hazards[zid] = []
 		net.combat_sim.spawn_custom_enemy(zid, bid, Vector2(1040.0, 480.0), {
@@ -459,22 +483,26 @@ func handle_start_guild_boss(peer_id: int) -> Dictionary:
 			"name_override": "[BOSS TÔNG MÔN Lv.%d] %s" % [clears + 1, str(MmoDatabase.get_enemy_def(bid).get("name", bid))],
 			"hp_override": hp_val,
 			"atk_override": atk_val,
+			"def_override": def_val,
 			"respawn_sec": 9999.0,
-			"exp_reward": 350 + clears * 120,
-			"gold_reward": 200 + clears * 60
+			"exp_reward": maxi(350 + clears * 120, int(round(float(b_exp) * 0.75))),
+			"gold_reward": maxi(200 + clears * 60, int(round(float(b_gold) * 0.80)))
 		})
-		active_guild_bosses[zid] = { "guild_id": gid, "boss_id": bid, "started_ms": Time.get_ticks_msec() }
-		broadcast_guild_system_chat(gid, "🐉 %s đã khai mở Boss Tông Môn (Cấp %d)! Toàn bang hãy bấm [Vào Boss Tông Môn] trong bảng [G]!" % [prof.display_name, clears + 1])
+		active_guild_bosses[zid] = {
+			"guild_id": gid,
+			"boss_id": bid,
+			"avg_realm": avg_realm,
+			"started_ms": Time.get_ticks_msec()
+		}
+		broadcast_guild_system_chat(gid, "🐉 %s đã khai mở Boss Tông Môn (Cấp %d · CG %d)! Toàn bang hãy bấm [Vào Boss Tông Môn] trong bảng [G]!" % [prof.display_name, clears + 1, avg_realm])
 
 	# Đưa người gọi (và thành viên Tông Môn ở cùng khu) vào Đấu Trường Boss Bang
-	var origin_zone: String = prof.zone_id
 	var moved: int = 0
-	for pid_v in net.server_players.keys():
-		var op: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
-		if op != null and op.guild_id == gid and not op.is_dead and (op.peer_id == peer_id or op.zone_id == origin_zone):
-			var sp := Vector2(310.0 + float(moved % 3) * 60.0, 400.0 + float(int(moved / 3)) * 80.0)
-			net._server_move_player_to_zone(op.peer_id, zid, sp)
-			moved += 1
+	for op_v in entering:
+		var op2: PlayerProfile = op_v as PlayerProfile
+		var sp := Vector2(310.0 + float(moved % 3) * 60.0, 400.0 + float(int(moved / 3)) * 80.0)
+		net._server_move_player_to_zone(op2.peer_id, zid, sp)
+		moved += 1
 	return { "ok": true, "zone_id": zid, "members_entered": moved }
 
 
@@ -483,6 +511,7 @@ func on_guild_boss_killed(zid: String) -> void:
 		return
 	var meta: Dictionary = active_guild_bosses[zid] as Dictionary
 	var gid: String = str(meta.get("guild_id", ""))
+	var avg_realm: int = clampi(int(meta.get("avg_realm", 1)), 1, 12)
 	active_guild_bosses.erase(zid)
 	if not net.persistence.guilds.has(gid):
 		return
@@ -491,13 +520,17 @@ func on_guild_boss_killed(zid: String) -> void:
 	g["fund_gold"] = int(g.get("fund_gold", 0)) + 400
 	net.persistence.save_guilds()
 
+	var base: Dictionary = MmoDatabase.get_realm_combat_baseline(avg_realm)
+	var gold_rew: int = maxi(280, int(base["gold_unit"]) * 4)
+	var exp_rew: int = maxi(450, int(base["exp_unit"]) * 3)
+
 	for pid_v in net.server_players.keys():
 		var op: PlayerProfile = net.server_players[int(pid_v)] as PlayerProfile
 		if op != null and op.guild_id == gid and op.zone_id == zid:
-			op.gold += 280
+			op.gold += gold_rew
 			op.enhance_stones += 4
-			op.grant_exp(450)
-			net._broadcast_floating_text(zid, op.pos + Vector2(0, -112), "🏆 HẠ BOSS TÔNG MÔN! +280 Vàng · +4 Đá · +400 Quỹ", "#FFD166")
+			op.grant_exp(exp_rew)
+			net._broadcast_floating_text(zid, op.pos + Vector2(0, -112), "🏆 HẠ BOSS TÔNG MÔN! +%d Vàng · +%d EXP · +4 Đá · +400 Quỹ" % [gold_rew, exp_rew], "#FFD166")
 			net._send_profile_sync(op.peer_id, op)
 			net.persist_player_now(op)
 
@@ -505,6 +538,34 @@ func on_guild_boss_killed(zid: String) -> void:
 	net._server_broadcast_system_chat("world", "", "🐉 [Boss Tông Môn] Tông Môn 【%s】 đã đánh bại Boss Bang Cấp %d (+400 Quỹ Tông Môn)!" % [
 		str(g.get("name", "")), int(g["boss_clears"])
 	])
+
+
+func is_siege_window_open(hour_override: int = -1) -> bool:
+	if not siege_window_enabled:
+		return true
+	var hr: int = hour_override
+	if hr < 0:
+		var dt: Dictionary = Time.get_datetime_dict_from_system()
+		hr = int(dt.get("hour", siege_start_hour))
+	if siege_start_hour <= siege_end_hour:
+		return hr >= siege_start_hour and hr < siege_end_hour
+	return hr >= siege_start_hour or hr < siege_end_hour
+
+
+func get_territory_shield_remaining(territory_id: String, now_unix: int = -1) -> int:
+	if not territory_shield_enabled or territory_id == "" or net == null or net.persistence == null:
+		return 0
+	if not net.persistence.territories.has(territory_id):
+		return 0
+	var rec: Dictionary = net.persistence.territories[territory_id] as Dictionary
+	if str(rec.get("guild_id", "")) == "":
+		return 0
+	var captured_at: int = int(rec.get("captured_at", 0))
+	if captured_at <= 0:
+		return 0
+	var cur_ts: int = now_unix if now_unix >= 0 else int(Time.get_unix_time_from_system())
+	var elapsed: int = maxi(0, cur_ts - captured_at)
+	return maxi(0, TERRITORY_SHIELD_SEC - elapsed)
 
 
 func handle_enter_territory_war(peer_id: int, territory_id: String) -> Dictionary:
@@ -521,6 +582,10 @@ func handle_enter_territory_war(peer_id: int, territory_id: String) -> Dictionar
 	if prof.is_dead:
 		net._server_send_notice(peer_id, "Bạn đang trọng thương, hãy hồi sinh trước khi tham gia Công Thành Chiến!")
 		return { "ok": false, "msg": "Nhân vật đang trọng thương." }
+	if not is_siege_window_open():
+		var win_msg: String = "Ngoài khung giờ Công Thành (%02d:00–%02d:00)!" % [siege_start_hour, siege_end_hour]
+		net._server_send_notice(peer_id, win_msg)
+		return { "ok": false, "msg": win_msg }
 
 	var gid: String = prof.guild_id
 	var zid: String = "territory_war_" + territory_id
@@ -530,8 +595,16 @@ func handle_enter_territory_war(peer_id: int, territory_id: String) -> Dictionar
 			if en_v is Dictionary and bool((en_v as Dictionary).get("alive", false)):
 				has_alive_enemy = true
 				break
+	var war_ongoing: bool = active_territory_wars.has(zid) and has_alive_enemy
 
-	if (not active_territory_wars.has(zid) or not has_alive_enemy) and net.combat_sim != null:
+	if territory_shield_enabled and not war_ongoing:
+		var rem: int = get_territory_shield_remaining(territory_id)
+		if rem > 0:
+			var shield_msg: String = "Thành Trì đang được bảo hộ (còn %ds)!" % rem
+			net._server_send_notice(peer_id, shield_msg)
+			return { "ok": false, "msg": shield_msg, "shield_remaining_sec": rem }
+
+	if not war_ongoing and net.combat_sim != null:
 		var boss_id: String = str(tdef["boss_id"])
 		if MmoDatabase.get_enemy_def(boss_id).is_empty():
 			boss_id = str(tdef.get("fallback_boss_id", "van_son_boss"))
@@ -545,11 +618,12 @@ func handle_enter_territory_war(peer_id: int, territory_id: String) -> Dictionar
 			"is_territory_boss": true,
 			"territory_id": territory_id,
 			"name_override": "[THỦ THÀNH %s] %s" % [str(tdef["name"]).to_upper(), str(MmoDatabase.get_enemy_def(boss_id).get("name", boss_id))],
-			"hp_override": float(tdef.get("boss_hp", 4200.0)),
-			"atk_override": float(tdef.get("boss_atk", 36.0)),
+			"hp_override": float(tdef.get("boss_hp", 480000.0)),
+			"atk_override": float(tdef.get("boss_atk", 950.0)),
+			"def_override": float(tdef.get("boss_def", 750.0)),
 			"respawn_sec": 9999.0,
-			"exp_reward": 600,
-			"gold_reward": 320
+			"exp_reward": int(tdef.get("exp_reward", 600)),
+			"gold_reward": int(tdef.get("gold_reward", 320))
 		})
 		active_territory_wars[zid] = {
 			"territory_id": territory_id,
@@ -588,6 +662,8 @@ func on_territory_boss_killed(zid: String, winner_guild_id: String, winner_playe
 	var gname: String = str(g.get("name", ""))
 	var tname: String = str(tdef.get("name", tid))
 	var fund_rew: int = int(tdef.get("fund_reward", 300))
+	var gold_rew: int = maxi(320, int(tdef.get("gold_reward", 320)))
+	var exp_rew: int = maxi(600, int(tdef.get("exp_reward", 600)))
 
 	net.persistence.territories[tid] = {
 		"territory_id": tid,
@@ -604,11 +680,11 @@ func on_territory_boss_killed(zid: String, winner_guild_id: String, winner_playe
 		if op == null:
 			continue
 		if op.guild_id == winner_guild_id and op.zone_id == zid:
-			op.gold += 320
+			op.gold += gold_rew
 			op.enhance_stones += 5
-			op.grant_exp(600)
+			op.grant_exp(exp_rew)
 			op.territory_captures_count += 1
-			net._broadcast_floating_text(zid, op.pos + Vector2(0, -112), "🏯 CHIẾM LĨNH %s! +%d Quỹ Tông Môn" % [tname, fund_rew], "#FFD166")
+			net._broadcast_floating_text(zid, op.pos + Vector2(0, -112), "🏯 CHIẾM LĨNH %s! +%d Vàng · +%d EXP · +%d Quỹ Tông Môn" % [tname, gold_rew, exp_rew, fund_rew], "#FFD166")
 			if net.combat_sim != null:
 				net.combat_sim.evaluate_achievements(op)
 			op.recalc_stats(false)
@@ -633,6 +709,7 @@ func on_territory_boss_killed(zid: String, winner_guild_id: String, winner_playe
 
 func build_territories_snapshot() -> Array:
 	var out: Array = []
+	var siege_open: bool = is_siege_window_open()
 	for td_v in MmoDatabase.TERRITORY_DEFS:
 		if not (td_v is Dictionary):
 			continue
@@ -655,6 +732,10 @@ func build_territories_snapshot() -> Array:
 		entry["captured_by"] = captured_by
 		entry["captured_at"] = captured_at
 		entry["war_active"] = active_territory_wars.has("territory_war_" + tid)
+		entry["shield_remaining_sec"] = get_territory_shield_remaining(tid)
+		entry["pvp_enabled"] = true
+		entry["siege_open"] = siege_open
+		entry["recommended_realm"] = int(entry.get("recommended_realm", 1))
 		out.append(entry)
 	return out
 

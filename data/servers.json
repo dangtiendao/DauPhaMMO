@@ -1,0 +1,29 @@
+{
+	"version": "2.6-crossplay",
+	"servers": [
+		{
+			"id": "s1_local",
+			"name": "Server 1 — Máy Cục Bộ / LAN (127.0.0.1:24560)",
+			"host": "127.0.0.1",
+			"port": 24560,
+			"dtls": false,
+			"ca": ""
+		},
+		{
+			"id": "s1_emulator",
+			"name": "Android Emulator → Host PC (10.0.2.2:24560)",
+			"host": "10.0.2.2",
+			"port": 24560,
+			"dtls": false,
+			"ca": ""
+		},
+		{
+			"id": "s1_vps_dtls",
+			"name": "Server Chính Thức (VPS DTLS — Tự Nhập Domain)",
+			"host": "play.dauphammo.example.com",
+			"port": 24560,
+			"dtls": true,
+			"ca": ""
+		}
+	]
+}

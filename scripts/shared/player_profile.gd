@@ -163,9 +163,9 @@ var active_set_lines: Array = []
 var skill_slots: Array[String] = DEFAULT_SKILL_SLOTS.duplicate()
 var unlocked_skills: Array = []
 
-# Vị trí & Trạng thái Zone
+# Vị trí & Trạng thái Zone / Khu (mặc định Khu 0, đếm từ 0 .. X-1)
 var zone_id: String = "v1_lang_tieu_gia"
-var channel_id: int = 1
+var channel_id: int = 0
 var pos: Vector2 = Vector2(1120.0, 920.0)
 var velocity: Vector2 = Vector2.ZERO
 var facing_left: bool = false
@@ -236,6 +236,18 @@ static func get_starter_skill_slots(eid: String) -> Array[String]:
 	for s in raw:
 		out.append(str(s))
 	return out
+
+
+static func get_realm_max_stage(r_idx: int) -> int:
+	if MmoDatabase != null:
+		for r_v in MmoDatabase.realms_list:
+			if r_v is Dictionary and int((r_v as Dictionary).get("index", 0)) == r_idx:
+				return maxi(1, int((r_v as Dictionary).get("max_stage", 9)))
+	if r_idx == 10:
+		return 3
+	if r_idx == 12:
+		return 1
+	return 9
 
 
 func grant_starter_kit() -> void:
@@ -392,14 +404,15 @@ func grant_exp(amount: int) -> bool:
 	exp += amount
 	var leveled: bool = false
 	var safety: int = 0
-	while exp >= exp_required and safety < 20:
+	while exp >= exp_required and safety < 100:
 		safety += 1
-		if realm_index >= 12 and stage >= 9:
+		var cur_max_st: int = get_realm_max_stage(realm_index)
+		if realm_index >= 12 and stage >= cur_max_st:
 			exp = exp_required
 			break
 		exp -= exp_required
 		stage += 1
-		if stage > 9:
+		if stage > cur_max_st:
 			stage = 1
 			realm_index = mini(12, realm_index + 1)
 		leveled = true
@@ -540,6 +553,7 @@ func to_dict() -> Dictionary:
 		"unlocked_skills": unlocked_skills.duplicate(),
 		"zone_id": zone_id,
 		"channel_id": channel_id,
+		"khu_id": channel_id,
 		"pos_x": pos.x,
 		"pos_y": pos.y,
 		"vel_x": velocity.x,
@@ -651,7 +665,13 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 		p.active_buffs = (d["active_buffs"] as Array).duplicate(true)
 
 	p.zone_id = str(d.get("zone_id", "v1_lang_tieu_gia"))
-	p.channel_id = maxi(1, int(d.get("channel_id", 1)))
+	if d.has("khu_id"):
+		p.channel_id = maxi(0, int(d.get("khu_id", 0)))
+	elif d.has("channel_id"):
+		# Di trú save cũ (trước đây đếm 1-based Kênh 1..3 -> nay 0-based Khu 0..X-1)
+		p.channel_id = maxi(0, int(d.get("channel_id", 1)) - 1)
+	else:
+		p.channel_id = 0
 	p.pos = Vector2(float(d.get("pos_x", 1120.0)), float(d.get("pos_y", 920.0)))
 	p.velocity = Vector2(float(d.get("vel_x", 0.0)), float(d.get("vel_y", 0.0)))
 	p.facing_left = bool(d.get("facing_left", false))

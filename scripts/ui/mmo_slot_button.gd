@@ -32,6 +32,12 @@ var cd_center_lbl: Label
 var _cached_sub_col: Color = Color(-1, -1, -1, -1)
 var _cached_cd_txt: String = ""
 var _visual_initialized: bool = false
+var _is_hovered: bool = false
+var _slot_px: int = 56
+var _touch_holding: bool = false
+var _touch_hold_time: float = 0.0
+var _touch_tooltip_shown: bool = false
+const MOBILE_HOLD_TOOLTIP_SEC: float = 0.42
 
 
 func _ready() -> void:
@@ -40,10 +46,14 @@ func _ready() -> void:
 	clip_contents = true
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
+	button_down.connect(_on_button_down)
+	button_up.connect(_on_button_up)
+	pressed.connect(_on_slot_pressed)
 
 
 func configure_slot(key_txt: String, slot_px: int = 56, accent: Color = Color("#2EC4B6")) -> void:
 	key_label_text = key_txt
+	_slot_px = slot_px
 	accent_color = accent
 	is_ultimate_slot = (key_txt == "F")
 	custom_minimum_size = Vector2(slot_px, slot_px)
@@ -59,12 +69,13 @@ func configure_slot(key_txt: String, slot_px: int = 56, accent: Color = Color("#
 		icon_rect.offset_bottom = -5
 		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(icon_rect)
 
 	if key_badge_lbl == null:
 		key_badge_lbl = Label.new()
-		key_badge_lbl.position = Vector2(4, 2)
+		key_badge_lbl.position = Vector2(6, 4)
 		key_badge_lbl.add_theme_font_size_override("font_size", 10 if slot_px >= 48 else 9)
 		key_badge_lbl.add_theme_color_override("font_color", Color("#FFD166"))
 		key_badge_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.05, 1.0))
@@ -79,10 +90,10 @@ func configure_slot(key_txt: String, slot_px: int = 56, accent: Color = Color("#
 		sub_badge_lbl.anchor_right = 1.0
 		sub_badge_lbl.anchor_top = 1.0
 		sub_badge_lbl.anchor_bottom = 1.0
-		sub_badge_lbl.offset_left = 2
-		sub_badge_lbl.offset_right = -4
-		sub_badge_lbl.offset_top = -15
-		sub_badge_lbl.offset_bottom = -2
+		sub_badge_lbl.offset_left = 4
+		sub_badge_lbl.offset_right = -6
+		sub_badge_lbl.offset_top = -17
+		sub_badge_lbl.offset_bottom = -4
 		sub_badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		sub_badge_lbl.add_theme_font_size_override("font_size", 10)
 		sub_badge_lbl.add_theme_color_override("font_color", Color("#F8F9FA"))
@@ -117,6 +128,14 @@ func _apply_frame_styles() -> void:
 	add_theme_stylebox_override("hover", sb_h)
 	add_theme_stylebox_override("pressed", sb_p)
 	add_theme_stylebox_override("disabled", sb_n)
+
+
+func set_key_label(key_txt: String) -> void:
+	key_label_text = key_txt
+	if key_badge_lbl != null:
+		key_badge_lbl.text = key_label_text
+		var fs: int = 10 if (_slot_px >= 48 and key_txt.length() <= 2) else 9
+		key_badge_lbl.add_theme_font_size_override("font_size", fs)
 
 
 func set_notify_badge(show_badge: bool) -> void:
@@ -210,6 +229,11 @@ func _process(delta: float) -> void:
 	if ready_flash_timer > 0.0:
 		ready_flash_timer = maxf(0.0, ready_flash_timer - delta)
 		need_draw = true
+	if _touch_holding and MmoPlatform.is_mobile():
+		_touch_hold_time += delta
+		if not _touch_tooltip_shown and _touch_hold_time >= MOBILE_HOLD_TOOLTIP_SEC and not tooltip_data.is_empty():
+			_touch_tooltip_shown = true
+			slot_hovered.emit(tooltip_data, get_global_rect().position + Vector2(size.x * 0.5, 0.0))
 	if need_draw:
 		queue_redraw()
 
@@ -217,6 +241,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not is_locked:
 		draw_rect(Rect2(3, 3, size.x - 6, size.y * 0.34), Color(1.0, 1.0, 1.0, 0.06), true)
+		if _is_hovered:
+			draw_rect(Rect2(2, 2, size.x - 4, size.y - 4), Color(1.0, 0.94, 0.72, 0.13), true)
+			draw_rect(Rect2(1.5, 1.5, size.x - 3.0, size.y - 3.0), Color(1.0, 0.86, 0.45, 0.70), false, 1.6)
 	if is_active_glow and not is_locked:
 		var a: float = 0.55 + sin(pulse_phase) * 0.35
 		draw_rect(Rect2(2, 2, size.x - 4, size.y - 4), Color(accent_color.r, accent_color.g, accent_color.b, a), false, 2.5)
@@ -238,9 +265,39 @@ func _draw() -> void:
 
 
 func _on_mouse_entered() -> void:
+	if MmoPlatform.is_mobile():
+		return
+	_is_hovered = true
+	queue_redraw()
 	if not tooltip_data.is_empty():
 		slot_hovered.emit(tooltip_data, get_global_rect().position + Vector2(size.x * 0.5, 0.0))
 
 
 func _on_mouse_exited() -> void:
+	_is_hovered = false
+	_touch_holding = false
+	_touch_hold_time = 0.0
+	if _touch_tooltip_shown:
+		_touch_tooltip_shown = false
+	queue_redraw()
 	slot_unhovered.emit()
+
+
+func _on_button_down() -> void:
+	if MmoPlatform.is_mobile():
+		_touch_holding = true
+		_touch_hold_time = 0.0
+		_touch_tooltip_shown = false
+
+
+func _on_button_up() -> void:
+	_touch_holding = false
+	_touch_hold_time = 0.0
+	if _touch_tooltip_shown:
+		_touch_tooltip_shown = false
+		slot_unhovered.emit()
+
+
+func _on_slot_pressed() -> void:
+	if DisplayServer.get_name() != "headless":
+		MmoUiStyle.play_ui_sfx("ui_click", 0.05)

@@ -153,6 +153,21 @@ func _collect_group_members_for_dungeon(leader_pid: int) -> Array:
 	return group
 
 
+func _get_avg_party_realm(members: Array) -> int:
+	if net == null or members.is_empty():
+		return 1
+	var total_r: int = 0
+	var cnt: int = 0
+	for m_v in members:
+		var mp: PlayerProfile = net.server_players.get(int(m_v)) as PlayerProfile
+		if mp != null:
+			total_r += clampi(mp.realm_index, 1, 12)
+			cnt += 1
+	if cnt <= 0:
+		return 1
+	return clampi(int(round(float(total_r) / float(cnt))), 1, 12)
+
+
 # ==============================================================================
 # 1. THIÊN PHẦN LUYỆN KHÍ THÁP CO-OP (INSTANCED 1–4 NGƯỜI + CHÚC PHÚC)
 # ==============================================================================
@@ -209,6 +224,16 @@ func _spawn_tower_floor_wave(zid: String) -> void:
 	var floor_num: int = int(inst["floor"])
 	var members: Array = inst["members"] as Array
 	var party_scale: float = 1.0 + 0.35 * float(maxi(0, members.size() - 1))
+	var avg_realm: int = _get_avg_party_realm(members)
+	var base: Dictionary = MmoDatabase.get_realm_combat_baseline(avg_realm)
+	var b_hp: float = float(base["hp"])
+	var b_dps: float = float(base["dps"])
+	var b_def: float = float(base["def"])
+	var b_exp: int = int(base["exp_unit"])
+	var b_gold: int = int(base["gold_unit"])
+	var floor_mult: float = 1.0 + float(maxi(0, floor_num - 1)) * 0.14
+	var atk_floor_mult: float = 1.0 + float(maxi(0, floor_num - 1)) * 0.06
+	var def_floor_mult: float = 1.0 + float(maxi(0, floor_num - 1)) * 0.04
 	net.combat_sim.zone_enemies[zid] = []
 	net.combat_sim.zone_hazards[zid] = []
 
@@ -218,32 +243,36 @@ func _spawn_tower_floor_wave(zid: String) -> void:
 
 	if is_boss_floor:
 		var bid: String = str(boss_cycle[int((floor_num / 3) - 1) % boss_cycle.size()])
-		var bhp: float = (950.0 + float(floor_num) * 420.0) * party_scale
-		var batk: float = 18.0 + float(floor_num) * 4.5
+		var bhp: float = roundf(b_dps * 26.0 * floor_mult * party_scale)
+		var batk: float = roundf(b_def * 0.35 + b_hp * 0.125 * atk_floor_mult)
+		var bdef: float = roundf(b_def * 1.1 * def_floor_mult)
 		net.combat_sim.spawn_custom_enemy(zid, bid, Vector2(1040.0, 480.0), {
 			"is_boss": true,
 			"is_instance_enemy": true,
 			"hp_override": bhp,
 			"atk_override": batk,
+			"def_override": bdef,
 			"respawn_sec": 9999.0,
-			"exp_reward": 120 + floor_num * 35,
-			"gold_reward": 60 + floor_num * 20
+			"exp_reward": maxi(120 + floor_num * 35, int(round(float(b_exp) * 0.75 * floor_mult))),
+			"gold_reward": maxi(60 + floor_num * 20, int(round(float(b_gold) * 0.75 * floor_mult)))
 		})
 	else:
 		var mob_cnt: int = mini(4, 2 + int(floor_num / 4))
 		for i in range(mob_cnt):
 			var mid: String = str(mob_pool[(floor_num + i) % mob_pool.size()])
 			var mpos := Vector2(960.0 + float(i % 2) * 140.0, 320.0 + float(i) * 105.0)
-			var mhp: float = (340.0 + float(floor_num) * 145.0) * party_scale
-			var matk: float = 12.0 + float(floor_num) * 2.8
+			var mhp: float = roundf(b_dps * 4.5 * floor_mult * party_scale)
+			var matk: float = roundf(b_def * 0.35 + b_hp * 0.095 * atk_floor_mult)
+			var mdef: float = roundf(b_def * 1.1 * def_floor_mult)
 			net.combat_sim.spawn_custom_enemy(zid, mid, mpos, {
 				"is_boss": false,
 				"is_instance_enemy": true,
 				"hp_override": mhp,
 				"atk_override": matk,
+				"def_override": mdef,
 				"respawn_sec": 9999.0,
-				"exp_reward": 48 + floor_num * 16,
-				"gold_reward": 22 + floor_num * 8
+				"exp_reward": maxi(48 + floor_num * 16, int(round(float(b_exp) * 0.55 * floor_mult))),
+				"gold_reward": maxi(22 + floor_num * 8, int(round(float(b_gold) * 0.50 * floor_mult)))
 			})
 
 
@@ -435,9 +464,22 @@ func _spawn_boss_rush_wave(zid: String) -> void:
 	var cfg: Dictionary = BOSS_RUSH_MODES[str(br["difficulty"])] as Dictionary
 	var members: Array = br["members"] as Array
 	var party_scale: float = 1.0 + 0.35 * float(maxi(0, members.size() - 1))
+	var avg_realm: int = _get_avg_party_realm(members)
+	var base: Dictionary = MmoDatabase.get_realm_combat_baseline(avg_realm)
+	var b_hp: float = float(base["hp"])
+	var b_dps: float = float(base["dps"])
+	var b_def: float = float(base["def"])
+	var b_exp: int = int(base["exp_unit"])
+	var b_gold: int = int(base["gold_unit"])
+	var hp_mult: float = float(cfg["hp_mult"])
+	var atk_mult: float = float(cfg["atk_mult"])
+	var rew_mult: float = float(cfg["reward_mult"])
+	var wave_mult: float = 1.0 + float(w_idx) * 0.15
+	var atk_wave_mult: float = 1.0 + float(w_idx) * 0.08
 	var bid: String = str(q_ids[w_idx])
-	var hp_v: float = (1100.0 + float(w_idx) * 650.0) * float(cfg["hp_mult"]) * party_scale
-	var atk_v: float = (20.0 + float(w_idx) * 7.0) * float(cfg["atk_mult"])
+	var hp_v: float = roundf(b_dps * 22.0 * hp_mult * wave_mult * party_scale)
+	var atk_v: float = roundf(b_def * 0.35 + b_hp * 0.115 * atk_mult * atk_wave_mult)
+	var def_v: float = roundf(b_def * 1.15 * (0.85 + 0.15 * hp_mult))
 	net.combat_sim.zone_enemies[zid] = []
 	net.combat_sim.zone_hazards[zid] = []
 	net.combat_sim.spawn_custom_enemy(zid, bid, Vector2(1040.0, 480.0), {
@@ -445,9 +487,10 @@ func _spawn_boss_rush_wave(zid: String) -> void:
 		"is_instance_enemy": true,
 		"hp_override": hp_v,
 		"atk_override": atk_v,
+		"def_override": def_v,
 		"respawn_sec": 9999.0,
-		"exp_reward": int(round((180.0 + float(w_idx) * 90.0) * float(cfg["reward_mult"]))),
-		"gold_reward": int(round((90.0 + float(w_idx) * 45.0) * float(cfg["reward_mult"])))
+		"exp_reward": maxi(int(round((180.0 + float(w_idx) * 90.0) * rew_mult)), int(round(float(b_exp) * 0.45 * wave_mult * rew_mult))),
+		"gold_reward": maxi(int(round((90.0 + float(w_idx) * 45.0) * rew_mult)), int(round(float(b_gold) * 0.40 * wave_mult * rew_mult)))
 	})
 
 
@@ -487,7 +530,9 @@ func _on_boss_rush_wave_cleared(zid: String) -> void:
 
 	var cfg: Dictionary = BOSS_RUSH_MODES[diff_k] as Dictionary
 	var rank_bonus: float = 1.0 + float(int(RANK_ORDER.get(grade, 1))) * 0.22
-	var gold_rew: int = int(round(220.0 * float(cfg["reward_mult"]) * rank_bonus))
+	var avg_realm_br: int = _get_avg_party_realm(br["members"] as Array)
+	var base_br: Dictionary = MmoDatabase.get_realm_combat_baseline(avg_realm_br)
+	var gold_rew: int = int(round(maxf(220.0, float(base_br["gold_unit"]) * 2.5) * float(cfg["reward_mult"]) * rank_bonus))
 	var stone_rew: int = maxi(2, int(round(3.0 * float(cfg["reward_mult"]) * rank_bonus)))
 	var th_rew: int = int(round(35.0 * float(cfg["reward_mult"]) * rank_bonus))
 
@@ -631,6 +676,11 @@ func can_player_attack_player(attacker: PlayerProfile, victim: PlayerProfile, zo
 		return false
 	if zone_type == "arena_pvp":
 		return arena_matches.has(attacker.zone_id) and str(arena_matches[attacker.zone_id].get("state", "")) == "fighting"
+	if zone_type == "territory_war":
+		# Công Thành Chiến (GvG): chỉ cho phép tấn công Đấu Giả thuộc Tông Môn khác (không bắn cùng Tổ Đội/cùng Bang)
+		if attacker.party_id != "" and attacker.party_id == victim.party_id:
+			return false
+		return attacker.guild_id != "" and victim.guild_id != "" and attacker.guild_id != victim.guild_id
 	if zone_type == "free_pk":
 		# Không bắn đồng đội trong cùng Tổ Đội
 		if attacker.party_id != "" and attacker.party_id == victim.party_id:
@@ -652,7 +702,12 @@ func on_player_killed_by_player(attacker: PlayerProfile, victim: PlayerProfile, 
 		resolve_arena_match(victim.zone_id, attacker.peer_id, victim.peer_id, "KO")
 		return true
 
-	# 2. Khu Tranh Chấp (contest): hạ người chơi KHÔNG bật PK (và không có Sát Khí) -> Tăng Sát Khí (Tên Đỏ)!
+	# 2. Công Thành Chiến (territory_war): PvP giữa các Tông Môn đối địch — KHÔNG tăng Sát Khí!
+	if zone_type == "territory_war":
+		net._broadcast_floating_text(attacker.zone_id, attacker.pos + Vector2(0, -104), "⚔ HẠ ĐỊCH CÔNG THÀNH!", "#FFD166")
+		return false
+
+	# 3. Khu Tranh Chấp (contest): hạ người chơi KHÔNG bật PK (và không có Sát Khí) -> Tăng Sát Khí (Tên Đỏ)!
 	if zone_type == "contest" and not victim.pk_flag_enabled and victim.pk_karma <= 0:
 		attacker.pk_karma += 1
 		net._broadcast_floating_text(attacker.zone_id, attacker.pos + Vector2(0, -108), "☠ TÊN ĐỎ! SÁT KHÍ x%d" % attacker.pk_karma, "#FF3355")

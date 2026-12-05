@@ -34,6 +34,12 @@ var bgm_tracks: Dictionary = {}
 var sfx_streams: Dictionary = {}
 var current_bgm_name: String = ""
 var _audio_synthesized: bool = false
+var _sfx_synthesized: bool = false
+var _bgm_lru_order: Array[String] = []
+var _app_paused: bool = false
+var _paused_bgm_pos: float = 0.0
+var _was_bgm_playing_before_pause: bool = false
+const MOBILE_MAX_CACHED_BGMS: int = 4
 
 
 func _ready() -> void:
@@ -48,16 +54,133 @@ func _ready() -> void:
 		add_child(p)
 		sfx_pool.append(p)
 	if DisplayServer.get_name() != "headless":
-		ensure_audio_built()
+		# Chỉ tổng hợp trước SFX siêu nhẹ lúc khởi động để tránh đứng màn hình / ANR trên Android;
+		# BGM được nạp/tổng hợp lười theo từng bản đồ (lazy per-track) hoặc đọc file .ogg nếu đã đóng gói sẵn!
+		ensure_sfx_built()
 	_apply_volumes()
 
 
+func ensure_sfx_built() -> void:
+	if _sfx_synthesized:
+		return
+	_sfx_synthesized = true
+	_build_all_sfx()
+
+
 func ensure_audio_built() -> void:
+	ensure_sfx_built()
 	if _audio_synthesized:
 		return
 	_audio_synthesized = true
-	_build_all_sfx()
 	_build_all_bgm()
+
+
+func set_app_paused(paused: bool) -> void:
+	if _app_paused == paused:
+		return
+	_app_paused = paused
+	if bgm_player == null:
+		return
+	if paused:
+		_was_bgm_playing_before_pause = bgm_player.playing
+		_paused_bgm_pos = bgm_player.get_playback_position() if bgm_player.playing else 0.0
+		bgm_player.stop()
+		for p in sfx_pool:
+			if p != null and p.playing:
+				p.stop()
+	else:
+		_apply_volumes()
+		if _was_bgm_playing_before_pause and bgm_player.stream != null and not is_muted:
+			bgm_player.play(_paused_bgm_pos)
+		_was_bgm_playing_before_pause = false
+
+
+func _touch_bgm_lru(track_name: String) -> void:
+	_bgm_lru_order.erase(track_name)
+	_bgm_lru_order.append(track_name)
+	if MmoPlatform.is_mobile():
+		while _bgm_lru_order.size() > MOBILE_MAX_CACHED_BGMS:
+			var oldest: String = _bgm_lru_order.pop_front()
+			if oldest != current_bgm_name:
+				bgm_tracks.erase(oldest)
+
+
+func ensure_bgm_track(track_name: String) -> AudioStream:
+	if track_name == "":
+		return null
+	if bgm_tracks.has(track_name) and bgm_tracks[track_name] != null:
+		_touch_bgm_lru(track_name)
+		return bgm_tracks[track_name] as AudioStream
+
+	# Ưu tiên nạp file âm thanh nén sẵn (.ogg / .wav) nếu dự án đã pre-bake
+	for ext in [".ogg", ".wav"]:
+		var res_p: String = "res://assets/audio/bgm/%s%s" % [track_name, ext]
+		if ResourceLoader.exists(res_p):
+			var loaded: AudioStream = load(res_p) as AudioStream
+			if loaded != null:
+				bgm_tracks[track_name] = loaded
+				_touch_bgm_lru(track_name)
+				return loaded
+
+	# Tổng hợp lười đúng bản nhạc (hoặc đúng nhóm chương 3-4 bài) cần phát
+	var stream: AudioStream = _synth_single_bgm(track_name)
+	if stream != null:
+		bgm_tracks[track_name] = stream
+		_touch_bgm_lru(track_name)
+	return stream
+
+
+func _synth_single_bgm(track_name: String) -> AudioStream:
+	match track_name:
+		"bgm_peaceful":
+			return _synth_pentatonic_loop([
+				293.66, 329.63, 369.99, 440.00, 493.88, 440.00, 369.99, 329.63,
+				293.66, 440.00, 493.88, 587.33, 493.88, 440.00, 369.99, 293.66
+			], 0.48, 146.83, false)
+		"bgm_wild":
+			return _synth_pentatonic_loop([
+				220.00, 261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 261.63,
+				220.00, 293.66, 329.63, 440.00, 392.00, 329.63, 261.63, 220.00
+			], 0.52, 110.00, false)
+		"bgm_boss":
+			return _synth_pentatonic_loop([
+				220.00, 220.00, 261.63, 329.63, 293.66, 261.63, 329.63, 392.00,
+				440.00, 392.00, 329.63, 293.66, 329.63, 261.63, 220.00, 196.00
+			], 0.25, 110.00, true)
+		"bgm_desert":
+			return _synth_desert_loop()
+		"bgm_lava":
+			return _synth_lava_loop()
+		"bgm_capital":
+			return _synth_capital_loop()
+		"bgm_yunlan":
+			return _synth_yunlan_loop()
+		"bgm_hac_giac", "bgm_gia_nam", "bgm_poison", "bgm_zhongzhou":
+			var pack05: Dictionary = BgmCh0508.build_tracks(SAMPLE_RATE)
+			if not MmoPlatform.is_mobile():
+				for k in pack05.keys():
+					bgm_tracks[str(k)] = pack05[k]
+			return pack05.get(track_name, null) as AudioStream
+		"bgm_tinh_van", "bgm_vong_hon", "bgm_thien_mo":
+			var pack09: Dictionary = BgmCh09.build_tracks(SAMPLE_RATE)
+			if not MmoPlatform.is_mobile():
+				for k in pack09.keys():
+					bgm_tracks[str(k)] = pack09[k]
+			return pack09.get(track_name, null) as AudioStream
+		"bgm_bo_de", "bgm_thien_phu", "bgm_nhan_dien", "bgm_yeu_hoa":
+			var pack10: Dictionary = BgmCh10.build_tracks(SAMPLE_RATE)
+			if not MmoPlatform.is_mobile():
+				for k in pack10.keys():
+					bgm_tracks[str(k)] = pack10[k]
+			return pack10.get(track_name, null) as AudioStream
+		"bgm_co_de_dong_phu", "bgm_song_de_chi_chien", "bgm_o_than_dai_hon", "bgm_dai_thien_the_gioi":
+			var pack11: Dictionary = BgmCh11.build_tracks(SAMPLE_RATE)
+			if not MmoPlatform.is_mobile():
+				for k in pack11.keys():
+					bgm_tracks[str(k)] = pack11[k]
+			return pack11.get(track_name, null) as AudioStream
+		_:
+			return null
 
 
 func _exit_tree() -> void:
@@ -187,29 +310,43 @@ func play_bgm(track_name: String) -> void:
 	current_bgm_name = track_name
 	if DisplayServer.get_name() == "headless" or AudioServer.get_driver_name() == "Dummy":
 		return
-	ensure_audio_built()
-	if not bgm_tracks.has(track_name):
+	var stream: AudioStream = ensure_bgm_track(track_name)
+	if stream == null:
 		return
 	if bgm_player.playing:
 		bgm_player.stop()
-	bgm_player.stream = bgm_tracks[track_name]
+	bgm_player.stream = stream
 	_apply_volumes()
-	bgm_player.play()
+	if not _app_paused:
+		bgm_player.play()
+
+
+const SFX_ALIASES: Dictionary = {
+	"attack_light": "swing_blade",
+	"attack_heavy": "swing_heavy",
+	"skill_lotus": "skill_burst",
+	"skill_palm": "skill_fire",
+	"ui_open": "ui_click",
+	"ui_close": "ui_click",
+	"ui_type": "alchemy_tick",
+	"toast_pop": "radar_ping"
+}
 
 
 func play_sfx(sfx_name: String, pitch_jitter: float = 0.07) -> void:
-	if is_muted or sfx_volume <= 0.001:
+	if _app_paused or is_muted or sfx_volume <= 0.001:
 		return
 	if DisplayServer.get_name() == "headless" or AudioServer.get_driver_name() == "Dummy":
 		return
-	ensure_audio_built()
-	if not sfx_streams.has(sfx_name):
+	ensure_sfx_built()
+	var resolved_name: String = str(SFX_ALIASES.get(sfx_name, sfx_name))
+	if not sfx_streams.has(resolved_name):
 		return
 	var p: AudioStreamPlayer = sfx_pool[sfx_pool_idx]
 	sfx_pool_idx = (sfx_pool_idx + 1) % sfx_pool.size()
 	if p.playing:
 		p.stop()
-	p.stream = sfx_streams[sfx_name]
+	p.stream = sfx_streams[resolved_name]
 	p.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.0 else 1.0
 	p.volume_db = linear_to_db(sfx_volume * 0.72)
 	p.play()

@@ -42,7 +42,7 @@
       "rank": 0,
       "category": "beast",
       "name": "Tử Tinh Thú Hỏa (Tử Hỏa)",
-      "chapter_source": "Chương 02 — Động phủ Tử Tinh Dực Sư Vương",
+      "chapter_source": "Arc 02 — Động phủ Tử Tinh Dực Sư Vương & Tiểu Sơn Cốc",
       "core_hex": "#F3D5FF",
       "mid_hex": "#9D4EDD",
       "outer_hex": "#3C096C",
@@ -51,7 +51,7 @@
       "exp_bonus_pct": 10.0,
       "realm_penetration": 0.12,
       "alchemy_bonus_pct": 15.0,
-      "phan_quyet_tier": "Hoàng Giai Đỉnh Phong",
+      "phan_quyet_tier": "Hoàng Giai Trung Cấp",
       "lotus_effect": "Phóng tia lửa tím nảy lan 3 mục tiêu",
       "description": "Ngọn lửa vương giả màu tím của Ma Thú Cấp 6 Tử Tinh Dực Sư Vương."
     },
@@ -60,7 +60,7 @@
       "rank": 0,
       "category": "synthetic",
       "name": "Hóa Sinh Hỏa",
-      "chapter_source": "Bí cảnh Luyện Đan — Hóa Sinh Đỉnh",
+      "chapter_source": "Arc 09 — Ma Viêm Cốc (Bí pháp Chân – Lộng Diễm Quyết)",
       "core_hex": "#FFF1E6",
       "mid_hex": "#F4A261",
       "outer_hex": "#E76F51",
@@ -71,7 +71,7 @@
       "alchemy_bonus_pct": 22.0,
       "phan_quyet_tier": "Huyền Giai Đê Cấp",
       "lotus_effect": "Giảm 20% Đấu Khí tiêu hao khi kết Hỏa Liên",
-      "description": "Ngọn lửa nhân tạo ngưng tụ từ trăm loại thú hỏa, cực kỳ ôn hòa khi luyện đan."
+      "description": "Ngụy Dị Hỏa xám nâu do Ma Viêm Cốc luyện bằng bí pháp Chân – Lộng Diễm Quyết từ nhiều Thú Hỏa & Dương Hỏa, uy lực tiệm cận hạ bảng Dị Hỏa."
     },
     {
       "id": "cuu_u_minh_hoa",
@@ -131,8 +131,9 @@
       "id": "di_hoa_21_am_duong",
       "rank": 21,
       "category": "heavenly",
+      "non_canon_placeholder": true,
       "name": "#21 Âm Dương Song Viêm",
-      "chapter_source": "Bí cảnh Ẩn #21 — Ranh Giới Hắc Giác Vực (Độc quyền Game)",
+      "chapter_source": "Bí cảnh Mở Rộng MMO #21 — Ranh Giới Hắc Giác Vực (Khuyết danh chính truyện)",
       "core_hex": "#FFFFFF",
       "mid_hex": "#8E9AAF",
       "outer_hex": "#1D1E2C",
@@ -143,14 +144,15 @@
       "alchemy_bonus_pct": 24.0,
       "phan_quyet_tier": "Huyền Giai Trung Cấp",
       "lotus_effect": "Đảo cực Âm Dương hút chặt quái vào tâm nổ",
-      "description": "Dị Hỏa khuyết danh trong cổ tịch, nửa trắng cực nóng nửa đen cực hàn."
+      "description": "[Mở Rộng MMO · Khuyết danh chính truyện Qidian] Hai luồng lửa đen – trắng quấn xoắn Thái Cực mang tính nhị nguyên âm dương."
     },
     {
       "id": "di_hoa_20_u_minh_doc",
       "rank": 20,
       "category": "heavenly",
+      "non_canon_placeholder": true,
       "name": "#20 U Minh Độc Hỏa",
-      "chapter_source": "Bí cảnh Ẩn #20 — Đầm Lầy Xuất Vân (Độc quyền Game)",
+      "chapter_source": "Bí cảnh Mở Rộng MMO #20 — Đầm Lầy Xuất Vân (Khuyết danh chính truyện)",
       "core_hex": "#E0FF4F",
       "mid_hex": "#52B788",
       "outer_hex": "#240046",
@@ -161,7 +163,7 @@
       "alchemy_bonus_pct": 22.0,
       "phan_quyet_tier": "Huyền Giai Trung Cấp",
       "lotus_effect": "Phát tán sương độc nổ dây chuyền khi quái chết",
-      "description": "Dị Hỏa khuyết danh sinh ra từ vạn năm chướng khí độc đầm."
+      "description": "[Mở Rộng MMO · Khuyết danh chính truyện Qidian] Lửa xanh tím u minh sinh ra từ vạn năm chướng khí độc đầm."
     },
     {
       "id": "di_hoa_19_thanh_lien",
@@ -185,8 +187,8 @@
       "id": "di_hoa_18_phong_loi",
       "rank": 18,
       "category": "heavenly",
-      "name": "#18 Phong Lôi Phẫn Nộ Diễm",
-      "chapter_source": "Bí cảnh Ẩn #18 — Lôi Hoang Cổ Bình",
+      "name": "#18 Phong Nộ Long Diễm",
+      "chapter_source": "Bí cảnh Ẩn #18 — Mắt Bão Sa Mạc Cổ (Quy phục tại #1 Đế Viêm)",
       "core_hex": "#E0FBFC",
       "mid_hex": "#4CC9F0",
       "outer_hex": "#3A0CA3",
@@ -197,7 +199,7 @@
       "alchemy_bonus_pct": 25.0,
       "phan_quyet_tier": "Huyền Giai Cao Cấp",
       "lotus_effect": "Giật sét tê liệt 1.2s toàn vùng nổ",
-      "description": "Cột lốc lửa cuộn sấm sét thịnh nộ nơi bình nguyên bão lôi."
+      "description": "Ngọn lửa đỏ cam cuộn xoáy tạo hình Hỏa Long gầm thét giữa tâm mắt bão cát sa mạc cổ đại."
     },
     {
       "id": "di_hoa_17_hoa_son",
@@ -240,7 +242,7 @@
       "rank": 15,
       "category": "heavenly",
       "name": "#15 Hải Tâm Diễm",
-      "chapter_source": "Chương 07 — Chiến lợi phẩm diệt Hàn Phong",
+      "chapter_source": "Arc 16 — Huyết Tẩy Nhân Điện Hồn Điện (Diệt Mộ Cốt Lão Nhân)",
       "core_hex": "#CAF0F8",
       "mid_hex": "#0096C7",
       "outer_hex": "#03045E",
@@ -249,9 +251,9 @@
       "exp_bonus_pct": 22.0,
       "realm_penetration": 0.30,
       "alchemy_bonus_pct": 32.0,
-      "phan_quyet_tier": "Địa Giai Đê Cấp",
+      "phan_quyet_tier": "Thiên Giai Đê Cấp",
       "lotus_effect": "Sóng thần lửa xanh đẩy dạt và phá giáp",
-      "description": "Ngọn lửa xanh thẳm như lòng đại dương từng thuộc về nghịch đồ Hàn Phong."
+      "description": "Ngọn lửa xanh lam thẳm như đại dương; vốn thuộc Hàn Phong, bị Mộ Cốt Hồn Điện cướp và được Tiêu Viêm đoạt tại Nhân Điện (Arc 16)."
     },
     {
       "id": "di_hoa_14_van_lac",
@@ -294,7 +296,7 @@
       "rank": 12,
       "category": "heavenly",
       "name": "#12 Cửu Long Lôi Cương Hỏa",
-      "chapter_source": "Chương 08 / Bí cảnh Phần Viêm Cốc",
+      "chapter_source": "Arc 11 — Phần Viêm Cốc (Chủ: Đường Chấn & Đường Hỏa Nhi · Cộng sinh MMO / Quy phục #1 Đế Viêm)",
       "core_hex": "#FFFFFF",
       "mid_hex": "#ADB5BD",
       "outer_hex": "#4361EE",
@@ -303,16 +305,16 @@
       "exp_bonus_pct": 28.0,
       "realm_penetration": 0.36,
       "alchemy_bonus_pct": 38.0,
-      "phan_quyet_tier": "Địa Giai Trung Cấp",
+      "phan_quyet_tier": "Thuộc Phần Viêm Cốc (Quy phục tại #1 Đế Viêm)",
       "lotus_effect": "Triệu hồi rồng bạc lôi đình chấn nhiếp làm choáng 2s",
-      "description": "Trấn cốc chi bảo của Phần Viêm Cốc, trong lửa bạc có chín con rồng sấm gầm vang."
+      "description": "Trấn cốc chi bảo của Phần Viêm Cốc (Đường Chấn & Đường Hỏa Nhi), trong lửa bạc có chín con rồng sấm gầm vang."
     },
     {
       "id": "di_hoa_11_cot_linh",
       "rank": 11,
       "category": "heavenly",
       "name": "#11 Cốt Linh Lãnh Hỏa",
-      "chapter_source": "Chương 07 & 09 — Bản nguyên Sư tôn Dược Trần",
+      "chapter_source": "Cuối Arc 13 / Đầu Arc 14 — Tinh Vẫn Các (Sư tôn Dược Trần truyền bản nguyên)",
       "core_hex": "#FFFFFF",
       "mid_hex": "#A8DADC",
       "outer_hex": "#457B9D",
@@ -321,16 +323,16 @@
       "exp_bonus_pct": 30.0,
       "realm_penetration": 0.38,
       "alchemy_bonus_pct": 45.0,
-      "phan_quyet_tier": "Địa Giai Cao Cấp",
+      "phan_quyet_tier": "Chuẩn Thiên Giai",
       "lotus_effect": "Hàn Băng Cực Nhiệt làm chậm 50% tốc độ kẻ địch",
-      "description": "Dị Hỏa gắn liền với danh chấn Dược Tôn Giả, trắng muốt thấu xương cực hàn cực nhiệt."
+      "description": "Dị Hỏa gắn liền với danh chấn Dược Tôn Giả, trắng muốt thấu xương cực hàn cực nhiệt; được Dược Lão truyền trọn bản nguyên cho Tiêu Viêm sau khi phục sinh Bán Thánh."
     },
     {
       "id": "di_hoa_10_cuu_u_phong",
       "rank": 10,
       "category": "heavenly",
       "name": "#10 Cửu U Phong Viêm",
-      "chapter_source": "Chương 11 — Đại nạn Dược Giới",
+      "chapter_source": "Arc 17 — Dược Điển Dược Giới (Chủ: Dược Vạn Hỏa → Hồn Tộc đoạt · Quy phục #1 Đế Viêm)",
       "core_hex": "#D8F3DC",
       "mid_hex": "#52B788",
       "outer_hex": "#081C15",
@@ -339,16 +341,16 @@
       "exp_bonus_pct": 30.0,
       "realm_penetration": 0.40,
       "alchemy_bonus_pct": 46.0,
-      "phan_quyet_tier": "Địa Giai Cao Cấp",
+      "phan_quyet_tier": "Thuộc Dược Tộc (Quy phục tại #1 Đế Viêm)",
       "lotus_effect": "Tiếng gió rít hủy diệt Linh hồn gây thêm sát thương SOUL",
-      "description": "Sinh ra tại vực gió cực âm, tiếng gió trong lửa làm tan nát hồn phách."
+      "description": "Dị Hỏa trụ cột của Dược Tộc (Dược Vạn Hỏa), sinh tại vực gió cực âm, tiếng gió trong lửa làm tan nát hồn phách."
     },
     {
       "id": "di_hoa_09_tam_thien",
       "rank": 9,
       "category": "heavenly",
       "name": "#9 Tam Thiên Diễm Viêm Hỏa",
-      "chapter_source": "Chương 08 — Quán quân Đan Hội & Tinh Vực",
+      "chapter_source": "Arc 12 — Ngân Hà Tinh Vực Đan Tháp (Quán quân Đan Hội Trung Châu)",
       "core_hex": "#F72585",
       "mid_hex": "#7209B7",
       "outer_hex": "#10002B",
@@ -357,9 +359,9 @@
       "exp_bonus_pct": 35.0,
       "realm_penetration": 0.45,
       "alchemy_bonus_pct": 50.0,
-      "phan_quyet_tier": "Thiên Giai Đê Cấp",
+      "phan_quyet_tier": "Địa Giai Cao Cấp",
       "lotus_effect": "Hồi phục 12% HP tối đa nhờ năng lượng Tinh Không",
-      "description": "Bất Tử Chi Hỏa sinh giữa ngân hà tím thẫm, ban khả năng tự hồi phục sinh mệnh siêu tốc!"
+      "description": "Bất Tử Chi Hỏa sinh giữa ngân hà tím thẫm, ban khả năng tự hồi phục sinh mệnh siêu tốc (Tam Thiên Tinh Thần Thể)!"
     },
     {
       "id": "di_hoa_08_hong_lien",
@@ -420,7 +422,7 @@
       "rank": 5,
       "category": "heavenly",
       "name": "#5 Sinh Linh Chi Diễm",
-      "chapter_source": "Chương 11 — Ký thác của Thần Nông & Dược Tộc",
+      "chapter_source": "Arc 17 — Dược Điển Dược Giới (Chủ: Thần Nông Lão Nhân · Cộng sinh MMO / Quy phục #1 Đế Viêm)",
       "core_hex": "#E9FAC8",
       "mid_hex": "#51CF66",
       "outer_hex": "#0B7285",
@@ -429,16 +431,16 @@
       "exp_bonus_pct": 50.0,
       "realm_penetration": 0.58,
       "alchemy_bonus_pct": 80.0,
-      "phan_quyet_tier": "Thiên Giai Trung Cấp",
+      "phan_quyet_tier": "Thuộc Thần Nông Lão Nhân (Quy phục tại #1 Đế Viêm)",
       "lotus_effect": "Hồi đầy sinh lực và nhân đôi sản lượng dược liệu rớt ra",
-      "description": "Dị Hỏa kỳ lạ nhất thiên địa: không hủy diệt mà tràn ngập sinh cơ vạn mộc."
+      "description": "Dị Hỏa kỳ lạ nhất thiên địa thuộc sở hữu Thần Nông Lão Nhân: không hủy diệt mà tràn ngập sinh cơ vạn mộc, cực phẩm cho Luyện Dược Sư."
     },
     {
       "id": "di_hoa_04_kim_de",
       "rank": 4,
       "category": "heavenly",
       "name": "#4 Kim Đế Phần Thiên Viêm",
-      "chapter_source": "Chương 10 — Giao hòa huyết mạch cùng Huân Nhi",
+      "chapter_source": "Arc 11 & Arc 16 — Trấn Tộc Cổ Tộc (Chủ: Cổ Huân Nhi · Song tu áp chế Yêu Hỏa / Cộng hưởng #1 Đế Viêm)",
       "core_hex": "#FFFFFF",
       "mid_hex": "#FFD700",
       "outer_hex": "#D97706",
@@ -447,16 +449,16 @@
       "exp_bonus_pct": 45.0,
       "realm_penetration": 0.68,
       "alchemy_bonus_pct": 65.0,
-      "phan_quyet_tier": "Thiên Giai Cao Cấp",
+      "phan_quyet_tier": "Bản thể thuộc Cổ Huân Nhi (Cộng hưởng tại #1 Đế Viêm)",
       "lotus_effect": "Thiêu rụi cả Đấu Khí lẫn Không gian quanh mục tiêu",
-      "description": "Truyền thừa tối cao của Cổ Tộc trong tay Tiêu Huân Nhi, ngay cả Đấu Khí cũng bị đốt sạch!"
+      "description": "Truyền thừa tối cao của Cổ Tộc trong tay Cổ Huân Nhi (chỉ trao Ấn Ký hộ mệnh & song tu cùng Tiêu Viêm, không chuyển chủ bản thể), ngay cả Đấu Khí cũng bị đốt sạch!"
     },
     {
       "id": "di_hoa_03_tinh_lien",
       "rank": 3,
       "category": "heavenly",
       "name": "#3 Tịnh Liên Yêu Hỏa",
-      "chapter_source": "Chương 10 — Yêu Hỏa Không Gian (4 Mảnh Tàn Đồ)",
+      "chapter_source": "Arc 16 — Yêu Hỏa Không Gian (4 Mảnh Tàn Đồ · Song tu cùng Cổ Huân Nhi)",
       "core_hex": "#FFFFFF",
       "mid_hex": "#FFAFCC",
       "outer_hex": "#9D4EDD",
@@ -465,16 +467,16 @@
       "exp_bonus_pct": 60.0,
       "realm_penetration": 0.80,
       "alchemy_bonus_pct": 85.0,
-      "phan_quyet_tier": "Thiên Giai Cao Cấp",
+      "phan_quyet_tier": "Chuẩn Thiên Giai Cao Cấp",
       "lotus_effect": "Tịnh Hóa Vạn Vật — Xóa sạch buff Boss và gây sát thương chuẩn",
-      "description": "Vị vua lửa sắc trắng hồng ngọc mang năng lực tịnh hóa vạn vật về hư vô!"
+      "description": "Vị vua lửa sắc trắng hồng ngọc mang năng lực tịnh hóa vạn vật về hư vô (đản sinh Hỏa Linh Tiểu Y)!"
     },
     {
       "id": "di_hoa_02_hu_vo",
       "rank": 2,
       "category": "heavenly",
       "name": "#2 Hư Vô Thôn Viêm",
-      "chapter_source": "Chương 11 — Triệu hồi khi chứng đạo Viêm Đế",
+      "chapter_source": "Arc 16–19 — Hồn Tộc / Phản phệ Hồn Thiên Đế & Quy phục Viêm Đế (Vạn Hỏa Triều Tông)",
       "core_hex": "#ADB5BD",
       "mid_hex": "#343A40",
       "outer_hex": "#000000",
@@ -483,7 +485,7 @@
       "exp_bonus_pct": 75.0,
       "realm_penetration": 0.90,
       "alchemy_bonus_pct": 90.0,
-      "phan_quyet_tier": "Thiên Giai Đỉnh Phong",
+      "phan_quyet_tier": "Tự chủ linh trí (Hội tụ tại #1 Đế Viêm)",
       "lotus_effect": "Tạo Hắc Động Thôn Phệ hút máu & Đấu Khí toàn bản đồ",
       "description": "Sinh trưởng trong hư vô đen kịt, nuốt chửng thiên địa vạn vật."
     },
@@ -492,7 +494,7 @@
       "rank": 1,
       "category": "heavenly",
       "name": "#1 Đế Viêm (Vạn Hỏa Chi Đế)",
-      "chapter_source": "Chương 11 — Truyền thừa Đà Xá Cổ Đế",
+      "chapter_source": "Arc 19 — Cổ Đế Động Phủ (Truyền thừa Đà Xá Cổ Đế · Vạn Hỏa Triều Tông)",
       "core_hex": "#FFFFFF",
       "mid_hex": "#00F5D4",
       "outer_hex": "#F15BB5",
@@ -501,7 +503,7 @@
       "exp_bonus_pct": 100.0,
       "realm_penetration": 1.00,
       "alchemy_bonus_pct": 100.0,
-      "phan_quyet_tier": "Đế Giai Thần Điển",
+      "phan_quyet_tier": "Siêu Việt Thiên Giai (Đế Giai)",
       "lotus_effect": "Dị Hỏa Quảng Trường — Xuyên thủng 100% Áp chế cảnh giới",
       "description": "Chí tôn của Dị Hỏa Bảng, dung hợp trọn vẹn 22 loại Dị Hỏa thiên địa!"
     }

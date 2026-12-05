@@ -4,7 +4,32 @@ extends Node2D
 ## - Thay thế hoàn toàn vòng draw_arc tĩnh bằng hiệu ứng động riêng biệt cho toàn bộ 15 Đấu Kỹ & Đánh thường Combo 3 nhịp!
 ## - Tự động đồng bộ bảng màu 23 Dị Hỏa / Thú Hỏa hiện tại và chạy theo _process() để mượt trên mọi màn hình 60/120/144Hz.
 
+const TEX_SLASH_ARC_PATH: String = "res://assets/sprites/vfx/slash_arc.png"
+const TEX_FIRE_LOTUS_PATH: String = "res://assets/sprites/vfx/fire_lotus.png"
+const FIRE_LOTUS_MODES: Array[String] = [
+	"lotus_detonate",
+	"genesis_fire_lotus",
+	"reincarnation_fire_disc",
+	"glazed_lotus_vortex",
+	"purifying_lotus_array",
+	"flame_plaza_seal",
+	"myriad_flames_meteor"
+]
+const ENERGY_LOTUS_MODES: Array[String] = [
+	"emperor_five_seals",
+	"creation_heaven_palm",
+	"toai_thach",
+	"bat_cuc_bang",
+	"poison_palm"
+]
+
+static var _slash_arc_tex: Texture2D = null
+static var _fire_lotus_tex: Texture2D = null
+static var _custom_vfx_cache: Dictionary = {}
+
 var vfx_mode: String = "melee_slash"
+var skill_id: String = ""
+var flame_id: String = ""
 var duration: float = 0.28
 var elapsed: float = 0.0
 var radius_px: float = 110.0
@@ -23,6 +48,15 @@ var trail_end_local: Vector2 = Vector2.ZERO
 var end_world_pos: Vector2 = Vector2.ZERO
 var has_end_world_pos: bool = false
 
+# Lớp Sprite + Shader VFX động phủ lên trên geometric ribbons (bỏ qua khi chạy headless)
+var _shader_sprite: Sprite2D = null
+var _shader_mat: ShaderMaterial = null
+var _shader_kind: String = ""
+var _shader_base_scale: float = 1.0
+var _shader_spin_speed: float = 0.0
+var _flame_overlay_sprite: Sprite2D = null
+var _flame_overlay_scale: float = 1.0
+
 # Hạt cánh hoa / vết nứt / tia sét / trụ bụi sinh sẵn ngẫu nhiên ổn định theo seed của lần xuất chiêu
 var _crack_angles: PackedFloat32Array = PackedFloat32Array()
 var _crack_lengths: PackedFloat32Array = PackedFloat32Array()
@@ -34,6 +68,209 @@ var _pillar_data: Array = []
 
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+static func _get_slash_arc_tex() -> Texture2D:
+	if _slash_arc_tex == null and ResourceLoader.exists(TEX_SLASH_ARC_PATH):
+		_slash_arc_tex = load(TEX_SLASH_ARC_PATH) as Texture2D
+	return _slash_arc_tex
+
+
+static func _get_fire_lotus_tex() -> Texture2D:
+	if _fire_lotus_tex == null and ResourceLoader.exists(TEX_FIRE_LOTUS_PATH):
+		_fire_lotus_tex = load(TEX_FIRE_LOTUS_PATH) as Texture2D
+	return _fire_lotus_tex
+
+
+static func _get_custom_vfx_tex(res_path: String) -> Texture2D:
+	if res_path == "":
+		return null
+	if _custom_vfx_cache.has(res_path):
+		return _custom_vfx_cache[res_path] as Texture2D
+	if ResourceLoader.exists(res_path):
+		var t: Texture2D = load(res_path) as Texture2D
+		_custom_vfx_cache[res_path] = t
+		return t
+	_custom_vfx_cache[res_path] = null
+	return null
+
+
+func _clear_shader_sprite() -> void:
+	if _shader_sprite != null and is_instance_valid(_shader_sprite):
+		if _shader_sprite.get_parent() == self:
+			remove_child(_shader_sprite)
+		_shader_sprite.queue_free()
+	_shader_sprite = null
+	_shader_mat = null
+	_shader_kind = ""
+	_shader_base_scale = 1.0
+	_shader_spin_speed = 0.0
+	if _flame_overlay_sprite != null and is_instance_valid(_flame_overlay_sprite):
+		if _flame_overlay_sprite.get_parent() == self:
+			remove_child(_flame_overlay_sprite)
+		_flame_overlay_sprite.queue_free()
+	_flame_overlay_sprite = null
+	_flame_overlay_scale = 1.0
+
+
+func _setup_shader_sprite() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	# 1. Ưu tiên nạp bộ Spritesheet VFX Độc Bản 4x4 (16 frame) của từng skill_id nếu đã vẽ xong
+	if skill_id != "":
+		var skill_tex: Texture2D = _get_custom_vfx_tex("res://assets/sprites/vfx/vfx_%s.png" % skill_id)
+		if skill_tex != null:
+			var sp_sk := Sprite2D.new()
+			sp_sk.name = "VfxCustom4x4Sprite"
+			sp_sk.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+			sp_sk.texture = skill_tex
+			sp_sk.hframes = 4
+			sp_sk.vframes = 4
+			sp_sk.frame = 0
+			sp_sk.centered = true
+			sp_sk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sp_sk.material = VfxAssets.get_additive_material()
+			var directional_mode: bool = vfx_mode in [
+				"flame_wave", "flame_dash", "thunder_blink", "ice_dragon_lance",
+				"wind_blade_wave", "poison_needles", "eternal_ruler_cleave", "toai_thach", "bat_cuc_bang"
+			]
+			sp_sk.rotation = aim_angle if directional_mode else 0.0
+			_shader_base_scale = maxf(0.85, (radius_px * 2.1) / 128.0)
+			sp_sk.scale = Vector2(_shader_base_scale, _shader_base_scale)
+			sp_sk.modulate = Color(1.0, 1.0, 1.0, 0.96)
+			add_child(sp_sk)
+			_shader_sprite = sp_sk
+			_shader_kind = "custom_4x4"
+			_attach_canon_flame_overlay()
+			return
+	if vfx_mode == "melee_slash":
+		var tex: Texture2D = _get_slash_arc_tex()
+		if tex == null:
+			return
+		var mat: ShaderMaterial = VfxAssets.create_flame_material(
+			core_color,
+			mid_color,
+			outer_color,
+			1.65 if combo_idx == 3 else 1.35,
+			3.4,
+			0.045
+		)
+		if mat == null or mat.shader == null:
+			return
+		var sp := Sprite2D.new()
+		sp.name = "VfxShaderSprite"
+		sp.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		sp.texture = tex
+		sp.material = mat
+		sp.centered = true
+		sp.rotation = aim_angle
+		sp.flip_v = (flip_dir < 0.0)
+		_shader_base_scale = radius_px / 64.0
+		var init_sc: float = _shader_base_scale * 0.92
+		sp.scale = Vector2(init_sc, init_sc)
+		sp.modulate = Color(1.0, 1.0, 1.0, 0.92 if combo_idx == 3 else 0.84)
+		add_child(sp)
+		_shader_sprite = sp
+		_shader_mat = mat
+		_shader_kind = "slash"
+	elif vfx_mode in FIRE_LOTUS_MODES or vfx_mode in ENERGY_LOTUS_MODES:
+		var tex: Texture2D = _get_fire_lotus_tex()
+		if tex == null:
+			return
+		var is_fire_mode: bool = vfx_mode in FIRE_LOTUS_MODES
+		var mat: ShaderMaterial = (
+			VfxAssets.create_flame_material(core_color, mid_color, outer_color, 1.55, 3.0, 0.055)
+			if is_fire_mode
+			else VfxAssets.create_energy_dissolve_material(core_color, mid_color, outer_color, 1.45, 3.4, 0.028)
+		)
+		if mat == null or mat.shader == null:
+			return
+		var sp := Sprite2D.new()
+		sp.name = "VfxShaderSprite"
+		sp.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		sp.texture = tex
+		sp.material = mat
+		sp.centered = true
+		sp.rotation = aim_angle
+		_shader_base_scale = radius_px / 58.0
+		_shader_spin_speed = (2.6 if is_fire_mode else 2.1) * (1.0 if flip_dir >= 0.0 else -1.0)
+		var init_sc: float = _shader_base_scale * 0.22
+		sp.scale = Vector2(init_sc, init_sc)
+		sp.modulate = Color(1.0, 1.0, 1.0, 0.88)
+		add_child(sp)
+		_shader_sprite = sp
+		_shader_mat = mat
+		_shader_kind = "lotus"
+	_attach_canon_flame_overlay()
+
+
+func _attach_canon_flame_overlay() -> void:
+	if flame_id == "" or flame_id == "pham_hoa":
+		return
+	var ftex: Texture2D = _get_custom_vfx_tex("res://assets/sprites/vfx/flame_%s.png" % flame_id)
+	if ftex == null:
+		return
+	var is_flame_skill: bool = (vfx_mode in FIRE_LOTUS_MODES) or (vfx_mode in [
+		"flame_wave", "flame_dash", "flame_shield", "flame_buff", "flame_buff_tier2",
+		"flame_buff_tier3", "flame_clone", "eternal_ruler_cleave", "toai_thach"
+	])
+	if not is_flame_skill:
+		return
+	var sp_f := Sprite2D.new()
+	sp_f.name = "CanonFlameOverlay"
+	sp_f.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	sp_f.texture = ftex
+	sp_f.hframes = 4
+	sp_f.vframes = 4
+	sp_f.frame = 0
+	sp_f.centered = true
+	sp_f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp_f.material = VfxAssets.get_additive_material()
+	_flame_overlay_scale = maxf(0.75, (radius_px * 1.45) / 128.0)
+	sp_f.scale = Vector2(_flame_overlay_scale, _flame_overlay_scale)
+	sp_f.modulate = Color(1.0, 1.0, 1.0, 0.78)
+	sp_f.z_index = 1
+	add_child(sp_f)
+	_flame_overlay_sprite = sp_f
+
+
+func _update_shader_sprite(delta: float) -> void:
+	var t: float = clampf(elapsed / duration, 0.0, 1.0)
+	if _flame_overlay_sprite != null and is_instance_valid(_flame_overlay_sprite):
+		var f_tot: int = maxi(1, _flame_overlay_sprite.hframes * _flame_overlay_sprite.vframes)
+		_flame_overlay_sprite.frame = clampi(int(floor(t * float(f_tot))), 0, f_tot - 1)
+		_flame_overlay_sprite.modulate.a = 0.80 * clampf(1.0 - pow(t, 2.4), 0.0, 1.0)
+	if _shader_sprite == null or not is_instance_valid(_shader_sprite):
+		return
+	if _shader_kind == "custom_4x4":
+		var tot: int = maxi(1, _shader_sprite.hframes * _shader_sprite.vframes)
+		_shader_sprite.frame = clampi(int(floor(t * float(tot))), 0, tot - 1)
+		var sc_c: float = _shader_base_scale * (0.94 + 0.14 * _ease_out_expo(t))
+		_shader_sprite.scale = Vector2(sc_c, sc_c)
+		_shader_sprite.modulate.a = 0.96 * clampf(1.0 - pow(t, 3.0), 0.0, 1.0)
+		return
+	if _shader_mat == null:
+		return
+	if _shader_kind == "slash":
+		var sc_mult: float = 0.92 + 0.22 * _ease_out_expo(t)
+		var sc: float = _shader_base_scale * sc_mult
+		_shader_sprite.scale = Vector2(sc, sc)
+		var diss: float = clampf(pow(t, 1.25), 0.0, 1.0)
+		_shader_mat.set_shader_parameter("dissolve", diss)
+		var base_a: float = 0.92 if combo_idx == 3 else 0.84
+		_shader_sprite.modulate.a = base_a * clampf(1.0 - pow(t, 2.2), 0.0, 1.0)
+	elif _shader_kind == "lotus":
+		var bloom_t: float = clampf(t / 0.30, 0.0, 1.0)
+		var sc_mult: float = lerpf(0.22, 1.0, _ease_out_expo(bloom_t))
+		if t > 0.30:
+			var post_t: float = clampf((t - 0.30) / 0.70, 0.0, 1.0)
+			sc_mult += 0.18 * _ease_out_cubic(post_t)
+		var sc: float = _shader_base_scale * sc_mult
+		_shader_sprite.scale = Vector2(sc, sc)
+		_shader_sprite.rotation += _shader_spin_speed * delta
+		var diss: float = clampf((t - 0.28) / 0.72, 0.0, 1.0)
+		_shader_mat.set_shader_parameter("dissolve", diss)
+		_shader_sprite.modulate.a = 0.88 * clampf(1.0 - pow(diss, 2.0), 0.0, 1.0)
 
 
 func configure(
@@ -48,7 +285,10 @@ func configure(
 	opts: Dictionary = {}
 ) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_clear_shader_sprite()
 	vfx_mode = mode
+	skill_id = str(opts.get("skill_id", ""))
+	flame_id = str(opts.get("flame_id", ""))
 	global_position = world_pos
 	reset_physics_interpolation()
 	aim_angle = dir_vec.angle() if dir_vec.length() > 0.001 else 0.0
@@ -134,6 +374,8 @@ func configure(
 				"cidx": i
 			})
 
+	_setup_shader_sprite()
+
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -142,6 +384,7 @@ func _process(delta: float) -> void:
 	if elapsed >= duration:
 		queue_free()
 		return
+	_update_shader_sprite(delta)
 	queue_redraw()
 
 

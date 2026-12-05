@@ -66,7 +66,7 @@
         "spd": 4,
         "soul": 7
       },
-      "breakthrough_item": "pill_pha_chuong_dan",
+      "breakthrough_item": "pill_tam_van_thanh_linh",
       "unlock_feature": "Đấu Khí Sa Y — Giảm 12% sát thương nhận vào",
       "aura_hex": "#70D6FF"
     },
@@ -87,8 +87,8 @@
         "spd": 5,
         "soul": 12
       },
-      "breakthrough_item": "pill_tam_van_thanh_linh",
-      "unlock_feature": "Đấu Khí Khải Giáp & Đấu Khí Ngoại Phóng",
+      "breakthrough_item": "none",
+      "unlock_feature": "Đấu Khí Khải Giáp & Đấu Khí Ngoại Phóng (Đột phá Đấu Linh nhờ Địa Tâm Thối Thể Nhũ / tích lũy)",
       "aura_hex": "#FF9770"
     },
     {
@@ -108,8 +108,8 @@
         "spd": 6,
         "soul": 20
       },
-      "breakthrough_item": "pill_dau_linh_dan",
-      "unlock_feature": "Đấu Khí Ngưng Vật",
+      "breakthrough_item": "pill_dia_linh_dan",
+      "unlock_feature": "Đấu Khí Ngưng Vật (Địa Linh Đan hộ tâm luyện hóa Dị Hỏa đột phá Đấu Vương)",
       "aura_hex": "#A06CD5"
     },
     {
@@ -129,8 +129,8 @@
         "spd": 8,
         "soul": 35
       },
-      "breakthrough_item": "pill_hoang_cuc_dan",
-      "unlock_feature": "Đấu Khí Hóa Dực — Bay lướt tự do",
+      "breakthrough_item": "none",
+      "unlock_feature": "Đấu Khí Hóa Dực — Bay lướt tự do (Đấu Linh Đan tăng 1 Tinh Đấu Vương; bế quan đột phá Đấu Hoàng)",
       "aura_hex": "#C77DFF"
     },
     {
@@ -151,7 +151,7 @@
         "soul": 60
       },
       "breakthrough_item": "pill_pha_tong_dan",
-      "unlock_feature": "Điều Động Thiên Địa Năng Lượng",
+      "unlock_feature": "Điều Động Thiên Địa Năng Lượng (Hoàng Cực Đan tăng 1–2 Tinh; Phá Tông Đan trợ lực đột phá Đấu Tông)",
       "aura_hex": "#FFD166"
     },
     {
@@ -171,15 +171,15 @@
         "spd": 12,
         "soul": 100
       },
-      "breakthrough_item": "pill_sinh_cot_dung_huyet",
-      "unlock_feature": "Đạp Hư Không & Không Gian Phong Tỏa",
+      "breakthrough_item": "pill_am_duong_huyen_long",
+      "unlock_feature": "Đạp Hư Không & Không Gian Phong Tỏa (Âm Dương Huyền Long Đan — Phá Nhi Hậu Lập đột phá Đấu Tôn)",
       "aura_hex": "#06D6A0"
     },
     {
       "index": 9,
       "id": "dau_ton",
       "name": "Đấu Tôn",
-      "stage_unit": "Tinh / Chuyển",
+      "stage_unit": "Tinh",
       "max_stage": 9,
       "level_start": 80,
       "base_exp": 720000,
@@ -193,7 +193,7 @@
         "soul": 180
       },
       "breakthrough_item": "item_bo_de_tu",
-      "unlock_feature": "Xé Rách Không Gian — Mở Trùng động",
+      "unlock_feature": "Xé Rách Không Gian — Mở Trùng Động; sau Cửu Tinh Đỉnh Phong bước vào Cửu Chuyển Đấu Tôn (1–9 Chuyển)",
       "aura_hex": "#118AB2"
     },
     {
@@ -234,14 +234,14 @@
         "spd": 20,
         "soul": 700
       },
-      "breakthrough_item": "pill_de_pham_so_dan",
-      "unlock_feature": "Hư Không Tạo Hóa & Tịnh Liên Giới Vực",
+      "breakthrough_item": "none",
+      "unlock_feature": "Hư Không Tạo Hóa & Tịnh Liên Giới Vực (Chứng đạo Đấu Đế nhờ Bản Nguyên Đế Khí / Truyền Thừa Cổ Đế)",
       "aura_hex": "#FFBE0B"
     },
     {
       "index": 12,
       "id": "dau_de",
-      "name": "Viêm Đế (Đấu Đế)",
+      "name": "Đấu Đế",
       "stage_unit": "Cực Hạn",
       "max_stage": 1,
       "level_start": 120,
@@ -256,7 +256,7 @@
         "soul": 5000
       },
       "breakthrough_item": "none",
-      "unlock_feature": "Vạn Hỏa Triều Tông — Hiệu triệu 23 Dị Hỏa thiên địa",
+      "unlock_feature": "Vạn Hỏa Triều Tông — Hiệu triệu 22 Dị Hỏa thiên địa hợp thành Đế Viêm",
       "aura_hex": "#FFFFFF"
     }
   ],

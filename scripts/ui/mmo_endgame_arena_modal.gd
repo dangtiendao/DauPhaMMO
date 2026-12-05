@@ -40,6 +40,7 @@ var _profile: Dictionary = {}
 
 func _ready() -> void:
 	visible = false
+	z_index = 45
 	set_anchors_preset(Control.PRESET_CENTER)
 	offset_left = -500
 	offset_top = -310
@@ -70,7 +71,10 @@ func _build_layout() -> void:
 
 	var close_btn := Button.new()
 	close_btn.text = "✖ Đóng [ESC]"
-	close_btn.pressed.connect(func() -> void: visible = false)
+	close_btn.pressed.connect(func() -> void:
+		visible = false
+		MmoUiStyle.play_ui_sfx("ui_close")
+	)
 	hdr.add_child(close_btn)
 
 	status_lbl = Label.new()
@@ -80,6 +84,7 @@ func _build_layout() -> void:
 
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.tab_changed.connect(func(_i: int) -> void: MmoUiStyle.play_ui_sfx("ui_click"))
 	root_vb.add_child(tabs)
 
 	_build_tower_tab()
@@ -126,6 +131,7 @@ func _build_tower_tab() -> void:
 	start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_btn.add_theme_color_override("font_color", Color("#FFD166"))
 	start_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
 		NetworkManager.request_start_tower()
 		visible = false
 	)
@@ -133,7 +139,7 @@ func _build_tower_tab() -> void:
 
 	var bl_hdr := Label.new()
 	bl_hdr.text = "CHÚC PHÚC CUỐI TẦNG (CHỌN 1 TRONG 3 ĐỂ LÊN TẦNG TIẾP THEO)"
-	bl_hdr.add_theme_font_size_override("font_size", 10)
+	bl_hdr.add_theme_font_size_override("font_size", 11)
 	bl_hdr.add_theme_color_override("font_color", Color("#FFE599"))
 	left_vb.add_child(bl_hdr)
 
@@ -223,6 +229,7 @@ func _build_boss_rush_tab() -> void:
 		go_btn.text = "⚔ Khiêu Chiến Ngay"
 		var cap_id: String = str(mc["id"])
 		go_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			NetworkManager.request_start_boss_rush(cap_id)
 			visible = false
 		)
@@ -253,6 +260,7 @@ func _build_arena_pk_tab() -> void:
 	acc_btn.add_theme_color_override("font_color", Color("#80ED99"))
 	acc_btn.pressed.connect(func() -> void:
 		if _pending_arena_from > 0:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			NetworkManager.request_arena_respond(_pending_arena_from, true)
 			_pending_arena_from = 0
 			arena_invite_bar.visible = false
@@ -263,6 +271,7 @@ func _build_arena_pk_tab() -> void:
 	dec_btn.text = "✖ Từ Chối"
 	dec_btn.pressed.connect(func() -> void:
 		if _pending_arena_from > 0:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			NetworkManager.request_arena_respond(_pending_arena_from, false)
 			_pending_arena_from = 0
 			arena_invite_bar.visible = false
@@ -284,12 +293,18 @@ func _build_arena_pk_tab() -> void:
 
 	pk_toggle_btn = Button.new()
 	pk_toggle_btn.text = "⚔ Bật/Tắt Cờ PK [B]"
-	pk_toggle_btn.pressed.connect(func() -> void: NetworkManager.request_toggle_pk_flag())
+	pk_toggle_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		NetworkManager.request_toggle_pk_flag()
+	)
 	pk_hb.add_child(pk_toggle_btn)
 
 	pk_cleanse_btn = Button.new()
 	pk_cleanse_btn.text = "💧 Rửa 1 Sát Khí (150 Vàng)"
-	pk_cleanse_btn.pressed.connect(func() -> void: NetworkManager.request_cleanse_karma())
+	pk_cleanse_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		NetworkManager.request_cleanse_karma()
+	)
 	pk_hb.add_child(pk_cleanse_btn)
 
 	# Thống kê Lôi Đài + Checkbox Cân Bằng Cảnh Giới
@@ -310,7 +325,7 @@ func _build_arena_pk_tab() -> void:
 
 	var ol_hdr := Label.new()
 	ol_hdr.text = "ĐẤU GIẢ ONLINE — GỬI CHIẾN THƯ LÔI ĐÀI 1v1 (TÍNH ĐIỂM ELO)"
-	ol_hdr.add_theme_font_size_override("font_size", 10)
+	ol_hdr.add_theme_font_size_override("font_size", 11)
 	ol_hdr.add_theme_color_override("font_color", Color("#70D6FF"))
 	tab.add_child(ol_hdr)
 
@@ -344,6 +359,7 @@ func _build_leaderboard_tab() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cap_c: String = str(cat_d["id"])
 		b.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			lb_category = cap_c
 			_render_leaderboard_rows()
 		)
@@ -351,7 +367,10 @@ func _build_leaderboard_tab() -> void:
 
 	var ref_btn := Button.new()
 	ref_btn.text = "↻ Làm Mới"
-	ref_btn.pressed.connect(func() -> void: NetworkManager.request_leaderboards())
+	ref_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		NetworkManager.request_leaderboards()
+	)
 	filter_hb.add_child(ref_btn)
 
 	lb_summary_lbl = Label.new()
@@ -371,7 +390,8 @@ func _build_leaderboard_tab() -> void:
 func open_tab(tab_idx: int, profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
 	tabs.current_tab = clampi(tab_idx, 0, tabs.get_tab_count() - 1)
-	visible = true
+	MmoUiStyle.animate_modal_open(self)
+	MmoUiStyle.play_ui_sfx("ui_open")
 	refresh_all()
 	NetworkManager.request_leaderboards()
 
@@ -383,13 +403,24 @@ func update_profile(profile_dict: Dictionary) -> void:
 
 
 func refresh_all() -> void:
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	_refresh_tower_tab()
 	_refresh_boss_rush_tab()
 	_refresh_arena_tab()
 	_render_leaderboard_rows()
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
+
+
+func _clear_children(nd: Node) -> void:
+	if nd == null:
+		return
+	for ch in nd.get_children():
+		nd.remove_child(ch)
+		ch.queue_free()
 
 
 func _refresh_tower_tab() -> void:
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	var best_f: int = int(_profile.get("tower_best_floor", 0))
 	var th_n: int = int(_profile.get("tinh_hoa_nang", 0))
 	tower_stats_lbl.text = "Kỷ lục cá nhân: Tầng %d  ·  🔥 Tinh Hỏa Năng: %d" % [best_f, th_n]
@@ -406,8 +437,7 @@ func _refresh_tower_tab() -> void:
 	else:
 		tower_run_lbl.text = "Chưa vào Thiên Phần Tháp — Bấm nút phía dưới để lập phòng riêng cho Tổ Đội hoặc Solo!"
 
-	for ch in tower_blessing_vb.get_children():
-		ch.queue_free()
+	_clear_children(tower_blessing_vb)
 	var choices: Array = inst.get("blessing_choices", []) as Array if str(inst.get("kind", "")) == "tower" else []
 	if choices.is_empty():
 		var empty_l := Label.new()
@@ -424,13 +454,13 @@ func _refresh_tower_tab() -> void:
 			btn.text = "★ %s — %s" % [str(bd.get("name", bid)), str(bd.get("desc", ""))]
 			btn.add_theme_color_override("font_color", Color(str(bd.get("color", "#FFD166"))))
 			btn.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click")
 				NetworkManager.request_tower_pick_blessing(bid)
 				visible = false
 			)
 			tower_blessing_vb.add_child(btn)
 
-	for ch in tower_shop_vb.get_children():
-		ch.queue_free()
+	_clear_children(tower_shop_vb)
 	for rk_v in MmoEndgamePvpService.TINH_HOA_SHOP.keys():
 		var rk: String = str(rk_v)
 		var sd: Dictionary = MmoEndgamePvpService.TINH_HOA_SHOP[rk] as Dictionary
@@ -446,8 +476,12 @@ func _refresh_tower_tab() -> void:
 		var buy_b := Button.new()
 		buy_b.text = "Đổi"
 		buy_b.disabled = (th_n < cost)
-		buy_b.pressed.connect(func() -> void: NetworkManager.request_exchange_tinh_hoa(rk))
+		buy_b.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			NetworkManager.request_exchange_tinh_hoa(rk)
+		)
 		row.add_child(buy_b)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _refresh_boss_rush_tab() -> void:
@@ -470,6 +504,7 @@ func _refresh_boss_rush_tab() -> void:
 
 
 func _refresh_arena_tab() -> void:
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
 	var elo: int = int(_profile.get("arena_elo", 1000))
 	var wins: int = int(_profile.get("arena_wins", 0))
 	var losses: int = int(_profile.get("arena_losses", 0))
@@ -490,8 +525,7 @@ func _refresh_arena_tab() -> void:
 		pk_status_lbl.add_theme_color_override("font_color", Color("#80ED99"))
 	pk_cleanse_btn.disabled = (karma <= 0)
 
-	for ch in arena_players_vb.get_children():
-		ch.queue_free()
+	_clear_children(arena_players_vb)
 	var added: int = 0
 	for r_v in NetworkManager.local_roster_cache:
 		var r: Dictionary = r_v as Dictionary
@@ -513,9 +547,11 @@ func _refresh_arena_tab() -> void:
 		var ch_btn := Button.new()
 		ch_btn.text = "⚔ Thách Đấu 1v1"
 		var cap_pid: int = pid
+		var cap_name: String = str(r.get("display_name", ""))
 		ch_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
 			NetworkManager.request_arena_challenge(cap_pid, arena_equalized_chk.button_pressed)
-			status_lbl.text = "Đã gửi chiến thư Lôi Đài 1v1 tới %s!" % str(r.get("display_name", ""))
+			status_lbl.text = "Đã gửi chiến thư Lôi Đài 1v1 tới %s!" % cap_name
 		)
 		row.add_child(ch_btn)
 	if added == 0:
@@ -524,11 +560,12 @@ func _refresh_arena_tab() -> void:
 		none_l.add_theme_font_size_override("font_size", 11)
 		none_l.add_theme_color_override("font_color", Color("#94A3B8"))
 		arena_players_vb.add_child(none_l)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _render_leaderboard_rows() -> void:
-	for ch in lb_rows_vb.get_children():
-		ch.queue_free()
+	var saved_scroll: Dictionary = MmoUiStyle.save_scroll_positions(self)
+	_clear_children(lb_rows_vb)
 	var boards: Dictionary = NetworkManager.local_leaderboards_cache
 	var rows: Array = boards.get(lb_category, []) as Array
 	var cat_titles: Dictionary = {
@@ -545,6 +582,7 @@ func _render_leaderboard_rows() -> void:
 		e_lbl.text = "(Đang tải Cường Bảng từ Server...)"
 		e_lbl.add_theme_font_size_override("font_size", 11)
 		lb_rows_vb.add_child(e_lbl)
+		MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 		return
 
 	for i in range(rows.size()):
@@ -581,6 +619,7 @@ func _render_leaderboard_rows() -> void:
 		l_val.add_theme_font_size_override("font_size", 12)
 		l_val.add_theme_color_override("font_color", Color("#80ED99"))
 		hb.add_child(l_val)
+	MmoUiStyle.restore_scroll_positions(self, saved_scroll)
 
 
 func _on_instance_state_updated(state: Dictionary) -> void:
