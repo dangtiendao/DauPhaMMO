@@ -797,6 +797,10 @@ func get_skill_def(skill_id: String) -> Dictionary:
 	return skills_by_id.get(skill_id, {}) as Dictionary
 
 
+func get_skill_stats_at_level(skill_id: String, level: int = 1) -> Dictionary:
+	return SkillProgression.get_effective_skill_stats(get_skill_def(skill_id), level)
+
+
 func _infer_skill_category(behavior: String) -> String:
 	match behavior:
 		"flame_dash", "thunder_blink", "wing_cyclone", "wind_haste_buff":

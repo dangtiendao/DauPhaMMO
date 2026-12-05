@@ -3,6 +3,7 @@ extends Node
 ## - Xác thực Tài Khoản (Đăng Ký / Đăng Nhập / Chống login trùng) & Lưu Trữ Vĩnh Viễn (PersistenceStore + Auto-save 60s).
 ## - Đồng bộ Chiến Đấu, Quái/Boss 20 Hz, Loot cá nhân, Trang Bị 10 Ô, Cường Hóa, Khảm Ma Hạch, Đan Dược, 37 Đấu Kỹ & Ngoại Hình Live.
 
+const DemoAccountHelper = preload("res://scripts/shared/demo_account_helper.gd")
 const DEFAULT_PORT: int = 24560
 const DEFAULT_MAX_PLAYERS: int = 64
 const DEFAULT_SERVER_NAME: String = "Server 1"
@@ -34,6 +35,7 @@ signal zone_snapshot_received(zone_id: String, player_snaps: Dictionary, enemy_s
 signal combat_vfx_received(zone_id: String, payload: Dictionary)
 signal floating_text_received(zone_id: String, pos: Vector2, text: String, color_hex: String)
 signal skill_cooldown_started(slot_key: String, duration: float)
+signal skill_mastery_updated(skill_id: String, level: int, xp: int, casts: int, kills: int, leveled_up: bool)
 signal npc_dialogue_opened(payload: Dictionary)
 signal alchemy_result_received(result: Dictionary)
 signal party_invite_received(invite: Dictionary)
@@ -162,6 +164,8 @@ func _attach_server_khu_meta(prof_dict: Dictionary, zone_id: String) -> Dictiona
 	out["server_name"] = server_name
 	out["default_khu_per_map"] = get_default_khu_per_map()
 	out["zone_max_khu"] = get_zone_max_khu(zone_id)
+	var pid_meta: int = int(prof_dict.get("peer_id", 0))
+	out["is_gm"] = (ops_svc != null and ops_svc.is_peer_gm(pid_meta))
 	return out
 
 
@@ -1812,7 +1816,10 @@ func _server_handle_auth(peer_id: int, payload: Dictionary) -> void:
 
 	var prof: PlayerProfile = null
 
-	if mode == "register":
+	if mode == "demo" and peer_id == 1 and not is_dedicated_server:
+		var demo_zone: String = str(raw_prof.get("zone_id", ""))
+		prof = DemoAccountHelper.build_full_demo_profile(peer_id, demo_zone)
+	elif mode == "register":
 		prof = _create_fresh_profile(peer_id, raw_prof)
 		var res: Dictionary = persistence.register_account(uname, pwd, prof)
 		if not bool(res.get("ok", false)):
@@ -2237,6 +2244,27 @@ func _send_skill_cooldown(peer_id: int, slot_key: String, duration: float) -> vo
 		rpc_client_skill_cooldown.rpc_id(peer_id, slot_key, duration)
 
 
+func _send_skill_mastery_delta(peer_id: int, skill_id: String, level: int, xp: int, casts: int, kills: int, leveled_up: bool) -> void:
+	if peer_id == 1 and not is_dedicated_server:
+		_apply_local_skill_mastery_cache(skill_id, level, xp, casts, kills)
+		skill_mastery_updated.emit(skill_id, level, xp, casts, kills, leveled_up)
+	elif _is_remote_peer_connected(peer_id):
+		rpc_client_skill_mastery.rpc_id(peer_id, skill_id, level, xp, casts, kills, leveled_up)
+
+
+func _apply_local_skill_mastery_cache(skill_id: String, level: int, xp: int, casts: int, kills: int) -> void:
+	if skill_id == "" or local_profile_cache.is_empty():
+		return
+	if not local_profile_cache.has("skill_mastery") or not (local_profile_cache["skill_mastery"] is Dictionary):
+		local_profile_cache["skill_mastery"] = {}
+	(local_profile_cache["skill_mastery"] as Dictionary)[skill_id] = {
+		"level": level,
+		"xp": xp,
+		"casts": casts,
+		"kills": kills
+	}
+
+
 func _send_npc_dialogue(peer_id: int, payload: Dictionary) -> void:
 	if peer_id == 1 and not is_dedicated_server:
 		npc_dialogue_opened.emit(payload)
@@ -2460,6 +2488,12 @@ func rpc_client_player_appearance(app_dict: Dictionary) -> void:
 @rpc("authority", "reliable")
 func rpc_client_skill_cooldown(slot_key: String, duration: float) -> void:
 	skill_cooldown_started.emit(slot_key, duration)
+
+
+@rpc("authority", "reliable")
+func rpc_client_skill_mastery(skill_id: String, level: int, xp: int, casts: int, kills: int, leveled_up: bool) -> void:
+	_apply_local_skill_mastery_cache(skill_id, level, xp, casts, kills)
+	skill_mastery_updated.emit(skill_id, level, xp, casts, kills, leveled_up)
 
 
 @rpc("authority", "reliable")

@@ -1853,9 +1853,14 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 	else:
 		var vtype: String = str(payload.get("vfx_type", "toai_thach"))
 		var rad: float = float(payload.get("radius", 120.0))
+		var sk_lv: int = clampi(int(payload.get("skill_level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+		var m_tier: int = SkillProgression.get_milestone_tier(sk_lv)
+		var hit_pts_v: Array = payload.get("hit_pts", []) as Array if payload.get("hit_pts") is Array else []
 		var opts_vfx: Dictionary = {
 			"skill_id": str(payload.get("skill_id", "")),
-			"flame_id": str(payload.get("flame_id", ""))
+			"flame_id": str(payload.get("flame_id", "")),
+			"skill_level": sk_lv,
+			"hit_pts": hit_pts_v
 		}
 		if payload.has("end_x") and payload.has("end_y"):
 			opts_vfx["end_world_pos"] = Vector2(float(payload["end_x"]), float(payload["end_y"])) + Vector2(0, -18)
@@ -1868,54 +1873,69 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 			"emperor_soul_avatar", "myriad_flames_meteor", "flame_plaza_seal",
 			"eternal_ruler_cleave", "genesis_fire_lotus"
 		]
-		var dur_v: float = 0.66 if is_grand else 0.48
+		var dur_v: float = (0.68 if is_grand else 0.50) + 0.04 * float(m_tier)
 		burst.configure(vtype, pos + Vector2(0, -18), dir, rad, dur_v, c_core, c_mid, c_outer, opts_vfx)
 		if is_visual:
-			if is_grand:
-				VfxAssets.spawn_spark_burst(
-					entities_root,
-					pos + Vector2(0.0, -18.0),
-					c_core,
-					c_mid,
-					20,
-					120.0,
-					290.0,
-					0.44,
-					dir,
-					180.0,
-					0.34,
-					0.68,
-					true
-				)
-				_spawn_crater_on_ground(pos, minf(rad * 0.72, 130.0), col, 3.2)
-			else:
-				VfxAssets.spawn_spark_burst(
-					entities_root,
-					pos + Vector2(0.0, -18.0),
-					c_core,
-					c_mid,
-					12,
-					85.0,
-					210.0,
-					0.32,
-					dir,
-					145.0,
-					0.28,
-					0.56,
-					true
-				)
+			var spark_cnt: int = (20 if is_grand else 12) + m_tier * 5
+			var spark_spd_min: float = (115.0 if is_grand else 85.0) + float(m_tier) * 14.0
+			var spark_spd_max: float = (290.0 if is_grand else 210.0) + float(m_tier) * 32.0
+			var spark_col_outer: Color = Color("#FFD166").lerp(c_mid, 0.35) if m_tier >= 4 else c_mid
+			VfxAssets.spawn_spark_burst(
+				entities_root,
+				pos + Vector2(0.0, -18.0),
+				c_core,
+				spark_col_outer,
+				spark_cnt,
+				spark_spd_min,
+				spark_spd_max,
+				0.42 if (is_grand or m_tier >= 3) else 0.32,
+				dir,
+				180.0 if (is_grand or m_tier >= 2) else 145.0,
+				0.28 + 0.03 * float(m_tier),
+				0.56 + 0.05 * float(m_tier),
+				true
+			)
+			# Nổ Hit Impact Spark lên từng mục tiêu quái nằm trong max_targets
+			var imp_limit: int = mini(hit_pts_v.size(), 12)
+			for hi in range(imp_limit):
+				var hp_arr: Variant = hit_pts_v[hi]
+				if hp_arr is Array and (hp_arr as Array).size() >= 2:
+					var h_pos := Vector2(float((hp_arr as Array)[0]), float((hp_arr as Array)[1])) + Vector2(0.0, -22.0)
+					VfxAssets.spawn_spark_burst(
+						entities_root,
+						h_pos,
+						Color("#FFF8D6") if m_tier >= 4 else c_core,
+						spark_col_outer,
+						5 + m_tier * 2,
+						65.0 + float(m_tier) * 15.0,
+						150.0 + float(m_tier) * 28.0,
+						0.26 + 0.03 * float(m_tier),
+						(h_pos - pos).normalized(),
+						180.0,
+						0.22 + 0.02 * float(m_tier),
+						0.45 + 0.04 * float(m_tier),
+						true
+					)
+			if is_grand or m_tier >= 3:
+				_spawn_crater_on_ground(pos, minf(rad * 0.72, 138.0), spark_col_outer, 3.2)
 		if MmoAudioManager != null:
-			MmoAudioManager.play_sfx("skill_burst" if is_grand else "skill_fire", 0.07)
+			MmoAudioManager.play_sfx("skill_burst" if (is_grand or m_tier >= 3) else "skill_fire", 0.07)
 		var is_local_cast: bool = (actor_pid == NetworkManager.local_peer_id)
-		var is_near_grand: bool = is_grand and local_pl != null and local_pl.global_position.distance_to(pos) <= 650.0
+		var is_near_grand: bool = (is_grand or m_tier >= 2) and local_pl != null and local_pl.global_position.distance_to(pos) <= 650.0
 		if is_local_cast or is_near_grand:
-			_trigger_local_camera_shake(9.5 if is_grand else 3.4, 0.34 if is_grand else 0.16)
-		if is_grand and screen_fx != null:
-			screen_fx.trigger_shockwave(pos, maxf(rad, 190.0), 0.048, col, 0.42)
-			screen_fx.trigger_flash(col, 0.22, 0.22)
+			var base_shk: float = 9.5 if is_grand else 3.2
+			var tier_shk: float = maxf(base_shk, 3.2 + float(m_tier) * 1.75)
+			var shk_dur: float = maxf(0.34 if is_grand else 0.16, 0.16 + float(m_tier) * 0.05)
+			_trigger_local_camera_shake(tier_shk, shk_dur)
+		if (is_grand or m_tier >= 2) and screen_fx != null:
+			var sw_force: float = maxf(0.048 if is_grand else 0.022, 0.020 + float(maxi(0, m_tier - 1)) * 0.013)
+			screen_fx.trigger_shockwave(pos, maxf(rad, 190.0), sw_force, Color("#FFD166").lerp(col, 0.45) if m_tier >= 4 else col, 0.42)
+			if is_grand or m_tier >= 4:
+				screen_fx.trigger_flash(Color("#FFD166").lerp(col, 0.55) if m_tier >= 4 else col, 0.18 if not is_grand else 0.22, 0.20)
 		var sname: String = str(payload.get("skill_name", ""))
 		if sname != "":
-			_spawn_floating_label(pos + Vector2(0, -68), sname.to_upper() + "!", col, true)
+			var lv_tag: String = (" [Lv.%d]" % sk_lv) if sk_lv > 1 else ""
+			_spawn_floating_label(pos + Vector2(0, -68), sname.to_upper() + lv_tag + "!", col, true)
 
 
 func _on_floating_text_received(zone_id: String, pos: Vector2, text: String, color_hex: String) -> void:

@@ -5,6 +5,8 @@ extends Node
 ##   Boss Phase/Poise & Nhiệm Vụ Tuyến A + Hồi Ức Tuyến B.
 ## - --live-client: Kiểm tra thực 3 tiến trình ENet (1 Dedicated Server + Client A đăng ký -> cường hóa -> thoát -> đăng nhập lại kiểm tra lưu vĩnh viễn + Client B thấy đồng bộ ngoại hình real-time & PvP Hắc Giác Vực).
 
+const DemoAccountHelper = preload("res://scripts/shared/demo_account_helper.gd")
+const MmoDemoToolbox = preload("res://scripts/ui/mmo_demo_toolbox.gd")
 var passed: int = 0
 var failed: int = 0
 
@@ -1218,6 +1220,8 @@ func _run_offline_and_unit_suites() -> void:
 	await _suite_17_v24_ui_ux_overhaul(host, world_inst, hud_inst, tmp_db)
 	await _suite_18_v25_v26_graphics_overhaul(host, world_inst, hud_inst)
 	await _suite_19_android_crossplay(host, world_inst, hud_inst)
+	await _suite_20_demo_account_and_studio(host, world_inst, hud_inst, tmp_db)
+	await _suite_21_skill_mastery_leveling(host, world_inst, hud_inst, tmp_db)
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()
@@ -2671,6 +2675,341 @@ func _suite_19_android_crossplay(_host: PlayerProfile, world_inst: Node2D, hud_i
 		and vfx_grid == Vector2i(4, 4) and p384_grid == Vector2i(4, 4) and vfx_cfg_ok,
 		"57/57 Đấu Kỹ (pose/icon/VFX 4x4), 28/28 Hỏa Chủng 4x4 & 3 extra icons phải đầy đủ, load thành công và SkillVfxBurst hỗ trợ skill_id/flame_id"
 	)
+
+
+func _suite_20_demo_account_and_studio(_host: PlayerProfile, _world_inst: Node2D, hud_inst: CanvasLayer, tmp_db: String) -> void:
+	print("\n[Suite 20] Demo Full Account, GM Sandbox Commands & Demo Studio...")
+	var demo_p: PlayerProfile = DemoAccountHelper.build_full_demo_profile(77)
+	_assert(
+		demo_p.realm_index == 12
+		and demo_p.unlocked_skills.size() == 57
+		and demo_p.owned_flames.size() == 28
+		and demo_p.owned_companions.size() == 8
+		and demo_p.unlocked_frames.size() == 6
+		and demo_p.unlocked_achievements.size() == 12
+		and demo_p.equipped_gear.size() == 10
+		and bool(demo_p.story_flags.get("demo_all_skills", false))
+		and bool(demo_p.story_flags.get("gm_unlock_all_maps", false))
+		and bool(MmoDatabase.is_zone_unlocked_for_profile(demo_p, "v5_boss_co_de_dong_phu").get("unlocked", false)),
+		"DemoAccountHelper phải mở khóa đủ R12, 57 Đấu Kỹ, 28 Hỏa, 8 Đồng Hành, 6 Khung, 12 Thành Tựu, 10 Đồ & full Map"
+	)
+
+	var seeded_ok: bool = DemoAccountHelper.ensure_demo_account_in_store(NetworkManager.persistence, true)
+	var auth_demo: Dictionary = NetworkManager.persistence.authenticate_account(DemoAccountHelper.DEMO_USERNAME, DemoAccountHelper.DEMO_PASSWORD)
+	_assert(
+		seeded_ok and bool(auth_demo.get("ok", false)) and bool(NetworkManager.persistence.gm_accounts.get(DemoAccountHelper.DEMO_USERNAME, false)),
+		"ensure_demo_account_in_store phải tạo tài khoản demo/demo1234 đăng nhập hợp lệ và cấp quyền GM"
+	)
+
+	var d_pid: int = 78
+	var gm_demo: PlayerProfile = DemoAccountHelper.build_full_demo_profile(d_pid)
+	NetworkManager.server_players[d_pid] = gm_demo
+	NetworkManager.combat_sim.init_player(d_pid)
+
+	var r_nocd: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/nocd")
+	var r_god: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/god")
+	var r_sp: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/spawn hoang_da_son_lang 2")
+	var r_cast: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/cast huyen_bang_toan_long_thu 1 0")
+	var r_clr: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/clear_mobs")
+	var r_el: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/element loi")
+	var r_out: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/outfit outfit_tinh_van")
+	var r_rlm: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/realm 9 5")
+	_assert(
+		bool(r_nocd.get("ok", false))
+		and bool(r_god.get("ok", false)) and NetworkManager.combat_sim.is_player_invulnerable(d_pid)
+		and bool(r_sp.get("ok", false)) and int(r_sp.get("count", 0)) == 2
+		and bool(r_cast.get("ok", false))
+		and bool(r_clr.get("ok", false)) and int(r_clr.get("cleared", 0)) == 2
+		and bool(r_el.get("ok", false)) and gm_demo.element_id == "loi"
+		and bool(r_out.get("ok", false)) and gm_demo.outfit_id == "outfit_tinh_van"
+		and bool(r_rlm.get("ok", false)) and gm_demo.realm_index == 9 and gm_demo.stage == 5,
+		"Các lệnh GM Sandbox (/nocd, /god, /spawn, /cast, /clear_mobs, /element, /outfit, /realm) phải hoạt động chuẩn xác"
+	)
+
+	var slot_cross_ok: bool = NetworkManager.combat_sim.handle_set_skill_slot(d_pid, "Q", "thien_suong_bang_ha_tran")
+	_assert(slot_cross_ok and gm_demo.skill_slots[0] == "thien_suong_bang_ha_tran", "Tài khoản Demo (demo_all_skills) phải gắn được chiêu của mọi Hệ lên Q/E/R/F")
+
+	if hud_inst != null and hud_inst.get("demo_toolbox") != null:
+		var tb: MmoDemoToolbox = hud_inst.get("demo_toolbox") as MmoDemoToolbox
+		tb.open_studio(gm_demo.to_dict())
+		for ti in range(4):
+			tb._active_tab = ti
+			tb._rebuild_current_tab()
+		tb.visible = false
+	_assert(
+		hud_inst != null and hud_inst.get("demo_toolbox") != null and FileAccess.file_exists("res://CHAY_DEMO_PREVIEW.bat"),
+		"MmoDemoToolbox [F9] trên HUD và CHAY_DEMO_PREVIEW.bat phải tồn tại và hoạt động sạch"
+	)
+
+	NetworkManager.combat_sim.remove_player(d_pid)
+	_cleanup_temp_peer(d_pid)
+	var _unused_tmp := tmp_db
+
+
+func _suite_21_skill_mastery_leveling(_host: PlayerProfile, _world_inst: Node2D, hud_inst: CanvasLayer, tmp_db: String) -> void:
+	print("[Suite 21] Skill Mastery & Leveling Lv.1..20 (Scaling Bounds · ±5 Tier Filter · Soft-Cap · Boss-First AoE · VFX 512/640/768 · Persistence · UI)...")
+
+	# 21.1 SkillProgression Scaling Bounds & Target Profiles
+	var def_toai: Dictionary = MmoDatabase.get_skill_def("toai_thach_chuong")
+	var def_bat: Dictionary = MmoDatabase.get_skill_def("bat_cuc_bang")
+	var def_phat: Dictionary = MmoDatabase.get_skill_def("phat_no_hoa_lien")
+	var def_bao: Dictionary = MmoDatabase.get_skill_def("bao_bo")
+	var def_loi: Dictionary = MmoDatabase.get_skill_def("loi_ho_bao_liet")
+	var def_de: Dictionary = MmoDatabase.get_skill_def("hang_co_di_hoa_lien")
+	_assert(
+		not def_toai.is_empty() and not def_bat.is_empty() and not def_phat.is_empty()
+		and not def_bao.is_empty() and not def_loi.is_empty() and not def_de.is_empty(),
+		"Phải nạp đủ 6 Đấu Kỹ đại diện cho bài kiểm thử SkillProgression"
+	)
+
+	var toai_lv1: Dictionary = SkillProgression.get_effective_skill_stats(def_toai, 1)
+	var toai_lv20: Dictionary = SkillProgression.get_effective_skill_stats(def_toai, 20)
+	var bat_lv1: Dictionary = SkillProgression.get_effective_skill_stats(def_bat, 1)
+	var bao_lv20: Dictionary = SkillProgression.get_effective_skill_stats(def_bao, 20)
+	var phat_lv20: Dictionary = SkillProgression.get_effective_skill_stats(def_phat, 20)
+	var loi_lv20: Dictionary = SkillProgression.get_effective_skill_stats(def_loi, 20)
+	var de_lv1: Dictionary = SkillProgression.get_effective_skill_stats(def_de, 1)
+	var de_lv20: Dictionary = SkillProgression.get_effective_skill_stats(def_de, 20)
+
+	var r1_growth: float = (float(toai_lv20.get("atk_ratio", 0.0)) / maxf(0.01, float(toai_lv1.get("atk_ratio", 1.0)))) - 1.0
+	var r12_growth: float = (float(de_lv20.get("atk_ratio", 0.0)) / maxf(0.01, float(de_lv1.get("atk_ratio", 1.0)))) - 1.0
+	_assert(
+		r1_growth > 0.35 and r1_growth <= 0.445
+		and r12_growth > 0.20 and r12_growth <= 0.285
+		and float(toai_lv20.get("atk_ratio", 99.0)) < float(bat_lv1.get("atk_ratio", 0.0))
+		and float(toai_lv20.get("radius_px", 0.0)) <= 680.0 and float(de_lv20.get("radius_px", 0.0)) <= 680.0
+		and int(toai_lv1.get("max_targets", 0)) == 4 and int(toai_lv20.get("max_targets", 0)) == 9
+		and int(bao_lv20.get("max_targets", 0)) == 12
+		and int(phat_lv20.get("max_targets", 0)) == 16
+		and int(loi_lv20.get("max_jumps", 0)) == 8,
+		"Tăng trưởng Lv.20 phải giữ đúng trần R1<=44%% (%.3f), R12<=28%% (%.3f), ToaiLv20(%.2f)<BatLv1(%.2f), max_targets 4->9 / 6->12 / 8->16 & jumps=8" % [
+			r1_growth, r12_growth, float(toai_lv20.get("atk_ratio", 0.0)), float(bat_lv1.get("atk_ratio", 0.0))
+		]
+	)
+
+	# 21.2 Bộ lọc ±5 bậc tu luyện & Soft-Cap theo Đại Cảnh Giới + Cộng dồn XP tràn khi đột phá
+	var p_m := PlayerProfile.new()
+	p_m.display_name = "SkillTestHost"
+	p_m.element_id = "hoa"
+	p_m.realm_index = 1
+	p_m.stage = 9
+	p_m.ensure_skill_mastery_defaults()
+	var p_tier_r1s9: int = SkillProgression.get_cultivation_tier(p_m.realm_index, p_m.stage)
+	_assert(p_tier_r1s9 == 9, "Đấu Chi Khí Đoạn 9 phải có tier tuyến tính = 9 (%d)" % p_tier_r1s9)
+
+	var en_dummy := { "ai_type": "dummy", "tier_level": 9, "is_boss": false }
+	var en_low := { "ai_type": "chase", "tier_level": 2, "is_boss": false }   # Lệch -7 bậc
+	var en_ok := { "ai_type": "chase", "tier_level": 9, "is_boss": false }    # Lệch 0 bậc
+	var en_high := { "ai_type": "chase", "tier_level": 14, "is_boss": false } # Lệch +5 bậc
+	var en_boss := { "ai_type": "boss", "tier_level": 20, "is_boss": true }   # Boss vượt cấp
+	_assert(
+		not SkillProgression.is_enemy_eligible_for_mastery(p_m, en_dummy, "wild")
+		and not SkillProgression.is_enemy_eligible_for_mastery(p_m, en_ok, "safe")
+		and not SkillProgression.is_enemy_eligible_for_mastery(p_m, en_low, "wild")
+		and SkillProgression.is_enemy_eligible_for_mastery(p_m, en_ok, "wild")
+		and SkillProgression.is_enemy_eligible_for_mastery(p_m, en_high, "wild")
+		and SkillProgression.is_enemy_eligible_for_mastery(p_m, en_boss, "wild"),
+		"Bộ lọc ±5 bậc phải chặn Dummy, khu Safe, quái thấp >=6 bậc và cho phép quái ±5 bậc + Boss vượt cấp"
+	)
+
+	# Nạp lượng lớn Mastery XP ở Cảnh Giới 1 (Soft-Cap = Lv.5), sau đó đột phá lên Cảnh Giới 3 (Soft-Cap = Lv.10)
+	p_m.apply_skill_mastery_progress("toai_thach_chuong", 3500, 12, 6)
+	var lv_capped_r1: int = p_m.get_skill_level("toai_thach_chuong")
+	var xp_buf_r1: int = int(p_m.get_skill_mastery_entry("toai_thach_chuong").get("xp", 0))
+	p_m.realm_index = 2
+	p_m.stage = p_m.get_realm_max_stage(2)
+	p_m.exp = p_m.exp_required
+	p_m.grant_exp(10)
+	var lv_after_break: int = p_m.get_skill_level("toai_thach_chuong")
+	_assert(
+		lv_capped_r1 == 5 and xp_buf_r1 > 0 and p_m.realm_index >= 3 and lv_after_break > 5 and lv_after_break <= 10,
+		"R1 phải chặn Soft-Cap tại Lv.5 (%d, buf_xp=%d) và tự cộng dồn lên sau khi đột phá R3 (%d)" % [lv_capped_r1, xp_buf_r1, lv_after_break]
+	)
+
+	# 21.3 Server Authoritative AoE Target Selection: 10 quái + 1 Boss xung quanh -> Lv.1 hẹp chỉ đánh đúng 4 mục tiêu và ưu tiên Boss
+	var test_zid: String = ""
+	for zid_k in MmoDatabase.mmo_zones_by_id.keys():
+		var z_info: Dictionary = MmoDatabase.mmo_zones_by_id[zid_k] as Dictionary
+		if str(z_info.get("zone_type", "safe")) != "safe":
+			test_zid = str(zid_k)
+			break
+	_assert(test_zid != "", "Phải tìm thấy ít nhất 1 Zone chiến đấu để test AoE Boss-First")
+
+	var sim: ZoneCombatSim = NetworkManager.combat_sim
+	var sp_pid: int = 99221
+	var sim_p := PlayerProfile.new()
+	sim_p.peer_id = sp_pid
+	sim_p.display_name = "AoE_Verifier"
+	sim_p.element_id = "hoa"
+	sim_p.realm_index = 4
+	sim_p.stage = 5
+	sim_p.atk = 180.0
+	sim_p.max_hp = 2000.0
+	sim_p.hp = 2000.0
+	sim_p.max_qi = 400.0
+	sim_p.qi = 400.0
+	sim_p.zone_id = test_zid
+	sim_p.channel_id = 0
+	sim_p.pos = Vector2(1200.0, 1200.0)
+	sim_p.ensure_skill_mastery_defaults()
+	NetworkManager.server_players[sp_pid] = sim_p
+
+	sim.ensure_zone_populated(test_zid, false, 0)
+	var prev_enemies: Array = (sim.zone_enemies.get(test_zid, []) as Array).duplicate(true)
+	var base_en: Dictionary = (prev_enemies[0] as Dictionary).duplicate(true) if not prev_enemies.is_empty() else {
+		"def": 10.0, "stagger_timer": 0.0, "stun_timer": 0.0, "hit_flash": 0.0,
+		"poison_timer": 0.0, "poison_stacks": 0, "burn_timer": 0.0, "burn_dps": 0.0,
+		"vuln_timer": 0.0, "vuln_mult": 1.0, "slow_timer": 0.0, "root_timer": 0.0,
+		"seal_mark_timer": 0.0, "def_shred_timer": 0.0, "def_shred_pct": 0.0
+	}
+	var test_enemies: Array = []
+	for mi in range(10):
+		var dist: float = 35.0 + float(mi) * 14.0
+		var m_en: Dictionary = base_en.duplicate(true)
+		m_en["uid"] = 88000 + mi
+		m_en["enemy_id"] = "test_mob_%d" % mi
+		m_en["name"] = "Quái Test %d" % mi
+		m_en["realm_index"] = 4
+		m_en["tier_level"] = SkillProgression.get_cultivation_tier(4, 5)
+		m_en["pos"] = sim_p.pos + Vector2(dist, 0.0)
+		m_en["spawn_pos"] = sim_p.pos + Vector2(dist, 0.0)
+		m_en["hp"] = 5000.0
+		m_en["max_hp"] = 5000.0
+		m_en["poise"] = 100.0
+		m_en["max_poise"] = 100.0
+		m_en["atk"] = 10.0
+		m_en["def"] = 10.0
+		m_en["alive"] = true
+		m_en["is_boss"] = false
+		m_en["is_elite"] = false
+		m_en["khu_id"] = 0
+		m_en["stagger_timer"] = 0.0
+		m_en["stun_timer"] = 0.0
+		m_en["aggro"] = {}
+		m_en["skill_contrib"] = {}
+		test_enemies.append(m_en)
+	# Đặt Boss ở rìa xa hơn nhóm quái đầu (155px vẫn trong bán kính 180px) để kiểm chứng ưu tiên Boss-first
+	var boss_pos: Vector2 = sim_p.pos + Vector2(-155.0, 0.0)
+	var b_en: Dictionary = base_en.duplicate(true)
+	b_en["uid"] = 88999
+	b_en["enemy_id"] = "test_boss_prior"
+	b_en["name"] = "Boss Test"
+	b_en["realm_index"] = 4
+	b_en["tier_level"] = SkillProgression.get_cultivation_tier(4, 5)
+	b_en["pos"] = boss_pos
+	b_en["spawn_pos"] = boss_pos
+	b_en["hp"] = 10000.0
+	b_en["max_hp"] = 10000.0
+	b_en["poise"] = 300.0
+	b_en["max_poise"] = 300.0
+	b_en["atk"] = 20.0
+	b_en["def"] = 10.0
+	b_en["alive"] = true
+	b_en["is_boss"] = true
+	b_en["is_elite"] = false
+	b_en["khu_id"] = 0
+	b_en["stagger_timer"] = 0.0
+	b_en["stun_timer"] = 0.0
+	b_en["aggro"] = {}
+	b_en["skill_contrib"] = {}
+	test_enemies.append(b_en)
+	sim.zone_enemies[test_zid] = test_enemies
+
+	var aoe_meta: Dictionary = { "hit_pts": [] }
+	sim._apply_player_aoe_damage(sim_p, sim_p.pos, 180.0, 120.0, 15.0, 0.0, Vector2.ZERO, false, {
+		"skill_id": "toai_thach_chuong",
+		"skill_level": 1,
+		"max_targets": int(toai_lv1.get("max_targets", 4)),
+		"realm_pen": 0.15
+	}, {}, aoe_meta)
+	var hit_cnt: int = int(aoe_meta.get("hit_count", 0))
+	var hits_arr: Array = aoe_meta.get("hit_pts", []) as Array
+	var boss_damaged: bool = float((test_enemies[10] as Dictionary)["hp"]) < 10000.0
+	var boss_in_pts: bool = false
+	for hpv in hits_arr:
+		var pt_v := Vector2.ZERO
+		if hpv is Vector2:
+			pt_v = hpv as Vector2
+		elif hpv is Array and (hpv as Array).size() >= 2:
+			pt_v = Vector2(float((hpv as Array)[0]), float((hpv as Array)[1]))
+		if pt_v != Vector2.ZERO and pt_v.distance_to(boss_pos) < 5.0:
+			boss_in_pts = true
+			break
+	var mobs_damaged: int = 0
+	for mi in range(10):
+		if float((test_enemies[mi] as Dictionary)["hp"]) < 5000.0:
+			mobs_damaged += 1
+	sim.zone_enemies[test_zid] = prev_enemies
+	NetworkManager.server_players.erase(sp_pid)
+	_assert(
+		hit_cnt == 4 and hits_arr.size() == 4 and boss_damaged and boss_in_pts and mobs_damaged == 3,
+		"Chiêu hẹp Lv.1 (max_targets=4) giữa 10 quái + 1 Boss phải đánh trúng đúng 4 mục tiêu và ưu tiên Boss (hit=%d, boss=%s, mobs=%d)" % [
+			hit_cnt, str(boss_damaged), mobs_damaged
+		]
+	)
+
+	# 21.4 SkillVfxBurst Lv.20 + hit_pts + Fallback Resolver & Scale Frame Width
+	var resolved_base: String = SkillProgression.resolve_vfx_asset_path("toai_thach_chuong", 20)
+	_assert(resolved_base == "res://assets/sprites/vfx/vfx_toai_thach_chuong.png", "Khi chưa có _lv20/_lv15/_lv10/_lv5 thì resolve_vfx_asset_path phải lùi an toàn về file gốc (%s)" % resolved_base)
+
+	var vfx20 := SkillVfxBurst.new()
+	add_child(vfx20)
+	vfx20.configure("toai_thach_chuong_burst", Vector2(100, 100), Vector2.RIGHT, 220.0, 0.55, Color("#FFF3B0"), Color("#FF7B00"), Color("#9E2A2B"), {
+		"skill_id": "toai_thach_chuong",
+		"skill_level": 20,
+		"hit_pts": [[180.0, 100.0], [40.0, 120.0], [120.0, 190.0]]
+	})
+	_assert(
+		vfx20.skill_level == 20 and vfx20.milestone_tier == 4 and vfx20._hit_pts_local.size() == 3,
+		"SkillVfxBurst phải lưu skill_level=20, milestone_tier=4 và chuyển đổi đủ 3 hit_pts cục bộ"
+	)
+	remove_child(vfx20)
+	vfx20.free()
+
+	# 21.5 PersistenceStore Roundtrip + UI Badges & Roadmap Dialog [K]
+	var db21 := PersistenceStore.new(tmp_db)
+	var p21 := PlayerProfile.new()
+	p21.display_name = "MasterySaver"
+	p21.element_id = "hoa"
+	p21.realm_index = 6
+	p21.grant_starter_kit()
+	p21.apply_skill_mastery_progress("toai_thach_chuong", 2400, 40, 18)
+	var reg21: Dictionary = db21.register_account("mastery_user_21", "pw21pass", p21)
+	_assert(bool(reg21.get("ok", false)), "Đăng ký tài khoản lưu Skill Mastery phải thành công")
+	var auth21: Dictionary = db21.authenticate_account("mastery_user_21", "pw21pass")
+	var loaded21 := PlayerProfile.from_dict(auth21.get("character", {}) as Dictionary)
+	var ent_loaded: Dictionary = loaded21.get_skill_mastery_entry("toai_thach_chuong")
+	_assert(
+		loaded21.get_skill_level("toai_thach_chuong") == p21.get_skill_level("toai_thach_chuong")
+		and loaded21.get_skill_level("toai_thach_chuong") >= 5
+		and int(ent_loaded.get("casts", 0)) == 40
+		and int(ent_loaded.get("kills", 0)) == 18,
+		"Skill Mastery (level, xp, casts, kills) phải giữ nguyên sau PersistenceStore save/load"
+	)
+
+	var slot_q: MmoSlotButton = hud_inst.skill_slots_ui.get("Q") as MmoSlotButton
+	_assert(slot_q != null, "HUD phải có ô chiêu Q")
+	if slot_q != null:
+		slot_q.set_skill_level(15)
+		_assert(
+			slot_q.skill_level_val == 15 and slot_q.level_badge_lbl != null
+			and slot_q.level_badge_lbl.visible and slot_q.level_badge_lbl.text == "Lv.15",
+			"MmoSlotButton phải hiển thị nhãn Lv.15 và đổi viền màu mốc"
+		)
+
+	hud_inst.gear_skills_modal.open_tab(1, loaded21.to_dict())
+	hud_inst.gear_skills_modal._open_skill_roadmap(def_toai, ent_loaded, loaded21.realm_index)
+	var dlg: AcceptDialog = hud_inst.gear_skills_modal._roadmap_dialog
+	var rvb: VBoxContainer = hud_inst.gear_skills_modal._roadmap_vb
+	_assert(
+		dlg != null and dlg.visible and rvb != null and rvb.get_child_count() >= 5,
+		"Nút Lộ trình 20 cấp trong [K] phải mở AcceptDialog hiển thị đủ 5 mốc Lv.1 / 5 / 10 / 15 / 20"
+	)
+	if dlg != null:
+		dlg.hide()
+	hud_inst.gear_skills_modal.visible = false
+	hud_inst.call("_sync_modal_backdrop")
+	await get_tree().process_frame
 
 
 func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_other_chat: String, role: String, auth_mode: String, username: String, password: String) -> void:

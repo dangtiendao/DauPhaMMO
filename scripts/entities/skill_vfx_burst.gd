@@ -30,6 +30,8 @@ static var _custom_vfx_cache: Dictionary = {}
 var vfx_mode: String = "melee_slash"
 var skill_id: String = ""
 var flame_id: String = ""
+var skill_level: int = 1
+var milestone_tier: int = 0
 var duration: float = 0.28
 var elapsed: float = 0.0
 var radius_px: float = 110.0
@@ -56,6 +58,7 @@ var _shader_base_scale: float = 1.0
 var _shader_spin_speed: float = 0.0
 var _flame_overlay_sprite: Sprite2D = null
 var _flame_overlay_scale: float = 1.0
+var _hit_pts_local: Array[Vector2] = []
 
 # Hạt cánh hoa / vết nứt / tia sét / trụ bụi sinh sẵn ngẫu nhiên ổn định theo seed của lần xuất chiêu
 var _crack_angles: PackedFloat32Array = PackedFloat32Array()
@@ -116,9 +119,10 @@ func _clear_shader_sprite() -> void:
 func _setup_shader_sprite() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	# 1. Ưu tiên nạp bộ Spritesheet VFX Độc Bản 4x4 (16 frame) của từng skill_id nếu đã vẽ xong
+	# 1. Ưu tiên nạp bộ Spritesheet VFX Độc Bản 4x4 (16 frame) theo mốc cấp (Lv.20 -> 15 -> 10 -> 5 -> base)
 	if skill_id != "":
-		var skill_tex: Texture2D = _get_custom_vfx_tex("res://assets/sprites/vfx/vfx_%s.png" % skill_id)
+		var resolved_path: String = SkillProgression.resolve_vfx_asset_path(skill_id, skill_level)
+		var skill_tex: Texture2D = _get_custom_vfx_tex(resolved_path)
 		if skill_tex != null:
 			var sp_sk := Sprite2D.new()
 			sp_sk.name = "VfxCustom4x4Sprite"
@@ -135,9 +139,11 @@ func _setup_shader_sprite() -> void:
 				"wind_blade_wave", "poison_needles", "eternal_ruler_cleave", "toai_thach", "bat_cuc_bang"
 			]
 			sp_sk.rotation = aim_angle if directional_mode else 0.0
-			_shader_base_scale = maxf(0.85, (radius_px * 2.1) / 128.0)
+			var frame_px: float = maxf(64.0, float(skill_tex.get_width()) / 4.0)
+			_shader_base_scale = maxf(0.85, (radius_px * 2.1) / frame_px)
 			sp_sk.scale = Vector2(_shader_base_scale, _shader_base_scale)
-			sp_sk.modulate = Color(1.0, 1.0, 1.0, 0.96)
+			var boost: float = 1.0 + 0.05 * float(milestone_tier)
+			sp_sk.modulate = Color(boost, boost, boost, 0.96)
 			add_child(sp_sk)
 			_shader_sprite = sp_sk
 			_shader_kind = "custom_4x4"
@@ -289,6 +295,15 @@ func configure(
 	vfx_mode = mode
 	skill_id = str(opts.get("skill_id", ""))
 	flame_id = str(opts.get("flame_id", ""))
+	skill_level = clampi(int(opts.get("skill_level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+	milestone_tier = SkillProgression.get_milestone_tier(skill_level)
+	_hit_pts_local.clear()
+	var raw_pts: Variant = opts.get("hit_pts", [])
+	if raw_pts is Array:
+		for pt_v in (raw_pts as Array):
+			if pt_v is Array and (pt_v as Array).size() >= 2:
+				var p_arr: Array = pt_v as Array
+				_hit_pts_local.append(Vector2(float(p_arr[0]), float(p_arr[1])) + Vector2(0.0, -18.0) - world_pos)
 	global_position = world_pos
 	reset_physics_interpolation()
 	aim_angle = dir_vec.angle() if dir_vec.length() > 0.001 else 0.0
@@ -518,6 +533,44 @@ func _draw() -> void:
 			_draw_wood_nature(t, vfx_mode)
 		_:
 			_draw_generic_ring(t)
+	_draw_milestone_layers(t)
+
+
+func _draw_milestone_layers(t: float) -> void:
+	if vfx_mode in ["melee_slash", "windup_charge", "boss_strike_arc", "ground_crater", "dan_lei_pillar"]:
+		return
+	var fade: float = clampf(1.0 - pow(t, 1.85), 0.0, 1.0)
+	if fade <= 0.01:
+		return
+	var ease_t: float = _ease_out_expo(t)
+	var scope_r: float = radius_px * (0.72 + 0.30 * ease_t)
+
+	# 1. Vòng Phạm Vi Ảnh Hưởng (AoE Scope Ring) trên mặt đất khớp đúng radius_px từng cấp
+	draw_set_transform(Vector2(0.0, 14.0), 0.0, Vector2(1.0, 0.56))
+	var ring_a: float = (0.28 + 0.08 * float(milestone_tier)) * fade
+	draw_arc(Vector2.ZERO, scope_r, 0.0, TAU, 44, Color(mid_color.r, mid_color.g, mid_color.b, ring_a), 1.8 + 0.45 * float(milestone_tier), true)
+	if milestone_tier >= 1:
+		draw_arc(Vector2.ZERO, scope_r * 0.92, t * 2.5, t * 2.5 + TAU * 0.85, 36, Color(core_color.r, core_color.g, core_color.b, ring_a * 0.85), 1.6, true)
+	if milestone_tier >= 4:
+		var gold_col := Color("#FFD166")
+		draw_arc(Vector2.ZERO, scope_r * 1.05, -t * 3.0, -t * 3.0 + TAU, 48, Color(gold_col.r, gold_col.g, gold_col.b, fade * 0.62), 2.4, true)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# 2. Hiệu ứng Nổ Va Chạm Đa Mục Tiêu lên TỪNG quái trúng đòn + Tia Liên Kết (Lv.10+)
+	if _hit_pts_local.is_empty():
+		return
+	var imp_fade: float = clampf(1.0 - pow(t, 1.45), 0.0, 1.0)
+	for hp_loc in _hit_pts_local:
+		if milestone_tier >= 2:
+			draw_line(Vector2.ZERO, hp_loc, Color(mid_color.r, mid_color.g, mid_color.b, imp_fade * 0.58), 3.6 + float(milestone_tier - 2) * 1.1, true)
+			draw_line(Vector2.ZERO, hp_loc, Color(1.0, 0.98, 0.90, imp_fade * 0.78), 1.4, true)
+		var imp_r: float = (18.0 + 5.5 * float(milestone_tier)) * (0.45 + 0.75 * ease_t)
+		draw_circle(hp_loc, imp_r * 0.45, Color(core_color.r, core_color.g, core_color.b, imp_fade * (0.28 + 0.07 * float(milestone_tier))))
+		draw_arc(hp_loc, imp_r, 0.0, TAU, 18, Color(mid_color.r, mid_color.g, mid_color.b, imp_fade * 0.78), 2.0 + 0.5 * float(milestone_tier), true)
+		if milestone_tier >= 3:
+			draw_arc(hp_loc, imp_r * 1.38, t * 4.0, t * 4.0 + PI * 1.4, 18, Color(1.0, 0.88, 0.45, imp_fade * 0.68), 1.8, true)
+		if milestone_tier >= 4:
+			draw_arc(hp_loc, imp_r * 1.65, -t * 3.5, -t * 3.5 + TAU, 20, Color(1.0, 0.82, 0.35, imp_fade * 0.55), 2.2, true)
 
 
 ## Vẽ dải cung trăng khuyết vuốt nhọn 2 đầu mượt mà (dùng cho vệt chém, vòng xích, sóng kiếm).

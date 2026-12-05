@@ -204,6 +204,8 @@ func sync_from_profile(prof_dict: Dictionary) -> void:
 	var slots: Array = slots_raw as Array if slots_raw is Array else PlayerProfile.DEFAULT_SKILL_SLOTS
 	var unlocked_raw: Variant = prof_dict.get("unlocked_skills", [])
 	var unlocked: Array = unlocked_raw as Array if unlocked_raw is Array else []
+	var sm_raw: Variant = prof_dict.get("skill_mastery", {})
+	var skill_mastery: Dictionary = sm_raw as Dictionary if sm_raw is Dictionary else {}
 	var cur_qi: float = float(prof_dict.get("qi", 100.0))
 
 	var eq_raw: Variant = prof_dict.get("equipped_gear", {})
@@ -218,12 +220,17 @@ func sync_from_profile(prof_dict: Dictionary) -> void:
 		var sk: String = SKILL_KEYS[i]
 		var sid: String = str(slots[i]) if i < slots.size() else ""
 		var sdef: Dictionary = MmoDatabase.get_skill_def(sid)
+		var sk_lv: int = 1
+		if sid != "" and skill_mastery.has(sid) and skill_mastery[sid] is Dictionary:
+			sk_lv = clampi(int((skill_mastery[sid] as Dictionary).get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+		var eff_sdef: Dictionary = SkillProgression.get_effective_skill_stats(sdef, sk_lv) if not sdef.is_empty() else {}
 		var is_locked: bool = (sid == "") or (not unlocked.has(sid))
-		var qi_cost: float = float(sdef.get("qi_cost", 0.0))
+		var qi_cost: float = float(eff_sdef.get("qi_cost", sdef.get("qi_cost", 0.0)))
 		var bd: Dictionary = _buttons[sk] as Dictionary
 		bd["icon"] = MmoUiStyle.get_skill_icon_tex(sid) if sid != "" else null
 		bd["locked"] = is_locked
 		bd["low_qi"] = (not is_locked) and (cur_qi < qi_cost)
+		bd["lv"] = 0 if is_locked else sk_lv
 		bd["sub"] = ("%d" % int(round(qi_cost))) if (not is_locked and qi_cost > 0.0) else ("KHÓA" if is_locked else "")
 
 	var inv_raw: Variant = prof_dict.get("inventory", {})
@@ -639,6 +646,9 @@ func _draw() -> void:
 		var r: float = float(bd["radius"])
 		var accent: Color = bd["color"] as Color
 		var is_locked: bool = bool(bd.get("locked", false))
+		var sk_lv: int = int(bd.get("lv", 0))
+		if sk_lv >= 5 and not is_locked:
+			accent = SkillProgression.get_tier_border_color(sk_lv)
 		var low_qi: bool = bool(bd.get("low_qi", false))
 		var cd_rem: float = float(bd.get("cd_rem", 0.0))
 		var cd_tot: float = maxf(0.1, float(bd.get("cd_tot", 1.0)))
@@ -701,6 +711,13 @@ func _draw() -> void:
 			draw_rect(chip_rect, Color(0.03, 0.05, 0.09, 0.88), true)
 			draw_rect(chip_rect, Color(ring_col.r, ring_col.g, ring_col.b, 0.65), false, 1.0)
 			draw_string(_cached_font, Vector2(c.x - ssz.x * 0.5, chip_rect.position.y + chip_h - 3.0), sub_s, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs, Color("#FFE599"))
+
+		if sk_lv >= 1 and not is_locked and _cached_font != null:
+			var lfs: int = int(round(9.0 * _ui_scale))
+			var lv_s: String = "Lv.%d" % sk_lv
+			var lsz: Vector2 = _cached_font.get_string_size(lv_s, HORIZONTAL_ALIGNMENT_CENTER, -1, lfs)
+			var lc: Color = SkillProgression.get_tier_border_color(sk_lv)
+			draw_string(_cached_font, Vector2(c.x - lsz.x * 0.5, c.y - r + lsz.y + 1.0), lv_s, HORIZONTAL_ALIGNMENT_LEFT, -1, lfs, lc)
 
 		# Mũi tên chỉ hướng Skillshot khi kéo nút chiêu
 		if drag_aim_dir.length_squared() > 0.01:

@@ -7,6 +7,8 @@ extends CanvasLayer
 ## - Góc Phải Dưới: Lưới 10 Nút Hệ Thống 2×5 có thể thu gọn [☰] kèm chấm đỏ tổng hợp.
 ## - Góc Trái Dưới: Khung Chat Real-Time có Lọc Kênh + Thu Gọn + Tự Làm Mờ + Dòng Loot Feed.
 
+const MmoDemoToolbox = preload("res://scripts/ui/mmo_demo_toolbox.gd")
+
 signal leave_world_requested()
 
 # 1. Khung Chân Dung & Chỉ Số (Góc Trái Trên)
@@ -192,6 +194,9 @@ var endgame_arena_modal: MmoEndgameArenaModal
 var guild_world_modal: MmoGuildWorldModal
 var village_shop_modal: MmoVillageShopModal
 var companion_achieve_modal: MmoCompanionAchieveModal
+var demo_toolbox: MmoDemoToolbox
+var demo_studio_btn: Button
+var _demo_auto_opened: bool = false
 
 var _current_profile: Dictionary = {}
 var _bound_world_stage: Node = null
@@ -218,6 +223,7 @@ func _ready() -> void:
 	NetworkManager.local_profile_updated.connect(_on_profile_updated)
 	NetworkManager.zone_snapshot_received.connect(_on_zone_snapshot_received)
 	NetworkManager.skill_cooldown_started.connect(_on_skill_cooldown_started)
+	NetworkManager.skill_mastery_updated.connect(_on_skill_mastery_updated)
 	NetworkManager.combat_vfx_received.connect(_on_combat_vfx_received)
 	NetworkManager.npc_dialogue_opened.connect(_on_npc_dialogue_opened)
 	NetworkManager.party_state_updated.connect(_on_party_state_updated)
@@ -255,6 +261,8 @@ func is_blocking_world_input() -> bool:
 	if player_ctx_panel != null and player_ctx_panel.visible:
 		return true
 	if chat_input != null and chat_input.has_focus():
+		return true
+	if demo_toolbox != null and demo_toolbox.has_focused_text_input():
 		return true
 	return false
 
@@ -475,11 +483,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			if chat_input != null and chat_input.has_focus():
 				chat_input.release_focus()
 				get_viewport().set_input_as_handled()
+			elif demo_toolbox != null and demo_toolbox.has_focused_text_input():
+				var fo: Control = get_viewport().gui_get_focus_owner()
+				if fo != null:
+					fo.release_focus()
+				get_viewport().set_input_as_handled()
 			elif player_ctx_panel != null and player_ctx_panel.visible:
 				player_ctx_panel.visible = false
 				MmoUiStyle.play_ui_sfx("ui_close", 0.04)
 				get_viewport().set_input_as_handled()
 			elif _close_all_modals():
+				MmoUiStyle.play_ui_sfx("ui_close", 0.04)
+				get_viewport().set_input_as_handled()
+			elif demo_toolbox != null and demo_toolbox.visible:
+				demo_toolbox.visible = false
 				MmoUiStyle.play_ui_sfx("ui_close", 0.04)
 				get_viewport().set_input_as_handled()
 		elif _is_key_for_action(ek, "dash"):
@@ -576,6 +593,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				_close_all_modals()
 				if not was_open:
 					guild_world_modal.open_tab(1, _current_profile)
+					MmoUiStyle.play_ui_sfx("ui_open", 0.04)
+				get_viewport().set_input_as_handled()
+		elif ek.physical_keycode == KEY_F9:
+			if _is_demo_or_gm_allowed() and demo_toolbox != null:
+				if demo_toolbox.visible:
+					MmoUiStyle.play_ui_sfx("ui_close", 0.04)
+					demo_toolbox.visible = false
+				else:
+					_close_all_modals()
+					demo_toolbox.open_studio(_current_profile)
 					MmoUiStyle.play_ui_sfx("ui_open", 0.04)
 				get_viewport().set_input_as_handled()
 		elif _is_key_for_action(ek, "toggle_companion_achieve"):
@@ -724,6 +751,9 @@ func _build_hud() -> void:
 	companion_achieve_modal.z_index = 45
 	root.add_child(companion_achieve_modal)
 
+	demo_toolbox = MmoDemoToolbox.new()
+	root.add_child(demo_toolbox)
+
 	mobile_controls = MmoMobileControls.new()
 	mobile_controls.bind_hud(self)
 	mobile_controls.visible = MmoPlatform.is_mobile()
@@ -861,6 +891,25 @@ func _build_hero_unit_frame(root: Control) -> void:
 		NetworkManager.request_toggle_pk_flag()
 	)
 	sub_row.add_child(pk_flag_btn)
+
+	demo_studio_btn = Button.new()
+	demo_studio_btn.text = "⚡ Demo [F9]"
+	demo_studio_btn.visible = false
+	demo_studio_btn.focus_mode = Control.FOCUS_NONE
+	demo_studio_btn.add_theme_font_size_override("font_size", 10)
+	demo_studio_btn.add_theme_color_override("font_color", Color("#FFD166"))
+	demo_studio_btn.tooltip_text = "Mở bảng Demo Studio [F9] để test 57 Đấu Kỹ, 61 Map, 130 Quái/Boss, 28 Dị Hỏa & Ngoại Hình"
+	_style_compact_button(demo_studio_btn, Color("#D4AF37"), Color(0.14, 0.10, 0.04, 0.94))
+	demo_studio_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click", 0.04)
+		if demo_toolbox != null:
+			if demo_toolbox.visible:
+				demo_toolbox.visible = false
+			else:
+				_close_all_modals()
+				demo_toolbox.open_studio(_current_profile)
+	)
+	sub_row.add_child(demo_studio_btn)
 
 	auto_farm_btn = Button.new()
 	auto_farm_btn.text = "🤖 Auto [Z]: TẮT"
@@ -3324,7 +3373,7 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		var w_tex: Texture2D = MmoUiStyle.get_equipment_icon_tex(str(wpn_inst.get("template_id", "")), "weapon") if not wpn_inst.is_empty() else MmoUiStyle.get_tex("res://assets/sprites/icons/skill_unarmed.png")
 		slot_lmb.set_slot_visual(w_tex, ("COMBO %d" % _combo_display_step) if _combo_display_step > 0 else "ĐÁNH", false, _combo_display_step == 3, false, Color("#FFE599"))
 
-	# Cập nhật 4 Ô Đấu Kỹ [Q/E/R/F] với Icon thật, QI cost, trạng thái thiếu Đấu Khí & Tooltip chi tiết!
+	# Cập nhật 4 Ô Đấu Kỹ [Q/E/R/F] với Icon thật, Lv.X, viền mốc 5/10/15/20, QI thật & Tooltip chi tiết!
 	var sk_keys: Array[String] = ["Q", "E", "R", "F"]
 	var sk_actions: Array[String] = ["skill_q", "skill_e", "skill_r", "skill_f"]
 	for si in range(mini(4, prof.skill_slots.size())):
@@ -3334,25 +3383,56 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		var slot_btn: MmoSlotButton = skill_slots_ui[sk_k] as MmoSlotButton
 		var sid: String = prof.skill_slots[si]
 		var sdef: Dictionary = MmoDatabase.get_skill_def(sid)
-		var q_cost: int = int(sdef.get("qi_cost", 0))
+		var sk_ent: Dictionary = prof.get_skill_mastery_entry(sid)
+		var sk_lv: int = int(sk_ent.get("level", 1))
+		var sk_xp: int = int(sk_ent.get("xp", 0))
+		var eff_sdef: Dictionary = SkillProgression.get_effective_skill_stats(sdef, sk_lv)
+		var q_cost: int = int(eff_sdef.get("qi_cost", sdef.get("qi_cost", 0)))
 		var low_qi: bool = (prof.qi < float(q_cost))
 		var ic_tex: Texture2D = MmoUiStyle.get_skill_icon_tex(sid)
 		var badge_t: String = ("%d QI" % q_cost) if q_cost > 0 else "MIỄN"
 		var b_col: Color = Color("#FF6B6B") if low_qi else Color("#90E0EF")
 		slot_btn.set_slot_visual(ic_tex, badge_t, false, false, low_qi, b_col)
+		slot_btn.set_skill_level(sk_lv)
 		var cat_lbl: String = MmoDatabase.get_skill_category_label(str(sdef.get("category", "burst")))
 		var sc_lbl: String = MmoDatabase.get_skill_scope_label(sdef)
 		var bind_lbl: String = MmoClientPrefs.get_action_key_label(sk_actions[si], sk_k)
+		var eff_cd_v: float = float(eff_sdef.get("cooldown", sdef.get("cooldown", 4.0)))
+		var eff_rad_v: int = int(round(float(eff_sdef.get("radius_px", sdef.get("radius_px", 120)))))
+		var max_t_v: int = int(eff_sdef.get("max_targets", 6))
 		var sub_t: String = "[%s] %s · %s · %s · QI: %d · CD: %.1fs" % [
-			bind_lbl, str(sdef.get("grade", "")), cat_lbl, sc_lbl, q_cost, float(sdef.get("cooldown", 4.0))
+			bind_lbl, str(sdef.get("grade", "")), cat_lbl, sc_lbl, q_cost, eff_cd_v
 		]
-		var desc_t: String = "%s\nHệ số: %d%% ATK + %d%% SOUL · Bán kính: %dpx" % [
+		var req_xp_v: int = SkillProgression.get_xp_for_next_level(sk_lv)
+		var xp_line: String = "✦ Đã đạt cấp tối đa Lv.20!"
+		if sk_lv < SkillProgression.MAX_SKILL_LEVEL:
+			var pct_xp: int = clampi(int(round(float(sk_xp) / float(maxi(1, req_xp_v)) * 100.0)), 0, 999)
+			var cap_r: int = SkillProgression.get_max_skill_level_for_realm(prof.realm_index)
+			var cap_note: String = (" (Đạt trần CG — Đột phá để mở tiếp)" if sk_lv >= cap_r else "")
+			xp_line = "Kinh nghiệm chiêu: %d / %d XP (%d%%)%s" % [sk_xp, req_xp_v, pct_xp, cap_note]
+		var next_line: String = ""
+		if sk_lv < SkillProgression.MAX_SKILL_LEVEL:
+			var next_eff: Dictionary = SkillProgression.get_effective_skill_stats(sdef, sk_lv + 1)
+			next_line = "\nCấp kế (Lv.%d): %d%% ATK · CD %.1fs · Tầm %dpx · %d mục tiêu" % [
+				sk_lv + 1,
+				int(round(float(next_eff.get("atk_ratio", 1.0)) * 100.0)),
+				float(next_eff.get("cooldown", eff_cd_v)),
+				int(round(float(next_eff.get("radius_px", eff_rad_v)))),
+				int(next_eff.get("max_targets", max_t_v))
+			]
+		var desc_t: String = "%s\nHệ số: %d%% ATK + %d%% SOUL · Tầm: %dpx · Tối đa: %d mục tiêu\n%s (Dùng: %d · Hạ/Hỗ trợ: %d)%s" % [
 			str(sdef.get("description", "")),
-			int(round(float(sdef.get("atk_ratio", 1.0)) * 100.0)),
-			int(round(float(sdef.get("soul_ratio", 0.0)) * 100.0)),
-			int(sdef.get("radius_px", 120))
+			int(round(float(eff_sdef.get("atk_ratio", 1.0)) * 100.0)),
+			int(round(float(eff_sdef.get("soul_ratio", 0.0)) * 100.0)),
+			eff_rad_v,
+			max_t_v,
+			xp_line,
+			int(sk_ent.get("casts", 0)),
+			int(sk_ent.get("kills", 0)),
+			next_line
 		]
-		slot_btn.set_tooltip_info(str(sdef.get("name", sid)), sub_t, desc_t, Color("#FFD166"))
+		var title_c: Color = SkillProgression.get_tier_border_color(sk_lv) if sk_lv >= 5 else Color("#FFD166")
+		slot_btn.set_tooltip_info("%s · Lv.%d" % [str(sdef.get("name", sid)), sk_lv], sub_t, desc_t, title_c)
 
 	# Smart [1] / [2] Pills — hiển thị Đan HP/QI tốt nhất đang có + tổng số lượng!
 	var inv: Dictionary = prof.inventory
@@ -3457,6 +3537,27 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		village_shop_modal.refresh_content(_current_profile)
 	if companion_achieve_modal != null and companion_achieve_modal.visible:
 		companion_achieve_modal.refresh_content(_current_profile)
+	var allow_demo_studio: bool = _is_demo_or_gm_allowed()
+	if demo_studio_btn != null:
+		demo_studio_btn.visible = allow_demo_studio
+	if demo_toolbox != null:
+		if not allow_demo_studio:
+			demo_toolbox.visible = false
+		else:
+			demo_toolbox.refresh_content(_current_profile)
+			var flags_cur: Dictionary = _current_profile.get("story_flags", {}) as Dictionary
+			if not _demo_auto_opened and bool(flags_cur.get("demo_sandbox", false)) and DisplayServer.get_name() != "headless":
+				_demo_auto_opened = true
+				demo_toolbox.open_studio(_current_profile)
+
+
+func _is_demo_or_gm_allowed() -> bool:
+	if bool(_current_profile.get("is_gm", false)):
+		return true
+	var flags_v: Variant = _current_profile.get("story_flags", {})
+	if flags_v is Dictionary and bool((flags_v as Dictionary).get("demo_sandbox", false)):
+		return true
+	return false
 
 
 func _on_guild_invite_ping(inv: Dictionary) -> void:
@@ -3605,7 +3706,13 @@ func _on_zone_snapshot_received(_zone_id: String, player_snaps: Dictionary, enem
 				for i in range(mini(4, sls.size())):
 					var k: String = sk_keys[i]
 					if skill_slots_ui.has(k):
-						var q_cost: float = float(MmoDatabase.get_skill_def(str(sls[i])).get("qi_cost", 0.0))
+						var sid_q: String = str(sls[i])
+						var lv_q: int = 1
+						var sm_q: Variant = _current_profile.get("skill_mastery", {})
+						if sm_q is Dictionary and (sm_q as Dictionary).has(sid_q) and (sm_q as Dictionary)[sid_q] is Dictionary:
+							lv_q = clampi(int(((sm_q as Dictionary)[sid_q] as Dictionary).get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+						var eff_q: Dictionary = MmoDatabase.get_skill_stats_at_level(sid_q, lv_q)
+						var q_cost: float = float(eff_q.get("qi_cost", 0.0))
 						var low_q: bool = (_target_qi < q_cost)
 						(skill_slots_ui[k] as MmoSlotButton).set_low_resource_state(low_q, Color("#FF6B6B") if low_q else Color("#90E0EF"))
 
@@ -3681,6 +3788,24 @@ func _on_skill_cooldown_started(slot_key: String, duration: float) -> void:
 	skill_cd_totals[slot_key] = maxf(0.1, duration)
 	if skill_slots_ui.has(slot_key):
 		(skill_slots_ui[slot_key] as MmoSlotButton).set_cooldown(duration, duration)
+
+
+func _on_skill_mastery_updated(skill_id: String, level: int, xp: int, casts: int, kills: int, leveled_up: bool) -> void:
+	if _current_profile.is_empty():
+		return
+	if not _current_profile.has("skill_mastery") or not (_current_profile["skill_mastery"] is Dictionary):
+		_current_profile["skill_mastery"] = {}
+	(_current_profile["skill_mastery"] as Dictionary)[skill_id] = {
+		"level": level,
+		"xp": xp,
+		"casts": casts,
+		"kills": kills
+	}
+	if leveled_up and MmoAudioManager != null:
+		MmoAudioManager.play_sfx("breakthrough" if (level in SkillProgression.MILESTONE_LEVELS) else "ui_open", 0.08)
+	_on_profile_updated(_current_profile)
+	if gear_skills_modal != null and gear_skills_modal.visible:
+		gear_skills_modal.refresh_content(_current_profile)
 
 
 func _on_toggle_chat_channel() -> void:

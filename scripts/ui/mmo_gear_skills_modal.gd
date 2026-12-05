@@ -163,6 +163,8 @@ var scope_note_lbl: Label
 var skills_vb: VBoxContainer
 var _skill_search_edit: LineEdit
 var _skill_search_text: String = ""
+var _roadmap_dialog: AcceptDialog = null
+var _roadmap_vb: VBoxContainer = null
 
 var _profile: Dictionary = {}
 var _skill_scope_filter: String = "all"     # "all" | "shared" | "element"
@@ -1142,11 +1144,14 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 	for i in range(4):
 		var sid: String = prof.skill_slots[i] if i < prof.skill_slots.size() else ""
 		var sdef: Dictionary = MmoDatabase.get_skill_def(sid)
+		var sk_ent: Dictionary = prof.get_skill_mastery_entry(sid)
+		var sk_lv: int = int(sk_ent.get("level", 1))
+		var eff_sdef: Dictionary = SkillProgression.get_effective_skill_stats(sdef, sk_lv)
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.06, 0.09, 0.14, 0.94)
-		sb.border_color = k_cols[i]
+		sb.border_color = SkillProgression.get_tier_border_color(sk_lv) if sk_lv >= 5 else k_cols[i]
 		sb.set_border_width_all(2)
 		sb.set_corner_radius_all(5)
 		sb.set_content_margin_all(6)
@@ -1156,38 +1161,45 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 6)
 		card.add_child(hb)
-		hb.add_child(_make_icon_box(MmoUiStyle.get_skill_icon_tex(sid), k_cols[i], 38))
+		hb.add_child(_make_icon_box(MmoUiStyle.get_skill_icon_tex(sid), sb.border_color, 38))
 
 		var vb := VBoxContainer.new()
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hb.add_child(vb)
 		var t_lbl := Label.new()
-		t_lbl.text = "[%s] %s" % [keys[i], str(sdef.get("name", sid)).split(" (")[0]]
+		t_lbl.text = "[%s] %s · Lv.%d" % [keys[i], str(sdef.get("name", sid)).split(" (")[0], sk_lv]
 		t_lbl.add_theme_font_size_override("font_size", 11)
-		t_lbl.add_theme_color_override("font_color", k_cols[i])
+		t_lbl.add_theme_color_override("font_color", sb.border_color if sk_lv >= 5 else k_cols[i])
 		vb.add_child(t_lbl)
 		var s_lbl := Label.new()
-		s_lbl.text = "QI %d · CD %.1fs · %s" % [
-			int(sdef.get("qi_cost", 0)), float(sdef.get("cooldown", 4.0)),
-			MmoDatabase.get_skill_category_label(str(sdef.get("category", "burst")))
+		s_lbl.text = "QI %d · CD %.1fs · %dpx · %d MT" % [
+			int(eff_sdef.get("qi_cost", sdef.get("qi_cost", 0))),
+			float(eff_sdef.get("cooldown", sdef.get("cooldown", 4.0))),
+			int(round(float(eff_sdef.get("radius_px", sdef.get("radius_px", 120))))),
+			int(eff_sdef.get("max_targets", 6))
 		]
 		s_lbl.add_theme_font_size_override("font_size", 11)
 		s_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		vb.add_child(s_lbl)
 
-	# 2. Thanh Lọc Phạm Vi (Tất Cả / Dùng Chung / Riêng Hệ kèm bộ đếm thực tế)
+	# 2. Thanh Lọc Phạm Vi (Tất Cả / Dùng Chung / Riêng Hệ kèm bộ đếm thực tế; mở rộng All 6 Hệ cho Demo Sandbox)
 	_clear_children(scope_filter_hb)
+	var allow_all_skills: bool = bool(prof.story_flags.get("demo_all_skills", false))
 	var el_def_sk: Dictionary = PlayerProfile.get_element_def(prof.element_id)
 	var el_name: String = str(el_def_sk.get("name", "Hệ"))
 	var el_col_sk: Color = Color(str(el_def_sk.get("color", "#FFD166")))
-	var cnt_all: int = MmoDatabase.get_skills_for_element(prof.element_id, "all").size()
+	var cnt_all: int = MmoDatabase.skills_ordered.size() if allow_all_skills else MmoDatabase.get_skills_for_element(prof.element_id, "all").size()
 	var cnt_shared: int = MmoDatabase.get_skills_for_element(prof.element_id, "shared").size()
 	var cnt_el: int = MmoDatabase.get_skills_for_element(prof.element_id, "element").size()
 	if scope_note_lbl != null:
-		scope_note_lbl.text = "✦ %s: %d Riêng + %d Dùng Chung (Đế Giai & 23 Dị Hỏa)" % [el_name, cnt_el, cnt_shared]
-		scope_note_lbl.add_theme_color_override("font_color", el_col_sk)
+		if allow_all_skills:
+			scope_note_lbl.text = "✦ CHẾ ĐỘ DEMO FULL: Mở khóa toàn bộ %d/57 Đấu Kỹ của cả 6 Hệ & Đế Giai!" % cnt_all
+			scope_note_lbl.add_theme_color_override("font_color", Color("#FFD166"))
+		else:
+			scope_note_lbl.text = "✦ %s: %d Riêng + %d Dùng Chung (Đế Giai & 23 Dị Hỏa)" % [el_name, cnt_el, cnt_shared]
+			scope_note_lbl.add_theme_color_override("font_color", el_col_sk)
 	for sc_def in [
-		{ "id": "all", "lbl": "Tất Cả (%d)" % cnt_all },
+		{ "id": "all", "lbl": "Tất Cả 6 Hệ (%d)" % cnt_all if allow_all_skills else "Tất Cả (%d)" % cnt_all },
 		{ "id": "element", "lbl": "★ Riêng %s (%d)" % [el_name, cnt_el] },
 		{ "id": "shared", "lbl": "Dùng Chung (%d)" % cnt_shared }
 	]:
@@ -1231,7 +1243,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 
 	# 4. Danh sách Đấu Kỹ (Hiển thị đầy đủ cả đã mở & xem trước chiêu mở ở Cảnh Giới cao hơn!)
 	_clear_children(skills_vb)
-	var list: Array = MmoDatabase.get_skills_for_element(prof.element_id, _skill_scope_filter)
+	var list: Array = MmoDatabase.skills_ordered if (allow_all_skills and _skill_scope_filter == "all") else MmoDatabase.get_skills_for_element(prof.element_id, _skill_scope_filter)
 	var shown_count: int = 0
 	for sk_v in list:
 		var sdef: Dictionary = sk_v as Dictionary
@@ -1252,11 +1264,18 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 				bound_key = keys[ki]
 
 		var is_el_excl: bool = (str(sdef.get("element_scope", "shared")) == prof.element_id)
+		var sk_ent: Dictionary = prof.get_skill_mastery_entry(sid)
+		var sk_lv: int = int(sk_ent.get("level", 1))
+		var sk_xp: int = int(sk_ent.get("xp", 0))
+		var eff_sdef: Dictionary = SkillProgression.get_effective_skill_stats(sdef, sk_lv)
+		var cap_lv_r: int = SkillProgression.get_max_skill_level_for_realm(prof.realm_index)
+		var tier_col: Color = SkillProgression.get_tier_border_color(sk_lv)
+
 		var card := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.08, 0.11, 0.17, 0.96) if bound_key != "" else (Color(0.06, 0.09, 0.15, 0.94) if (is_unlocked and is_el_excl) else (Color(0.05, 0.08, 0.13, 0.92) if is_unlocked else Color(0.04, 0.05, 0.08, 0.72)))
-		sb.border_color = Color("#FFD166") if bound_key != "" else (el_col_sk if (is_unlocked and is_el_excl) else (Color("#2EC4B6") if is_unlocked else Color("#334155")))
-		sb.set_border_width_all(2 if (bound_key != "" or is_el_excl) else 1)
+		sb.border_color = tier_col if (is_unlocked and sk_lv >= 5) else (Color("#FFD166") if bound_key != "" else (el_col_sk if (is_unlocked and is_el_excl) else (Color("#2EC4B6") if is_unlocked else Color("#334155"))))
+		sb.set_border_width_all(2 if (bound_key != "" or is_el_excl or (is_unlocked and sk_lv >= 5)) else 1)
 		sb.set_corner_radius_all(5)
 		sb.set_content_margin_all(7)
 		card.add_theme_stylebox_override("panel", sb)
@@ -1266,7 +1285,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		row.add_theme_constant_override("separation", 9)
 		card.add_child(row)
 
-		var ic_box := _make_icon_box(MmoUiStyle.get_skill_icon_tex(sid), Color("#FFD166") if bound_key != "" else (el_col_sk if is_el_excl else Color("#4CC9F0")), 44)
+		var ic_box := _make_icon_box(MmoUiStyle.get_skill_icon_tex(sid), tier_col if (is_unlocked and sk_lv >= 5) else (Color("#FFD166") if bound_key != "" else (el_col_sk if is_el_excl else Color("#4CC9F0"))), 44)
 		if not is_unlocked:
 			ic_box.modulate = Color(0.4, 0.42, 0.48, 0.7)
 		row.add_child(ic_box)
@@ -1280,19 +1299,36 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		var sc_tag: String = MmoDatabase.get_skill_scope_label(sdef)
 		var cat_tag: String = MmoDatabase.get_skill_category_label(cat)
 		var eq_s: String = ("  ★ ĐANG GẮN [%s]" % bound_key) if bound_key != "" else ""
-		title_lbl.text = "%s  [%s · %s]%s" % [str(sdef.get("name", sid)), cat_tag, sc_tag, eq_s]
+		var lv_tag: String = " · Lv.%d/%d" % [sk_lv, SkillProgression.MAX_SKILL_LEVEL] if is_unlocked else ""
+		title_lbl.text = "%s%s  [%s · %s]%s" % [str(sdef.get("name", sid)), lv_tag, cat_tag, sc_tag, eq_s]
 		title_lbl.add_theme_font_size_override("font_size", 12)
-		title_lbl.add_theme_color_override("font_color", Color("#FFD166") if bound_key != "" else (Color("#F8FAFC") if is_unlocked else Color("#64748B")))
+		title_lbl.add_theme_color_override("font_color", tier_col if (is_unlocked and sk_lv >= 5) else (Color("#FFD166") if bound_key != "" else (Color("#F8FAFC") if is_unlocked else Color("#64748B"))))
 		info_vb.add_child(title_lbl)
 
 		var stat_lbl := Label.new()
 		var req_r: int = int(sdef.get("unlock_realm", 1))
-		var lock_s: String = "" if is_unlocked else " · 🔒 Mở ở Đại Cảnh Giới %d" % req_r
-		stat_lbl.text = "%s · QI %d · Hồi %.1fs · %d%% ATK + %d%% SOUL · Tầm %dpx%s" % [
-			str(sdef.get("grade", "")), int(sdef.get("qi_cost", 0)), float(sdef.get("cooldown", 4.0)),
-			int(round(float(sdef.get("atk_ratio", 1.0)) * 100.0)), int(round(float(sdef.get("soul_ratio", 0.0)) * 100.0)),
-			int(sdef.get("radius_px", 120)), lock_s
+		var next_delta_s: String = ""
+		if is_unlocked and sk_lv < SkillProgression.MAX_SKILL_LEVEL:
+			var n_eff: Dictionary = SkillProgression.get_effective_skill_stats(sdef, sk_lv + 1)
+			next_delta_s = "  (→ Lv.%d: %d%% ATK · %.1fs · %dpx · %d MT)" % [
+				sk_lv + 1,
+				int(round(float(n_eff.get("atk_ratio", 1.0)) * 100.0)),
+				float(n_eff.get("cooldown", 4.0)),
+				int(round(float(n_eff.get("radius_px", 120.0)))),
+				int(n_eff.get("max_targets", 6))
+			]
+		var lock_s: String = next_delta_s if is_unlocked else " · 🔒 Mở ở Đại Cảnh Giới %d" % req_r
+		stat_lbl.text = "%s · QI %d · Hồi %.1fs · %d%% ATK + %d%% SOUL · Tầm %dpx · %d MT%s" % [
+			str(sdef.get("grade", "")),
+			int(eff_sdef.get("qi_cost", 0)),
+			float(eff_sdef.get("cooldown", 4.0)),
+			int(round(float(eff_sdef.get("atk_ratio", 1.0)) * 100.0)),
+			int(round(float(eff_sdef.get("soul_ratio", 0.0)) * 100.0)),
+			int(round(float(eff_sdef.get("radius_px", 120.0)))),
+			int(eff_sdef.get("max_targets", 6)),
+			lock_s
 		]
+		stat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stat_lbl.add_theme_font_size_override("font_size", 11)
 		stat_lbl.add_theme_color_override("font_color", Color("#72EFDD") if is_unlocked else Color("#FF6B6B"))
 		info_vb.add_child(stat_lbl)
@@ -1304,13 +1340,45 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		desc_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if is_unlocked else Color("#64748B"))
 		info_vb.add_child(desc_lbl)
 
+		if is_unlocked:
+			var req_xp_n: int = SkillProgression.get_xp_for_next_level(sk_lv)
+			var xp_hb := HBoxContainer.new()
+			xp_hb.add_theme_constant_override("separation", 8)
+			info_vb.add_child(xp_hb)
+			var xp_bar := ProgressBar.new()
+			xp_bar.custom_minimum_size = Vector2(140, 12)
+			xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			xp_bar.show_percentage = false
+			if sk_lv >= SkillProgression.MAX_SKILL_LEVEL:
+				xp_bar.max_value = 1.0
+				xp_bar.value = 1.0
+			else:
+				xp_bar.max_value = float(maxi(1, req_xp_n))
+				xp_bar.value = minf(float(sk_xp), xp_bar.max_value)
+			MmoUiStyle.style_progress_bar(xp_bar, tier_col if sk_lv >= 5 else Color("#2EC4B6"), Color(0.05, 0.07, 0.11, 0.92), Color("#334155"))
+			xp_hb.add_child(xp_bar)
+			var xp_lbl := Label.new()
+			xp_lbl.add_theme_font_size_override("font_size", 10)
+			xp_lbl.add_theme_color_override("font_color", Color("#FFE599") if sk_lv >= cap_lv_r else Color("#94A3B8"))
+			if sk_lv >= SkillProgression.MAX_SKILL_LEVEL:
+				xp_lbl.text = "ĐẠT TỐI ĐA Lv.20 · Dùng: %d · Hạ/Hỗ trợ: %d" % [int(sk_ent.get("casts", 0)), int(sk_ent.get("kills", 0))]
+			elif sk_lv >= cap_lv_r:
+				xp_lbl.text = "Trần CG Lv.%d (Dự trữ %d XP · Dùng: %d · Hạ: %d)" % [cap_lv_r, sk_xp, int(sk_ent.get("casts", 0)), int(sk_ent.get("kills", 0))]
+			else:
+				xp_lbl.text = "XP %d/%d · Dùng: %d · Hạ/Hỗ trợ: %d" % [sk_xp, req_xp_n, int(sk_ent.get("casts", 0)), int(sk_ent.get("kills", 0))]
+			xp_hb.add_child(xp_lbl)
+
+		var act_vb := VBoxContainer.new()
+		act_vb.add_theme_constant_override("separation", 4)
+		row.add_child(act_vb)
+
 		var btn_hb := HBoxContainer.new()
 		btn_hb.add_theme_constant_override("separation", 3)
-		row.add_child(btn_hb)
+		act_vb.add_child(btn_hb)
 		for k_slot in keys:
 			var b := Button.new()
 			b.text = k_slot
-			b.custom_minimum_size = Vector2(34, 30)
+			b.custom_minimum_size = Vector2(34, 28)
 			b.disabled = (not is_unlocked) or (bound_key == k_slot)
 			var cap_k: String = k_slot
 			var cap_s: String = sid
@@ -1319,6 +1387,20 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 				NetworkManager.request_set_skill_slot(cap_k, cap_s)
 			)
 			btn_hb.add_child(b)
+
+		var roadmap_btn := Button.new()
+		roadmap_btn.text = "📜 Lộ trình 20 cấp"
+		roadmap_btn.custom_minimum_size = Vector2(145, 24)
+		roadmap_btn.add_theme_font_size_override("font_size", 10)
+		roadmap_btn.add_theme_color_override("font_color", tier_col if (is_unlocked and sk_lv >= 5) else Color("#E2E8F0"))
+		var cap_sdef: Dictionary = sdef.duplicate(true)
+		var cap_ent: Dictionary = sk_ent.duplicate()
+		var cap_realm: int = prof.realm_index
+		roadmap_btn.pressed.connect(func() -> void:
+			MmoUiStyle.play_ui_sfx("ui_click")
+			_open_skill_roadmap(cap_sdef, cap_ent, cap_realm)
+		)
+		act_vb.add_child(roadmap_btn)
 
 	if shown_count == 0:
 		var emp_sk := Label.new()
@@ -1329,3 +1411,63 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		emp_sk.add_theme_font_size_override("font_size", 11)
 		emp_sk.add_theme_color_override("font_color", Color("#94A3B8"))
 		skills_vb.add_child(emp_sk)
+
+
+func _open_skill_roadmap(sdef: Dictionary, sk_ent: Dictionary, realm_index: int) -> void:
+	if sdef.is_empty():
+		return
+	if _roadmap_dialog == null or not is_instance_valid(_roadmap_dialog):
+		_roadmap_dialog = AcceptDialog.new()
+		_roadmap_dialog.title = "Lộ Trình 20 Cấp Đấu Kỹ"
+		_roadmap_dialog.ok_button_text = "Đóng"
+		_roadmap_dialog.min_size = Vector2i(580, 460)
+		add_child(_roadmap_dialog)
+
+		var sc := ScrollContainer.new()
+		sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sc.custom_minimum_size = Vector2(540, 380)
+		_roadmap_dialog.add_child(sc)
+
+		_roadmap_vb = VBoxContainer.new()
+		_roadmap_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_roadmap_vb.add_theme_constant_override("separation", 8)
+		sc.add_child(_roadmap_vb)
+
+	_clear_children(_roadmap_vb)
+	var cur_lv: int = int(sk_ent.get("level", 1))
+	var cur_xp: int = int(sk_ent.get("xp", 0))
+	var req_xp: int = SkillProgression.get_xp_for_next_level(cur_lv)
+	var cap_lv: int = SkillProgression.get_max_skill_level_for_realm(realm_index)
+	_roadmap_dialog.title = "Lộ Trình 20 Cấp · %s (Lv.%d/20)" % [str(sdef.get("name", "")).split(" (")[0], cur_lv]
+
+	var hdr := Label.new()
+	hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hdr.add_theme_font_size_override("font_size", 12)
+	hdr.add_theme_color_override("font_color", Color("#72EFDD"))
+	hdr.text = "Cấp hiện tại: Lv.%d/20 · Trần Cảnh Giới hiện tại: Lv.%d · Kinh nghiệm: %d/%d XP · Dùng trúng: %d · Hạ/Hỗ trợ: %d\nLưu ý: Các cấp phụ tăng nhẹ thông số; 4 mốc Lv.5 / 10 / 15 / 20 nhảy vọt chỉ số, mở mục tiêu, nâng hiệu ứng & đổi bộ Sprite 4×4 sắc nét!" % [
+		cur_lv, cap_lv, cur_xp, req_xp, int(sk_ent.get("casts", 0)), int(sk_ent.get("kills", 0))
+	]
+	_roadmap_vb.add_child(hdr)
+
+	for m_lv in [1, 5, 10, 15, 20]:
+		var unlocked_m: bool = (cur_lv >= m_lv)
+		var m_col: Color = SkillProgression.get_tier_border_color(m_lv) if m_lv >= 5 else Color("#94A3B8")
+		var m_panel := PanelContainer.new()
+		var msb := StyleBoxFlat.new()
+		msb.bg_color = Color(0.07, 0.10, 0.16, 0.96) if unlocked_m else Color(0.04, 0.05, 0.09, 0.85)
+		msb.border_color = m_col if unlocked_m else Color("#334155")
+		msb.set_border_width_all(2 if unlocked_m else 1)
+		msb.set_corner_radius_all(5)
+		msb.set_content_margin_all(8)
+		m_panel.add_theme_stylebox_override("panel", msb)
+		_roadmap_vb.add_child(m_panel)
+
+		var m_lbl := Label.new()
+		m_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m_lbl.add_theme_font_size_override("font_size", 11)
+		m_lbl.add_theme_color_override("font_color", m_col if unlocked_m else Color("#94A3B8"))
+		var tag_st: String = "✓ ĐÃ ĐẠT" if unlocked_m else "○ CHƯA MỞ"
+		m_lbl.text = "[Lv.%d]  %s\n%s" % [m_lv, tag_st, SkillProgression.get_milestone_effect_text(sdef, m_lv)]
+		m_panel.add_child(m_lbl)
+
+	_roadmap_dialog.popup_centered()

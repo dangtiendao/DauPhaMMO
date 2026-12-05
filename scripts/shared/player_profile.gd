@@ -159,9 +159,11 @@ var weapon_core_sockets: Array = ["", "", ""]
 var inventory: Dictionary = {}
 var active_set_lines: Array = []
 
-# Đấu Kỹ (4 ô gắn nhanh + danh sách đã mở khóa từ 37 Đấu Kỹ)
+# Đấu Kỹ (4 ô gắn nhanh + danh sách đã mở khóa + cấp độ thuần thục Lv.1..20 từng chiêu)
 var skill_slots: Array[String] = DEFAULT_SKILL_SLOTS.duplicate()
 var unlocked_skills: Array = []
+var skill_mastery: Dictionary = {}
+var pending_skill_levelups: Array = [] # Transient queue flushed by server after grant_exp()
 
 # Vị trí & Trạng thái Zone / Khu (mặc định Khu 0, đếm từ 0 .. X-1)
 var zone_id: String = "v1_lang_tieu_gia"
@@ -285,7 +287,8 @@ func grant_starter_kit() -> void:
 
 func sync_unlocked_skills_for_realm() -> void:
 	var starters: Array[String] = get_starter_skill_slots(element_id)
-	# Di trú dữ liệu cũ: lọc bỏ các Đấu Kỹ nay đã tách sang Hệ khác!
+	var allow_all_elements: bool = bool(story_flags.get("demo_all_skills", false))
+	# Di trú dữ liệu cũ: lọc bỏ các Đấu Kỹ nay đã tách sang Hệ khác (trừ tài khoản Sandbox/Demo)!
 	var cleaned: Array = []
 	for old_s_v in unlocked_skills:
 		var old_s: String = str(old_s_v)
@@ -293,7 +296,7 @@ func sync_unlocked_skills_for_realm() -> void:
 		if odef.is_empty():
 			continue
 		var osc: String = str(odef.get("element_scope", "shared"))
-		if (osc == "shared" or osc == "" or osc == element_id) and not cleaned.has(old_s):
+		if (allow_all_elements or osc == "shared" or osc == "" or osc == element_id) and not cleaned.has(old_s):
 			cleaned.append(old_s)
 	unlocked_skills = cleaned
 
@@ -301,13 +304,15 @@ func sync_unlocked_skills_for_realm() -> void:
 		if not unlocked_skills.has(s):
 			unlocked_skills.append(s)
 
-	# Mở khóa dần Đấu Kỹ Dùng Chung + Đấu Kỹ Riêng của Hệ hiện tại theo Đại Cảnh Giới
-	var avail: Array = MmoDatabase.get_skills_for_element(element_id, "all")
+	# Mở khóa dần Đấu Kỹ Dùng Chung + Đấu Kỹ Riêng theo Đại Cảnh Giới (hoặc full 57 chiêu ở chế độ Demo)
+	var avail: Array = MmoDatabase.skills_ordered if allow_all_elements else MmoDatabase.get_skills_for_element(element_id, "all")
 	for sk_v in avail:
+		if not (sk_v is Dictionary):
+			continue
 		var sk: Dictionary = sk_v as Dictionary
 		var req_r: int = int(sk.get("unlock_realm", 1))
 		var sid: String = str(sk.get("id", ""))
-		if sid != "" and realm_index >= req_r and not unlocked_skills.has(sid):
+		if sid != "" and (allow_all_elements or realm_index >= req_r) and not unlocked_skills.has(sid):
 			unlocked_skills.append(sid)
 
 	# Chuẩn hóa 4 ô [Q/E/R/F]: thay thế mọi ô chứa chiêu trái Hệ hoặc chưa mở khóa
@@ -317,9 +322,122 @@ func sync_unlocked_skills_for_realm() -> void:
 		var cur_sid: String = str(skill_slots[i])
 		var cdef: Dictionary = MmoDatabase.get_skill_def(cur_sid)
 		var csc: String = str(cdef.get("element_scope", "shared"))
-		var valid_slot: bool = (not cdef.is_empty()) and (csc == "shared" or csc == "" or csc == element_id) and unlocked_skills.has(cur_sid)
+		var valid_slot: bool = (not cdef.is_empty()) and (allow_all_elements or csc == "shared" or csc == "" or csc == element_id) and unlocked_skills.has(cur_sid)
 		if not valid_slot:
 			skill_slots[i] = starters[i]
+	ensure_skill_mastery_defaults()
+
+
+func ensure_skill_mastery_defaults() -> void:
+	for sid_v in unlocked_skills:
+		var sid: String = str(sid_v)
+		if sid == "":
+			continue
+		if not skill_mastery.has(sid) or not (skill_mastery[sid] is Dictionary):
+			skill_mastery[sid] = { "level": 1, "xp": 0, "casts": 0, "kills": 0 }
+		else:
+			var ent: Dictionary = skill_mastery[sid] as Dictionary
+			ent["level"] = clampi(int(ent.get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+			ent["xp"] = maxi(0, int(ent.get("xp", 0)))
+			ent["casts"] = maxi(0, int(ent.get("casts", 0)))
+			ent["kills"] = maxi(0, int(ent.get("kills", 0)))
+
+
+func get_skill_level(skill_id: String) -> int:
+	if skill_id == "" or not skill_mastery.has(skill_id):
+		return 1
+	var ent_v: Variant = skill_mastery[skill_id]
+	if ent_v is Dictionary:
+		return clampi(int((ent_v as Dictionary).get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+	return 1
+
+
+func get_skill_mastery_entry(skill_id: String) -> Dictionary:
+	if skill_id != "" and skill_mastery.has(skill_id) and skill_mastery[skill_id] is Dictionary:
+		var ent: Dictionary = (skill_mastery[skill_id] as Dictionary).duplicate()
+		ent["level"] = clampi(int(ent.get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+		ent["xp"] = maxi(0, int(ent.get("xp", 0)))
+		ent["casts"] = maxi(0, int(ent.get("casts", 0)))
+		ent["kills"] = maxi(0, int(ent.get("kills", 0)))
+		return ent
+	else:
+		skill_mastery[skill_id] = { "level": 1, "xp": 0, "casts": 0, "kills": 0 }
+		return skill_mastery[skill_id].duplicate()
+
+
+func apply_skill_mastery_progress(skill_id: String, xp_gain: int, add_casts: int = 0, add_kills: int = 0) -> Dictionary:
+	if skill_id == "":
+		return {}
+	ensure_skill_mastery_defaults()
+	if not skill_mastery.has(skill_id) or not (skill_mastery[skill_id] is Dictionary):
+		skill_mastery[skill_id] = { "level": 1, "xp": 0, "casts": 0, "kills": 0 }
+	var ent: Dictionary = skill_mastery[skill_id] as Dictionary
+	var prev_lv: int = clampi(int(ent.get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+	var cur_lv: int = prev_lv
+	var cur_xp: int = maxi(0, int(ent.get("xp", 0)) + maxi(0, xp_gain))
+	var cur_casts: int = maxi(0, int(ent.get("casts", 0)) + maxi(0, add_casts))
+	var cur_kills: int = maxi(0, int(ent.get("kills", 0)) + maxi(0, add_kills))
+	var cap_lv: int = SkillProgression.get_max_skill_level_for_realm(realm_index)
+	var leveled_up: bool = false
+	while cur_lv < cap_lv:
+		var req: int = SkillProgression.get_xp_for_next_level(cur_lv)
+		if req <= 0 or cur_xp < req:
+			break
+		cur_xp -= req
+		cur_lv += 1
+		leveled_up = true
+	if cur_lv >= SkillProgression.MAX_SKILL_LEVEL:
+		cur_lv = SkillProgression.MAX_SKILL_LEVEL
+		cur_xp = 0
+	else:
+		cur_xp = mini(cur_xp, 999999)
+	ent["level"] = cur_lv
+	ent["xp"] = cur_xp
+	ent["casts"] = cur_casts
+	ent["kills"] = cur_kills
+	return {
+		"skill_id": skill_id,
+		"level": cur_lv,
+		"prev_level": prev_lv,
+		"xp": cur_xp,
+		"casts": cur_casts,
+		"kills": cur_kills,
+		"leveled_up": leveled_up
+	}
+
+
+func recheck_pending_skill_levelups() -> Array:
+	var promoted: Array = []
+	var cap_lv: int = SkillProgression.get_max_skill_level_for_realm(realm_index)
+	for sid_v in skill_mastery.keys():
+		var sid: String = str(sid_v)
+		if not (skill_mastery[sid] is Dictionary):
+			continue
+		var ent: Dictionary = skill_mastery[sid] as Dictionary
+		var prev_lv: int = clampi(int(ent.get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+		var cur_lv: int = prev_lv
+		var cur_xp: int = maxi(0, int(ent.get("xp", 0)))
+		while cur_lv < cap_lv:
+			var req: int = SkillProgression.get_xp_for_next_level(cur_lv)
+			if req <= 0 or cur_xp < req:
+				break
+			cur_xp -= req
+			cur_lv += 1
+		if cur_lv >= SkillProgression.MAX_SKILL_LEVEL:
+			cur_lv = SkillProgression.MAX_SKILL_LEVEL
+			cur_xp = 0
+		if cur_lv > prev_lv:
+			ent["level"] = cur_lv
+			ent["xp"] = cur_xp
+			promoted.append({
+				"skill_id": sid,
+				"level": cur_lv,
+				"prev_level": prev_lv,
+				"xp": cur_xp,
+				"casts": int(ent.get("casts", 0)),
+				"kills": int(ent.get("kills", 0))
+			})
+	return promoted
 
 
 func recalc_stats(refill_vitals: bool = false) -> void:
@@ -417,6 +535,9 @@ func grant_exp(amount: int) -> bool:
 			realm_index = mini(12, realm_index + 1)
 		leveled = true
 		sync_unlocked_skills_for_realm()
+		var promos: Array = recheck_pending_skill_levelups()
+		for pr_v in promos:
+			pending_skill_levelups.append(pr_v)
 		recalc_stats(true)
 	return leveled
 
@@ -463,6 +584,9 @@ func get_realm_label() -> String:
 
 
 func compute_combat_power() -> int:
+	var sk_power_bonus: float = 0.0
+	for sid_v in skill_slots:
+		sk_power_bonus += float(maxi(0, get_skill_level(str(sid_v)) - 1)) * 110.0
 	return maxi(100, int(round(
 		max_hp * 0.45
 		+ atk * 14.0
@@ -472,6 +596,7 @@ func compute_combat_power() -> int:
 		+ crit_chance * 600.0
 		+ float(realm_index) * 320.0
 		+ float(stage) * 45.0
+		+ sk_power_bonus
 	)))
 
 
@@ -551,6 +676,7 @@ func to_dict() -> Dictionary:
 		"inventory": inventory.duplicate(true),
 		"skill_slots": skill_slots.duplicate(),
 		"unlocked_skills": unlocked_skills.duplicate(),
+		"skill_mastery": skill_mastery.duplicate(true),
 		"zone_id": zone_id,
 		"channel_id": channel_id,
 		"khu_id": channel_id,
@@ -650,6 +776,19 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 			p.skill_slots.append(str(sl_raw[i]))
 	else:
 		p.skill_slots = get_starter_skill_slots(p.element_id)
+	if d.get("skill_mastery") is Dictionary:
+		var sm_raw: Dictionary = d["skill_mastery"] as Dictionary
+		for sk_k in sm_raw.keys():
+			var sk_s: String = str(sk_k)
+			var ent_v: Variant = sm_raw[sk_k]
+			if sk_s != "" and ent_v is Dictionary:
+				var ed: Dictionary = ent_v as Dictionary
+				p.skill_mastery[sk_s] = {
+					"level": clampi(int(ed.get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL),
+					"xp": maxi(0, int(ed.get("xp", 0))),
+					"casts": maxi(0, int(ed.get("casts", 0))),
+					"kills": maxi(0, int(ed.get("kills", 0)))
+				}
 	p.sync_unlocked_skills_for_realm()
 
 	p.recalc_stats(true)

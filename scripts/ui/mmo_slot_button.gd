@@ -27,8 +27,10 @@ var tooltip_data: Dictionary = {}
 
 var icon_rect: TextureRect
 var key_badge_lbl: Label
+var level_badge_lbl: Label
 var sub_badge_lbl: Label
 var cd_center_lbl: Label
+var skill_level_val: int = 0
 var _cached_sub_col: Color = Color(-1, -1, -1, -1)
 var _cached_cd_txt: String = ""
 var _visual_initialized: bool = false
@@ -83,6 +85,25 @@ func configure_slot(key_txt: String, slot_px: int = 56, accent: Color = Color("#
 		key_badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(key_badge_lbl)
 	key_badge_lbl.text = key_label_text
+
+	if level_badge_lbl == null:
+		level_badge_lbl = Label.new()
+		level_badge_lbl.anchor_left = 0.0
+		level_badge_lbl.anchor_right = 1.0
+		level_badge_lbl.anchor_top = 0.0
+		level_badge_lbl.anchor_bottom = 0.0
+		level_badge_lbl.offset_left = 4
+		level_badge_lbl.offset_right = -5
+		level_badge_lbl.offset_top = 3
+		level_badge_lbl.offset_bottom = 16
+		level_badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		level_badge_lbl.add_theme_font_size_override("font_size", 9)
+		level_badge_lbl.add_theme_color_override("font_color", Color("#E2E8F0"))
+		level_badge_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.05, 1.0))
+		level_badge_lbl.add_theme_constant_override("outline_size", 3)
+		level_badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		level_badge_lbl.visible = false
+		add_child(level_badge_lbl)
 
 	if sub_badge_lbl == null:
 		sub_badge_lbl = Label.new()
@@ -142,6 +163,22 @@ func set_notify_badge(show_badge: bool) -> void:
 	if has_notify_badge == show_badge:
 		return
 	has_notify_badge = show_badge
+	queue_redraw()
+
+
+func set_skill_level(lv: int) -> void:
+	var new_lv: int = clampi(lv, 0, SkillProgression.MAX_SKILL_LEVEL)
+	if skill_level_val == new_lv:
+		return
+	skill_level_val = new_lv
+	if level_badge_lbl != null:
+		if skill_level_val >= 1 and not is_locked:
+			level_badge_lbl.visible = true
+			level_badge_lbl.text = "Lv.%d" % skill_level_val
+			level_badge_lbl.add_theme_color_override("font_color", SkillProgression.get_tier_border_color(skill_level_val))
+		else:
+			level_badge_lbl.visible = false
+			level_badge_lbl.text = ""
 	queue_redraw()
 
 
@@ -240,6 +277,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if not is_locked:
+		if skill_level_val >= 5:
+			var t_col: Color = SkillProgression.get_tier_border_color(skill_level_val)
+			var bw: float = 2.6 if skill_level_val >= 20 else (2.2 if skill_level_val >= 10 else 1.8)
+			draw_rect(Rect2(1.5, 1.5, size.x - 3.0, size.y - 3.0), Color(t_col.r, t_col.g, t_col.b, 0.92 if skill_level_val >= 20 else 0.78), false, bw)
 		draw_rect(Rect2(3, 3, size.x - 6, size.y * 0.34), Color(1.0, 1.0, 1.0, 0.06), true)
 		if _is_hovered:
 			draw_rect(Rect2(2, 2, size.x - 4, size.y - 4), Color(1.0, 0.94, 0.72, 0.13), true)
