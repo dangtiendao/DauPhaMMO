@@ -22,6 +22,6 @@ if not defined BIN_CONSOLE (
     exit /b 1
 )
 
-echo === KHOI DONG DAUPHAMMO DEDICATED SERVER (UDP/ENET PORT 24560 · SERVER 1 · 5 KHU/MAP) ===
-"%BIN_CONSOLE%" --headless --path "%PROJECT_DIR%." -- --server --port=24560 --max-players=64 --server-name="Server 1" --khu-per-map=5
+echo === KHOI DONG DAUPHAMMO DEDICATED SERVER (UDP/ENET PORT 24560 · SERVER 1 · 5 KHU/MAP · DEMO GM=demo/demo1234) ===
+"%BIN_CONSOLE%" --headless --path "%PROJECT_DIR%." -- --server --port=24560 --max-players=64 --server-name="Server 1" --khu-per-map=5 --seed-demo --gm=demo
 pause

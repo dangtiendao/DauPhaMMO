@@ -251,7 +251,7 @@
       "realm_label": "Lục Tinh Đấu Thánh Hậu Kỳ",
       "ai_type": "chaser",
       "sprite": "res://assets/sprites/enemies/nhan_dien_hac_thanh_ve.png",
-      "anim_sheet": "res://assets/sprites/enemies/nhan_dien_hac_thanh_ve_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/hon_toc_hac_thanh_ve_anim.png",
       "tint_hex": "",
       "scale_mult": 1.0,
       "art_status": "ready",

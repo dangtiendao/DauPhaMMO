@@ -408,7 +408,7 @@
       "realm_label": "Thất Tinh Đấu Vương · Vân Lam Tông",
       "ai_type": "chaser",
       "sprite": "res://assets/sprites/enemies/mob_van_lam_kiem_si.png",
-      "anim_sheet": "res://assets/sprites/enemies/mob_van_lam_kiem_si_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/van_lam_ho_phap_anim.png",
       "tint_hex": "",
       "scale_mult": 1.0,
       "art_status": "ready",

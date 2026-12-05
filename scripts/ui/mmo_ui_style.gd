@@ -328,6 +328,35 @@ static func make_flat_panel_style(bg: Color, border: Color, border_w: int = 1, r
 	return sb
 
 
+static var _frame0_tex_cache: Dictionary = {}
+
+
+static func get_sprite_frame0_tex(path: String) -> Texture2D:
+	if path == "":
+		return null
+	if _frame0_tex_cache.has(path):
+		return _frame0_tex_cache[path] as Texture2D
+	var raw_tex: Texture2D = get_tex(path)
+	if raw_tex == null:
+		return null
+	var w: int = raw_tex.get_width()
+	var h: int = raw_tex.get_height()
+	if w > 0 and h > 0:
+		var meta: Dictionary = SpriteAnimHelper.inspect_sheet(raw_tex, "npc" if float(w) / float(h) >= 2.5 else "companion", 1, 1)
+		var hf: int = maxi(1, int(meta.get("hframes", 1)))
+		var vf: int = maxi(1, int(meta.get("vframes", 1)))
+		if hf > 1 or vf > 1:
+			var cw: int = maxi(1, int(meta.get("cell_w", w / hf)))
+			var ch: int = maxi(1, int(meta.get("cell_h", h / vf)))
+			var at := AtlasTexture.new()
+			at.atlas = raw_tex
+			at.region = Rect2(0, 0, cw, ch)
+			_frame0_tex_cache[path] = at
+			return at
+	_frame0_tex_cache[path] = raw_tex
+	return raw_tex
+
+
 static func get_skill_icon_tex(skill_id: String) -> Texture2D:
 	var sdef: Dictionary = MmoDatabase.get_skill_def(skill_id)
 	var p: String = str(sdef.get("icon", ""))

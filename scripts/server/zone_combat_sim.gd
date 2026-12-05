@@ -2533,6 +2533,17 @@ func handle_socket_core(peer_id: int, socket_idx: int, core_item_id: String) -> 
 	return true
 
 
+func handle_set_cosmetic_prefs(peer_id: int, raw_prefs: Dictionary) -> bool:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null:
+		return false
+	prof.cosmetic_prefs = PlayerProfile.sanitize_cosmetic_prefs(raw_prefs)
+	net._broadcast_player_appearance(prof)
+	net._send_profile_sync(peer_id, prof)
+	net.persist_player_now(prof)
+	return true
+
+
 func handle_use_item(peer_id: int, item_id: String) -> bool:
 	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
 	if prof == null or prof.is_dead:

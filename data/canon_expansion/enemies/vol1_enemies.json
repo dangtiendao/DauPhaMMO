@@ -300,7 +300,7 @@
       "realm_label": "Ma Thú Nhị Giai Đỉnh · Nhị Tinh Đấu Sư",
       "ai_type": "charger",
       "sprite": "res://assets/sprites/enemies/sa_doc_hat_vuong.png",
-      "anim_sheet": "res://assets/sprites/enemies/sa_doc_hat_vuong_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/sa_doc_hat_anim.png",
       "tint_hex": "",
       "scale_mult": 1.0,
       "art_status": "ready",

@@ -410,12 +410,12 @@ func _resolve_speaker_portrait(speaker_name: String, default_portrait_path: Stri
 	for pair_v in _SPEAKER_PORTRAIT_MAP:
 		var pair: Array = pair_v as Array
 		if s.find(str(pair[0])) != -1:
-			var sp_tex: Texture2D = MmoUiStyle.get_tex(str(pair[1]))
+			var sp_tex: Texture2D = MmoUiStyle.get_sprite_frame0_tex(str(pair[1]))
 			if sp_tex != null:
 				return sp_tex
 
 	if default_portrait_path != "":
-		var def_tex: Texture2D = MmoUiStyle.get_tex(default_portrait_path)
+		var def_tex: Texture2D = MmoUiStyle.get_sprite_frame0_tex(default_portrait_path)
 		if def_tex != null:
 			return def_tex
 	return MmoUiStyle.get_tex(MmoUiStyle.PORTRAIT_YOUTH)

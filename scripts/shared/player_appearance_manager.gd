@@ -22,8 +22,69 @@ const TEX_MASK_DASH: String = "res://assets/sprites/player/masks/mask_dash.png"
 const TEX_DEFAULT_IDLE: String = "res://assets/sprites/player/tieu_viem_idle.png"
 const TEX_DEFAULT_RUN: String = "res://assets/sprites/player/tieu_viem_run.png"
 const TEX_ATTACK_DYNAMIC: String = "res://assets/sprites/player/tieu_viem_attack_unarmed.png"
+const TEX_BASE_IDLE: String = "res://assets/sprites/player/tieu_viem_base_idle.png"
+const TEX_BASE_RUN: String = "res://assets/sprites/player/tieu_viem_base_run.png"
+const TEX_BASE_ATTACK: String = "res://assets/sprites/player/tieu_viem_base_attack.png"
+const TEX_BASE_CAST: String = "res://assets/sprites/player/tieu_viem_base_cast.png"
 const TEX_CAPE_BASE: String = "res://assets/sprites/equipment/cape_base.png"
 const TEX_WING_PLUME_FALLBACK: String = "res://assets/sprites/vfx/wing_plume.png"
+const ARCHETYPES_JSON_PATH: String = "res://data/equipment_archetypes.json"
+
+static var _archetype_db: Dictionary = {}
+static var _archetype_loaded: bool = false
+
+
+static func load_archetypes_db() -> Dictionary:
+	if _archetype_loaded:
+		return _archetype_db
+	_archetype_loaded = true
+	if not FileAccess.file_exists(ARCHETYPES_JSON_PATH):
+		return _archetype_db
+	var f := FileAccess.open(ARCHETYPES_JSON_PATH, FileAccess.READ)
+	if f == null:
+		return _archetype_db
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary:
+		_archetype_db = parsed as Dictionary
+	return _archetype_db
+
+
+static func get_archetype_def(arch_id: String) -> Dictionary:
+	var db: Dictionary = load_archetypes_db()
+	var archs: Dictionary = db.get("archetypes", {}) as Dictionary
+	return archs.get(arch_id, {}) as Dictionary
+
+
+static func get_template_archetype_id(template_id: String, vis: Dictionary) -> String:
+	var direct: String = str(vis.get("archetype", "")).strip_edges()
+	if direct != "":
+		return direct
+	var db: Dictionary = load_archetypes_db()
+	var tmap: Dictionary = db.get("template_archetypes", {}) as Dictionary
+	return str(tmap.get(template_id, "vo_phuc"))
+
+
+static func _resolve_pose_anchors(anim_mode: String, frame_idx: int, flip_h: bool) -> Dictionary:
+	var db: Dictionary = load_archetypes_db()
+	var anchors_by_state: Dictionary = db.get("pose_anchors", {}) as Dictionary
+	var key: String = "idle"
+	if anim_mode == "run":
+		key = "run"
+	elif anim_mode == "attack":
+		key = "attack"
+	var arr: Array = anchors_by_state.get(key, []) as Array
+	if arr.is_empty():
+		return {}
+	var idx: int = clampi(frame_idx % arr.size(), 0, arr.size() - 1)
+	var raw: Dictionary = arr[idx] as Dictionary
+	var out: Dictionary = {}
+	var f_sign: float = -1.0 if flip_h else 1.0
+	for k_v in raw.keys():
+		var k: String = str(k_v)
+		var pt_arr: Variant = raw[k_v]
+		if pt_arr is Array and (pt_arr as Array).size() >= 2:
+			out[k] = Vector2(float(pt_arr[0]) * f_sign, float(pt_arr[1]))
+	return out
 
 # Tọa độ tâm khuôn mặt đo chính xác trên từng frame (local space, hướng nhìn phải, chân ở y = +11)
 const ATTACK_FACE_ANCHORS: Array[Vector2] = [
@@ -224,21 +285,70 @@ static func collect_state(pd: Object) -> Dictionary:
 		"has_ring": false,
 		"ring_id": "",
 		"ring_col": Color("#93C5FD"),
-		"rainbow_ring": false
+		"rainbow_ring": false,
+		"ring_seal_tex": null,
+
+		# Hybrid Modular Archetypes, Rarity Aura, Set Resonance & Cosmetic Prefs (Đợt 1)
+		"armor_archetype": "vo_phuc",
+		"legs_archetype": "",
+		"boots_archetype": "",
+		"gloves_archetype": "",
+		"mod_chest_tex": null,
+		"mod_legs_tex": null,
+		"mod_boots_tex": null,
+		"mod_gloves_tex": null,
+		"material_metallic": 0.08,
+		"rarity_aura_strength": 0.0,
+		"rarity_aura_col": Color("#E0E1DD"),
+		"set_aura_active": false,
+		"set_aura_id": "",
+		"set_aura_tier": 0,
+		"set_aura_col": Color("#FFD166"),
+		"set_glow_col": Color("#FFE599"),
+		"set_pulse_speed": 3.0,
+		"hide_head": false,
+		"hide_cape": false,
+		"hide_wings": false,
+		"transmog_outfit_id": ""
 	}
 
 	if pd == null:
 		return st
 
-	# 1. Áo / Nội Giáp (12 bộ Spritesheet thật + 4 Áo Choàng + Mũ Trùm / Kim Quan)
+	var cos_prefs: Dictionary = {}
+	if "cosmetic_prefs" in pd and pd.cosmetic_prefs is Dictionary:
+		cos_prefs = pd.cosmetic_prefs as Dictionary
+	st["hide_head"] = bool(cos_prefs.get("hide_head", false))
+	st["hide_cape"] = bool(cos_prefs.get("hide_cape", false))
+	st["hide_wings"] = bool(cos_prefs.get("hide_wings", false))
+	st["transmog_outfit_id"] = str(cos_prefs.get("transmog_outfit_id", "")).strip_edges()
+
+	var db: Dictionary = load_archetypes_db()
+	var rar_auras: Dictionary = db.get("rarity_auras", {}) as Dictionary
+	var set_auras: Dictionary = db.get("set_auras", {}) as Dictionary
+
+	# 1. Áo / Nội Giáp (12 bộ Spritesheet thật + Archetype Modular + Áo Choàng + Mũ Trùm / Kim Quan)
 	var arm: Dictionary = _get_slot_pair(pd, "armor")
 	if not arm.is_empty():
 		var v: Dictionary = arm["vis"]
+		var arm_tid: String = str((arm["tdef"] as Dictionary).get("id", ""))
 		st["has_armor"] = true
-		st["armor_id"] = str((arm["tdef"] as Dictionary).get("id", ""))
-		var oi_p: String = str(v.get("outfit_idle", TEX_DEFAULT_IDLE))
-		var or_p: String = str(v.get("outfit_run", TEX_DEFAULT_RUN))
-		var oa_p: String = str(v.get("outfit_attack", TEX_ATTACK_DYNAMIC))
+		st["armor_id"] = arm_tid
+		var arch_id: String = get_template_archetype_id(arm_tid, v)
+		st["armor_archetype"] = arch_id
+		var adef: Dictionary = get_archetype_def(arch_id)
+		var ov_paths: Dictionary = adef.get("overlay_paths", {}) as Dictionary
+		var chest_ov_p: String = str(v.get("chest_overlay", ov_paths.get("armor", "")))
+		if chest_ov_p != "":
+			st["mod_chest_tex"] = _get_tex(chest_ov_p)
+		st["material_metallic"] = float(v.get("material_metallic", adef.get("material_metallic", 0.12)))
+		var use_mod_base: bool = bool(v.get("use_modular_base", false)) or (str(v.get("outfit_idle", "")) == "" and chest_ov_p != "")
+		var fallback_i: String = TEX_BASE_IDLE if (use_mod_base and _get_tex(TEX_BASE_IDLE) != null) else TEX_DEFAULT_IDLE
+		var fallback_r: String = TEX_BASE_RUN if (use_mod_base and _get_tex(TEX_BASE_RUN) != null) else TEX_DEFAULT_RUN
+		var fallback_a: String = TEX_BASE_ATTACK if (use_mod_base and _get_tex(TEX_BASE_ATTACK) != null) else TEX_ATTACK_DYNAMIC
+		var oi_p: String = fallback_i if use_mod_base else str(v.get("outfit_idle", fallback_i))
+		var or_p: String = fallback_r if use_mod_base else str(v.get("outfit_run", fallback_r))
+		var oa_p: String = fallback_a if use_mod_base else str(v.get("outfit_attack", fallback_a))
 		var oi_t: Texture2D = _get_tex(oi_p)
 		var or_t: Texture2D = _get_tex(or_p)
 		var oa_t: Texture2D = _get_tex(oa_p)
@@ -268,7 +378,7 @@ static func collect_state(pd: Object) -> Dictionary:
 		st["robe_col"] = Color(str(v.get("robe_hex", "#2A2B36")))
 		st["trim_col"] = Color(str(v.get("trim_hex", "#D4C5A9")))
 		st["sash_col"] = Color(str(v.get("sash_hex", "#6E232E")))
-		st["armor_sheen"] = float(v.get("sheen_strength", 0.0))
+		st["armor_sheen"] = float(v.get("sheen_strength", adef.get("sheen_default", 0.0)))
 		st["rainbow_trim"] = bool(v.get("rainbow_trim", false))
 		st["has_cape"] = bool(v.get("has_cape", false))
 		st["baked_cloak"] = bool(v.get("baked_cloak", false))
@@ -284,28 +394,73 @@ static func collect_state(pd: Object) -> Dictionary:
 			st["head_overlay_tex"] = _get_tex(hd_p)
 			st["head_overlay_mode"] = str(v.get("head_overlay_mode", ""))
 
-	# 2. Quần / Hộ Tối
+	# Khóa Thời Trang (Transmog Override — ưu tiên giữ skin yêu thích lên thân nhân vật)
+	var tmog_id: String = str(st.get("transmog_outfit_id", ""))
+	if tmog_id != "":
+		var t_def: Dictionary = PlayerProfile.get_outfit_def(tmog_id)
+		if not t_def.is_empty():
+			var ti_p: String = str(t_def.get("idle", TEX_DEFAULT_IDLE))
+			var tr_p: String = str(t_def.get("run", TEX_DEFAULT_RUN))
+			var ta_p: String = str(t_def.get("attack", TEX_ATTACK_DYNAMIC))
+			var ti_t: Texture2D = _get_tex(ti_p)
+			var tr_t: Texture2D = _get_tex(tr_p)
+			var ta_t: Texture2D = _get_tex(ta_p)
+			if ti_t != null:
+				st["outfit_idle_path"] = ti_p
+				st["outfit_idle_tex"] = ti_t
+				st["outfit_idle_meta"] = get_sheet_meta(ti_p, ti_t, "square", 4, 2)
+			if tr_t != null:
+				st["outfit_run_path"] = tr_p
+				st["outfit_run_tex"] = tr_t
+				st["outfit_run_meta"] = get_sheet_meta(tr_p, tr_t, "square", 4, 2)
+			if ta_t != null:
+				st["outfit_attack_path"] = ta_p
+				st["outfit_attack_tex"] = ta_t
+				st["outfit_attack_meta"] = get_sheet_meta(ta_p, ta_t, "player_attack", 4, 2)
+				st["attack_sheet"] = ta_p
+			st["mod_chest_tex"] = null
+			st["baked_cloak"] = true
+
+	# 2. Quần / Hộ Tối (+ Archetype Modular Overlay nếu có)
 	var leg: Dictionary = _get_slot_pair(pd, "legs")
 	if not leg.is_empty():
 		var v: Dictionary = leg["vis"]
+		var leg_tid: String = str((leg["tdef"] as Dictionary).get("id", ""))
+		var l_arch: String = get_template_archetype_id(leg_tid, v)
 		st["has_legs"] = true
+		st["legs_archetype"] = l_arch
 		st["legs_col"] = Color(str(v.get("legs_hex", "#232531")))
+		var l_ov: String = str(v.get("legs_overlay", (get_archetype_def(l_arch).get("overlay_paths", {}) as Dictionary).get("legs", "")))
+		if l_ov != "":
+			st["mod_legs_tex"] = _get_tex(l_ov)
 
-	# 3. Giày / Chiến Hài
+	# 3. Giày / Chiến Hài (+ Archetype Modular Overlay nếu có)
 	var boot: Dictionary = _get_slot_pair(pd, "boots")
 	if not boot.is_empty():
 		var v: Dictionary = boot["vis"]
+		var b_tid: String = str((boot["tdef"] as Dictionary).get("id", ""))
+		var b_arch: String = get_template_archetype_id(b_tid, v)
 		st["has_boots"] = true
+		st["boots_archetype"] = b_arch
 		st["boots_col"] = Color(str(v.get("boots_hex", "#0F766E")))
 		st["step_fx_col"] = Color(str(v.get("step_fx_hex", "#5EEAD4")))
+		var b_ov: String = str(v.get("boots_overlay", (get_archetype_def(b_arch).get("overlay_paths", {}) as Dictionary).get("boots", "")))
+		if b_ov != "":
+			st["mod_boots_tex"] = _get_tex(b_ov)
 
-	# 4. Găng / Hộ Uyển
+	# 4. Găng / Hộ Uyển (+ Archetype Modular Overlay nếu có)
 	var glv: Dictionary = _get_slot_pair(pd, "gloves")
 	if not glv.is_empty():
 		var v: Dictionary = glv["vis"]
+		var g_tid: String = str((glv["tdef"] as Dictionary).get("id", ""))
+		var g_arch: String = get_template_archetype_id(g_tid, v)
 		st["has_gloves"] = true
+		st["gloves_archetype"] = g_arch
 		st["gloves_col"] = Color(str(v.get("gloves_hex", "#CBD5E1")))
 		st["strike_accent_col"] = Color(str(v.get("strike_accent_hex", "#E2E8F0")))
+		var g_ov: String = str(v.get("gloves_overlay", (get_archetype_def(g_arch).get("overlay_paths", {}) as Dictionary).get("gloves", "")))
+		if g_ov != "":
+			st["mod_gloves_tex"] = _get_tex(g_ov)
 
 	# 5. Vũ Khí + 3 Rãnh Ma Hạch (11/11 cầm vung thật bằng HeldWeaponSprite)
 	var wpn: Dictionary = _get_slot_pair(pd, "weapon")
@@ -343,6 +498,13 @@ static func collect_state(pd: Object) -> Dictionary:
 			if not cdef.is_empty():
 				cc.append(cdef.get("color", Color("#FFD166")) as Color)
 		st["core_colors"] = cc
+		# Đổi màu lõi & vệt chém vũ khí theo Ma Hạch chủ đạo đang khảm!
+		if not cc.is_empty():
+			var lead_core_col: Color = cc[0] as Color
+			st["weapon_tint_col"] = (st["weapon_tint_col"] as Color).lerp(lead_core_col, 0.58)
+			st["weapon_tint_strength"] = maxf(float(st.get("weapon_tint_strength", 0.0)), 0.36)
+			st["trail_mid_col"] = (st["trail_mid_col"] as Color).lerp(lead_core_col, 0.65)
+			st["trail_outer_col"] = (st["trail_outer_col"] as Color).lerp(lead_core_col.darkened(0.28), 0.50)
 
 	# 6. Phi Hành Đấu Dực
 	var wg: Dictionary = _get_slot_pair(pd, "wings")
@@ -400,6 +562,47 @@ static func collect_state(pd: Object) -> Dictionary:
 		st["ring_id"] = str(td.get("id", ""))
 		st["ring_col"] = Color(str(v.get("accent_hex", "#93C5FD")))
 		st["rainbow_ring"] = bool(v.get("rainbow_ring", false))
+		var r_seal_p: String = str(v.get("ring_seal", ""))
+		if r_seal_p != "":
+			st["ring_seal_tex"] = _get_tex(r_seal_p)
+
+	# 11. Hào Quang Phẩm Chất (6 bậc: pham -> de) & Cộng Hưởng Đủ Bộ (11 Sets)
+	if "equipped_gear" in pd and pd.equipped_gear is Dictionary:
+		var best_rank: int = -1
+		var set_counts: Dictionary = {}
+		for slot_k in (pd.equipped_gear as Dictionary).keys():
+			var inst_v: Variant = pd.equipped_gear[slot_k]
+			if not (inst_v is Dictionary) or (inst_v as Dictionary).is_empty():
+				continue
+			var inst_d: Dictionary = inst_v as Dictionary
+			var r_id: String = str(inst_d.get("rarity", "pham"))
+			var ra_d: Dictionary = rar_auras.get(r_id, {}) as Dictionary
+			var r_rank: int = int(ra_d.get("rank", 0))
+			if r_rank > best_rank:
+				best_rank = r_rank
+				st["rarity_aura_col"] = Color(str(ra_d.get("aura_hex", "#E0E1DD")))
+				st["rarity_aura_strength"] = float(ra_d.get("strength", 0.0))
+				st["material_metallic"] = clampf(float(st.get("material_metallic", 0.08)) + float(ra_d.get("metallic_bonus", 0.0)), 0.0, 1.0)
+			var td_s: Dictionary = MmoDatabase.get_equipment_template(str(inst_d.get("template_id", "")))
+			var sid: String = str(td_s.get("set_id", ""))
+			if sid != "":
+				set_counts[sid] = int(set_counts.get(sid, 0)) + 1
+
+		var best_set_cnt: int = 0
+		var best_set_id: String = ""
+		for s_k in set_counts.keys():
+			var cnt: int = int(set_counts[s_k])
+			if cnt >= 2 and cnt > best_set_cnt:
+				best_set_cnt = cnt
+				best_set_id = str(s_k)
+		if best_set_id != "":
+			var sa_d: Dictionary = set_auras.get(best_set_id, {}) as Dictionary
+			st["set_aura_active"] = true
+			st["set_aura_id"] = best_set_id
+			st["set_aura_tier"] = best_set_cnt
+			st["set_aura_col"] = Color(str(sa_d.get("aura_hex", "#FFD166")))
+			st["set_glow_col"] = Color(str(sa_d.get("glow_hex", "#FFE599")))
+			st["set_pulse_speed"] = float(sa_d.get("pulse_speed", 3.0))
 
 	return st
 
@@ -467,9 +670,24 @@ static func ensure_gear_nodes(host: Node2D) -> Dictionary:
 		caul.name = "GearCauldronSprite"
 		caul.position = Vector2(-34.0, -46.0)
 		caul.scale = Vector2(0.56, 0.56)
-		caul.z_index = 3
+		caul.z_index = 6
 		caul.visible = false
 		host.add_child(caul)
+
+	var legs_layer: Sprite2D = _ensure_modular_sprite(host, "ModularLegsSprite", 1)
+	var boots_layer: Sprite2D = _ensure_modular_sprite(host, "ModularBootsSprite", 1)
+	var chest_layer: Sprite2D = _ensure_modular_sprite(host, "ModularChestSprite", 2)
+	var gloves_layer: Sprite2D = _ensure_modular_sprite(host, "ModularGlovesSprite", 3)
+
+	var ring_seal: Sprite2D = host.get_node_or_null("RingSealSprite") as Sprite2D
+	if ring_seal == null:
+		ring_seal = Sprite2D.new()
+		ring_seal.name = "RingSealSprite"
+		ring_seal.position = Vector2(14.0, -32.0)
+		ring_seal.scale = Vector2(0.36, 0.36)
+		ring_seal.z_index = 4
+		ring_seal.visible = false
+		host.add_child(ring_seal)
 
 	return {
 		"cape": cape,
@@ -477,8 +695,24 @@ static func ensure_gear_nodes(host: Node2D) -> Dictionary:
 		"held_weapon": held_w,
 		"necklace": neck,
 		"pendant": pend,
-		"cauldron": caul
+		"cauldron": caul,
+		"legs_layer": legs_layer,
+		"boots_layer": boots_layer,
+		"chest_layer": chest_layer,
+		"gloves_layer": gloves_layer,
+		"ring_seal": ring_seal
 	}
+
+
+static func _ensure_modular_sprite(host: Node2D, node_name: String, z_ord: int) -> Sprite2D:
+	var sp: Sprite2D = host.get_node_or_null(node_name) as Sprite2D
+	if sp == null:
+		sp = Sprite2D.new()
+		sp.name = node_name
+		sp.z_index = z_ord
+		sp.visible = false
+		host.add_child(sp)
+	return sp
 
 
 ## Cập nhật toàn bộ uniform đổi màu trang phục trên ShaderMaterial của BodySprite.
@@ -544,6 +778,9 @@ static func apply_body_shader(mat: ShaderMaterial, state: Dictionary, sheet_kind
 	mat.set_shader_parameter("weapon_tint_col", w_col)
 	var use_dyn: bool = bool(state.get("use_dynamic_weapon_attack", false))
 	mat.set_shader_parameter("weapon_tint_strength", 0.0 if use_dyn else (float(state.get("weapon_tint_strength", 0.0)) if bool(state.get("has_weapon", false)) else 0.0))
+	mat.set_shader_parameter("material_metallic", float(state.get("material_metallic", 0.08)))
+	mat.set_shader_parameter("rarity_aura_strength", float(state.get("rarity_aura_strength", 0.0)))
+	mat.set_shader_parameter("rarity_aura_col", state.get("rarity_aura_col", Color("#E0E1DD")))
 
 
 ## Cập nhật Cánh (8 dáng riêng khi đeo cánh, hoặc Đấu Khí Hóa Dực mặc định khi Đấu Vương+).
@@ -559,6 +796,11 @@ static func update_wings(
 	if wing_left == null or wing_right == null:
 		return
 
+	if bool(state.get("hide_wings", false)):
+		wing_left.visible = false
+		wing_right.visible = false
+		return
+
 	var has_eq_wings: bool = bool(state.get("has_equipped_wings", false)) and (state.get("wing_tex", null) != null)
 	var has_realm_wings: bool = (pd != null and int(pd.realm_index) >= 6)
 	var show_w: bool = has_eq_wings or has_realm_wings
@@ -572,10 +814,24 @@ static func update_wings(
 
 	if has_eq_wings:
 		var wtex: Texture2D = state["wing_tex"] as Texture2D
+		var is_wing_strip: bool = (wtex != null and wtex.get_height() > 0 and float(wtex.get_width()) / float(wtex.get_height()) >= 2.6)
 		if wing_left.texture != wtex:
 			wing_left.texture = wtex
 		if wing_right.texture != wtex:
 			wing_right.texture = wtex
+		if is_wing_strip:
+			wing_left.hframes = 4
+			wing_left.vframes = 1
+			wing_right.hframes = 4
+			wing_right.vframes = 1
+			var wf: int = int(floor(t_sec * (11.0 if is_dash else 5.0))) % 4
+			wing_left.frame = wf
+			wing_right.frame = wf
+		else:
+			wing_left.hframes = 1
+			wing_left.vframes = 1
+			wing_right.hframes = 1
+			wing_right.vframes = 1
 		if wing_left.material != null:
 			wing_left.material = null
 		if wing_right.material != null:
@@ -584,11 +840,16 @@ static func update_wings(
 		wing_right.centered = false
 		wing_left.flip_h = true
 		wing_right.flip_h = false
-		wing_left.offset = Vector2(-90.0, -70.0)
-		wing_right.offset = Vector2(-6.0, -70.0)
+		if is_wing_strip:
+			wing_left.offset = Vector2(-118.0, -64.0)
+			wing_right.offset = Vector2(-10.0, -64.0)
+		else:
+			wing_left.offset = Vector2(-90.0, -70.0)
+			wing_right.offset = Vector2(-6.0, -70.0)
 		wing_left.position = Vector2(-6.0, -34.0)
 		wing_right.position = Vector2(6.0, -34.0)
-		var b_sc: float = float(state.get("wing_scale", 0.65)) * (1.18 if is_dash else 1.0)
+		var strip_norm: float = 0.74 if is_wing_strip else 1.0
+		var b_sc: float = float(state.get("wing_scale", 0.65)) * strip_norm * (1.18 if is_dash else 1.0)
 		wing_left.scale = Vector2(b_sc, b_sc * (0.94 + 0.08 * flap))
 		wing_right.scale = Vector2(b_sc, b_sc * (0.94 + 0.08 * flap))
 		wing_left.rotation = rot_mag - (0.12 if is_dash else 0.03)
@@ -733,7 +994,7 @@ static func update_overlays(
 	# 1. Áo Choàng (4 mẫu pixel art riêng)
 	var cape: Sprite2D = nodes.get("cape", null) as Sprite2D
 	if cape != null:
-		var has_cape: bool = bool(state.get("has_cape", false))
+		var has_cape: bool = bool(state.get("has_cape", false)) and (not bool(state.get("hide_cape", false)))
 		# Áo đã vẽ liền áo choàng trên 3 sheet thật Idle/Run/Attack (baked_cloak = true trong equipment.json) -> chỉ hiện cape rời khi Cast/Dash!
 		var hide_baked_cloak: bool = (is_outfit_sheet and bool(state.get("baked_cloak", false)))
 		var want_cape: bool = has_cape and (not hide_baked_cloak)
@@ -742,6 +1003,17 @@ static func update_overlays(
 			var ctex: Texture2D = state.get("cape_tex", null) as Texture2D
 			if ctex != null and cape.texture != ctex:
 				cape.texture = ctex
+			if ctex != null and ctex.get_height() > 0 and float(ctex.get_width()) / float(ctex.get_height()) >= 2.6:
+				cape.hframes = 4
+				cape.vframes = 1
+				cape.frame = int(floor(t_sec * (10.5 if is_moving else 4.2))) % 4
+				cape.offset = Vector2(-64.0, -14.0)
+				cape.scale = Vector2(0.68, 0.70)
+			else:
+				cape.hframes = 1
+				cape.vframes = 1
+				cape.offset = Vector2(-32.0, -6.0)
+				cape.scale = Vector2(0.86, 0.90)
 			cape.flip_h = flip_h
 			var sway: float = sin(t_sec * (10.5 if is_moving else 3.2)) * (0.14 if is_moving else 0.045)
 			var trailing_rot: float = -f_sign * (0.34 if is_dash else (0.18 if is_moving else 0.05))
@@ -753,23 +1025,24 @@ static func update_overlays(
 			var ct: Color = state.get("cape_tint_col", Color.WHITE) as Color
 			cape.modulate = Color(ct.r, ct.g, ct.b, 0.96)
 
-	# 2. Mũ Trùm / Kim Quan bám đỉnh đầu từng frame chỉ trong các pha Cast / Dash (Idle, Run & Attack đã vẽ mũ/kim quan thật trực tiếp!)
+	# 2. Mũ Trùm / Kim Quan bám đỉnh đầu từng frame chỉ trong các pha Cast / Dash (hoặc tôn trọng nút Ẩn Mũ)
 	var head: Sprite2D = nodes.get("head", null) as Sprite2D
 	if head != null:
 		var htex: Texture2D = state.get("head_overlay_tex", null) as Texture2D
-		var want_head: bool = (not is_outfit_sheet) and (htex != null)
+		var want_head: bool = (not bool(state.get("hide_head", false))) and (not is_outfit_sheet) and (htex != null)
 		head.visible = want_head
 		if want_head:
 			if head.texture != htex:
 				head.texture = htex
 			head.flip_h = flip_h
 			var hmode: String = str(state.get("head_overlay_mode", ""))
+			var h_norm: float = clampf(48.0 / maxf(48.0, float(htex.get_height())), 0.45, 1.0)
 			if hmode == "crown":
 				head.position = Vector2(face_pos.x - f_sign * 2.0, face_pos.y - 23.0)
-				head.scale = Vector2(0.76, 0.76)
+				head.scale = Vector2(0.76 * h_norm, 0.76 * h_norm)
 			else:
 				head.position = Vector2(face_pos.x - f_sign * 4.0, face_pos.y - 7.0)
-				head.scale = Vector2(0.92, 0.92)
+				head.scale = Vector2(0.92 * h_norm, 0.92 * h_norm)
 
 	# 3. Mặt Dây Chuyền pixel art mini trước cổ áo (bám cổ áo theo từng frame khi Attack/Cast/Dash!)
 	var neck: Sprite2D = nodes.get("necklace", null) as Sprite2D
@@ -780,6 +1053,8 @@ static func update_overlays(
 		if want_neck:
 			if neck.texture != ntex:
 				neck.texture = ntex
+			var n_sc: float = 0.28 * clampf(56.0 / maxf(56.0, float(ntex.get_height())), 0.45, 1.0)
+			neck.scale = Vector2(n_sc, n_sc)
 			if is_dynamic_pose:
 				neck.position = Vector2(face_pos.x - f_sign * 2.0, face_pos.y + 8.0)
 			else:
@@ -796,6 +1071,8 @@ static func update_overlays(
 		if want_pend:
 			if pend.texture != ptex:
 				pend.texture = ptex
+			var p_sc: float = 0.42 * clampf(56.0 / maxf(56.0, float(ptex.get_height())), 0.45, 1.0)
+			pend.scale = Vector2(p_sc, p_sc)
 			var p_style: String = str(state.get("pendant_style", "jade_orb"))
 			if p_style == "lotus_pad":
 				pend.position = Vector2(f_sign * 23.0, -26.0 + sin(t_sec * 3.0) * 3.2)
@@ -814,9 +1091,96 @@ static func update_overlays(
 			var ctex: Texture2D = state["cauldron_tex"] as Texture2D
 			if caul.texture != ctex:
 				caul.texture = ctex
+			var c_sc: float = 0.56 * clampf(56.0 / maxf(56.0, float(ctex.get_height())), 0.45, 1.0)
+			caul.scale = Vector2(c_sc, c_sc)
 			var side_x: float = 34.0 if flip_h else -34.0
 			caul.position = Vector2(side_x + cos(t_sec * 1.9) * 3.5, -48.0 + sin(t_sec * 2.8) * 5.0)
 			caul.rotation = sin(t_sec * 2.1) * 0.06
+
+	# 6. Ấn Phù Nạp Giới đeo tay (khi Đợt 2 bổ sung sprite ấn phù ring_seal_tex)
+	var rseal: Sprite2D = nodes.get("ring_seal", null) as Sprite2D
+	if rseal != null:
+		var rtex: Texture2D = state.get("ring_seal_tex", null) as Texture2D
+		var want_rs: bool = bool(state.get("has_ring", false)) and (rtex != null)
+		rseal.visible = want_rs
+		if want_rs:
+			if rseal.texture != rtex:
+				rseal.texture = rtex
+			var r_sc: float = 0.36 * clampf(56.0 / maxf(56.0, float(rtex.get_height())), 0.45, 1.0)
+			rseal.scale = Vector2(r_sc, r_sc)
+			rseal.position = Vector2(f_sign * 16.0, -34.0 + sin(t_sec * 3.8) * 1.5)
+			rseal.rotation = t_sec * 1.6
+			var r_col: Color = state.get("ring_col", Color("#93C5FD")) as Color
+			rseal.modulate = Color(r_col.r, r_col.g, r_col.b, 0.92)
+
+
+## Đồng bộ các lớp Spritesheet Modular 4x4 (Legs / Boots / Chest / Gloves) bám khít theo khung hình của BodySprite!
+static func update_modular_layers(nodes: Dictionary, state: Dictionary, body_sprite: Sprite2D, anim_mode: String = "idle", t_sec: float = 0.0) -> void:
+	if body_sprite == null or nodes.is_empty():
+		return
+	var layers: Array = [
+		["legs_layer", "mod_legs_tex", "legs_col"],
+		["boots_layer", "mod_boots_tex", "boots_col"],
+		["chest_layer", "mod_chest_tex", "robe_col"],
+		["gloves_layer", "mod_gloves_tex", "gloves_col"]
+	]
+	for item_v in layers:
+		var item: Array = item_v as Array
+		var sp: Sprite2D = nodes.get(str(item[0]), null) as Sprite2D
+		if sp == null:
+			continue
+		var tex: Texture2D = state.get(str(item[1]), null) as Texture2D
+		if tex == null or body_sprite.texture == null:
+			sp.visible = false
+			continue
+		# Tự chọn biến thể theo trạng thái (_run / _attack / _cast) nếu có trên đĩa; tránh đắp overlay Idle lên dáng Chạy/Đánh bị lệch!
+		var base_rp: String = tex.resource_path
+		if base_rp != "" and anim_mode != "idle":
+			var p_suffix: String = "cast" if (anim_mode.begins_with("cast") or anim_mode == "dash") else anim_mode
+			var cand_p: String = base_rp.get_basename() + "_" + p_suffix + ".png"
+			var cand_t: Texture2D = _get_tex(cand_p)
+			if cand_t != null:
+				tex = cand_t
+			else:
+				sp.visible = false
+				continue
+		var body_sz: Vector2 = body_sprite.texture.get_size()
+		var tex_sz: Vector2 = tex.get_size()
+		if tex_sz.x <= 1.0 or tex_sz.y <= 1.0 or body_sz.x <= 1.0:
+			sp.visible = false
+			continue
+		# Toàn bộ lớp Modular 4x4 (512x512: Legs / Boots / Chest / Gloves) chỉ khớp phôi Base 512x512 (4x4);
+		# tránh đè trùng (và cắt nhầm vframes=2 thành 2 cặp chân xếp dọc!) lên 13 bộ Skin hoàn chỉnh / Transmog (384x192 4x2 vốn đã vẽ sẵn chân/giày/tay & nhuộm qua Shader).
+		if tex_sz != body_sz or body_sprite.hframes != 4 or body_sprite.vframes != 4:
+			sp.visible = false
+			continue
+		sp.visible = true
+		if sp.texture != tex:
+			sp.texture = tex
+		sp.hframes = body_sprite.hframes
+		sp.vframes = body_sprite.vframes
+		sp.frame = clampi(body_sprite.frame, 0, maxi(0, sp.hframes * sp.vframes - 1))
+		sp.flip_h = body_sprite.flip_h
+		sp.centered = body_sprite.centered
+		sp.offset = body_sprite.offset
+		sp.position = body_sprite.position
+		sp.scale = body_sprite.scale
+		var tint_col: Color = state.get(str(item[2]), Color.WHITE) as Color
+		sp.modulate = Color(tint_col.r, tint_col.g, tint_col.b, 1.0)
+	var _unused_anim: String = anim_mode
+	var _unused_t: float = t_sec
+
+
+## Chuẩn hóa tỷ lệ hiển thị thế giới cho Hero (96px cũ = 1.0x; 128px mới = 0.75x để nét hơn nhưng đúng chiều cao nhân vật!).
+static func get_normalized_body_scale(meta: Dictionary, kind: String = "square") -> float:
+	var cell_h: int = maxi(1, int(meta.get("cell_h", 96)))
+	if kind == "player_attack":
+		if cell_h >= 184:
+			return clampf(152.0 / float(cell_h), 0.55, 1.0)
+		return 1.0
+	if cell_h >= 120:
+		return clampf(96.0 / float(cell_h), 0.55, 1.0)
+	return 1.0
 
 
 ## Vẽ các chi tiết hào quang / trận pháp / Ma Hạch trực tiếp bằng 2D draw (60–144 FPS, an toàn không ghi đè transform của Preview):
@@ -958,4 +1322,23 @@ static func draw_gear_details(
 		var gp := Vector2(f_sign * 20.0, -34.0)
 		canvas.draw_circle(gp, 9.5, Color(gc.r, gc.g, gc.b, 0.42))
 		canvas.draw_circle(gp, 4.0, Color(1.0, 1.0, 1.0, 0.88))
+
+	# 8. Vòng Cộng Hưởng Bộ Trang Bị (11 Sets — kích hoạt khi mang từ 2 hoặc 4 món cùng Set)
+	if bool(state.get("set_aura_active", false)):
+		var sac: Color = state.get("set_aura_col", Color("#FFD166")) as Color
+		var sgc: Color = state.get("set_glow_col", Color("#FFE599")) as Color
+		var stier: int = int(state.get("set_aura_tier", 2))
+		var spulse: float = 0.72 + 0.28 * sin(t_sec * float(state.get("set_pulse_speed", 3.0)))
+		var foot_c := Vector2(0.0, 11.0)
+		var ring_r: float = 28.0 if stier >= 4 else 22.0
+		var ring_pts := PackedVector2Array()
+		for ri in range(25):
+			var ang: float = t_sec * 1.1 + float(ri) * (TAU / 24.0)
+			ring_pts.append(foot_c + Vector2(cos(ang) * ring_r, sin(ang) * (ring_r * 0.34)))
+		canvas.draw_polyline(ring_pts, Color(sac.r, sac.g, sac.b, (0.58 if stier >= 4 else 0.36) * spulse), 1.8 if stier >= 4 else 1.2)
+		if stier >= 4:
+			for oi in range(3):
+				var oa: float = t_sec * 2.2 + float(oi) * (TAU / 3.0)
+				var op := foot_c + Vector2(cos(oa) * (ring_r + 3.0), sin(oa) * ((ring_r + 3.0) * 0.34))
+				canvas.draw_circle(op, 2.4, Color(sgc.r, sgc.g, sgc.b, 0.90 * spulse))
 

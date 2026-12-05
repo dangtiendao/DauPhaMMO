@@ -25,6 +25,7 @@ var title_lbl: Label
 var marker_lbl: Label
 var prompt_lbl: Label
 var _base_sprite_y: float = -44.0
+var _npc_anim_meta: Dictionary = {}
 var _t: float = 0.0
 
 
@@ -49,20 +50,26 @@ func _build_visuals() -> void:
 	body_sprite = Sprite2D.new()
 	var tex: Texture2D = MmoUiStyle.get_tex(sprite_path)
 	if tex != null:
-		body_sprite.texture = tex
-		_base_sprite_y = -float(tex.get_height()) * 0.44
-	body_sprite.position = Vector2(0.0, _base_sprite_y)
+		_npc_anim_meta = SpriteAnimHelper.inspect_sheet(tex, "npc", 1, 1)
+		SpriteAnimHelper.apply_to_sprite(body_sprite, tex, _npc_anim_meta, 0.0)
+		var cell_h: float = float(_npc_anim_meta.get("cell_h", tex.get_height()))
+		var norm_sc: float = clampf(96.0 / maxf(1.0, cell_h), 0.65, 1.0) if cell_h >= 120.0 else 1.0
+		body_sprite.scale = Vector2(norm_sc, norm_sc)
+		_base_sprite_y = 0.0
+	else:
+		body_sprite.position = Vector2(0.0, _base_sprite_y)
 	add_child(body_sprite)
 
 	if DisplayServer.get_name() != "headless" and body_sprite != null:
 		npc_motion_mat = VfxAssets.create_char_motion_material(Color("#72EFDD"), 0.0055, 0.0)
 		if npc_motion_mat != null:
-			npc_motion_mat.set_shader_parameter("hframes", 1.0)
-			npc_motion_mat.set_shader_parameter("vframes", 1.0)
+			npc_motion_mat.set_shader_parameter("hframes", float(body_sprite.hframes))
+			npc_motion_mat.set_shader_parameter("vframes", float(body_sprite.vframes))
 			body_sprite.material = npc_motion_mat
 			_update_npc_rim_glow()
 
-	var top_head: float = _base_sprite_y * 2.0 - 10.0
+	var eff_cell_h: float = float(_npc_anim_meta.get("cell_h", 96)) * (body_sprite.scale.y if body_sprite != null else 1.0)
+	var top_head: float = -eff_cell_h - 4.0
 
 	name_lbl = Label.new()
 	name_lbl.text = npc_name
@@ -210,9 +217,13 @@ func contains_world_point(world_pt: Vector2) -> bool:
 func _process(delta: float) -> void:
 	_t += delta
 	if body_sprite != null:
+		var total_f: int = maxi(1, body_sprite.hframes * body_sprite.vframes)
+		if total_f > 1:
+			body_sprite.frame = int(floor(_t * 4.5)) % total_f
 		body_sprite.position.y = _base_sprite_y + sin(_t * 2.4) * 1.4
 	if marker_lbl != null and marker_lbl.visible:
-		var top_head: float = _base_sprite_y * 2.0 - 10.0
+		var eff_ch: float = float(_npc_anim_meta.get("cell_h", 96)) * (body_sprite.scale.y if body_sprite != null else 1.0)
+		var top_head: float = -eff_ch - 4.0
 		marker_lbl.position.y = top_head - 54.0 + sin(_t * 5.0) * 4.0
 	if has_main_marker or is_player_near or is_mouse_hovered:
 		queue_redraw()

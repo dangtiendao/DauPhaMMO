@@ -40,6 +40,13 @@ uniform float gloves_enabled : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 weapon_tint_col : source_color = vec4(1.0, 0.62, 0.15, 1.0);
 uniform float weapon_tint_strength : hint_range(0.0, 1.0) = 0.0;
 
+// Tham số Chất Liệu Ánh Kim + Hào Quang Phẩm Chất & Boss Phase-2 (Đợt 1 Overhaul)
+uniform float material_metallic : hint_range(0.0, 1.0) = 0.0;
+uniform float rarity_aura_strength : hint_range(0.0, 1.5) = 0.0;
+uniform vec4 rarity_aura_col : source_color = vec4(1.0, 0.82, 0.36, 1.0);
+uniform float boss_phase2_strength : hint_range(0.0, 1.5) = 0.0;
+uniform vec4 boss_phase2_col : source_color = vec4(1.0, 0.22, 0.36, 1.0);
+
 vec3 rgb2hsv(vec3 c) {
 	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
 	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
@@ -190,13 +197,18 @@ void fragment() {
 					}
 					recolored += sheen_c * (band2 * band2) * armor_sheen * 0.24;
 				}
+				if (material_metallic > 0.05 && body_y >= 0.24 && body_y < 0.86) {
+					float diag = abs(fract(local_uv.x * 2.2 + body_y * 1.4 - TIME * 0.45) - 0.5) * 2.0;
+					float spec = pow(clamp(1.0 - diag, 0.0, 1.0), 4.0);
+					recolored += mix(vec3(1.0), armor_trim_col.rgb, 0.55) * spec * material_metallic * 0.26;
+				}
 			}
 		}
 		out_col.rgb = recolored;
 	}
 
-	// Rim-Glow Đấu Khí 1px quanh đường viền nhân vật (chỉ chạy khi rim_strength > 0.01 để tiết kiệm GPU)
-	if (rim_strength > 0.01 && tex.a > 0.15) {
+	// Boss Phase-2 bùng hắc/hỏa khí & viền linh khí phẩm chất (chỉ kích hoạt khi có uniform > 0.01)
+	if ((rim_strength > 0.01 || rarity_aura_strength > 0.01 || boss_phase2_strength > 0.01) && tex.a > 0.15) {
 		vec2 px = TEXTURE_PIXEL_SIZE;
 		float a_l = (sample_uv.x - px.x < cell_min.x) ? 0.0 : texture(TEXTURE, sample_uv + vec2(-px.x, 0.0)).a;
 		float a_r = (sample_uv.x + px.x > cell_max.x) ? 0.0 : texture(TEXTURE, sample_uv + vec2(px.x, 0.0)).a;
@@ -204,8 +216,19 @@ void fragment() {
 		float a_d = (sample_uv.y + px.y > cell_max.y) ? 0.0 : texture(TEXTURE, sample_uv + vec2(0.0, px.y)).a;
 		float min_nb = min(min(a_l, a_r), min(a_u, a_d));
 		float edge_mask = clamp(1.0 - smoothstep(0.10, 0.55, min_nb), 0.0, 1.0);
-		float rim_pulse = 0.82 + 0.18 * sin(TIME * 7.5 + local_uv.y * 6.0);
-		out_col.rgb = mix(out_col.rgb, rim_color.rgb * (1.28 * rim_pulse), edge_mask * clamp(rim_strength * 0.72, 0.0, 0.92));
+		if (rim_strength > 0.01) {
+			float rim_pulse = 0.82 + 0.18 * sin(TIME * 7.5 + local_uv.y * 6.0);
+			out_col.rgb = mix(out_col.rgb, rim_color.rgb * (1.28 * rim_pulse), edge_mask * clamp(rim_strength * 0.72, 0.0, 0.92));
+		}
+		if (rarity_aura_strength > 0.01) {
+			float rar_pulse = 0.78 + 0.22 * sin(TIME * 5.2 + local_uv.y * 8.0);
+			out_col.rgb = mix(out_col.rgb, rarity_aura_col.rgb * (1.22 * rar_pulse), edge_mask * clamp(rarity_aura_strength * 0.65, 0.0, 0.85));
+		}
+		if (boss_phase2_strength > 0.01) {
+			float flame_w = 0.68 + 0.32 * sin(TIME * 12.0 - local_uv.y * 14.0 + local_uv.x * 9.0);
+			out_col.rgb = mix(out_col.rgb, boss_phase2_col.rgb * (1.42 * flame_w), edge_mask * clamp(boss_phase2_strength * 0.85, 0.0, 0.95));
+			out_col.rgb += boss_phase2_col.rgb * (0.08 * flame_w * boss_phase2_strength);
+		}
 	}
 
 	// Hit-Flash trắng sắc nét khi trúng đòn

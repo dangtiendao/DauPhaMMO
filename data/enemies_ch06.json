@@ -38,7 +38,7 @@
           "chance": 0.45
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/bach_bang_tinh_nhue_anim.png"
     },
     "bach_thanh_boss": {
       "id": "bach_thanh_boss",
@@ -115,7 +115,7 @@
           "chance": 0.5
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_van_xa_doc_mang_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/thanh_moc_doc_mang_anim.png"
     },
     "tuyet_ma_thien_vien_boss": {
       "id": "tuyet_ma_thien_vien_boss",
@@ -196,7 +196,7 @@
           "chance": 0.65
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/cuong_bang_tinh_nhue_anim.png"
     },
     "lieu_kinh_boss": {
       "id": "lieu_kinh_boss",
@@ -272,7 +272,7 @@
           "chance": 0.65
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_dung_nham_hoa_xa_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/tam_hoa_ao_anh_anim.png"
     },
     "dung_nham_hoa_linh_xa": {
       "id": "dung_nham_hoa_linh_xa",
@@ -384,7 +384,7 @@
           "chance": 0.65
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/dau_vuong_hac_giac_anim.png"
     },
     "han_phong_boss": {
       "id": "han_phong_boss",

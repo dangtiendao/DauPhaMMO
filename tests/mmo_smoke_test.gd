@@ -145,15 +145,15 @@ func _run_offline_and_unit_suites() -> void:
 	_assert(str((loaded_p.equipped_gear.get("wings", {}) as Dictionary).get("template_id", "")) == "wing_tu_van_duc", "Cánh Tử Vân Dực phải còn nguyên sau tải lại")
 	_assert(str(loaded_p.weapon_core_sockets[0]) == "core_hoa_1", "Ma Hạch Rãnh 1 phải còn nguyên sau tải lại")
 
-	# Suite 3: 4x2 Enemy Grid + Live 10-Slot PlayerAppearanceManager trên NetworkPlayer
-	print("[Suite 3] Enemy 4x2 Grid & Live 10-Slot PlayerAppearanceManager...")
+	# Suite 3: 4x4 Enemy Grid + Live 10-Slot PlayerAppearanceManager trên NetworkPlayer
+	print("[Suite 3] Enemy 4x4 Grid & Live 10-Slot PlayerAppearanceManager...")
 	var enemy_scene: PackedScene = load("res://scenes/entities/network_enemy.tscn")
 	for check_eid in ["moc_nhan", "hoang_da_son_lang", "tieu_tu_tinh_su_boss", "gia_liet_ao_boss"]:
 		var ne: Node2D = enemy_scene.instantiate() as Node2D
 		add_child(ne)
 		ne.setup_from_snapshot([999, check_eid, 100.0, 100.0, 100.0, 100.0, 0.0, 60.0, 1, 0, 0, 1, 1 if check_eid.ends_with("_boss") else 0])
 		var sp: Sprite2D = ne.get_node("BodySprite") as Sprite2D
-		_assert(sp.hframes == 4 and sp.vframes == 2, "Quái %s phải cắt chuẩn 4x2" % check_eid)
+		_assert(sp.hframes == 4 and sp.vframes == 4, "Quái %s phải cắt chuẩn 4x4" % check_eid)
 		ne.queue_free()
 
 	var np_scene: PackedScene = load("res://scenes/entities/network_player.tscn")
@@ -1222,6 +1222,7 @@ func _run_offline_and_unit_suites() -> void:
 	await _suite_19_android_crossplay(host, world_inst, hud_inst)
 	await _suite_20_demo_account_and_studio(host, world_inst, hud_inst, tmp_db)
 	await _suite_21_skill_mastery_leveling(host, world_inst, hud_inst, tmp_db)
+	await _suite_22_hybrid_paper_doll_and_overhaul_sync(host, world_inst, hud_inst)
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()
@@ -3023,6 +3024,235 @@ func _suite_21_skill_mastery_leveling(_host: PlayerProfile, _world_inst: Node2D,
 		dlg.hide()
 	hud_inst.gear_skills_modal.visible = false
 	hud_inst.call("_sync_modal_backdrop")
+	await get_tree().process_frame
+
+
+func _suite_22_hybrid_paper_doll_and_overhaul_sync(_host: PlayerProfile, _world_inst: Node2D, hud_inst: CanvasLayer) -> void:
+	print("[Suite 22] Hybrid Modular Paper-Doll Engine · Transmog · Ma Hach Core · Boss Phase-2 · 4x4/4x1 Grid Sync...")
+
+	# 22.1 Archetype Registry JSON
+	var adb: Dictionary = PlayerAppearanceManager.load_archetypes_db()
+	var archs: Dictionary = adb.get("archetypes", {}) as Dictionary
+	var rarities: Dictionary = adb.get("rarity_auras", {}) as Dictionary
+	var set_auras: Dictionary = adb.get("set_auras", {}) as Dictionary
+	_assert(
+		archs.size() >= 5 and rarities.has("de") and set_auras.size() >= 11,
+		"equipment_archetypes.json phải đủ 5 phôi, 6 bậc rarity_auras (tới Đế Phẩm) và 11 set_auras"
+	)
+
+	# 22.2 PlayerProfile Cosmetic Prefs Serialization & Sanitization
+	var cp := PlayerProfile.new()
+	cp.cosmetic_prefs = PlayerProfile.sanitize_cosmetic_prefs({
+		"hide_head": true,
+		"hide_cape": false,
+		"hide_wings": true,
+		"transmog_outfit_id": "outfit_viem_de"
+	})
+	var rt_cp: PlayerProfile = PlayerProfile.from_dict(cp.to_dict())
+	var net_d: Dictionary = rt_cp.to_appearance_dict()
+	_assert(
+		bool(rt_cp.cosmetic_prefs.get("hide_head", false))
+		and bool(rt_cp.cosmetic_prefs.get("hide_wings", false))
+		and str(rt_cp.cosmetic_prefs.get("transmog_outfit_id", "")) == "outfit_viem_de"
+		and (net_d.get("cosmetic_prefs", {}) as Dictionary).get("hide_head", false) == true,
+		"cosmetic_prefs (hide_head/wings + transmog_outfit_id) phải round-trip qua to_dict/to_appearance_dict/from_dict"
+	)
+
+	# 22.3 Collect State: Rarity Aura, Set Resonance, Ma Hach Weapon Core Infusion, Hide Prefs
+	rt_cp.equipped_gear["armor"] = { "template_id": "arm_vinh_hang_viem_de_bao", "rarity": "de", "enhance": 10 }
+	rt_cp.equipped_gear["weapon"] = { "template_id": "wpn_di_hoa_hang_co_xich", "rarity": "de", "enhance": 12 }
+	rt_cp.equipped_gear["wings"] = { "template_id": "wing_van_hoa_thai_so_duc", "rarity": "thien", "enhance": 0 }
+	rt_cp.equipped_gear["ring"] = { "template_id": "ring_da_xa_co_de_gioi", "rarity": "de", "enhance": 0 }
+	rt_cp.equipped_gear["pendant"] = { "template_id": "pend_co_de_ngoc", "rarity": "de", "enhance": 0 }
+	rt_cp.weapon_core_sockets = ["core_bang_lam", "", ""]
+	var st_mod: Dictionary = PlayerAppearanceManager.collect_state(rt_cp)
+	_assert(
+		float(st_mod.get("rarity_aura_strength", 0.0)) >= 0.70
+		and bool(st_mod.get("set_aura_active", false))
+		and int(st_mod.get("set_aura_tier", 0)) >= 4
+		and bool(st_mod.get("hide_head", false))
+		and bool(st_mod.get("hide_wings", false))
+		and str(st_mod.get("transmog_outfit_id", "")) == "outfit_viem_de",
+		"collect_state phải kích hoạt Hào Quang Đế Phẩm, Cộng Hưởng Set >=4 món, Ẩn Mũ/Cánh & Transmog"
+	)
+
+	# 22.4 Rig Nodes, Wings Hide Flag, Normalized Scale & Paper-Doll UI Sync
+	var test_host := Node2D.new()
+	var gnodes: Dictionary = PlayerAppearanceManager.ensure_gear_nodes(test_host)
+	_assert(
+		gnodes.has("chest_layer") and gnodes.has("legs_layer") and gnodes.has("boots_layer") and gnodes.has("gloves_layer") and gnodes.has("ring_seal"),
+		"ensure_gear_nodes phải gắn đủ 4 lớp Modular (chest/legs/boots/gloves) + ring_seal + 6 phụ kiện"
+	)
+	var wl := Sprite2D.new()
+	var wr := Sprite2D.new()
+	wl.visible = true
+	wr.visible = true
+	PlayerAppearanceManager.update_wings(wl, wr, null, st_mod, rt_cp, false, 0.5)
+	_assert(not wl.visible and not wr.visible, "hide_wings=true phải ẩn ngay cánh trên nhân vật")
+
+	# Kiểm tra chống lặp chân/giày/găng Modular 512x512 (4x4) khi BodySprite là Skin hoàn chỉnh 384x192 (4x2)
+	rt_cp.equipped_gear["legs"] = { "template_id": "leg_hac_bao_kho", "rarity": "huyen", "enhance": 0 }
+	rt_cp.equipped_gear["boots"] = { "template_id": "boot_phong_hanh_hai", "rarity": "huyen", "enhance": 0 }
+	rt_cp.equipped_gear["gloves"] = { "template_id": "glv_ho_thu_am_thiet", "rarity": "huyen", "enhance": 0 }
+	var st_leg_check: Dictionary = PlayerAppearanceManager.collect_state(rt_cp)
+	var body_full := Sprite2D.new()
+	body_full.texture = st_leg_check.get("outfit_idle_tex", null) as Texture2D
+	body_full.hframes = 4
+	body_full.vframes = 2
+	PlayerAppearanceManager.update_modular_layers(gnodes, st_leg_check, body_full, "idle", 0.5)
+	_assert(
+		not (gnodes["legs_layer"] as Sprite2D).visible
+		and not (gnodes["boots_layer"] as Sprite2D).visible
+		and not (gnodes["gloves_layer"] as Sprite2D).visible,
+		"update_modular_layers phải ẩn lớp 512x512 4x4 khi Body đang dùng Skin 384x192 4x2 để tránh duplicate phần chân"
+	)
+	body_full.free()
+	wl.free()
+	wr.free()
+	test_host.free()
+
+	_assert(
+		is_equal_approx(PlayerAppearanceManager.get_normalized_body_scale({"cell_h": 128}, "square"), 0.75)
+		and PlayerAppearanceManager.get_normalized_body_scale({"cell_h": 192}, "player_attack") < 0.85,
+		"get_normalized_body_scale phải chuẩn hóa Hero 128px/192px về đúng chiều cao thế giới"
+	)
+
+	# 22.5 PaperDollHeroStage UI Full-Rig & Cosmetic Toggles
+	if hud_inst != null and hud_inst.gear_skills_modal != null:
+		hud_inst.gear_skills_modal.open_tab(0, rt_cp.to_dict())
+		var stage = hud_inst.gear_skills_modal._paper_doll_stage
+		_assert(
+			stage != null and not stage.gear_nodes.is_empty() and hud_inst.gear_skills_modal._cosmetic_btns.size() >= 3 and hud_inst.gear_skills_modal._transmog_opt != null,
+			"PaperDollHeroStage trong [I] phải dùng chung đủ gear_nodes modular + 3 nút ẩn trang bị + Transmog OptionButton"
+		)
+		hud_inst.gear_skills_modal.visible = false
+		hud_inst.call("_sync_modal_backdrop")
+
+	# 22.6 SpriteAnimHelper Dimension Inference cho chuẩn 4x4 (640/512/768), NPC 4x1 (512x128) & Companion 4x2 (512x256)
+	var g_en: Vector2i = SpriteAnimHelper._infer_grid_from_dimensions(640, 640, "enemy_anim", 4, 2)
+	var g_sq: Vector2i = SpriteAnimHelper._infer_grid_from_dimensions(512, 512, "square", 4, 4)
+	var g_atk: Vector2i = SpriteAnimHelper._infer_grid_from_dimensions(768, 768, "player_attack", 4, 2)
+	var g_npc: Vector2i = SpriteAnimHelper._infer_grid_from_dimensions(512, 128, "npc", 1, 1)
+	var g_comp: Vector2i = SpriteAnimHelper._infer_grid_from_dimensions(512, 256, "companion", 1, 1)
+	var f0_npc: Texture2D = MmoUiStyle.get_sprite_frame0_tex("res://assets/sprites/npcs/npc_duoc_lao.png")
+	_assert(
+		g_en == Vector2i(4, 4) and g_sq == Vector2i(4, 4) and g_atk == Vector2i(4, 4)
+		and g_npc == Vector2i(4, 1) and g_comp == Vector2i(4, 2) and f0_npc != null,
+		"SpriteAnimHelper phải nhận chuẩn 640x640/512x512/768x768 (4x4), NPC 4x1, Companion 4x2 & Frame0 Portrait != null"
+	)
+
+	# 22.7 Live strip AtlasTexture cropping test (tạo ảnh 512x128 trong bộ nhớ & kiểm chứng cắt khung 0)
+	var strip_img := Image.create(512, 128, false, Image.FORMAT_RGBA8)
+	strip_img.fill(Color(0.2, 0.7, 0.9, 1.0))
+	var strip_tex := ImageTexture.create_from_image(strip_img)
+	var strip_meta: Dictionary = SpriteAnimHelper.inspect_sheet(strip_tex, "npc", 1, 1)
+	_assert(
+		int(strip_meta.get("hframes", 1)) == 4 and int(strip_meta.get("vframes", 1)) == 1 and int(strip_meta.get("cell_w", 0)) == 128,
+		"SpriteAnimHelper phải tự nhận diện strip 512x128 là 4x1 (128x128/cell)"
+	)
+
+	# 22.8 Toàn bộ 83/83 Alchemy Items, 64/64 Trang Bị, 8/8 Cánh & 8/8 Đồng Hành phải tồn tại chuẩn trên đĩa
+	var alc_f := FileAccess.open("res://data/alchemy_items.json", FileAccess.READ)
+	_assert(alc_f != null, "Phải mở được alchemy_items.json")
+	var alc_doc: Variant = JSON.parse_string(alc_f.get_as_text())
+	var alc_items: Dictionary = (alc_doc as Dictionary).get("items", {}) as Dictionary
+	var alc_bad: int = 0
+	for ak in alc_items.keys():
+		var ad: Dictionary = alc_items[ak] as Dictionary
+		var ip: String = str(ad.get("icon", ""))
+		if ip == "" or not FileAccess.file_exists(ip):
+			alc_bad += 1
+	_assert(alc_items.size() == 83 and alc_bad == 0, "Toàn bộ 83/83 vật phẩm luyện đan phải có icon tồn tại (bad=%d)" % alc_bad)
+
+	var eq_f := FileAccess.open("res://data/equipment.json", FileAccess.READ)
+	_assert(eq_f != null, "Phải mở được equipment.json")
+	var eq_doc: Variant = JSON.parse_string(eq_f.get_as_text())
+	var eq_tmps: Dictionary = (eq_doc as Dictionary).get("templates", {}) as Dictionary
+	var eq_bad: int = 0
+	for ek in eq_tmps.keys():
+		var ed: Dictionary = eq_tmps[ek] as Dictionary
+		var ip: String = str(ed.get("icon", ""))
+		if ip == "" or not FileAccess.file_exists(ip):
+			eq_bad += 1
+	_assert(eq_tmps.size() == 64 and eq_bad == 0, "Toàn bộ 64/64 trang bị phải có icon tồn tại (bad=%d)" % eq_bad)
+
+	var comp_bad: int = 0
+	for cd_v in MmoDatabase.COMPANION_DEFS:
+		var cd: Dictionary = cd_v as Dictionary
+		var ap: String = str(cd.get("anim_sheet", ""))
+		var c_img := Image.load_from_file(ProjectSettings.globalize_path(ap)) if ap != "" else null
+		if c_img == null or c_img.get_width() != 512 or c_img.get_height() != 128:
+			comp_bad += 1
+	_assert(MmoDatabase.COMPANION_DEFS.size() == 8 and comp_bad == 0, "Toàn bộ 8/8 Đồng Hành phải có strip 512x128 4x1 (bad=%d)" % comp_bad)
+
+	# 22.9 Hero Base Body + 5 Bộ Phôi Modular + 248/248 Boss/Quái (640x640) + 105/105 NPC (512x128)
+	var base_ok: bool = (
+		FileAccess.file_exists(PlayerAppearanceManager.TEX_BASE_IDLE)
+		and FileAccess.file_exists(PlayerAppearanceManager.TEX_BASE_RUN)
+		and FileAccess.file_exists(PlayerAppearanceManager.TEX_BASE_ATTACK)
+		and FileAccess.file_exists(PlayerAppearanceManager.TEX_BASE_CAST)
+	)
+	_assert(base_ok, "4 sheet Hero Base Body (idle/run/attack/cast) phải tồn tại")
+
+	var arch_bad: int = 0
+	for aid in ["vo_phuc", "giap_da", "truong_bao", "trong_giap", "thanh_bao"]:
+		for lp in ["chest", "legs", "boots", "gloves", "chest_run", "legs_run", "boots_run", "gloves_run"]:
+			if not FileAccess.file_exists("res://assets/sprites/player/archetypes/%s/%s.png" % [aid, lp]):
+				arch_bad += 1
+	_assert(arch_bad == 0, "5 bộ Phôi Modular x 8 lớp (idle/run) phải đủ 40/40 file (bad=%d)" % arch_bad)
+
+	var en_bad: int = 0
+	var en_checked: int = 0
+	var en_dirs: Array[String] = ["res://data", "res://data/canon_expansion/enemies"]
+	for edir in en_dirs:
+		var da := DirAccess.open(edir)
+		if da == null:
+			continue
+		for fn in da.get_files():
+			if edir == "res://data" and not fn.begins_with("enemies"):
+				continue
+			if not fn.ends_with(".json"):
+				continue
+			var ef := FileAccess.open(edir + "/" + fn, FileAccess.READ)
+			if ef == null:
+				continue
+			var parsed: Variant = JSON.parse_string(ef.get_as_text())
+			var arr: Array = []
+			if parsed is Array:
+				arr = parsed as Array
+			elif parsed is Dictionary:
+				var pd_en: Dictionary = parsed as Dictionary
+				if pd_en.has("enemies"):
+					var en_v: Variant = pd_en.get("enemies", [])
+					if en_v is Array:
+						arr = en_v as Array
+					elif en_v is Dictionary:
+						arr = (en_v as Dictionary).values()
+				else:
+					arr = pd_en.values()
+			for ev in arr:
+				if not (ev is Dictionary):
+					continue
+				en_checked += 1
+				var sh_p: String = str((ev as Dictionary).get("anim_sheet", ""))
+				var eimg := Image.load_from_file(ProjectSettings.globalize_path(sh_p)) if sh_p != "" else null
+				if eimg == null or eimg.get_width() != 640 or eimg.get_height() != 640:
+					en_bad += 1
+	_assert(en_checked == 248 and en_bad == 0, "Toàn bộ 248/248 Boss/Quái phải dùng spritesheet 640x640 4x4 (checked=%d, bad=%d)" % [en_checked, en_bad])
+
+	var npc_dir := DirAccess.open("res://assets/sprites/npcs")
+	var npc_cnt: int = 0
+	var npc_bad: int = 0
+	if npc_dir != null:
+		for nfn in npc_dir.get_files():
+			if not nfn.ends_with(".png"):
+				continue
+			npc_cnt += 1
+			var n_rp: String = "res://assets/sprites/npcs/" + nfn
+			var nimg := Image.load_from_file(ProjectSettings.globalize_path(n_rp))
+			if nimg == null or nimg.get_width() != 512 or nimg.get_height() != 128:
+				npc_bad += 1
+	_assert(npc_cnt == 105 and npc_bad == 0, "Toàn bộ 105/105 NPC phải đạt chuẩn 512x128 4x1 (count=%d, bad=%d)" % [npc_cnt, npc_bad])
 	await get_tree().process_frame
 
 

@@ -293,13 +293,20 @@ static func _infer_grid_from_dimensions(w: int, h: int, kind: String, fallback_h
 		return Vector2i(fallback_h, fallback_v)
 
 	if kind == "player_attack":
-		# Ô chuẩn của sheet đánh là 192×152 (hỗ trợ 4×1, 6×1, 8×1, 4×2, 4×3, 4×4, 6×2...)
+		# Ô chuẩn mới 192×192 (768×768 = 4×4) hoặc chuẩn cũ 192×152 (4×1, 4×2, 6×2...)
+		if w == h and w >= 512 and w % 4 == 0:
+			return Vector2i(4, 4)
+		if w % 192 == 0 and h % 192 == 0 and h >= 384:
+			return Vector2i(clampi(w / 192, 1, 16), clampi(h / 192, 1, 8))
 		if w % 192 == 0 and h % 152 == 0:
 			return Vector2i(clampi(w / 192, 1, 16), clampi(h / 152, 1, 8))
 		var est_h: int = clampi(int(round(float(w) / maxf(1.0, float(h) * 1.26))), 1, 16)
 		return Vector2i(est_h, 1)
 
 	if kind == "enemy_anim":
+		# Chuẩn mới 640×640 / 512×512 (4×4 = 16 frame, 160×160 hoặc 128×128 mỗi ô)
+		if w == h and w >= 480 and w % 4 == 0:
+			return Vector2i(4, 4)
 		# Hỗ trợ lưới Boss & Quái Thường chuẩn mặc định 4×2 (8 frame, cả ô vuông 96×96 lẫn thú bốn chân 108×76)
 		var aspect: float = float(w) / maxf(1.0, float(h))
 		if fallback_h == 4 and fallback_v == 2 and h >= 140 and h < 330 and w % 4 == 0 and h % 2 == 0 and aspect >= 1.50 and aspect <= 3.15:
@@ -316,18 +323,43 @@ static func _infer_grid_from_dimensions(w: int, h: int, kind: String, fallback_h
 		var est_cols: int = clampi(int(round(float(w) / maxf(1.0, row_h * 1.15))), 1, 16)
 		return Vector2i(est_cols, est_v)
 
+	if kind == "npc":
+		# Chuẩn NPC 4×1 strip (512×128, 384×96...) hoặc 1×1 HD
+		if w > h and w % 4 == 0 and (float(w) / float(h)) >= 2.6:
+			return Vector2i(4, 1)
+		return Vector2i(1, 1)
+
+	if kind == "companion":
+		# Chuẩn Đồng Hành 4×2 bay (512×256) hoặc 4×1 strip hoặc 1×1
+		var c_asp: float = float(w) / maxf(1.0, float(h))
+		if w >= 256 and h >= 128 and w % 4 == 0 and h % 2 == 0 and c_asp >= 1.65 and c_asp <= 2.35:
+			return Vector2i(4, 2)
+		if w > h and w % 4 == 0 and c_asp >= 2.6:
+			return Vector2i(4, 1)
+		return Vector2i(1, 1)
+
 	if kind == "vfx_4x4":
 		if w >= 256 and h >= 256 and w == h and w % 4 == 0:
 			return Vector2i(4, 4)
 		return Vector2i(fallback_h, fallback_v)
 
-	# Mặc định "square" (Idle / Run / Cast / Dash — ô chuẩn ~96×96 hoặc vuông 1:1)
-	# 1. Ưu tiên nhận diện lưới 2 chiều chuẩn ô 96×96 (ví dụ 288×192=3×2, 384×192=4×2, 576×192=6×2, 384×384=4×4)
+	# Mặc định "square" (Idle / Run / Cast / Dash — hỗ trợ cả 96×96 lẫn 128×128 / 512×512 4×4!)
+	# 1. Bảo toàn chuẩn ô 96×96 (ví dụ 288×192=3×2, 384×192=4×2, 576×192=6×2, 384×384=4×4) trước khi check 128×128 (vì 384 chia hết cho cả 96 và 128!)
 	if w % 96 == 0 and h % 96 == 0 and h >= 192:
 		var cols96: int = w / 96
 		var rows96: int = h / 96
 		if cols96 >= 2 and cols96 <= 16 and rows96 >= 2 and rows96 <= 8:
 			return Vector2i(cols96, rows96)
+
+	# 2. Chuẩn mới ô 128×128 (ví dụ 512×512=4×4, 512×256=4×2)
+	if w % 128 == 0 and h % 128 == 0 and h >= 256:
+		var cols128: int = w / 128
+		var rows128: int = h / 128
+		if cols128 >= 2 and cols128 <= 16 and rows128 >= 2 and rows128 <= 8:
+			return Vector2i(cols128, rows128)
+
+	if w == h and w >= 384 and w % 4 == 0 and fallback_v >= 4:
+		return Vector2i(4, 4)
 
 	if w == h:
 		return Vector2i(1, 1)

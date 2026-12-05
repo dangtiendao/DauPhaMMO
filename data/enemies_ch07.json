@@ -38,7 +38,7 @@
           "chance": 0.45
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_van_lam_kiem_si_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/van_lam_ho_phap_anim.png"
     },
     "am_anh_hon_su": {
       "id": "am_anh_hon_su",
@@ -192,7 +192,7 @@
           "chance": 0.4
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_xuat_van_doc_su_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/doc_thi_chien_binh_anim.png"
     },
     "nhan_lac_thien_boss": {
       "id": "nhan_lac_thien_boss",
@@ -350,7 +350,7 @@
           "chance": 0.55
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_huyet_tong_dao_khach_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/ma_viem_chap_phap_anim.png"
     },
     "han_phong_dau_tong_boss": {
       "id": "han_phong_dau_tong_boss",

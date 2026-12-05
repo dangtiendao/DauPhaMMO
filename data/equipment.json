@@ -750,7 +750,8 @@
       },
       "description": "Chiếc nhẫn không gian cơ bản giúp hút vật phẩm rớt trên mặt đất từ xa.",
       "visual": {
-        "accent_hex": "#93C5FD"
+        "accent_hex": "#93C5FD",
+        "ring_seal": "res://assets/sprites/equipment/seals/seal_basic.png"
       }
     },
     "ring_cot_viem_gioi": {
@@ -767,7 +768,8 @@
       },
       "description": "Chiếc nhẫn đen mẫu thân để lại — nơi trú ngụ của Dược Trần, mở rộng tầm hút đồ cực lớn!",
       "visual": {
-        "accent_hex": "#E0F2FE"
+        "accent_hex": "#E0F2FE",
+        "ring_seal": "res://assets/sprites/equipment/seals/seal_frost.png"
       }
     },
     "wing_tu_van_duc": {
@@ -946,8 +948,8 @@
         "outfit_run": "res://assets/sprites/player/outfits/outfit_phap_bao_run.png",
         "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
         "cape_tint_hex": "#D1FAE5",
-        "head_overlay": "",
-        "head_overlay_mode": "",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_crown_elder.png",
+        "head_overlay_mode": "crown",
         "outfit_idle_mask": "res://assets/sprites/player/masks/mask_phap_bao_idle.png",
         "outfit_run_mask": "res://assets/sprites/player/masks/mask_phap_bao_run.png",
         "outfit_attack": "res://assets/sprites/player/outfits/outfit_phap_bao_attack.png",
@@ -1162,8 +1164,8 @@
         "outfit_run": "res://assets/sprites/player/outfits/outfit_luu_ly_run.png",
         "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
         "cape_tint_hex": "#A5B4FC",
-        "head_overlay": "",
-        "head_overlay_mode": "",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_crown_sovereign.png",
+        "head_overlay_mode": "crown",
         "outfit_idle_mask": "res://assets/sprites/player/masks/mask_luu_ly_idle.png",
         "outfit_run_mask": "res://assets/sprites/player/masks/mask_luu_ly_run.png",
         "outfit_attack": "res://assets/sprites/player/outfits/outfit_luu_ly_attack.png",
@@ -1225,7 +1227,8 @@
       },
       "description": "Chiếc Nạp Giới cổ chứa hàng chục cổ đan phương và tinh hoa Hắc Giác Vực thu được sau khi phá hủy nhục thân Hàn Phong!",
       "visual": {
-        "accent_hex": "#0EA5E9"
+        "accent_hex": "#0EA5E9",
+        "ring_seal": "res://assets/sprites/equipment/seals/seal_frost.png"
       }
     },
     "wpn_xich_tam_sac_viem": {
@@ -1280,8 +1283,8 @@
         "outfit_run": "res://assets/sprites/player/outfits/outfit_viem_minh_run.png",
         "cape_sprite": "res://assets/sprites/equipment/capes/cape_royal_battle.png",
         "cape_tint_hex": "#FFFFFF",
-        "head_overlay": "",
-        "head_overlay_mode": "",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_crown_sovereign.png",
+        "head_overlay_mode": "crown",
         "outfit_idle_mask": "res://assets/sprites/player/masks/mask_viem_minh_idle.png",
         "outfit_run_mask": "res://assets/sprites/player/masks/mask_viem_minh_run.png",
         "outfit_attack": "res://assets/sprites/player/outfits/outfit_viem_minh_attack.png",
@@ -1326,7 +1329,8 @@
       },
       "description": "Chiếc hắc giới khắc Ấn Ký Bản Nguyên Cốt Linh Lãnh Hỏa (#11) Dược Lão liều mình để lại trước khi bị Vụ Hộ Pháp bắt về Hồn Điện!",
       "visual": {
-        "accent_hex": "#67E8F9"
+        "accent_hex": "#67E8F9",
+        "ring_seal": "res://assets/sprites/equipment/seals/seal_flame.png"
       }
     },
     "pend_bo_de_hoa_the_tien": {
@@ -1400,8 +1404,8 @@
         "outfit_run": "res://assets/sprites/player/outfits/outfit_dan_hoi_run.png",
         "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
         "cape_tint_hex": "#FFFFFF",
-        "head_overlay": "",
-        "head_overlay_mode": "",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_crown_elder.png",
+        "head_overlay_mode": "crown",
         "outfit_idle_mask": "res://assets/sprites/player/masks/mask_dan_hoi_idle.png",
         "outfit_run_mask": "res://assets/sprites/player/masks/mask_dan_hoi_run.png",
         "outfit_attack": "res://assets/sprites/player/outfits/outfit_dan_hoi_attack.png",
@@ -1519,8 +1523,8 @@
         "outfit_run": "res://assets/sprites/player/outfits/outfit_tinh_van_run.png",
         "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
         "cape_tint_hex": "#93C5FD",
-        "head_overlay": "",
-        "head_overlay_mode": "",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_crown_sovereign.png",
+        "head_overlay_mode": "crown",
         "outfit_idle_mask": "res://assets/sprites/player/masks/mask_tinh_van_idle.png",
         "outfit_run_mask": "res://assets/sprites/player/masks/mask_tinh_van_run.png",
         "outfit_attack": "res://assets/sprites/player/outfits/outfit_tinh_van_attack.png",
@@ -1584,7 +1588,8 @@
       },
       "description": "Tứ Mảnh Tàn Đồ Tịnh Liên Yêu Hỏa (4/4) hợp nhất thành Cổ Ngọc — chìa khóa duy nhất tiến vào Yêu Hỏa Không Gian (Ch.10)!",
       "visual": {
-        "accent_hex": "#F472B6"
+        "accent_hex": "#F472B6",
+        "ring_seal": "res://assets/sprites/equipment/seals/seal_lotus.png"
       }
     },
     "caul_ban_thanh_tinh_than_dinh": {
@@ -1656,8 +1661,8 @@
         "outfit_run": "res://assets/sprites/player/outfits/outfit_thien_phu_run.png",
         "cape_sprite": "res://assets/sprites/equipment/capes/cape_silk_elder.png",
         "cape_tint_hex": "#FBCFE8",
-        "head_overlay": "",
-        "head_overlay_mode": "",
+        "head_overlay": "res://assets/sprites/equipment/heads/head_crown_emperor.png",
+        "head_overlay_mode": "crown",
         "outfit_idle_mask": "res://assets/sprites/player/masks/mask_thien_phu_idle.png",
         "outfit_run_mask": "res://assets/sprites/player/masks/mask_thien_phu_run.png",
         "outfit_attack": "res://assets/sprites/player/outfits/outfit_thien_phu_attack.png",
@@ -1721,7 +1726,8 @@
       },
       "description": "Nhẫn ngọc bích kết tinh từ nhựa tim Bồ Đề Cổ Thụ — bảo hộ Đạo Tâm bất diệt trước mọi Tâm Ma!",
       "visual": {
-        "accent_hex": "#34D399"
+        "accent_hex": "#34D399",
+        "ring_seal": "res://assets/sprites/equipment/seals/seal_lotus.png"
       }
     },
     "caul_thien_phu_thanh_dinh": {
@@ -1864,7 +1870,8 @@
       "description": "Chiếc nhẫn kết tinh từ giọt Nguyên Khí Đấu Đế cuối cùng của Đà Xá Cổ Đế — Đế Cảnh Linh Hồn vạn cổ bất diệt!",
       "visual": {
         "accent_hex": "#FFD700",
-        "rainbow_ring": true
+        "rainbow_ring": true,
+        "ring_seal": "res://assets/sprites/equipment/seals/seal_emperor.png"
       }
     },
     "caul_duoc_de_bach_kim_dinh": {

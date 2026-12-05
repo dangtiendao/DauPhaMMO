@@ -76,7 +76,7 @@
           "chance": 0.32
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/hong_gia_thiet_ky_anim.png"
     },
     "phe_kim_thu_trieu": {
       "id": "phe_kim_thu_trieu",

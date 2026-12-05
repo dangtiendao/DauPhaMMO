@@ -158,6 +158,12 @@ var gear_bag: Array = []
 var weapon_core_sockets: Array = ["", "", ""]
 var inventory: Dictionary = {}
 var active_set_lines: Array = []
+var cosmetic_prefs: Dictionary = {
+	"hide_head": false,
+	"hide_cape": false,
+	"hide_wings": false,
+	"transmog_outfit_id": ""
+}
 
 # Đấu Kỹ (4 ô gắn nhanh + danh sách đã mở khóa + cấp độ thuần thục Lv.1..20 từng chiêu)
 var skill_slots: Array[String] = DEFAULT_SKILL_SLOTS.duplicate()
@@ -217,6 +223,24 @@ static func sanitize_outfit(raw_outfit: String) -> String:
 		if str(item.get("id", "")) == raw_outfit:
 			return raw_outfit
 	return "tieu_viem_default"
+
+
+static func sanitize_cosmetic_prefs(raw: Variant) -> Dictionary:
+	var out: Dictionary = {
+		"hide_head": false,
+		"hide_cape": false,
+		"hide_wings": false,
+		"transmog_outfit_id": ""
+	}
+	if raw is Dictionary:
+		var d: Dictionary = raw as Dictionary
+		out["hide_head"] = bool(d.get("hide_head", false))
+		out["hide_cape"] = bool(d.get("hide_cape", false))
+		out["hide_wings"] = bool(d.get("hide_wings", false))
+		var tmog: String = str(d.get("transmog_outfit_id", "")).strip_edges()
+		if tmog != "":
+			out["transmog_outfit_id"] = sanitize_outfit(tmog)
+	return out
 
 
 static func get_outfit_def(oid: String) -> Dictionary:
@@ -619,7 +643,8 @@ func to_appearance_dict() -> Dictionary:
 		"guild_id": guild_id,
 		"guild_name": guild_name,
 		"equipped_gear": equipped_gear.duplicate(true),
-		"weapon_core_sockets": weapon_core_sockets.duplicate()
+		"weapon_core_sockets": weapon_core_sockets.duplicate(),
+		"cosmetic_prefs": cosmetic_prefs.duplicate(true)
 	}
 
 
@@ -705,7 +730,8 @@ func to_dict() -> Dictionary:
 		"territory_captures_count": territory_captures_count,
 		"unlocked_achievements": unlocked_achievements.duplicate(true),
 		"unlocked_frames": unlocked_frames.duplicate(),
-		"active_frame_id": active_frame_id
+		"active_frame_id": active_frame_id,
+		"cosmetic_prefs": cosmetic_prefs.duplicate(true)
 	}
 
 
@@ -743,6 +769,7 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.active_flame_id = str(d.get("active_flame_id", "pham_hoa"))
 	if not p.owned_flames.has(p.active_flame_id):
 		p.active_flame_id = str(p.owned_flames[0])
+	p.cosmetic_prefs = sanitize_cosmetic_prefs(d.get("cosmetic_prefs", {}))
 	if d.get("owned_companions") is Array:
 		var cleaned_comps: Array = []
 		for comp_v in (d["owned_companions"] as Array):

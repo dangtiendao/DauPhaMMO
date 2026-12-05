@@ -31,6 +31,10 @@ class PaperDollHeroStage extends Control:
 	var wing_right: Sprite2D
 	var back_weapon: Sprite2D
 	var body_sprite: Sprite2D
+	var gear_nodes: Dictionary = {}
+	var body_mat: ShaderMaterial = null
+	var preview_state: Dictionary = {}
+	var is_attack_preview: bool = false
 	var power_badge: PanelContainer
 	var power_lbl: Label
 
@@ -68,6 +72,12 @@ class PaperDollHeroStage extends Control:
 		body_sprite.name = "PreviewBodySprite"
 		body_sprite.z_index = 0
 		hero_rig.add_child(body_sprite)
+
+		gear_nodes = PlayerAppearanceManager.ensure_gear_nodes(hero_rig)
+		if DisplayServer.get_name() != "headless":
+			body_mat = VfxAssets.create_char_motion_material(element_color, 0.0055, 0.0)
+			if body_mat != null:
+				body_sprite.material = body_mat
 
 		power_badge = PanelContainer.new()
 		power_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -122,6 +132,25 @@ class PaperDollHeroStage extends Control:
 		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(1.0, 0.85, 0.45, 0.42), 1.2, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+		# Vẽ hào quang 10 ô, Set Cộng Hưởng & Ma Hạch trực tiếp theo hệ tọa độ HeroRig
+		if not preview_state.is_empty() and hero_rig != null:
+			draw_set_transform(hero_rig.position, 0.0, hero_rig.scale)
+			PlayerAppearanceManager.draw_gear_details(
+				self,
+				preview_state,
+				back_weapon,
+				gear_nodes.get("cauldron", null) as Sprite2D,
+				false,
+				false,
+				is_attack_preview,
+				pulse_time,
+				true,
+				gear_nodes.get("held_weapon", null) as Sprite2D,
+				gear_nodes.get("pendant", null) as Sprite2D,
+				gear_nodes.get("necklace", null) as Sprite2D
+			)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 
 var tabs: TabContainer
 var portrait_rect: TextureRect
@@ -146,6 +175,9 @@ var _preview_idle_meta: Dictionary = {}
 var _preview_gear_state: Dictionary = {}
 var _preview_anim_timer: float = 0.0
 var _preview_prof_cache: PlayerProfile = null
+var _preview_pose_mode: String = "idle"
+var _cosmetic_btns: Dictionary = {}
+var _transmog_opt: OptionButton = null
 
 # QoL Bag Power Actions & Filtering (Tab [I])
 var _quick_equip_btn: Button
@@ -204,6 +236,7 @@ func _process(delta: float) -> void:
 			var max_grid: int = maxi(1, _paper_doll_stage.body_sprite.hframes * _paper_doll_stage.body_sprite.vframes)
 			_paper_doll_stage.body_sprite.frame = int(floor(_preview_anim_timer * fps)) % mini(total_f, max_grid)
 		if _preview_prof_cache != null and not _preview_gear_state.is_empty():
+			var is_atk_pv: bool = (_preview_pose_mode == "attack")
 			PlayerAppearanceManager.update_wings(
 				_paper_doll_stage.wing_left,
 				_paper_doll_stage.wing_right,
@@ -211,6 +244,35 @@ func _process(delta: float) -> void:
 				_preview_gear_state,
 				_preview_prof_cache,
 				false,
+				_preview_anim_timer
+			)
+			PlayerAppearanceManager.update_held_weapon(
+				_paper_doll_stage.gear_nodes,
+				_preview_gear_state,
+				is_atk_pv,
+				Vector2.RIGHT,
+				fmod(_preview_anim_timer * 1.15, 1.0),
+				1,
+				false,
+				_paper_doll_stage.body_sprite.frame if _paper_doll_stage.body_sprite != null else 0
+			)
+			PlayerAppearanceManager.update_overlays(
+				_paper_doll_stage.gear_nodes,
+				_preview_gear_state,
+				false,
+				false,
+				false,
+				_preview_anim_timer,
+				true,
+				true,
+				_preview_pose_mode,
+				_paper_doll_stage.body_sprite.frame if _paper_doll_stage.body_sprite != null else 0
+			)
+			PlayerAppearanceManager.update_modular_layers(
+				_paper_doll_stage.gear_nodes,
+				_preview_gear_state,
+				_paper_doll_stage.body_sprite,
+				_preview_pose_mode,
 				_preview_anim_timer
 			)
 		_paper_doll_stage.queue_redraw()
@@ -306,6 +368,46 @@ func _build_tab_gear() -> void:
 	_paper_doll_right_vb.custom_minimum_size = Vector2(142, 0)
 	_paper_doll_right_vb.add_theme_constant_override("separation", 3)
 	pd_hb.add_child(_paper_doll_right_vb)
+
+	# Thanh Thời Trang & Tùy Biến Ngoại Hình nhanh (Ẩn Mũ / Ẩn Cánh / Ẩn Choàng / Thế Đánh / Khóa Skin)
+	var cos_hb := HBoxContainer.new()
+	cos_hb.add_theme_constant_override("separation", 4)
+	left_vb.add_child(cos_hb)
+
+	var pose_btn := Button.new()
+	pose_btn.custom_minimum_size = Vector2(68, 22)
+	pose_btn.text = "⚔ Thế Đánh"
+	pose_btn.add_theme_font_size_override("font_size", 10)
+	pose_btn.add_theme_stylebox_override("normal", MmoUiStyle.make_flat_panel_style(Color(0.11, 0.14, 0.22, 0.94), Color("#38BDF8"), 1, 4, 2))
+	pose_btn.pressed.connect(func() -> void:
+		_preview_pose_mode = "attack" if _preview_pose_mode == "idle" else "idle"
+		pose_btn.text = "🧍 Thế Đứng" if _preview_pose_mode == "attack" else "⚔ Thế Đánh"
+		if _preview_prof_cache != null:
+			_rebuild_paper_doll_preview(_preview_prof_cache)
+	)
+	cos_hb.add_child(pose_btn)
+
+	for t_pair in [["hide_head", "👁 Mũ"], ["hide_wings", "👁 Cánh"], ["hide_cape", "👁 Choàng"]]:
+		var tk: String = str(t_pair[0])
+		var tb := Button.new()
+		tb.custom_minimum_size = Vector2(64, 22)
+		tb.text = str(t_pair[1])
+		tb.add_theme_font_size_override("font_size", 10)
+		tb.add_theme_stylebox_override("normal", MmoUiStyle.make_flat_panel_style(Color(0.09, 0.11, 0.18, 0.94), Color("#475569"), 1, 4, 2))
+		tb.pressed.connect(func() -> void: _toggle_cosmetic_flag(tk))
+		cos_hb.add_child(tb)
+		_cosmetic_btns[tk] = tb
+
+	_transmog_opt = OptionButton.new()
+	_transmog_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_transmog_opt.custom_minimum_size = Vector2(110, 22)
+	_transmog_opt.add_theme_font_size_override("font_size", 10)
+	_transmog_opt.add_item("🔓 Ngoại hình: Theo Giáp", 0)
+	for oi in range(PlayerProfile.OUTFITS.size()):
+		var od: Dictionary = PlayerProfile.OUTFITS[oi] as Dictionary
+		_transmog_opt.add_item("🔒 Skin: %s" % str(od.get("name", od.get("id", ""))), oi + 1)
+	_transmog_opt.item_selected.connect(func(idx: int) -> void: _select_transmog_idx(idx))
+	cos_hb.add_child(_transmog_opt)
 
 	var l_title := Label.new()
 	l_title.text = "TRANG BỊ ĐANG MẶC (10 Ô · CƯỜNG HÓA & THÁO · NHẤN Ô TRÊN ĐỂ CUỘN NHANH)"
@@ -626,31 +728,40 @@ func _rebuild_paper_doll_preview(prof: PlayerProfile) -> void:
 	_paper_doll_stage._sync_rig_anchor()
 
 	_preview_gear_state = PlayerAppearanceManager.collect_state(prof)
+	_paper_doll_stage.preview_state = _preview_gear_state
+	_paper_doll_stage.is_attack_preview = (_preview_pose_mode == "attack")
+	_sync_cosmetic_controls(prof)
 	var idle_tex: Texture2D = null
 	var idle_meta: Dictionary = {}
-	if bool(_preview_gear_state.get("has_armor", false)):
-		idle_tex = _preview_gear_state.get("outfit_idle_tex", null) as Texture2D
-		idle_meta = _preview_gear_state.get("outfit_idle_meta", {}) as Dictionary
+	var st_kind: String = "player_attack" if _preview_pose_mode == "attack" else "square"
+	if bool(_preview_gear_state.get("has_armor", false)) or str(_preview_gear_state.get("transmog_outfit_id", "")) != "":
+		idle_tex = (_preview_gear_state.get("outfit_attack_tex", null) if _preview_pose_mode == "attack" else _preview_gear_state.get("outfit_idle_tex", null)) as Texture2D
+		idle_meta = (_preview_gear_state.get("outfit_attack_meta", {}) if _preview_pose_mode == "attack" else _preview_gear_state.get("outfit_idle_meta", {})) as Dictionary
 	else:
 		var outfit_def: Dictionary = PlayerProfile.get_outfit_def(prof.outfit_id)
-		var idle_p: String = str(outfit_def.get("idle", PlayerAppearanceManager.TEX_DEFAULT_IDLE))
+		var idle_p: String = str(outfit_def.get("attack" if _preview_pose_mode == "attack" else "idle", PlayerAppearanceManager.TEX_DEFAULT_IDLE))
 		idle_tex = MmoUiStyle.get_tex(idle_p)
 		if idle_tex == null:
-			idle_tex = _preview_gear_state.get("outfit_idle_tex", null) as Texture2D
+			idle_tex = (_preview_gear_state.get("outfit_attack_tex", null) if _preview_pose_mode == "attack" else _preview_gear_state.get("outfit_idle_tex", null)) as Texture2D
 		if idle_tex != null:
-			idle_meta = SpriteAnimHelper.inspect_sheet(idle_tex, "square", 4, 2)
+			idle_meta = SpriteAnimHelper.inspect_sheet(idle_tex, st_kind, 4, 2)
 
 	_preview_idle_meta = idle_meta
 	if idle_tex != null and _paper_doll_stage.body_sprite != null:
 		SpriteAnimHelper.apply_to_sprite(_paper_doll_stage.body_sprite, idle_tex, idle_meta, 0.0)
-		var cell_h: int = maxi(1, int(idle_meta.get("cell_h", 96)))
-		var fit_sc: float = clampf(98.0 / float(cell_h), 0.55, 1.06)
+		var norm_sc: float = PlayerAppearanceManager.get_normalized_body_scale(idle_meta, st_kind)
+		var cell_h_world: float = float(idle_meta.get("cell_h", 96)) * norm_sc
+		var fit_sc: float = clampf(98.0 / maxf(1.0, cell_h_world), 0.55, 1.06) * norm_sc
 		_paper_doll_stage.hero_rig.scale = Vector2(fit_sc, fit_sc)
+		if _paper_doll_stage.body_mat != null:
+			_paper_doll_stage.body_mat.set_shader_parameter("hframes", float(_paper_doll_stage.body_sprite.hframes))
+			_paper_doll_stage.body_mat.set_shader_parameter("vframes", float(_paper_doll_stage.body_sprite.vframes))
+			PlayerAppearanceManager.apply_body_shader(_paper_doll_stage.body_mat, _preview_gear_state, st_kind, true, _preview_pose_mode == "idle")
 
 	if _paper_doll_stage.back_weapon != null:
 		var has_wpn: bool = bool(_preview_gear_state.get("has_weapon", false))
 		var wtex: Texture2D = _preview_gear_state.get("weapon_tex", null) as Texture2D
-		_paper_doll_stage.back_weapon.visible = has_wpn and wtex != null
+		_paper_doll_stage.back_weapon.visible = has_wpn and wtex != null and (_preview_pose_mode != "attack")
 		if has_wpn and wtex != null:
 			_paper_doll_stage.back_weapon.texture = wtex
 
@@ -663,7 +774,83 @@ func _rebuild_paper_doll_preview(prof: PlayerProfile) -> void:
 		false,
 		_preview_anim_timer
 	)
+	PlayerAppearanceManager.update_overlays(
+		_paper_doll_stage.gear_nodes,
+		_preview_gear_state,
+		false,
+		false,
+		false,
+		_preview_anim_timer,
+		true,
+		true,
+		_preview_pose_mode,
+		_paper_doll_stage.body_sprite.frame if _paper_doll_stage.body_sprite != null else 0
+	)
+	PlayerAppearanceManager.update_modular_layers(
+		_paper_doll_stage.gear_nodes,
+		_preview_gear_state,
+		_paper_doll_stage.body_sprite,
+		_preview_pose_mode,
+		_preview_anim_timer
+	)
 	_paper_doll_stage.queue_redraw()
+
+
+func _sync_cosmetic_controls(prof: PlayerProfile) -> void:
+	var prefs: Dictionary = prof.cosmetic_prefs if prof != null else {}
+	var labels: Dictionary = {"hide_head": ["🙈 Mũ", "👁 Mũ"], "hide_wings": ["🙈 Cánh", "👁 Cánh"], "hide_cape": ["🙈 Choàng", "👁 Choàng"]}
+	for k in _cosmetic_btns.keys():
+		var btn: Button = _cosmetic_btns[k] as Button
+		if btn == null:
+			continue
+		var hidden: bool = bool(prefs.get(k, false))
+		var pair_arr: Array = labels.get(k, ["Ẩn", "Hiện"]) as Array
+		btn.text = str(pair_arr[0] if hidden else pair_arr[1])
+		var border_col: Color = Color("#F59E0B") if hidden else Color("#475569")
+		btn.add_theme_stylebox_override("normal", MmoUiStyle.make_flat_panel_style(Color(0.09, 0.11, 0.18, 0.94), border_col, 1, 4, 2))
+	if _transmog_opt != null:
+		var tmog: String = str(prefs.get("transmog_outfit_id", ""))
+		var target_idx: int = 0
+		if tmog != "":
+			for oi in range(PlayerProfile.OUTFITS.size()):
+				if str((PlayerProfile.OUTFITS[oi] as Dictionary).get("id", "")) == tmog:
+					target_idx = oi + 1
+					break
+		if _transmog_opt.selected != target_idx:
+			_transmog_opt.select(target_idx)
+
+
+func _toggle_cosmetic_flag(flag_key: String) -> void:
+	if _profile.is_empty():
+		return
+	MmoUiStyle.play_ui_sfx("ui_click")
+	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
+	var next_prefs: Dictionary = prof.cosmetic_prefs.duplicate(true)
+	next_prefs[flag_key] = not bool(next_prefs.get(flag_key, false))
+	prof.cosmetic_prefs = PlayerProfile.sanitize_cosmetic_prefs(next_prefs)
+	_profile["cosmetic_prefs"] = prof.cosmetic_prefs.duplicate(true)
+	_rebuild_paper_doll_preview(prof)
+	if NetworkManager != null and NetworkManager.is_connected_client:
+		NetworkManager.request_cosmetic_prefs(prof.cosmetic_prefs)
+
+
+func _select_transmog_idx(idx: int) -> void:
+	if _profile.is_empty():
+		return
+	var prof: PlayerProfile = PlayerProfile.from_dict(_profile)
+	var next_prefs: Dictionary = prof.cosmetic_prefs.duplicate(true)
+	if idx <= 0 or idx - 1 >= PlayerProfile.OUTFITS.size():
+		next_prefs["transmog_outfit_id"] = ""
+	else:
+		next_prefs["transmog_outfit_id"] = str((PlayerProfile.OUTFITS[idx - 1] as Dictionary).get("id", ""))
+	if str(next_prefs.get("transmog_outfit_id", "")) == str(prof.cosmetic_prefs.get("transmog_outfit_id", "")):
+		return
+	MmoUiStyle.play_ui_sfx("ui_click")
+	prof.cosmetic_prefs = PlayerProfile.sanitize_cosmetic_prefs(next_prefs)
+	_profile["cosmetic_prefs"] = prof.cosmetic_prefs.duplicate(true)
+	_rebuild_paper_doll_preview(prof)
+	if NetworkManager != null and NetworkManager.is_connected_client:
+		NetworkManager.request_cosmetic_prefs(prof.cosmetic_prefs)
 
 
 func _focus_equipped_slot(sid: String) -> void:

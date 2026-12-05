@@ -6,6 +6,7 @@ extends RefCounted
 ## 3. Rate-Limit RPC & Kiểm tra gói tin hợp lệ: chặn spam/hack gói tin, tự ngắt kết nối client gửi bất thường.
 ## 4. Công cụ GM (/announce, /spawn_boss, /kick, /ban, /unban, /tp, /unlock_maps, /stats) + Giám sát CCU/TPS/RAM & Audit Log.
 
+const DemoAccountHelper = preload("res://scripts/shared/demo_account_helper.gd")
 const AOI_CELL_SIZE: float = 512.0
 const AOI_RANGE_CELLS: int = 2         # 5×5 ô (2560×2560 px quanh người xem, luôn giữ World Boss!)
 const DEFAULT_KHU_PER_MAP: int = 5
@@ -528,7 +529,135 @@ func handle_gm_command(peer_id: int, raw_cmd: String) -> Dictionary:
 		net._server_send_notice(peer_id, ("✔ Đã mở khóa tài khoản '%s'." % parts[1]) if ok_ub else ("Tài khoản '%s' không nằm trong danh sách khóa." % parts[1]))
 		return { "ok": ok_ub, "cmd": "unban" }
 
-	net._server_send_notice(peer_id, "Lệnh không hợp lệ. Các lệnh GM: /stats, /announce, /spawn_boss, /tp, /unlock_maps, /kick, /ban, /unban")
+	if cmd == "/nocd":
+		var next_nocd: bool = not bool(prof.story_flags.get("gm_no_cd", false))
+		if next_nocd:
+			prof.story_flags["gm_no_cd"] = true
+			prof.qi = prof.max_qi
+			if net.combat_sim != null and net.combat_sim.player_skill_cds.has(peer_id):
+				net.combat_sim.player_skill_cds[peer_id] = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0 }
+			for sk_k in ["Q", "E", "R", "F"]:
+				net._send_skill_cooldown(peer_id, sk_k, 0.0)
+		else:
+			prof.story_flags.erase("gm_no_cd")
+		net._send_profile_sync(peer_id, prof)
+		net.persist_player_now(prof)
+		net._server_send_notice(peer_id, "⚡ [GM] 0s Hồi Chiêu & Vô Hạn Đấu Khí: %s" % ("BẬT" if next_nocd else "TẮT"))
+		return { "ok": true, "cmd": "nocd", "enabled": next_nocd }
+
+	if cmd == "/god":
+		var next_god: bool = not bool(prof.story_flags.get("gm_god_mode", false))
+		if next_god:
+			prof.story_flags["gm_god_mode"] = true
+			prof.is_dead = false
+			prof.hp = prof.max_hp
+			prof.qi = prof.max_qi
+		else:
+			prof.story_flags.erase("gm_god_mode")
+		net._send_profile_sync(peer_id, prof)
+		net.persist_player_now(prof)
+		net._server_send_notice(peer_id, "🛡 [GM] Bất Tử (God Mode): %s" % ("BẬT" if next_god else "TẮT"))
+		return { "ok": true, "cmd": "god", "enabled": next_god }
+
+	if cmd == "/spawn":
+		if parts.size() < 2 or net.combat_sim == null:
+			net._server_send_notice(peer_id, "Cú pháp: /spawn <enemy_id> [số_lượng 1..10]")
+			return { "ok": false, "msg": "Thiếu enemy_id." }
+		var eid: String = parts[1]
+		var edef: Dictionary = MmoDatabase.get_enemy_def(eid)
+		if edef.is_empty():
+			net._server_send_notice(peer_id, "Không tìm thấy quái/Boss ID '%s'!" % eid)
+			return { "ok": false, "msg": "Quái không tồn tại." }
+		var cnt: int = clampi(int(parts[2]), 1, 10) if parts.size() >= 3 and parts[2].is_valid_int() else 1
+		var is_b: bool = bool(edef.get("is_boss", false)) or eid.ends_with("_boss")
+		var aim_f: Vector2 = Vector2.LEFT if prof.facing_left else Vector2.RIGHT
+		var last_uid: int = 0
+		for i in range(cnt):
+			var ang_off: float = (float(i) - float(cnt - 1) * 0.5) * 0.42
+			var off_dir: Vector2 = aim_f.rotated(ang_off) * (150.0 + float(i % 2) * 35.0)
+			var sp_pos: Vector2 = MmoDatabase.resolve_prop_collisions(prof.zone_id, prof.pos + off_dir, 26.0)
+			var sp_en: Dictionary = net.combat_sim.spawn_custom_enemy(prof.zone_id, eid, sp_pos, {
+				"is_boss": is_b,
+				"is_instance_enemy": true,
+				"is_gm_spawned": true,
+				"khu_id": prof.channel_id,
+				"respawn_sec": 9999.0
+			})
+			last_uid = int(sp_en.get("uid", 0))
+		net._server_send_notice(peer_id, "☠ [GM] Đã triệu hồi %d× [%s] tại %s (Khu %d)." % [
+			cnt, str(edef.get("name", eid)), MmoDatabase.get_zone_display_name(prof.zone_id), prof.channel_id
+		])
+		return { "ok": true, "cmd": "spawn", "enemy_id": eid, "count": cnt, "enemy_uid": last_uid }
+
+	if cmd == "/clear_mobs":
+		var cleared: int = net.combat_sim.clear_gm_spawned_enemies(prof.zone_id, prof.channel_id) if net.combat_sim != null else 0
+		net._server_send_notice(peer_id, "🧹 [GM] Đã dọn %d quái/Boss triệu hồi tại Khu %d." % [cleared, prof.channel_id])
+		return { "ok": true, "cmd": "clear_mobs", "cleared": cleared }
+
+	if cmd == "/cast":
+		if parts.size() < 2 or net.combat_sim == null:
+			net._server_send_notice(peer_id, "Cú pháp: /cast <skill_id> [dx] [dy]")
+			return { "ok": false, "msg": "Thiếu skill_id." }
+		var sk_id: String = parts[1]
+		var aim := Vector2.LEFT if prof.facing_left else Vector2.RIGHT
+		if parts.size() >= 4:
+			aim = Vector2(float(parts[2]), float(parts[3]))
+		var ok_cast: bool = net.combat_sim.handle_gm_cast_skill(peer_id, sk_id, aim)
+		if not ok_cast:
+			net._server_send_notice(peer_id, "Không tìm thấy Đấu Kỹ '%s' hoặc nhân vật đang trọng thương." % sk_id)
+			return { "ok": false, "msg": "Cast thất bại." }
+		return { "ok": true, "cmd": "cast", "skill_id": sk_id }
+
+	if cmd == "/element":
+		if parts.size() < 2 or not PlayerProfile.ELEMENTS.has(parts[1]):
+			net._server_send_notice(peer_id, "Cú pháp: /element <hoa|bang|loi|phong|doc|moc>")
+			return { "ok": false, "msg": "Hệ không hợp lệ." }
+		prof.element_id = parts[1]
+		prof.sync_unlocked_skills_for_realm()
+		prof.recalc_stats(true)
+		net._send_profile_sync(peer_id, prof)
+		net._broadcast_player_appearance(prof)
+		net.persist_player_now(prof)
+		net._server_send_notice(peer_id, "✦ [GM] Đã đổi Hệ Đấu Khí sang %s." % str(PlayerProfile.get_element_def(prof.element_id).get("name", prof.element_id)))
+		return { "ok": true, "cmd": "element", "element_id": prof.element_id }
+
+	if cmd == "/outfit":
+		if parts.size() < 2:
+			net._server_send_notice(peer_id, "Cú pháp: /outfit <outfit_id>")
+			return { "ok": false, "msg": "Thiếu outfit_id." }
+		prof.outfit_id = PlayerProfile.sanitize_outfit(parts[1])
+		net._send_profile_sync(peer_id, prof)
+		net._broadcast_player_appearance(prof)
+		net.persist_player_now(prof)
+		net._server_send_notice(peer_id, "✦ [GM] Đã đổi Trang Phục: %s." % str(PlayerProfile.get_outfit_def(prof.outfit_id).get("name", prof.outfit_id)))
+		return { "ok": true, "cmd": "outfit", "outfit_id": prof.outfit_id }
+
+	if cmd == "/realm":
+		if parts.size() < 2 or not parts[1].is_valid_int():
+			net._server_send_notice(peer_id, "Cú pháp: /realm <1..12> [bậc 1..9]")
+			return { "ok": false, "msg": "Thiếu cảnh giới." }
+		var r_idx: int = clampi(int(parts[1]), 1, 12)
+		var max_st: int = PlayerProfile.get_realm_max_stage(r_idx)
+		var st: int = clampi(int(parts[2]), 1, max_st) if parts.size() >= 3 and parts[2].is_valid_int() else max_st
+		prof.realm_index = r_idx
+		prof.stage = st
+		prof.sync_unlocked_skills_for_realm()
+		prof.recalc_stats(true)
+		net._send_profile_sync(peer_id, prof)
+		net._broadcast_player_appearance(prof)
+		net.persist_player_now(prof)
+		net._server_send_notice(peer_id, "✦ [GM] Đã chuyển Cảnh Giới: %s." % prof.get_realm_label())
+		return { "ok": true, "cmd": "realm", "realm_index": r_idx, "stage": st }
+
+	if cmd == "/demo_kit":
+		DemoAccountHelper.apply_demo_kit(prof, prof.zone_id)
+		net._send_profile_sync(peer_id, prof)
+		net._broadcast_player_appearance(prof)
+		net.persist_player_now(prof)
+		net._server_send_notice(peer_id, "✦ [GM] Đã cấp trọn bộ Demo Kit (Viêm Đế R12 · 57 Đấu Kỹ · 28 Hỏa · 8 Đồng Hành · 61 Map · Đồ Đế +15)!")
+		return { "ok": true, "cmd": "demo_kit" }
+
+	net._server_send_notice(peer_id, "Lệnh không hợp lệ. Các lệnh GM: /stats, /announce, /spawn_boss, /spawn, /clear_mobs, /cast, /nocd, /god, /element, /outfit, /realm, /demo_kit, /tp, /unlock_maps, /kick, /ban, /unban")
 	return { "ok": false, "msg": "Lệnh không hợp lệ." }
 
 

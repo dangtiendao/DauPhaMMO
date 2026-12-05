@@ -42,7 +42,7 @@
           "chance": 0.35
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_van_lam_kiem_si_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/chap_su_van_lam_anim.png"
     },
     "van_phan_boss": {
       "id": "van_phan_boss",
@@ -157,7 +157,7 @@
           "chance": 0.55
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_xuat_van_doc_su_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/huyet_anh_chap_su_anim.png"
     },
     "pham_lang_boss": {
       "id": "pham_lang_boss",
@@ -234,7 +234,7 @@
           "chance": 0.6
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/hoa_tinh_vien_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/ac_do_hac_an_anim.png"
     },
     "tinh_nhue_ngoai_vien": {
       "id": "tinh_nhue_ngoai_vien",
@@ -321,7 +321,7 @@
       "realm_label": "Thất Tinh Đấu Linh · Pháo Kích Nội Viện",
       "ai_type": "artillery",
       "sprite": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue.png",
-      "anim_sheet": "res://assets/sprites/enemies/mob_gia_nam_tinh_nhue_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/lao_sinh_san_the_anim.png",
       "max_hp": 24000,
       "atk": 1450,
       "def": 520,

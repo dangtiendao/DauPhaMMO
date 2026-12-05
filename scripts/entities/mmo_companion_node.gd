@@ -20,6 +20,7 @@ var _orbit_time: float = 0.0
 var _lunge_timer: float = 0.0
 var _lunge_offset: Vector2 = Vector2.ZERO
 var _accent_color: Color = Color("#FFD166")
+var _anim_meta: Dictionary = {}
 
 var _sprite: Sprite2D = null
 var _name_label: Label = null
@@ -87,18 +88,25 @@ func configure(comp_id: String) -> void:
 	else:
 		_accent_color = Color("#FFD166")
 
-	var icon_path: String = str(companion_def.get("icon_path", "")).strip_edges()
+	var icon_path: String = str(companion_def.get("anim_sheet", companion_def.get("icon_path", ""))).strip_edges()
 	var tex: Texture2D = _load_companion_texture(icon_path)
 	var scaled_h: float = TARGET_MAX_DIM
 	if _sprite != null:
 		_sprite.texture = tex
 		if tex != null:
-			var tex_sz: Vector2 = tex.get_size()
-			var max_dim: float = maxf(tex_sz.x, tex_sz.y)
+			_anim_meta = SpriteAnimHelper.inspect_sheet(tex, "companion", 1, 1)
+			var hf: int = maxi(1, int(_anim_meta.get("hframes", 1)))
+			var vf: int = maxi(1, int(_anim_meta.get("vframes", 1)))
+			_sprite.hframes = hf
+			_sprite.vframes = vf
+			_sprite.frame = 0
+			var cell_w: float = float(_anim_meta.get("cell_w", tex.get_width()))
+			var cell_h: float = float(_anim_meta.get("cell_h", tex.get_height()))
+			var max_dim: float = maxf(cell_w, cell_h)
 			if max_dim > 1.0:
 				var fit_scale: float = clampf(TARGET_MAX_DIM / max_dim, 0.04, 1.5)
 				_sprite.scale = Vector2(fit_scale, fit_scale)
-				scaled_h = tex_sz.y * fit_scale
+				scaled_h = cell_h * fit_scale
 			else:
 				_sprite.scale = Vector2(0.46, 0.46)
 		else:
@@ -166,6 +174,10 @@ func _process(delta: float) -> void:
 	position = Vector2(_current_side_x, BASE_OFFSET_Y + bob) + lunge
 
 	if _sprite != null:
+		var total_f: int = maxi(1, _sprite.hframes * _sprite.vframes)
+		if total_f > 1:
+			var cfps: float = 13.5 if _lunge_timer > 0.0 else 8.5
+			_sprite.frame = int(floor(_orbit_time * cfps)) % total_f
 		if _lunge_timer > 0.0 and absf(_lunge_offset.x) > 1.0:
 			_sprite.flip_h = _lunge_offset.x < 0.0
 		else:

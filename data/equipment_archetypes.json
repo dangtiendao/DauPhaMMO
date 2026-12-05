@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "archetypes": {
+    "vo_phuc": {
+      "id": "vo_phuc",
+      "name": "Võ Phục Ngắn",
+      "material_metallic": 0.08,
+      "sheen_default": 0.04,
+      "silhouette_tag": "light_martial",
+      "overlay_paths": {
+        "armor": "res://assets/sprites/player/archetypes/vo_phuc/chest.png",
+        "legs": "res://assets/sprites/player/archetypes/vo_phuc/legs.png",
+        "boots": "res://assets/sprites/player/archetypes/vo_phuc/boots.png",
+        "gloves": "res://assets/sprites/player/archetypes/vo_phuc/gloves.png"
+      }
+    },
+    "giap_da": {
+      "id": "giap_da",
+      "name": "Giáp Da Ma Thú",
+      "material_metallic": 0.25,
+      "sheen_default": 0.14,
+      "silhouette_tag": "beast_leather",
+      "overlay_paths": {
+        "armor": "res://assets/sprites/player/archetypes/giap_da/chest.png",
+        "legs": "res://assets/sprites/player/archetypes/giap_da/legs.png",
+        "boots": "res://assets/sprites/player/archetypes/giap_da/boots.png",
+        "gloves": "res://assets/sprites/player/archetypes/giap_da/gloves.png"
+      }
+    },
+    "truong_bao": {
+      "id": "truong_bao",
+      "name": "Trường Bào Dược Sư / Học Viện",
+      "material_metallic": 0.18,
+      "sheen_default": 0.34,
+      "silhouette_tag": "scholar_robe",
+      "overlay_paths": {
+        "armor": "res://assets/sprites/player/archetypes/truong_bao/chest.png",
+        "legs": "res://assets/sprites/player/archetypes/truong_bao/legs.png",
+        "boots": "res://assets/sprites/player/archetypes/truong_bao/boots.png",
+        "gloves": "res://assets/sprites/player/archetypes/truong_bao/gloves.png"
+      }
+    },
+    "trong_giap": {
+      "id": "trong_giap",
+      "name": "Trọng Giáp Vảy Rồng",
+      "material_metallic": 0.72,
+      "sheen_default": 0.56,
+      "silhouette_tag": "heavy_scale",
+      "overlay_paths": {
+        "armor": "res://assets/sprites/player/archetypes/trong_giap/chest.png",
+        "legs": "res://assets/sprites/player/archetypes/trong_giap/legs.png",
+        "boots": "res://assets/sprites/player/archetypes/trong_giap/boots.png",
+        "gloves": "res://assets/sprites/player/archetypes/trong_giap/gloves.png"
+      }
+    },
+    "thanh_bao": {
+      "id": "thanh_bao",
+      "name": "Thánh Bào Đấu Đế",
+      "material_metallic": 0.88,
+      "sheen_default": 0.78,
+      "silhouette_tag": "emperor_regalia",
+      "overlay_paths": {
+        "armor": "res://assets/sprites/player/archetypes/thanh_bao/chest.png",
+        "legs": "res://assets/sprites/player/archetypes/thanh_bao/legs.png",
+        "boots": "res://assets/sprites/player/archetypes/thanh_bao/boots.png",
+        "gloves": "res://assets/sprites/player/archetypes/thanh_bao/gloves.png"
+      }
+    }
+  },
+  "template_archetypes": {
+    "arm_ao_vai_tu_luyen": "vo_phuc",
+    "arm_giap_da_son_tru": "giap_da",
+    "arm_hai_tam_giap": "giap_da",
+    "arm_giap_vay_xa_hoang": "trong_giap",
+    "arm_phap_bao_truong_lao": "truong_bao",
+    "arm_hac_bao_an_danh": "truong_bao",
+    "arm_luu_ly_dau_vuong_bao": "trong_giap",
+    "arm_viem_minh_hoang_bao": "trong_giap",
+    "arm_dan_hoi_quan_quan_bao": "truong_bao",
+    "arm_tinh_van_thieu_cac_bao": "thanh_bao",
+    "arm_thien_phu_thong_soai_bao": "thanh_bao",
+    "arm_vinh_hang_viem_de_bao": "thanh_bao",
+    "leg_hac_bao_kho": "truong_bao",
+    "leg_bi_giap_kho": "trong_giap",
+    "boot_phong_hanh_hai": "vo_phuc",
+    "glv_thiet_quyen_uyen": "giap_da",
+    "glv_ho_thu_am_thiet": "trong_giap"
+  },
+  "rarity_auras": {
+    "pham": { "rank": 0, "aura_hex": "#E0E1DD", "strength": 0.0, "metallic_bonus": 0.0 },
+    "linh": { "rank": 1, "aura_hex": "#52B788", "strength": 0.14, "metallic_bonus": 0.05 },
+    "huyen": { "rank": 2, "aura_hex": "#38BDF8", "strength": 0.24, "metallic_bonus": 0.10 },
+    "dia": { "rank": 3, "aura_hex": "#C77DFF", "strength": 0.38, "metallic_bonus": 0.16 },
+    "thien": { "rank": 4, "aura_hex": "#FF9F1C", "strength": 0.56, "metallic_bonus": 0.24 },
+    "de": { "rank": 5, "aura_hex": "#FF4D6D", "strength": 0.76, "metallic_bonus": 0.35 }
+  },
+  "set_auras": {
+    "set_tieu_gia": { "aura_hex": "#D4A351", "glow_hex": "#FFE599", "ring_style": "ember", "pulse_speed": 2.4 },
+    "set_ma_thu": { "aura_hex": "#B45309", "glow_hex": "#F59E0B", "ring_style": "fang", "pulse_speed": 2.8 },
+    "set_sa_mac": { "aura_hex": "#FBBF24", "glow_hex": "#FDE68A", "ring_style": "dune", "pulse_speed": 2.6 },
+    "set_de_do": { "aura_hex": "#38BDF8", "glow_hex": "#7DD3FC", "ring_style": "imperial", "pulse_speed": 3.0 },
+    "set_tan_sinh_vuong": { "aura_hex": "#A855F7", "glow_hex": "#D8B4FE", "ring_style": "violet_flame", "pulse_speed": 3.2 },
+    "set_noi_vien_ba_chu": { "aura_hex": "#2DD4BF", "glow_hex": "#99F6E4", "ring_style": "tower_seal", "pulse_speed": 3.4 },
+    "set_viem_minh_chi_chu": { "aura_hex": "#FB7185", "glow_hex": "#FDA4AF", "ring_style": "crimson_sun", "pulse_speed": 3.8 },
+    "set_trung_chau_dan_vuong": { "aura_hex": "#34D399", "glow_hex": "#6EE7B7", "ring_style": "alchemy_rune", "pulse_speed": 3.5 },
+    "set_tinh_van_thien_mo": { "aura_hex": "#818CF8", "glow_hex": "#C7D2FE", "ring_style": "astral", "pulse_speed": 4.0 },
+    "set_tinh_lien_dau_thanh": { "aura_hex": "#F472B6", "glow_hex": "#FBCFE8", "ring_style": "lotus", "pulse_speed": 4.4 },
+    "set_vinh_hang_viem_de": { "aura_hex": "#FF6B35", "glow_hex": "#FFD166", "ring_style": "di_hoa_lotus", "pulse_speed": 5.0 }
+  },
+  "pose_anchors": {
+    "idle": [
+      { "head": [1, -64], "neck": [2, -45], "back": [-4, -46], "hand_r": [14, -34], "hand_l": [-12, -34], "ring_offset": [13, -31] },
+      { "head": [1, -63], "neck": [2, -44], "back": [-4, -45], "hand_r": [14, -33], "hand_l": [-12, -33], "ring_offset": [13, -30] },
+      { "head": [1, -62], "neck": [2, -43], "back": [-4, -44], "hand_r": [14, -32], "hand_l": [-12, -32], "ring_offset": [13, -29] },
+      { "head": [1, -63], "neck": [2, -44], "back": [-4, -45], "hand_r": [14, -33], "hand_l": [-12, -33], "ring_offset": [13, -30] }
+    ],
+    "run": [
+      { "head": [4, -62], "neck": [4, -44], "back": [-6, -45], "hand_r": [16, -34], "hand_l": [-10, -34], "ring_offset": [15, -31] },
+      { "head": [5, -60], "neck": [5, -42], "back": [-7, -43], "hand_r": [15, -36], "hand_l": [-11, -32], "ring_offset": [15, -33] },
+      { "head": [4, -63], "neck": [4, -45], "back": [-6, -46], "hand_r": [14, -33], "hand_l": [-12, -35], "ring_offset": [14, -30] },
+      { "head": [5, -61], "neck": [5, -43], "back": [-7, -44], "hand_r": [17, -32], "hand_l": [-9, -35], "ring_offset": [16, -29] }
+    ],
+    "attack": [
+      { "head": [6, -63], "neck": [5, -45], "back": [-5, -46], "hand_r": [15, -40], "hand_l": [-10, -36], "ring_offset": [16, -37] },
+      { "head": [10, -61], "neck": [8, -44], "back": [-4, -45], "hand_r": [21, -36], "hand_l": [-8, -35], "ring_offset": [20, -34] },
+      { "head": [13, -59], "neck": [11, -43], "back": [-3, -44], "hand_r": [25, -33], "hand_l": [-7, -34], "ring_offset": [24, -31] },
+      { "head": [11, -60], "neck": [9, -43], "back": [-4, -44], "hand_r": [22, -34], "hand_l": [-9, -35], "ring_offset": [21, -32] }
+    ]
+  }
+}

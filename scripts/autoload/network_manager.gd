@@ -733,6 +733,15 @@ func request_unequip_slot(slot_id: String) -> void:
 		rpc_server_unequip_slot.rpc_id(1, slot_id)
 
 
+func request_cosmetic_prefs(prefs: Dictionary) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		combat_sim.handle_set_cosmetic_prefs(1, prefs)
+	else:
+		rpc_server_set_cosmetic_prefs.rpc_id(1, prefs)
+
+
 func request_enhance_slot(slot_id: String) -> void:
 	if not is_connected_client:
 		return
@@ -1314,6 +1323,14 @@ func rpc_server_unequip_slot(slot_id: String) -> void:
 		var sid: int = multiplayer.get_remote_sender_id()
 		if sid > 0:
 			combat_sim.handle_unequip_slot(sid, slot_id)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_set_cosmetic_prefs(raw_prefs: Dictionary) -> void:
+	if is_running_server and combat_sim != null:
+		var sid: int = multiplayer.get_remote_sender_id()
+		if sid > 0:
+			combat_sim.handle_set_cosmetic_prefs(sid, raw_prefs)
 
 
 @rpc("any_peer", "reliable")

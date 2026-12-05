@@ -454,8 +454,8 @@ func refresh_equipment_appearance() -> void:
 		return
 	gear_visual_state = PlayerAppearanceManager.collect_state(profile)
 
-	# Nếu đang mặc Áo Giáp thật -> ưu tiên dùng spritesheet 8-frame của Áo Giáp đó; ngược lại dùng bộ trang phục đã chọn ở Sảnh!
-	if bool(gear_visual_state.get("has_armor", false)):
+	# Nếu đang mặc Áo Giáp thật hoặc đang bật Khóa Thời Trang (Transmog) -> dùng bộ sheet đã phân giải; ngược lại dùng trang phục chọn ở Sảnh!
+	if bool(gear_visual_state.get("has_armor", false)) or str(gear_visual_state.get("transmog_outfit_id", "")) != "":
 		idle_tex = gear_visual_state.get("outfit_idle_tex", null) as Texture2D
 		run_tex = gear_visual_state.get("outfit_run_tex", null) as Texture2D
 		attack_tex = gear_visual_state.get("outfit_attack_tex", null) as Texture2D
@@ -484,6 +484,8 @@ func refresh_equipment_appearance() -> void:
 	var cur_is_outfit: bool = bool(cur_pair.get("is_outfit", true))
 	if cur_tex != null:
 		SpriteAnimHelper.apply_to_sprite(body_sprite, cur_tex, cur_meta, BASE_FOOT_Y)
+		var norm_sc: float = PlayerAppearanceManager.get_normalized_body_scale(cur_meta, cur_kind)
+		body_sprite.scale = Vector2(norm_sc, norm_sc)
 		if char_motion_mat != null:
 			char_motion_mat.set_shader_parameter("hframes", float(body_sprite.hframes))
 			char_motion_mat.set_shader_parameter("vframes", float(body_sprite.vframes))
@@ -501,6 +503,7 @@ func refresh_equipment_appearance() -> void:
 	var t_now: float = float(Time.get_ticks_msec()) * 0.001
 	PlayerAppearanceManager.update_wings(wing_left_sprite, wing_right_sprite, null, gear_visual_state, profile, anim_state == "dash", t_now)
 	PlayerAppearanceManager.update_overlays(gear_nodes, gear_visual_state, body_sprite.flip_h, anim_state == "run", anim_state == "dash", t_now, true, cur_is_outfit, anim_state, body_sprite.frame)
+	PlayerAppearanceManager.update_modular_layers(gear_nodes, gear_visual_state, body_sprite, anim_state, t_now)
 	queue_redraw()
 
 
@@ -1134,7 +1137,18 @@ func _get_skill_cd_remaining(slot_key: String) -> float:
 	return rem
 
 
+func _is_gm_no_cd_active() -> bool:
+	if profile != null and bool(profile.story_flags.get("gm_no_cd", false)):
+		return true
+	var flags_v: Variant = NetworkManager.local_profile_cache.get("story_flags", {})
+	if flags_v is Dictionary and bool((flags_v as Dictionary).get("gm_no_cd", false)):
+		return true
+	return false
+
+
 func _is_skill_ready(slot_key: String) -> bool:
+	if _is_gm_no_cd_active():
+		return float(_local_skill_submit_cd.get(slot_key, 0.0)) <= 0.0
 	if float(_local_skill_submit_cd.get(slot_key, 0.0)) > 0.0:
 		return false
 	return _get_skill_cd_remaining(slot_key) <= 0.02
@@ -1149,7 +1163,7 @@ func _fire_basic_attack(aim_dir: Vector2) -> void:
 func _fire_skill(slot_key: String, aim_dir: Vector2) -> void:
 	trigger_attack_pose(aim_dir)
 	NetworkManager.submit_skill_cast(slot_key, aim_dir)
-	_local_skill_submit_cd[slot_key] = 0.16
+	_local_skill_submit_cd[slot_key] = 0.08 if _is_gm_no_cd_active() else 0.16
 
 
 func _use_smart_quick_pill(want_type: String, fallback_id: String) -> void:
@@ -1404,6 +1418,8 @@ func _update_animation_and_gear(delta: float) -> void:
 		var next_meta: Dictionary = pair.get("meta", idle_meta) as Dictionary
 		if next_tex != null:
 			SpriteAnimHelper.apply_to_sprite(body_sprite, next_tex, next_meta, BASE_FOOT_Y)
+			var next_norm_sc: float = PlayerAppearanceManager.get_normalized_body_scale(next_meta, desired_kind)
+			body_sprite.scale = Vector2(next_norm_sc, next_norm_sc)
 			if char_motion_mat != null:
 				char_motion_mat.set_shader_parameter("hframes", float(body_sprite.hframes))
 				char_motion_mat.set_shader_parameter("vframes", float(body_sprite.vframes))
@@ -1509,6 +1525,7 @@ func _update_animation_and_gear(delta: float) -> void:
 	PlayerAppearanceManager.update_held_weapon(gear_nodes, gear_visual_state, is_weapon_swing, attack_aim_dir, atk_prog, attack_combo_step, flip, body_sprite.frame)
 	PlayerAppearanceManager.update_wings(wing_left_sprite, wing_right_sprite, null, gear_visual_state, profile, is_dash_pose, t_sec)
 	PlayerAppearanceManager.update_overlays(gear_nodes, gear_visual_state, flip, moving, is_dash_pose, t_sec, true, desired_is_outfit, anim_state, body_sprite.frame)
+	PlayerAppearanceManager.update_modular_layers(gear_nodes, gear_visual_state, body_sprite, anim_state, t_sec)
 	queue_redraw()
 
 

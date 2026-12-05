@@ -47,7 +47,7 @@
       "realm_label": "Nhị Tinh Đấu Tôn · Tứ Phương Khóa Không",
       "ai_type": "artillery",
       "sprite": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve.png",
-      "anim_sheet": "res://assets/sprites/enemies/vong_hon_thuc_cot_ve_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/hon_dien_ton_lao_anim.png",
       "max_hp": 1100000,
       "atk": 49000,
       "def": 23500,
@@ -111,7 +111,7 @@
           "chance": 0.62
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_hoang_tuyen_dao_khach_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/thien_minh_ta_ve_anim.png"
     },
     "vien_co_thu_linh_ve": {
       "id": "vien_co_thu_linh_ve",
@@ -195,7 +195,7 @@
       "realm_label": "Bát Tinh Đấu Tôn · Long Lân Xé Không",
       "ai_type": "charger",
       "sprite": "res://assets/sprites/enemies/hu_khong_loi_giao.png",
-      "anim_sheet": "res://assets/sprites/enemies/hu_khong_loi_giao_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/co_long_dao_ve_anim.png",
       "max_hp": 1350000,
       "atk": 55500,
       "def": 23500,

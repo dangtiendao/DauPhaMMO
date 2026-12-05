@@ -2,6 +2,7 @@ extends Node
 ## Điểm khởi chạy thống nhất cho cả Dedicated Server (--server) lẫn Client GUI của DauPhaMMO (v1.0).
 ## Hỗ trợ --gm=<tài_khoản> cho Dedicated Server và Auto-Reconnect tự động thử kết nối lại khi rớt mạng!
 
+const DemoAccountHelper = preload("res://scripts/shared/demo_account_helper.gd")
 const LOBBY_SCENE: PackedScene = preload("res://scenes/ui/lobby_screen.tscn")
 const WORLD_SCENE: PackedScene = preload("res://scenes/world/mmo_zone_world.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/mmo_hud.tscn")
@@ -44,6 +45,9 @@ func _ready() -> void:
 	var srv_name: String = NetworkManager.DEFAULT_SERVER_NAME
 	var khu_per_map: int = MmoServerOpsService.DEFAULT_KHU_PER_MAP
 	var gm_users: Array[String] = []
+	var seed_demo: bool = false
+	var reset_demo: bool = false
+	var run_demo_preview: bool = false
 	var cli_host: String = ""
 	var cli_dtls: bool = false
 	var has_cli_dtls: bool = false
@@ -74,6 +78,13 @@ func _ready() -> void:
 				var cg: String = PersistenceStore.sanitize_username(g)
 				if cg != "":
 					gm_users.append(cg)
+		elif a == "--seed-demo":
+			seed_demo = true
+		elif a == "--reset-demo":
+			seed_demo = true
+			reset_demo = true
+		elif a == "--demo" or a == "--demo-preview":
+			run_demo_preview = true
 		elif a == "--dtls":
 			cli_dtls = true
 			has_cli_dtls = true
@@ -107,6 +118,13 @@ func _ready() -> void:
 				NetworkManager.persistence.gm_accounts[g_acc] = true
 			NetworkManager.persistence.save_admin()
 			print("[DauPhaMMO Server] Đã cấp quyền GM cho: %s" % ", ".join(gm_users))
+		if seed_demo and NetworkManager.persistence != null:
+			var seeded_now: bool = DemoAccountHelper.ensure_demo_account_in_store(NetworkManager.persistence, reset_demo)
+			print("[DauPhaMMO Server] Tài khoản Full Demo '%s' / '%s' (GM=%s) sẵn sàng (%s)." % [
+				DemoAccountHelper.DEMO_USERNAME, DemoAccountHelper.DEMO_PASSWORD,
+				str(bool(NetworkManager.persistence.gm_accounts.get(DemoAccountHelper.DEMO_USERNAME, false))),
+				"mới tạo/cập nhật" if seeded_now else "đã có sẵn"
+			])
 		return
 
 	_cli_host = cli_host
@@ -125,7 +143,21 @@ func _ready() -> void:
 	NetworkManager.disconnected_from_server.connect(_on_disconnected)
 	NetworkManager.connection_failed_err.connect(_on_connection_failed)
 	NetworkManager.auth_failed_err.connect(_on_auth_failed)
-	_show_lobby("")
+	if run_demo_preview:
+		_start_one_click_demo(port if has_cli_port else 24569)
+	else:
+		_show_lobby("")
+
+
+func _start_one_click_demo(preferred_port: int = 24569) -> void:
+	var demo_payload: Dictionary = { "auth_mode": "demo", "profile": {} }
+	var err: Error = FAILED
+	for p_off in range(10):
+		var try_port: int = clampi(preferred_port + p_off, 1024, 65535)
+		err = NetworkManager.start_listen_server(demo_payload, try_port)
+		if err == OK:
+			return
+	_show_lobby("Không thể mở phòng Demo tự động (Error=%d)." % err)
 
 
 func _notification(what: int) -> void:

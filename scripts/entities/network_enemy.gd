@@ -26,15 +26,19 @@ var anim_meta: Dictionary = {}
 var anim_timer: float = 0.0
 var hit_flash_timer: float = 0.0
 var base_scale: float = 1.0
+var raw_tier_scale: float = 1.0
 var base_tint: Color = Color.WHITE
 var sig_color: Color = Color("#FF6B35")
 
 var _death_fx_timer: float = 0.0
 var _death_sparks: Array[Dictionary] = []
+var _boss_afterimages: Array[Dictionary] = []
+var _afterimage_accum: float = 0.0
 var _base_sprite_pos: Vector2 = Vector2(0.0, 8.0)
 var _fx_time: float = 0.0
 
 @onready var body_sprite: Sprite2D = $BodySprite
+var boss_motion_mat: ShaderMaterial = null
 var name_lbl: Label = null
 var windup_warn_lbl: Label = null
 var boss_light: PointLight2D = null
@@ -53,9 +57,19 @@ func setup_from_snapshot(snap: Array) -> void:
 	realm_label = str(edef.get("realm_label", "Đấu Chi Khí"))
 	sig_color = MmoDatabase.get_boss_signature_color(enemy_id)
 	var tier_s: String = str(edef.get("tier", "")).to_lower()
-	is_elite = is_boss or bool(edef.get("is_elite", false)) or tier_s in ["elite", "boss", "world_boss"] or enemy_id.find("elite") != -1
+	is_elite = is_boss or bool(edef.get("is_elite", false)) or tier_s in ["elite", "boss", "world_boss", "volume_boss", "saint", "emperor", "ancient"] or enemy_id.find("elite") != -1
 	var smult: float = clampf(float(edef.get("scale_mult", 1.0)), 0.75, 1.85)
-	base_scale = (1.24 if is_boss else 1.0) * smult
+	var realm_idx: int = int(edef.get("realm_index", 1))
+	if is_boss:
+		if tier_s in ["world_boss", "volume_boss", "saint", "emperor", "ancient"] or realm_idx >= 7 or smult >= 1.24:
+			raw_tier_scale = clampf(1.50 * maxf(1.0, smult * 0.92), 1.48, 1.72)
+		else:
+			raw_tier_scale = clampf(1.25 * smult, 1.20, 1.48)
+	elif is_elite:
+		raw_tier_scale = clampf(1.22 * smult, 1.15, 1.38)
+	else:
+		raw_tier_scale = smult
+	base_scale = raw_tier_scale
 	var thex: String = str(edef.get("tint_hex", "")).strip_edges()
 	base_tint = Color(thex) if (thex != "" and Color.html_is_valid(thex)) else Color.WHITE
 
@@ -94,9 +108,22 @@ func _build_visuals(edef: Dictionary) -> void:
 			SpriteAnimHelper.apply_to_sprite(body_sprite, tex, anim_meta, 8.0)
 			body_sprite.frame = 0
 
+	var raw_cell_h: float = float(anim_meta.get("cell_h", 96))
+	var cell_norm: float = clampf(104.0 / raw_cell_h, 0.56, 1.0) if raw_cell_h >= 136.0 else 1.0
+	base_scale = raw_tier_scale * cell_norm
+
 	body_sprite.scale = Vector2(base_scale, base_scale)
 	body_sprite.modulate = base_tint
 	_base_sprite_pos = body_sprite.position
+
+	if DisplayServer.get_name() != "headless" and is_boss and body_sprite != null:
+		boss_motion_mat = VfxAssets.create_char_motion_material(sig_color, 0.0045, 0.22)
+		if boss_motion_mat != null:
+			boss_motion_mat.set_shader_parameter("hframes", float(body_sprite.hframes))
+			boss_motion_mat.set_shader_parameter("vframes", float(body_sprite.vframes))
+			boss_motion_mat.set_shader_parameter("boss_phase2_col", sig_color.lerp(Color("#FF4D6D"), 0.45))
+			boss_motion_mat.set_shader_parameter("boss_phase2_strength", 1.15 if phase >= 2 else 0.16)
+			body_sprite.material = boss_motion_mat
 
 	if is_boss and boss_light == null:
 		boss_light = PointLight2D.new()
@@ -283,6 +310,15 @@ func _process(delta: float) -> void:
 			var label_y: float = -maxf(78.0, cell_h + 18.0)
 			windup_warn_lbl.position.y = label_y - 34.0 + sin(_fx_time * 18.0) * 4.0
 
+	if not _boss_afterimages.is_empty():
+		var kept_ai: Array[Dictionary] = []
+		for ai_d in _boss_afterimages:
+			var t_left: float = float(ai_d.get("t", 0.0)) - delta
+			if t_left > 0.0:
+				ai_d["t"] = t_left
+				kept_ai.append(ai_d)
+		_boss_afterimages = kept_ai
+
 	if body_sprite != null:
 		var state_name: String = "idle"
 		if state_code == 1:
@@ -296,6 +332,27 @@ func _process(delta: float) -> void:
 		anim_timer += delta * fps
 		if not frames.is_empty():
 			body_sprite.frame = frames[int(floor(anim_timer)) % frames.size()]
+
+		if DisplayServer.get_name() != "headless" and is_boss and body_sprite.texture != null and (state_code == 2 or state_code == 3):
+			_afterimage_accum += delta
+			if _afterimage_accum >= 0.065:
+				_afterimage_accum = 0.0
+				_boss_afterimages.append({
+					"pos": Vector2(-6.0 if body_sprite.flip_h else 6.0, 0.0) * (1.2 if state_code == 3 else 0.5),
+					"frame": body_sprite.frame,
+					"flip_h": body_sprite.flip_h,
+					"t": 0.24,
+					"max_t": 0.24
+				})
+				if _boss_afterimages.size() > 4:
+					_boss_afterimages.pop_front()
+		else:
+			_afterimage_accum = 0.0
+
+		if boss_motion_mat != null:
+			boss_motion_mat.set_shader_parameter("boss_phase2_strength", 1.15 if phase >= 2 else (0.32 if state_code == 2 else 0.16))
+			boss_motion_mat.set_shader_parameter("rim_strength", 0.58 if phase >= 2 else 0.22)
+			boss_motion_mat.set_shader_parameter("hit_flash", clampf(hit_flash_timer / 0.14, 0.0, 1.0))
 
 		var sc: float = base_scale * (1.08 if phase >= 2 else 1.0)
 		if hit_flash_timer > 0.0:
@@ -339,6 +396,28 @@ func _draw() -> void:
 			var a0: float = rot_a + float(seg_i) * (PI * 0.5)
 			draw_arc(Vector2.ZERO, sel_r, a0, a0 + 0.95, 10, Color(1.0, 0.82, 0.36, 0.92), 2.8)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# Bóng mờ dư ảnh Boss khi Windup / Strike
+	if is_boss and not _boss_afterimages.is_empty() and body_sprite != null and body_sprite.texture != null:
+		var btex: Texture2D = body_sprite.texture
+		var hf: int = maxi(1, body_sprite.hframes)
+		var vf: int = maxi(1, body_sprite.vframes)
+		var cw: float = float(btex.get_width()) / float(hf)
+		var ch: float = float(btex.get_height()) / float(vf)
+		var bsc: Vector2 = body_sprite.scale
+		for ai_d in _boss_afterimages:
+			var a_frac: float = clampf(float(ai_d.get("t", 0.0)) / maxf(0.01, float(ai_d.get("max_t", 0.24))), 0.0, 1.0)
+			var f_idx: int = clampi(int(ai_d.get("frame", 0)), 0, hf * vf - 1)
+			var col_i: int = f_idx % hf
+			var row_i: int = f_idx / hf
+			var src_rect := Rect2(float(col_i) * cw, float(row_i) * ch, cw, ch)
+			var half_dst := Vector2(cw * bsc.x * 0.5, ch * bsc.y * 0.5)
+			var center_p: Vector2 = body_sprite.position + (body_sprite.offset * bsc) + (ai_d.get("pos", Vector2.ZERO) as Vector2) * (1.0 - a_frac)
+			var dst_w: float = -half_dst.x * 2.0 if bool(ai_d.get("flip_h", false)) else half_dst.x * 2.0
+			var dst_x: float = (center_p.x + half_dst.x) if bool(ai_d.get("flip_h", false)) else (center_p.x - half_dst.x)
+			var dst_rect := Rect2(dst_x, center_p.y - half_dst.y, dst_w, half_dst.y * 2.0)
+			var acol: Color = Color(1.0, 0.28, 0.42, 0.36 * a_frac) if phase >= 2 else Color(sig_color.r, sig_color.g, sig_color.b, 0.28 * a_frac)
+			draw_texture_rect_region(btex, dst_rect, src_rect, acol)
 
 	# Hào quang chân Boss
 	if is_boss:

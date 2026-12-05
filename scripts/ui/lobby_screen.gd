@@ -176,6 +176,7 @@ var dtls_ca_input: LineEdit
 var status_lbl: Label
 var join_btn: Button
 var host_btn: Button
+var demo_btn: Button
 var _outer_margin: MarginContainer
 var _main_panel: PanelContainer
 var _right_panel: PanelContainer
@@ -645,6 +646,15 @@ func _build_ui() -> void:
 	host_btn.visible = not MmoPlatform.is_mobile()
 	btn_hb.add_child(host_btn)
 
+	demo_btn = Button.new()
+	demo_btn.text = "⚡ Vào Demo Preview (Full 57 Skill · 61 Map · 130 Quái · 28 Hỏa)"
+	demo_btn.add_theme_font_size_override("font_size", 12)
+	demo_btn.add_theme_color_override("font_color", Color("#FFD166"))
+	demo_btn.custom_minimum_size = Vector2(0, 34)
+	demo_btn.tooltip_text = "Mở ngay thế giới Demo Viêm Đế R12 (không cần tạo Server) kèm bảng Demo Studio [F9] để test hiệu ứng!"
+	demo_btn.pressed.connect(_on_demo_pressed)
+	form_vb.add_child(demo_btn)
+
 	# Cột phải: Xem trước 8-frame (kính ngọc bích mờ tinh gọn)
 	_right_panel = PanelContainer.new()
 	var right_panel := _right_panel
@@ -780,6 +790,8 @@ func set_status_message(msg: String, col: Color = Color("#FFE599")) -> void:
 		join_btn.disabled = false
 	if host_btn != null:
 		host_btn.disabled = false
+	if demo_btn != null:
+		demo_btn.disabled = false
 
 
 func _on_toggle_password_visibility() -> void:
@@ -886,6 +898,8 @@ func _on_join_pressed() -> void:
 	)
 	join_btn.disabled = true
 	host_btn.disabled = true
+	if demo_btn != null:
+		demo_btn.disabled = true
 	NetworkManager.connect_to_server(host_input.text, port, _collect_auth_payload(), use_dtls, ca_path)
 
 
@@ -900,7 +914,26 @@ func _on_host_pressed() -> void:
 	set_status_message("Đang mở phòng Host & xác thực tại cổng %d..." % port, Color("#80ED99"))
 	join_btn.disabled = true
 	host_btn.disabled = true
+	if demo_btn != null:
+		demo_btn.disabled = true
 	NetworkManager.start_listen_server(_collect_auth_payload(), port)
+
+
+func _on_demo_pressed() -> void:
+	if demo_btn != null and demo_btn.disabled:
+		return
+	MmoUiStyle.play_ui_sfx("ui_click", 0.04)
+	set_status_message("Đang mở Demo Preview (Viêm Đế R12 · Full 57 Đấu Kỹ · 61 Map · 130 Quái)...", Color("#FFD166"))
+	join_btn.disabled = true
+	host_btn.disabled = true
+	if demo_btn != null:
+		demo_btn.disabled = true
+	var base_port: int = clampi(int(port_input.text), 1024, 65535) + 9
+	for p_off in range(10):
+		var try_port: int = clampi(base_port + p_off, 1024, 65535)
+		if NetworkManager.start_listen_server({ "auth_mode": "demo", "profile": {} }, try_port) == OK:
+			return
+	set_status_message("Không thể mở phòng Demo cục bộ.", Color("#FF6B6B"))
 
 
 func _on_connected_ok() -> void:

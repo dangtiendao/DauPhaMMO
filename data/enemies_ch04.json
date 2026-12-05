@@ -38,7 +38,7 @@
           "chance": 0.65
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/lang_dau_tinh_anh_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/ho_ve_thu_hoa_mac_gia_anim.png"
     },
     "mac_thua_boss": {
       "id": "mac_thua_boss",
@@ -124,7 +124,7 @@
       "realm_label": "Tứ Tinh Đại Đấu Sư",
       "ai_type": "chaser",
       "sprite": "res://assets/sprites/enemies/gia_dinh_gia_liet.png",
-      "anim_sheet": "res://assets/sprites/enemies/gia_dinh_gia_liet_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/truong_lao_me_dac_nhi_anim.png",
       "max_hp": 13500,
       "atk": 660,
       "def": 240,
@@ -188,7 +188,7 @@
           "chance": 0.7
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_xuat_van_doc_su_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/lac_doc_huyet_anh_anim.png"
     },
     "viem_loi_boss": {
       "id": "viem_loi_boss",
@@ -264,7 +264,7 @@
           "chance": 0.65
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_van_lam_kiem_si_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/chap_su_van_lam_anim.png"
     },
     "kiem_ve_van_yen": {
       "id": "kiem_ve_van_yen",
@@ -301,7 +301,7 @@
           "chance": 0.5
         }
       ],
-      "anim_sheet": "res://assets/sprites/enemies/mob_van_lam_kiem_si_anim.png"
+      "anim_sheet": "res://assets/sprites/enemies/kiem_ve_van_yen_anim.png"
     },
     "nap_lan_yen_nhien_boss": {
       "id": "nap_lan_yen_nhien_boss",
@@ -427,7 +427,7 @@
       "realm_label": "Tam Tinh Đấu Linh",
       "ai_type": "charger",
       "sprite": "res://assets/sprites/enemies/mob_van_lam_kiem_si.png",
-      "anim_sheet": "res://assets/sprites/enemies/mob_van_lam_kiem_si_anim.png",
+      "anim_sheet": "res://assets/sprites/enemies/truy_binh_van_lam_anim.png",
       "max_hp": 9750,
       "atk": 590,
       "def": 240,
