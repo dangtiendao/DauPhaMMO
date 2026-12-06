@@ -306,9 +306,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 
 	# 1. Bồ Đề Cổ Thụ: Ngọc bích linh khí + Thủy Mặc Bách Thế thơ mộng (ink_wash = 0.18) + bloom 0.22
 	if combined.find("bo_de") != -1:
-		grade = Vector3(0.92, 1.08, 0.96)
-		vig_str = 0.28
-		edge_tint = Color(0.02, 0.09, 0.06, 1.0)
+		grade = Vector3(0.98, 1.08, 0.98)
+		vig_str = 0.16
+		edge_tint = Color(0.05, 0.13, 0.09, 1.0)
 		glow_base = 0.16
 		glow_amp = 0.06
 		glow_freq = 1.8
@@ -322,9 +322,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 	elif z_low.begins_with("tower_inst_") or _has_any_keyword(combined, PackedStringArray([
 		"dung_nham", "phan_viem", "yeu_hoa", "magma", "lava", "volcanic", "ma_viem", "thien_phan"
 	])):
-		grade = Vector3(1.10, 0.96, 0.87)
-		vig_str = 0.30
-		edge_tint = Color(0.11, 0.03, 0.02, 1.0)
+		grade = Vector3(1.12, 1.01, 0.92)
+		vig_str = 0.20
+		edge_tint = Color(0.14, 0.05, 0.03, 1.0)
 		glow_base = 0.24
 		glow_amp = 0.08
 		glow_freq = 3.0
@@ -338,9 +338,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 		"hac_giac", "vong_hon", "hon_", "huyet_", "nhan_dien",
 		"hac_phong", "hac_an", "hoang_tuyen", "cuu_tieu", "blood_clouds", "tang_thien", "tran_quy_quan"
 	])):
-		grade = Vector3(0.96, 0.88, 1.06)
-		vig_str = 0.36
-		edge_tint = Color(0.08, 0.02, 0.09, 1.0)
+		grade = Vector3(1.02, 0.96, 1.10)
+		vig_str = 0.22
+		edge_tint = Color(0.11, 0.05, 0.13, 1.0)
 		glow_base = 0.22
 		glow_amp = 0.08
 		glow_freq = 2.4
@@ -354,9 +354,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 		"loi_tri", "loi_son", "co_long", "tinh_van", "tinh_vuc",
 		"wormhole", "trung_dong", "dai_thien", "thien_mo", "starfield", "void"
 	])):
-		grade = Vector3(0.92, 0.99, 1.12)
-		vig_str = 0.28
-		edge_tint = Color(0.02, 0.04, 0.14, 1.0)
+		grade = Vector3(0.98, 1.04, 1.14)
+		vig_str = 0.18
+		edge_tint = Color(0.05, 0.08, 0.18, 1.0)
 		glow_base = 0.18
 		glow_amp = 0.07
 		glow_freq = 2.6
@@ -369,9 +369,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 	elif _has_any_keyword(combined, PackedStringArray([
 		"doc_", "xuat_van", "lac_than", "poison", "marsh"
 	])):
-		grade = Vector3(0.92, 1.05, 1.02)
-		vig_str = 0.31
-		edge_tint = Color(0.05, 0.03, 0.10, 1.0)
+		grade = Vector3(0.98, 1.08, 1.04)
+		vig_str = 0.19
+		edge_tint = Color(0.07, 0.06, 0.13, 1.0)
 		glow_base = 0.16
 		glow_amp = 0.06
 		glow_freq = 2.0
@@ -384,9 +384,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 	elif _has_any_keyword(combined, PackedStringArray([
 		"van_lam", "bang_ha", "tuyet", "ice", "yunlan", "thien_bac", "bac_vuc"
 	])):
-		grade = Vector3(0.94, 1.01, 1.10)
-		vig_str = 0.22
-		edge_tint = Color(0.05, 0.08, 0.15, 1.0)
+		grade = Vector3(0.97, 1.03, 1.10)
+		vig_str = 0.14
+		edge_tint = Color(0.08, 0.12, 0.20, 1.0)
 		glow_base = 0.14
 		glow_amp = 0.04
 		glow_freq = 1.6
@@ -399,9 +399,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 	elif _has_any_keyword(combined, PackedStringArray([
 		"sa_mac", "thach_mac", "xa_nhan", "oc_dao", "hoang_mac", "desert", "sandstone"
 	])):
-		grade = Vector3(1.09, 1.02, 0.89)
-		vig_str = 0.25
-		edge_tint = Color(0.10, 0.06, 0.02, 1.0)
+		grade = Vector3(1.08, 1.03, 0.92)
+		vig_str = 0.15
+		edge_tint = Color(0.14, 0.10, 0.04, 1.0)
 		glow_base = 0.12
 		glow_amp = 0.04
 		glow_freq = 1.7
@@ -414,9 +414,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 	elif _has_any_keyword(combined, PackedStringArray([
 		"ma_thu", "mang_hoang", "hau_son", "rung_", "bamboo", "jungle", "thien_muc", "duoc_gioi", "dan_gioi", "herb"
 	])):
-		grade = Vector3(0.95, 1.07, 0.96)
-		vig_str = 0.24
-		edge_tint = Color(0.02, 0.07, 0.05, 1.0)
+		grade = Vector3(1.01, 1.06, 0.98)
+		vig_str = 0.12
+		edge_tint = Color(0.06, 0.14, 0.10, 1.0)
 		glow_base = 0.08
 		glow_amp = 0.03
 		glow_freq = 1.5
@@ -430,9 +430,9 @@ func _resolve_zone_post_fx_target(zid: String) -> Dictionary:
 		"co_de", "co_gioi", "thien_phu", "de_do", "thanh_dan", "o_than", "tieu_gia",
 		"gia_nam", "noi_vien", "hoa_tong", "di_tich", "viem_minh", "hoa_binh", "diep_thanh", "hac_nham", "thanh_son", "lien_minh"
 	])) or map_role in ["hub", "village"]:
-		grade = Vector3(1.05, 1.02, 0.94)
-		vig_str = 0.20
-		edge_tint = Color(0.05, 0.05, 0.09, 1.0)
+		grade = Vector3(1.05, 1.03, 0.96)
+		vig_str = 0.11
+		edge_tint = Color(0.09, 0.10, 0.14, 1.0)
 		glow_base = 0.06
 		glow_amp = 0.03
 		glow_freq = 1.4

@@ -11,6 +11,7 @@ uniform float mist_density : hint_range(0.0, 1.0) = 0.35;
 uniform float god_ray_strength : hint_range(0.0, 0.5) = 0.0;
 uniform vec4 ray_color : source_color = vec4(1.0, 0.94, 0.76, 1.0);
 uniform float ray_angle = 0.45;
+uniform float sun_dapple_strength : hint_range(0.0, 0.35) = 0.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -56,10 +57,19 @@ void fragment() {
 		ray_alpha = shaft * vert_fade * shimmer * len_fade * god_ray_strength * ray_color.a;
 	}
 
-	float out_a = clamp(mist_alpha + ray_alpha, 0.0, 0.85);
+	float dapple_alpha = 0.0;
+	if (sun_dapple_strength > 0.001) {
+		vec2 d_uv1 = UV * vec2(11.0, 7.5) + wind_dir * (TIME * 2.2);
+		vec2 d_uv2 = UV * vec2(18.0, 12.0) - wind_dir * (TIME * 1.4) + vec2(3.1, 6.4);
+		float d_mask = smoothstep(0.62, 0.88, fbm2(d_uv1) * 0.65 + vnoise(d_uv2) * 0.35);
+		float pulse = 0.78 + 0.22 * sin(TIME * 0.85 + UV.x * 8.0);
+		dapple_alpha = d_mask * pulse * sun_dapple_strength;
+	}
+
+	float out_a = clamp(mist_alpha + ray_alpha + dapple_alpha, 0.0, 0.85);
 	vec3 out_rgb = vec3(0.0);
 	if (out_a > 0.0001) {
-		out_rgb = (mist_color.rgb * mist_alpha + ray_color.rgb * ray_alpha) / out_a;
+		out_rgb = (mist_color.rgb * mist_alpha + ray_color.rgb * (ray_alpha + dapple_alpha)) / out_a;
 	}
 
 	COLOR = vec4(out_rgb, out_a) * COLOR;

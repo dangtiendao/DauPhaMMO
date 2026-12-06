@@ -87,7 +87,7 @@ func _ready() -> void:
 
 
 func _build_visuals(edef: Dictionary) -> void:
-	WorldVisualPolish.attach_contact_shadow(self, 1.45 if is_boss else 1.0, 1.05 if is_boss else 0.85, 8.0, 0.82)
+	WorldVisualPolish.attach_contact_shadow(self, 1.60 if is_boss else 1.24, 1.15 if is_boss else 0.96, 8.0, 0.88)
 
 	var anim_sheet_path: String = str(edef.get("anim_sheet", ""))
 	var sprite_path: String = str(edef.get("sprite", ""))
@@ -109,20 +109,27 @@ func _build_visuals(edef: Dictionary) -> void:
 			body_sprite.frame = 0
 
 	var raw_cell_h: float = float(anim_meta.get("cell_h", 96))
-	var cell_norm: float = clampf(104.0 / raw_cell_h, 0.56, 1.0) if raw_cell_h >= 136.0 else 1.0
+	var cell_norm: float = clampf(114.0 / raw_cell_h, 0.72, 1.0) if raw_cell_h >= 136.0 else 1.0
 	base_scale = raw_tier_scale * cell_norm
 
 	body_sprite.scale = Vector2(base_scale, base_scale)
 	body_sprite.modulate = base_tint
 	_base_sprite_pos = body_sprite.position
 
-	if DisplayServer.get_name() != "headless" and is_boss and body_sprite != null:
-		boss_motion_mat = VfxAssets.create_char_motion_material(sig_color, 0.0045, 0.22)
+	if DisplayServer.get_name() != "headless" and body_sprite != null:
+		var mat_rim: float = 0.22 if is_boss else 0.0
+		boss_motion_mat = VfxAssets.create_char_motion_material(sig_color, 0.0042 if is_boss else 0.0028, mat_rim)
 		if boss_motion_mat != null:
 			boss_motion_mat.set_shader_parameter("hframes", float(body_sprite.hframes))
 			boss_motion_mat.set_shader_parameter("vframes", float(body_sprite.vframes))
-			boss_motion_mat.set_shader_parameter("boss_phase2_col", sig_color.lerp(Color("#FF4D6D"), 0.45))
-			boss_motion_mat.set_shader_parameter("boss_phase2_strength", 1.15 if phase >= 2 else 0.16)
+			boss_motion_mat.set_shader_parameter("dark_outline_strength", 0.92)
+			boss_motion_mat.set_shader_parameter("outline_color", Color(0.05, 0.04, 0.08, 0.92))
+			if is_boss:
+				boss_motion_mat.set_shader_parameter("boss_phase2_col", sig_color.lerp(Color("#FF4D6D"), 0.45))
+				boss_motion_mat.set_shader_parameter("boss_phase2_strength", 1.15 if phase >= 2 else 0.16)
+			else:
+				boss_motion_mat.set_shader_parameter("boss_phase2_strength", 0.0)
+				boss_motion_mat.set_shader_parameter("rim_strength", 0.0)
 			body_sprite.material = boss_motion_mat
 
 	if is_boss and boss_light == null:
@@ -135,15 +142,15 @@ func _build_visuals(edef: Dictionary) -> void:
 		add_child(boss_light)
 
 	var cell_h: float = float(anim_meta.get("cell_h", 96)) * base_scale
-	var label_y: float = -maxf(78.0, cell_h + 18.0)
+	var label_y: float = -maxf(66.0, cell_h + 10.0)
 	if name_lbl == null:
 		name_lbl = Label.new()
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.custom_minimum_size = Vector2(280.0, 0.0)
 		name_lbl.add_theme_font_size_override("font_size", 12 if is_boss else 11)
-		name_lbl.add_theme_color_override("font_color", Color("#FFD166") if is_boss else Color("#F8FAFC"))
+		name_lbl.add_theme_color_override("font_color", Color("#FFD166") if is_boss else (Color("#FFB703") if is_elite else Color("#F8FAFC")))
 		name_lbl.add_theme_color_override("font_outline_color", Color("#05060A"))
-		name_lbl.add_theme_constant_override("outline_size", 4)
+		name_lbl.add_theme_constant_override("outline_size", 5)
 		add_child(name_lbl)
 	name_lbl.position = Vector2(-140.0, label_y)
 	name_lbl.text = "%s [%s]" % [display_name, realm_label]
@@ -350,8 +357,9 @@ func _process(delta: float) -> void:
 			_afterimage_accum = 0.0
 
 		if boss_motion_mat != null:
-			boss_motion_mat.set_shader_parameter("boss_phase2_strength", 1.15 if phase >= 2 else (0.32 if state_code == 2 else 0.16))
-			boss_motion_mat.set_shader_parameter("rim_strength", 0.58 if phase >= 2 else 0.22)
+			if is_boss:
+				boss_motion_mat.set_shader_parameter("boss_phase2_strength", 1.15 if phase >= 2 else (0.32 if state_code == 2 else 0.16))
+				boss_motion_mat.set_shader_parameter("rim_strength", 0.58 if phase >= 2 else 0.22)
 			boss_motion_mat.set_shader_parameter("hit_flash", clampf(hit_flash_timer / 0.14, 0.0, 1.0))
 
 		var sc: float = base_scale * (1.08 if phase >= 2 else 1.0)
@@ -419,11 +427,18 @@ func _draw() -> void:
 			var acol: Color = Color(1.0, 0.28, 0.42, 0.36 * a_frac) if phase >= 2 else Color(sig_color.r, sig_color.g, sig_color.b, 0.28 * a_frac)
 			draw_texture_rect_region(btex, dst_rect, src_rect, acol)
 
-	# Hào quang chân Boss
+	# Vòng chân định vị Quái / Tinh Anh / Boss (giúp quái luôn dễ nhìn giữa địa hình)
 	if is_boss:
 		draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.45))
 		var rcol: Color = Color("#FF4D6D") if phase >= 2 else sig_color
 		draw_arc(Vector2.ZERO, 36.0, 0.0, TAU, 32, Color(rcol.r, rcol.g, rcol.b, 0.72), 2.8)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		draw_set_transform(Vector2(0.0, 10.0), 0.0, Vector2(1.0, 0.45))
+		var mob_r: float = (27.0 if is_elite else 22.0) * clampf(base_scale, 0.85, 1.35)
+		var mcol: Color = Color(0.96, 0.64, 0.18, 0.46) if is_elite else Color(0.86, 0.24, 0.22, 0.36)
+		draw_circle(Vector2.ZERO, mob_r, Color(0.04, 0.03, 0.05, 0.14))
+		draw_arc(Vector2.ZERO, mob_r, 0.0, TAU, 28, mcol, 2.0 if is_elite else 1.5)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Vòng cảnh báo đỏ khi Quái / Boss đang gồng đòn (Windup Telegraph state_code == 2)

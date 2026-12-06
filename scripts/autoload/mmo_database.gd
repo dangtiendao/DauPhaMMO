@@ -30,6 +30,7 @@ var canon_zones_order: Array = []
 var zone_unlock_quest_index: Dictionary = {}   # zone_id -> minimum main_quest_index (0-based)
 var zone_unlock_quest_title: Dictionary = {}   # zone_id -> quest title that unlocks this zone
 var _zone_colliders_cache: Dictionary = {}
+var _zone_terrain_cache: Dictionary = {}
 var default_zone_id: String = "mmo_o_than_thanh"
 var starter_zone_id: String = "v1_lang_tieu_gia"
 var world_maps_by_id: Dictionary = {}
@@ -602,8 +603,69 @@ const PROP_COLLIDER_RADII: Dictionary = {
 	"poison_totem": 26.0,
 	"star_obelisk": 30.0,
 	"chest_closed": 22.0,
-	"chest_open": 22.0
+	"chest_open": 22.0,
+	"bamboo_thicket": 38.0,
+	"city_wall_h": 42.0,
+	"city_wall_v": 34.0,
+	"cliff_rock_face": 44.0,
+	"cliff_corner": 44.0,
+	"waterfall_cliff": 46.0,
+	"ancient_dead_tree": 28.0
 }
+
+
+func clear_zone_collider_cache(zone_id: String = "") -> void:
+	if zone_id == "":
+		_zone_colliders_cache.clear()
+		_zone_terrain_cache.clear()
+	else:
+		_zone_colliders_cache.erase(zone_id)
+		_zone_terrain_cache.erase(zone_id)
+
+
+func _parse_zone_rect(raw: Variant) -> Rect2:
+	if raw is Rect2:
+		return raw as Rect2
+	if raw is Array:
+		var arr: Array = raw as Array
+		if arr.size() >= 4:
+			return Rect2(float(arr[0]), float(arr[1]), float(arr[2]), float(arr[3]))
+	return Rect2()
+
+
+func get_zone_terrain_obstacles(zone_id: String) -> Dictionary:
+	if _zone_terrain_cache.has(zone_id):
+		return _zone_terrain_cache[zone_id] as Dictionary
+	var zdef: Dictionary = get_zone_def(zone_id)
+	var blocked: Array[Rect2] = []
+	for br in zdef.get("blocked_rects", []):
+		if br is Dictionary:
+			var rc: Rect2 = _parse_zone_rect((br as Dictionary).get("rect", []))
+			if rc.size.x > 1.0 and rc.size.y > 1.0:
+				blocked.append(rc)
+		elif br is Array or br is Rect2:
+			var rc2: Rect2 = _parse_zone_rect(br)
+			if rc2.size.x > 1.0 and rc2.size.y > 1.0:
+				blocked.append(rc2)
+	var water: Array[Rect2] = []
+	for wz in zdef.get("water_zones", []):
+		if wz is Dictionary:
+			var wrc: Rect2 = _parse_zone_rect((wz as Dictionary).get("rect", []))
+			if wrc.size.x > 1.0 and wrc.size.y > 1.0:
+				water.append(wrc)
+	var bridges: Array[Rect2] = []
+	for bg in zdef.get("bridges", []):
+		if bg is Dictionary:
+			var brc: Rect2 = _parse_zone_rect((bg as Dictionary).get("rect", []))
+			if brc.size.x > 1.0 and brc.size.y > 1.0:
+				bridges.append(brc)
+	var parsed: Dictionary = {
+		"blocked_rects": blocked,
+		"water_rects": water,
+		"bridge_rects": bridges
+	}
+	_zone_terrain_cache[zone_id] = parsed
+	return parsed
 
 
 func get_zone_colliders(zone_id: String) -> Array:
@@ -626,26 +688,220 @@ func get_zone_colliders(zone_id: String) -> Array:
 	return out
 
 
+func _push_out_of_rect(pos: Vector2, rc: Rect2, margin: float) -> Vector2:
+	var exp_rc := Rect2(
+		rc.position.x - margin,
+		rc.position.y - margin,
+		rc.size.x + margin * 2.0,
+		rc.size.y + margin * 2.0
+	)
+	if not exp_rc.has_point(pos):
+		return pos
+	var d_left: float = pos.x - exp_rc.position.x
+	var d_right: float = exp_rc.end.x - pos.x
+	var d_top: float = pos.y - exp_rc.position.y
+	var d_bot: float = exp_rc.end.y - pos.y
+	var min_d: float = minf(minf(d_left, d_right), minf(d_top, d_bot))
+	if min_d == d_left:
+		return Vector2(exp_rc.position.x - 0.5, pos.y)
+	elif min_d == d_right:
+		return Vector2(exp_rc.end.x + 0.5, pos.y)
+	elif min_d == d_top:
+		return Vector2(pos.x, exp_rc.position.y - 0.5)
+	return Vector2(pos.x, exp_rc.end.y + 0.5)
+
+
+func _clamp_point_into_rect(pos: Vector2, rc: Rect2, inset: float = 0.0) -> Vector2:
+	var safe_inset_x: float = minf(inset, rc.size.x * 0.25)
+	var safe_inset_y: float = minf(inset, rc.size.y * 0.25)
+	return Vector2(
+		clampf(pos.x, rc.position.x + safe_inset_x, rc.end.x - safe_inset_x),
+		clampf(pos.y, rc.position.y + safe_inset_y, rc.end.y - safe_inset_y)
+	)
+
+
+func _bridge_walk_rect_for_water(w_rc: Rect2, b_rc: Rect2, actor_radius: float) -> Rect2:
+	var pad: float = actor_radius + 4.0
+	if w_rc.size.x >= w_rc.size.y:
+		return Rect2(b_rc.position.x, b_rc.position.y - pad, b_rc.size.x, b_rc.size.y + pad * 2.0)
+	return Rect2(b_rc.position.x - pad, b_rc.position.y, b_rc.size.x + pad * 2.0, b_rc.size.y)
+
+
+func _resolve_water_vs_bridges(pos: Vector2, water_rects: Array, bridge_rects: Array, actor_radius: float) -> Vector2:
+	var cur: Vector2 = pos
+	for w_v in water_rects:
+		var w_rc: Rect2 = w_v as Rect2
+		var w_exp := Rect2(
+			w_rc.position.x - actor_radius,
+			w_rc.position.y - actor_radius,
+			w_rc.size.x + actor_radius * 2.0,
+			w_rc.size.y + actor_radius * 2.0
+		)
+		if not w_exp.has_point(cur):
+			continue
+		var on_bridge: bool = false
+		for b_v in bridge_rects:
+			if _bridge_walk_rect_for_water(w_rc, b_v as Rect2, actor_radius).has_point(cur):
+				on_bridge = true
+				break
+		if on_bridge:
+			continue
+		var bank_pt: Vector2 = _push_out_of_rect(cur, w_rc, actor_radius)
+		var best_pt: Vector2 = bank_pt
+		var best_dist: float = cur.distance_to(bank_pt)
+		var rail_inset: float = minf(8.0, actor_radius * 0.4)
+		for b_v in bridge_rects:
+			var b_rc: Rect2 = _bridge_walk_rect_for_water(w_rc, b_v as Rect2, actor_radius)
+			var clamped_b: Vector2 = _clamp_point_into_rect(cur, b_rc, rail_inset)
+			var d_b: float = cur.distance_to(clamped_b)
+			if d_b < best_dist:
+				best_dist = d_b
+				best_pt = clamped_b
+		cur = best_pt
+	return cur
+
+
 func resolve_prop_collisions(zone_id: String, pos: Vector2, actor_radius: float = 20.0) -> Vector2:
 	var cols: Array = get_zone_colliders(zone_id)
-	if cols.is_empty():
-		return pos
+	var terrain: Dictionary = get_zone_terrain_obstacles(zone_id)
+	var blocked_rects: Array = terrain.get("blocked_rects", [])
+	var water_rects: Array = terrain.get("water_rects", [])
+	var bridge_rects: Array = terrain.get("bridge_rects", [])
 	var cur: Vector2 = pos
-	for _pass in range(2):
-		for c_v in cols:
-			var c: Dictionary = c_v as Dictionary
-			var cpos: Vector2 = c["pos"] as Vector2
-			var min_d: float = float(c["radius"]) + actor_radius
-			var diff: Vector2 = cur - cpos
-			var dist_sq: float = diff.length_squared()
-			if dist_sq < min_d * min_d:
-				var dist: float = sqrt(dist_sq)
-				var push_dir: Vector2 = (diff / dist) if dist > 0.001 else Vector2(0.0, 1.0)
-				cur = cpos + push_dir * min_d
+	if not cols.is_empty() or not blocked_rects.is_empty() or not water_rects.is_empty():
+		for _pass in range(2):
+			for c_v in cols:
+				var c: Dictionary = c_v as Dictionary
+				var cpos: Vector2 = c["pos"] as Vector2
+				var min_d: float = float(c["radius"]) + actor_radius
+				var diff: Vector2 = cur - cpos
+				var dist_sq: float = diff.length_squared()
+				if dist_sq < min_d * min_d:
+					var dist: float = sqrt(dist_sq)
+					var push_dir: Vector2 = (diff / dist) if dist > 0.001 else Vector2(0.0, 1.0)
+					cur = cpos + push_dir * min_d
+			for b_v in blocked_rects:
+				cur = _push_out_of_rect(cur, b_v as Rect2, actor_radius)
+			if not water_rects.is_empty():
+				cur = _resolve_water_vs_bridges(cur, water_rects, bridge_rects, actor_radius)
 	var bounds: Rect2 = get_zone_bounds(zone_id)
 	cur.x = clampf(cur.x, bounds.position.x, bounds.end.x)
 	cur.y = clampf(cur.y, bounds.position.y, bounds.end.y)
 	return cur
+
+
+func resolve_movement_segment(zone_id: String, from_pos: Vector2, to_pos: Vector2, actor_radius: float = 20.0) -> Vector2:
+	var delta: Vector2 = to_pos - from_pos
+	var dist: float = delta.length()
+	if dist <= 16.0:
+		return resolve_prop_collisions(zone_id, to_pos, actor_radius)
+	var steps: int = clampi(int(ceil(dist / 16.0)), 2, 28)
+	var step_v: Vector2 = delta / float(steps)
+	var cur: Vector2 = from_pos
+	for _i in range(steps):
+		cur = resolve_prop_collisions(zone_id, cur + step_v, actor_radius)
+	return cur
+
+
+func is_point_blocked(zone_id: String, pos: Vector2, actor_radius: float = 16.0) -> bool:
+	var bounds: Rect2 = get_zone_bounds(zone_id)
+	if not bounds.has_point(pos):
+		return true
+	var terrain: Dictionary = get_zone_terrain_obstacles(zone_id)
+	for b_v in terrain.get("blocked_rects", []):
+		var b_rc: Rect2 = b_v as Rect2
+		var exp_rc := Rect2(
+			b_rc.position.x - actor_radius,
+			b_rc.position.y - actor_radius,
+			b_rc.size.x + actor_radius * 2.0,
+			b_rc.size.y + actor_radius * 2.0
+		)
+		if exp_rc.has_point(pos):
+			return true
+	var bridge_rects: Array = terrain.get("bridge_rects", [])
+	for w_v in terrain.get("water_rects", []):
+		var w_rc: Rect2 = w_v as Rect2
+		var w_exp := Rect2(
+			w_rc.position.x - actor_radius,
+			w_rc.position.y - actor_radius,
+			w_rc.size.x + actor_radius * 2.0,
+			w_rc.size.y + actor_radius * 2.0
+		)
+		if w_exp.has_point(pos):
+			var on_b: bool = false
+			for bg_v in bridge_rects:
+				if _bridge_walk_rect_for_water(w_rc, bg_v as Rect2, actor_radius).has_point(pos):
+					on_b = true
+					break
+			if not on_b:
+				return true
+	return false
+
+
+func is_segment_clear(zone_id: String, from_pos: Vector2, to_pos: Vector2, actor_radius: float = 14.0) -> bool:
+	var dist: float = from_pos.distance_to(to_pos)
+	var samples: int = clampi(int(ceil(dist / 40.0)), 2, 24)
+	for i in range(1, samples):
+		var pt: Vector2 = from_pos.lerp(to_pos, float(i) / float(samples))
+		if is_point_blocked(zone_id, pt, actor_radius):
+			return false
+	return true
+
+
+func get_navigation_waypoint(zone_id: String, from_pos: Vector2, to_pos: Vector2) -> Vector2:
+	if is_segment_clear(zone_id, from_pos, to_pos, 12.0):
+		return to_pos
+	var terrain: Dictionary = get_zone_terrain_obstacles(zone_id)
+	var bridge_rects: Array = terrain.get("bridge_rects", [])
+	var blocked_rects: Array = terrain.get("blocked_rects", [])
+	var candidates: Array = []
+	for bg_v in bridge_rects:
+		var b_rc: Rect2 = bg_v as Rect2
+		var bc: Vector2 = b_rc.get_center()
+		var mouth_pad: float = 28.0
+		var exits: Array[Vector2] = [
+			Vector2(bc.x, b_rc.position.y - mouth_pad),
+			Vector2(bc.x, b_rc.end.y + mouth_pad),
+			Vector2(b_rc.position.x - mouth_pad, bc.y),
+			Vector2(b_rc.end.x + mouth_pad, bc.y),
+			bc
+		]
+		for ex in exits:
+			candidates.append({ "pt": ex, "is_bridge": true, "exits": exits })
+	for b_v in blocked_rects:
+		var rc: Rect2 = b_v as Rect2
+		var pad: float = 34.0
+		for cp in [
+			Vector2(rc.position.x - pad, rc.position.y - pad),
+			Vector2(rc.end.x + pad, rc.position.y - pad),
+			Vector2(rc.position.x - pad, rc.end.y + pad),
+			Vector2(rc.end.x + pad, rc.end.y + pad)
+		]:
+			candidates.append({ "pt": cp, "is_bridge": false, "exits": [] })
+	var best_wp: Vector2 = to_pos
+	var best_score: float = INF
+	for c_item in candidates:
+		var cand: Vector2 = c_item["pt"] as Vector2
+		if is_point_blocked(zone_id, cand, 10.0):
+			continue
+		if from_pos.distance_to(cand) < 24.0:
+			continue
+		if not is_segment_clear(zone_id, from_pos, cand, 10.0):
+			continue
+		var total_d: float = from_pos.distance_to(cand) + cand.distance_to(to_pos)
+		var reaches_target: bool = is_segment_clear(zone_id, cand, to_pos, 10.0)
+		if not reaches_target and bool(c_item["is_bridge"]):
+			for ex_v in (c_item["exits"] as Array):
+				var ex_pt: Vector2 = ex_v as Vector2
+				if ex_pt.distance_to(cand) > 20.0 and is_segment_clear(zone_id, cand, ex_pt, 10.0) and is_segment_clear(zone_id, ex_pt, to_pos, 10.0):
+					reaches_target = true
+					break
+		if not reaches_target:
+			total_d += 10000.0
+		if total_d < best_score:
+			best_score = total_d
+			best_wp = cand
+	return best_wp
 
 
 func _load_memory_campaign() -> void:

@@ -754,7 +754,7 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 	if target == null:
 		if en_pos.distance_to(spawn_pos) > 18.0:
 			var dir_back: Vector2 = (spawn_pos - en_pos).normalized()
-			en_pos += dir_back * float(en["move_speed"]) * slow_mult * delta
+			en_pos = MmoDatabase.resolve_prop_collisions(str(en["zone_id"]), en_pos + dir_back * float(en["move_speed"]) * slow_mult * delta, 18.0)
 			en["pos"] = en_pos
 			en["facing_left"] = dir_back.x < 0.0
 			en["state_phase"] = "move"
@@ -797,10 +797,8 @@ func _step_single_enemy(en: Dictionary, zone_profs: Array, bounds: Rect2, delta:
 		en["state_phase"] = "idle"
 	else:
 		var spd: float = float(en["move_speed"]) * (1.22 if int(en["phase"]) >= 2 else 1.0) * slow_mult
-		var next_p: Vector2 = en_pos + dir_t * spd * delta
+		var next_p: Vector2 = MmoDatabase.resolve_prop_collisions(str(en["zone_id"]), en_pos + dir_t * spd * delta, 18.0)
 		if next_p.distance_to(spawn_pos) <= (720.0 if bool(en["is_boss"]) else 520.0):
-			next_p.x = clampf(next_p.x, bounds.position.x, bounds.end.x)
-			next_p.y = clampf(next_p.y, bounds.position.y, bounds.end.y)
 			en["pos"] = next_p
 			en["state_phase"] = "move"
 		else:
@@ -1207,7 +1205,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 		"melee_burst":
 			if skill_id == "bat_cuc_bang":
 				vfx_type = "bat_cuc_bang"
-				var step_p: Vector2 = (prof.pos + dir * 92.0).clamp(bounds.position, bounds.end)
+				var step_p: Vector2 = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, prof.pos + dir * 92.0, 20.0)
 				prof.pos = step_p
 				center = prof.pos + dir * 48.0
 				poise_val = 48.0
@@ -1219,7 +1217,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			vfx_type = "flame_dash"
 			has_trail = true
 			start_pos = prof.pos
-			end_pos = (prof.pos + dir * (225.0 * dash_mult)).clamp(bounds.position, bounds.end)
+			end_pos = MmoDatabase.resolve_movement_segment(prof.zone_id, start_pos, prof.pos + dir * (225.0 * dash_mult), 20.0)
 			prof.pos = end_pos
 			center = start_pos.lerp(end_pos, 0.5)
 			hit_centers = [start_pos.lerp(end_pos, 0.35), end_pos]
@@ -1253,7 +1251,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			poise_val = 54.0
 		"wing_cyclone":
 			vfx_type = "wing_cyclone"
-			var lunge_p: Vector2 = (prof.pos + dir * 175.0).clamp(bounds.position, bounds.end)
+			var lunge_p: Vector2 = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, prof.pos + dir * 175.0, 20.0)
 			prof.pos = lunge_p
 			center = prof.pos
 			el_col = "#C77DFF"
@@ -1284,7 +1282,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			vfx_type = "thunder_blink"
 			has_trail = true
 			start_pos = prof.pos
-			end_pos = (prof.pos + dir * 280.0).clamp(bounds.position, bounds.end)
+			end_pos = MmoDatabase.resolve_movement_segment(prof.zone_id, start_pos, prof.pos + dir * 280.0, 20.0)
 			prof.pos = end_pos
 			center = start_pos.lerp(end_pos, 0.5)
 			hit_centers = [start_pos.lerp(end_pos, 0.35), end_pos]
@@ -2105,12 +2103,8 @@ func _apply_player_aoe_damage(
 
 		# Đẩy lùi / Hút gom & Choáng / Phá Thế
 		if str(en["ai_type"]) != "dummy":
-			var bounds: Rect2 = MmoDatabase.get_zone_bounds(zid)
 			var disp: Vector2 = ((center - en_pos).normalized() * 68.0) if pull_to_center else (kb_vec * (0.08 if bool(en["is_boss"]) else 0.22))
-			en["pos"] = Vector2(
-				clampf(en_pos.x + disp.x, bounds.position.x, bounds.end.x),
-				clampf(en_pos.y + disp.y, bounds.position.y, bounds.end.y)
-			)
+			en["pos"] = MmoDatabase.resolve_movement_segment(zid, en_pos, en_pos + disp, 18.0)
 			if stun_sec > 0.0 and (not bool(en["is_boss"]) or boss_stun_ok):
 				en["stun_timer"] = maxf(float(en["stun_timer"]), stun_sec * (0.55 if bool(en["is_boss"]) else 1.0))
 			if float(en["stagger_timer"]) <= 0.0:

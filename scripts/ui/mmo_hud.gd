@@ -1763,16 +1763,7 @@ func show_player_context_menu(peer_id: int, display_name: String, realm_label: S
 
 
 func _make_compact_util_btn_style(bg: Color, border: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 4.0
-	sb.content_margin_right = 4.0
-	sb.content_margin_top = 3.0
-	sb.content_margin_bottom = 3.0
-	return sb
+	return MmoUiStyle.make_beveled_card_style(bg, border, 1, 4, 5, 3, 2)
 
 
 func _style_compact_button(btn: Button, border_col: Color = Color("#475569"), bg_col: Color = Color(0.08, 0.11, 0.17, 0.92)) -> void:

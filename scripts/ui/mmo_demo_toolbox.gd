@@ -16,20 +16,20 @@ var _tabs: TabContainer
 # Tab 1: Đấu Kỹ
 var _skill_search: LineEdit
 var _skill_scope: String = "all"
-var _skill_filter_hb: HBoxContainer
+var _skill_filter_hb: HFlowContainer
 var _skill_list_vb: VBoxContainer
 
 # Tab 2: Bản Đồ
 var _map_search: LineEdit
 var _map_vol_filter: int = 0
 var _map_type_filter: String = "all"
-var _map_filter_hb: HBoxContainer
+var _map_filter_hb: HFlowContainer
 var _map_list_vb: VBoxContainer
 
 # Tab 3: Quái & Boss
 var _enemy_search: LineEdit
 var _enemy_kind_filter: String = "all"
-var _enemy_filter_hb: HBoxContainer
+var _enemy_filter_hb: HFlowContainer
 var _enemy_list_vb: VBoxContainer
 
 # Tab 4: Hỏa · Ngoại Hình · Đồng Hành
@@ -39,14 +39,14 @@ var _style_vb: VBoxContainer
 func _init() -> void:
 	name = "MmoDemoToolbox"
 	visible = false
-	z_index = 42
-	custom_minimum_size = Vector2(440, 520)
+	z_index = 46
+	custom_minimum_size = Vector2(436, 404)
 	set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	offset_left = -454
-	offset_top = -270
+	offset_left = -448
+	offset_top = -168
 	offset_right = -12
-	offset_bottom = 260
-	add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 18, 14, Color(0.95, 0.98, 1.0, 0.94)))
+	offset_bottom = 236
+	add_theme_stylebox_override("panel", MmoUiStyle.make_beveled_card_style(Color(0.035, 0.055, 0.095, 0.985), Color("#D4A351"), 2, 8, 12, 10, 2))
 	_build_ui()
 
 
@@ -61,8 +61,8 @@ func has_focused_text_input() -> bool:
 
 func open_studio(profile_dict: Dictionary) -> void:
 	_profile = profile_dict.duplicate(true)
-	refresh_content(_profile)
 	visible = true
+	refresh_content(_profile)
 
 
 func refresh_content(profile_dict: Dictionary) -> void:
@@ -115,6 +115,8 @@ func _build_ui() -> void:
 
 	_status_lbl = Label.new()
 	_status_lbl.text = "Viêm Đế [DEMO]"
+	_status_lbl.clip_text = true
+	_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_status_lbl.add_theme_font_size_override("font_size", 11)
 	_status_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
 	root_vb.add_child(_status_lbl)
@@ -172,8 +174,9 @@ func _build_tab_skills() -> void:
 	_skill_search.text_changed.connect(func(_t: String) -> void: _rebuild_skills_list())
 	vb.add_child(_skill_search)
 
-	_skill_filter_hb = HBoxContainer.new()
-	_skill_filter_hb.add_theme_constant_override("separation", 3)
+	_skill_filter_hb = HFlowContainer.new()
+	_skill_filter_hb.add_theme_constant_override("h_separation", 4)
+	_skill_filter_hb.add_theme_constant_override("v_separation", 4)
 	vb.add_child(_skill_filter_hb)
 
 	var sc := ScrollContainer.new()
@@ -199,8 +202,9 @@ func _build_tab_maps() -> void:
 	_map_search.text_changed.connect(func(_t: String) -> void: _rebuild_maps_list())
 	vb.add_child(_map_search)
 
-	_map_filter_hb = HBoxContainer.new()
-	_map_filter_hb.add_theme_constant_override("separation", 3)
+	_map_filter_hb = HFlowContainer.new()
+	_map_filter_hb.add_theme_constant_override("h_separation", 4)
+	_map_filter_hb.add_theme_constant_override("v_separation", 4)
 	vb.add_child(_map_filter_hb)
 
 	var sc := ScrollContainer.new()
@@ -238,8 +242,9 @@ func _build_tab_enemies() -> void:
 	clr_btn.pressed.connect(func() -> void: _send_gm("/clear_mobs"))
 	top_hb.add_child(clr_btn)
 
-	_enemy_filter_hb = HBoxContainer.new()
-	_enemy_filter_hb.add_theme_constant_override("separation", 3)
+	_enemy_filter_hb = HFlowContainer.new()
+	_enemy_filter_hb.add_theme_constant_override("h_separation", 4)
+	_enemy_filter_hb.add_theme_constant_override("v_separation", 4)
 	vb.add_child(_enemy_filter_hb)
 
 	var sc := ScrollContainer.new()
@@ -376,12 +381,16 @@ func _rebuild_skills_list() -> void:
 
 		var nm_lbl := Label.new()
 		nm_lbl.text = sname.split(" (")[0]
+		nm_lbl.clip_text = true
+		nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nm_lbl.add_theme_font_size_override("font_size", 11)
 		nm_lbl.add_theme_color_override("font_color", Color("#FFE599"))
 		info.add_child(nm_lbl)
 
 		var sub_lbl := Label.new()
 		sub_lbl.text = "%s · %s · R%d" % [sid, MmoDatabase.get_skill_scope_label(sdef), int(sdef.get("unlock_realm", 1))]
+		sub_lbl.clip_text = true
+		sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		sub_lbl.add_theme_font_size_override("font_size", 10)
 		sub_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		info.add_child(sub_lbl)
@@ -496,6 +505,8 @@ func _rebuild_maps_list() -> void:
 
 		var nm_lbl := Label.new()
 		nm_lbl.text = "%s%s" % ["★ " if is_cur else "", zname.split(" —")[0]]
+		nm_lbl.clip_text = true
+		nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nm_lbl.add_theme_font_size_override("font_size", 11)
 		nm_lbl.add_theme_color_override("font_color", Color("#80ED99") if is_cur else Color("#F8FAFC"))
 		info.add_child(nm_lbl)
@@ -504,6 +515,8 @@ func _rebuild_maps_list() -> void:
 		var type_txt: String = "Làng An Toàn" if ztype == "safe" else ("Up Quái" if ztype == "contest" else "Boss/PK")
 		var sub_lbl := Label.new()
 		sub_lbl.text = "%s · Q%d · %s · %d quái" % [zid, vol, type_txt, mob_cnt]
+		sub_lbl.clip_text = true
+		sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		sub_lbl.add_theme_font_size_override("font_size", 10)
 		sub_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		info.add_child(sub_lbl)
@@ -589,12 +602,16 @@ func _rebuild_enemies_list() -> void:
 
 		var nm_lbl := Label.new()
 		nm_lbl.text = "%s%s" % ["☠ " if is_b else "", ename]
+		nm_lbl.clip_text = true
+		nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nm_lbl.add_theme_font_size_override("font_size", 11)
 		nm_lbl.add_theme_color_override("font_color", Color("#FF99AC") if is_b else Color("#F8FAFC"))
 		info.add_child(nm_lbl)
 
 		var sub_lbl := Label.new()
 		sub_lbl.text = "%s · %s · HP %s" % [eid, str(edef.get("realm_label", "")), MmoUiStyle.fmt_num(float(edef.get("max_hp", 0)))]
+		sub_lbl.clip_text = true
+		sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		sub_lbl.add_theme_font_size_override("font_size", 10)
 		sub_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		info.add_child(sub_lbl)
@@ -689,6 +706,9 @@ func _rebuild_style_tab() -> void:
 		var oid: String = str(od.get("id", ""))
 		var ob := Button.new()
 		ob.text = str(od.get("name", oid))
+		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ob.clip_text = true
+		ob.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		ob.add_theme_font_size_override("font_size", 10)
 		ob.disabled = (cur_out == oid)
 		var cap_oid: String = oid
@@ -715,6 +735,9 @@ func _rebuild_style_tab() -> void:
 		var fid: String = str(fl.get("id", ""))
 		var fb := Button.new()
 		fb.text = str(fl.get("name", fid)).split(" (")[0]
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.clip_text = true
+		fb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		fb.add_theme_font_size_override("font_size", 10)
 		fb.add_theme_color_override("font_color", Color(str(fl.get("mid_hex", "#FF9F1C"))))
 		fb.disabled = (cur_fl == fid)
@@ -745,6 +768,9 @@ func _rebuild_style_tab() -> void:
 		var cid: String = str(cd.get("id", ""))
 		var cb := Button.new()
 		cb.text = str(cd.get("name", cid))
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.clip_text = true
+		cb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		cb.add_theme_font_size_override("font_size", 10)
 		cb.add_theme_color_override("font_color", Color(str(cd.get("color_hex", "#E0AAFF"))))
 		cb.disabled = (cur_comp == cid)

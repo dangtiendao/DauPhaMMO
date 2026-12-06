@@ -267,6 +267,33 @@ static func make_rarity_card_style(rarity_id: String, highlight: bool = false) -
 	return sb
 
 
+static func make_beveled_card_style(
+	bg_col: Color,
+	border_col: Color,
+	border_w: int = 1,
+	corner_r: int = 5,
+	pad_h: int = 8,
+	pad_v: int = 6,
+	accent_left_w: int = 3
+) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_color = border_col
+	sb.set_border_width_all(border_w)
+	sb.border_width_left = maxi(border_w, accent_left_w)
+	sb.border_width_top = maxi(border_w, 2)
+	sb.set_corner_radius_all(corner_r)
+	sb.content_margin_left = float(pad_h)
+	sb.content_margin_right = float(pad_h)
+	sb.content_margin_top = float(pad_v)
+	sb.content_margin_bottom = float(pad_v)
+	sb.shadow_color = Color(border_col.r * 0.14, border_col.g * 0.14, border_col.b * 0.16, 0.45)
+	sb.shadow_size = 4
+	sb.shadow_offset = Vector2(0, 2)
+	sb.anti_aliasing = true
+	return sb
+
+
 static func get_avatar_frame_tex(frame_id: String) -> Texture2D:
 	var key: String = frame_id.strip_edges()
 	if key != "" and not AVATAR_FRAME_PATHS.has(key):
@@ -534,7 +561,9 @@ static func animate_modal_open(modal: Control) -> void:
 		modal.modulate = Color.WHITE
 		modal.scale = Vector2.ONE
 		return
-	modal.pivot_offset = modal.size * 0.5
+	var target_w: float = maxf(modal.size.x, absf(modal.offset_right - modal.offset_left))
+	var target_h: float = maxf(modal.size.y, absf(modal.offset_bottom - modal.offset_top))
+	modal.pivot_offset = Vector2(target_w * 0.5, target_h * 0.5)
 	modal.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	modal.scale = Vector2(0.95, 0.95)
 	var tw: Tween = modal.create_tween()

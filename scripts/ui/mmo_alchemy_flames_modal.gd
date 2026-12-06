@@ -55,6 +55,8 @@ func _build_layout() -> void:
 	header_lbl = Label.new()
 	header_lbl.text = "🔥 LÒ LUYỆN ĐAN SƯ [L] & HỎA CHỦNG DỊ HỎA [H]"
 	header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_lbl.clip_text = true
+	header_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	header_lbl.add_theme_font_size_override("font_size", 14)
 	header_lbl.add_theme_color_override("font_color", Color("#FFD166"))
 	hdr.add_child(header_lbl)
@@ -79,19 +81,22 @@ func _build_layout() -> void:
 	tabs.add_child(tab_alc)
 
 	var left_vb := VBoxContainer.new()
-	left_vb.custom_minimum_size = Vector2(445, 0)
+	left_vb.custom_minimum_size = Vector2(430, 0)
 	left_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_vb.add_theme_constant_override("separation", 4)
 	tab_alc.add_child(left_vb)
 
 	var rec_title := Label.new()
 	rec_title.text = "DANH SÁCH %d ĐAN PHƯƠNG (PHẨM 1 → PHẨM 10)" % MmoDatabase.recipes_list.size()
+	rec_title.clip_text = true
+	rec_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	rec_title.add_theme_font_size_override("font_size", 11)
 	rec_title.add_theme_color_override("font_color", Color("#FFE599"))
 	left_vb.add_child(rec_title)
 
 	var sc_rec := ScrollContainer.new()
 	sc_rec.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc_rec.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left_vb.add_child(sc_rec)
 	recipes_vb = VBoxContainer.new()
 	recipes_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -118,6 +123,8 @@ func _build_layout() -> void:
 
 	var mg_t := Label.new()
 	mg_t.text = "🔥 MINI-GAME KHỐNG HỎA (GIỮ NHIỆT TRONG VÙNG 38% – 68%)"
+	mg_t.clip_text = true
+	mg_t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	mg_t.add_theme_font_size_override("font_size", 11)
 	mg_t.add_theme_color_override("font_color", Color("#FF9F1C"))
 	mg_vb.add_child(mg_t)
@@ -132,6 +139,8 @@ func _build_layout() -> void:
 
 	heat_status_lbl = Label.new()
 	heat_status_lbl.text = "Nhiệt độ: 52% · Bấm [Khai Lô Khống Hỏa] để bắt đầu giữ lửa 3.4 giây!"
+	heat_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heat_status_lbl.custom_minimum_size = Vector2(120, 0)
 	heat_status_lbl.add_theme_font_size_override("font_size", 11)
 	heat_status_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 	mg_vb.add_child(heat_status_lbl)
@@ -176,12 +185,15 @@ func _build_layout() -> void:
 
 	var fl_note := Label.new()
 	fl_note.text = "Thú Hỏa / Phân Hỏa có thể tinh luyện từ Ma Hạch hoặc săn Ma Thú; 23 Bản Nguyên Dị Hỏa mở khóa từ Đại Chiến Thủ Lĩnh & Bí Cảnh Đại Lục."
+	fl_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fl_note.custom_minimum_size = Vector2(160, 0)
 	fl_note.add_theme_font_size_override("font_size", 11)
 	fl_note.add_theme_color_override("font_color", Color("#72EFDD"))
 	tab_fl.add_child(fl_note)
 
 	var sc_fl := ScrollContainer.new()
 	sc_fl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc_fl.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tab_fl.add_child(sc_fl)
 	flames_vb = VBoxContainer.new()
 	flames_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -191,11 +203,12 @@ func _build_layout() -> void:
 
 func open_tab(tab_idx: int, prof_dict: Dictionary) -> void:
 	_profile = prof_dict.duplicate(true)
-	MmoUiStyle.animate_modal_open(self)
-	MmoUiStyle.play_ui_sfx("ui_open")
+	visible = true
 	if tabs != null:
 		tabs.current_tab = clampi(tab_idx, 0, 1)
 	refresh_content(_profile)
+	MmoUiStyle.animate_modal_open(self)
+	MmoUiStyle.play_ui_sfx("ui_open")
 
 
 func refresh_content(prof_dict: Dictionary) -> void:
@@ -243,6 +256,9 @@ func _rebuild_recipes_list(prof: PlayerProfile) -> void:
 
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		btn.add_theme_font_size_override("font_size", 11)
 		btn.icon = MmoUiStyle.get_item_icon_tex(out_id)
 		btn.expand_icon = true
@@ -252,6 +268,7 @@ func _rebuild_recipes_list(prof: PlayerProfile) -> void:
 			int(rec.get("tier", 1)), str(odef.get("name", out_id)),
 			int(rec.get("output_count", 1)), int(rec.get("req_soul", 5))
 		]
+		btn.tooltip_text = btn.text.strip_edges()
 		btn.add_theme_color_override("font_color", Color("#FFD166") if is_sel else (Color("#80ED99") if can_craft else Color("#94A3B8")))
 		var cap_r: String = rid
 		btn.pressed.connect(func() -> void:
@@ -428,6 +445,8 @@ func _rebuild_flames_list(prof: PlayerProfile) -> void:
 
 		var t_lbl := Label.new()
 		t_lbl.text = "%s  [%s]%s" % [str(fl.get("name", fid)), cat_tag, "  ★ ĐANG TRANG BỊ" if equipped else ""]
+		t_lbl.clip_text = true
+		t_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		t_lbl.add_theme_font_size_override("font_size", 12)
 		t_lbl.add_theme_color_override("font_color", Color("#FFD166") if equipped else (mid_col.lightened(0.25) if owned else Color("#64748B")))
 		info_vb.add_child(t_lbl)
@@ -437,9 +456,12 @@ func _rebuild_flames_list(prof: PlayerProfile) -> void:
 		st_lbl.text = "+%d%% ATK · +%d%% Luyện Đan · +%d%% EXP · Nguồn: %s" % [
 			atk_b, int(fl.get("alchemy_bonus_pct", 0)), int(fl.get("exp_bonus_pct", 0)), str(fl.get("chapter_source", ""))
 		]
+		st_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		st_lbl.custom_minimum_size = Vector2(120, 0)
 		st_lbl.add_theme_font_size_override("font_size", 11)
 		st_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if owned else Color("#475569"))
 		info_vb.add_child(st_lbl)
+		card.tooltip_text = "%s\n%s" % [t_lbl.text, st_lbl.text]
 
 		if owned:
 			var eq_btn := Button.new()

@@ -867,11 +867,22 @@ static func update_wings(
 				wing_left.texture = fallback_tex
 			if wing_right.texture != fallback_tex:
 				wing_right.texture = fallback_tex
+		wing_left.hframes = 1
+		wing_left.vframes = 1
+		wing_left.frame = 0
+		wing_right.hframes = 1
+		wing_right.vframes = 1
+		wing_right.frame = 0
 		if energy_mat != null:
 			if wing_left.material != energy_mat:
 				wing_left.material = energy_mat
 			if wing_right.material != energy_mat:
 				wing_right.material = energy_mat
+		else:
+			if wing_left.material != null:
+				wing_left.material = null
+			if wing_right.material != null:
+				wing_right.material = null
 		wing_left.centered = false
 		wing_right.centered = false
 		wing_left.flip_h = true

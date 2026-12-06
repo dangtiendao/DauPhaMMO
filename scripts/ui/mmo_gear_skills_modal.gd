@@ -304,11 +304,15 @@ func _build_layout() -> void:
 	hdr.add_child(h_info)
 
 	summary_lbl = Label.new()
+	summary_lbl.clip_text = true
+	summary_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	summary_lbl.add_theme_font_size_override("font_size", 14)
 	summary_lbl.add_theme_color_override("font_color", Color("#FFD166"))
 	h_info.add_child(summary_lbl)
 
 	sub_summary_lbl = Label.new()
+	sub_summary_lbl.clip_text = true
+	sub_summary_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	sub_summary_lbl.add_theme_font_size_override("font_size", 11)
 	sub_summary_lbl.add_theme_color_override("font_color", Color("#80ED99"))
 	h_info.add_child(sub_summary_lbl)
@@ -338,7 +342,7 @@ func _build_tab_gear() -> void:
 
 	# CỘT TRÁI: Paper-Doll Preview 165px + 10 Ô Đang Trang Bị + Bộ Set + 3 Rãnh Ma Hạch
 	var left_vb := VBoxContainer.new()
-	left_vb.custom_minimum_size = Vector2(475, 0)
+	left_vb.custom_minimum_size = Vector2(445, 0)
 	left_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_vb.add_theme_constant_override("separation", 5)
 	tab_gear.add_child(left_vb)
@@ -400,7 +404,9 @@ func _build_tab_gear() -> void:
 
 	_transmog_opt = OptionButton.new()
 	_transmog_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_transmog_opt.custom_minimum_size = Vector2(110, 22)
+	_transmog_opt.custom_minimum_size = Vector2(96, 22)
+	_transmog_opt.clip_text = true
+	_transmog_opt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_transmog_opt.add_theme_font_size_override("font_size", 10)
 	_transmog_opt.add_item("🔓 Ngoại hình: Theo Giáp", 0)
 	for oi in range(PlayerProfile.OUTFITS.size()):
@@ -411,12 +417,15 @@ func _build_tab_gear() -> void:
 
 	var l_title := Label.new()
 	l_title.text = "TRANG BỊ ĐANG MẶC (10 Ô · CƯỜNG HÓA & THÁO · NHẤN Ô TRÊN ĐỂ CUỘN NHANH)"
+	l_title.clip_text = true
+	l_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l_title.add_theme_font_size_override("font_size", 11)
 	l_title.add_theme_color_override("font_color", Color("#FFE599"))
 	left_vb.add_child(l_title)
 
 	_slots_scroll = ScrollContainer.new()
 	_slots_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_slots_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left_vb.add_child(_slots_scroll)
 	slots_vb = VBoxContainer.new()
 	slots_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -425,7 +434,11 @@ func _build_tab_gear() -> void:
 
 	set_bonus_lbl = Label.new()
 	set_bonus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	set_bonus_lbl.add_theme_font_size_override("font_size", 11)
+	set_bonus_lbl.custom_minimum_size = Vector2(120, 0)
+	set_bonus_lbl.clip_text = true
+	set_bonus_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	set_bonus_lbl.max_lines_visible = 2
+	set_bonus_lbl.add_theme_font_size_override("font_size", 10)
 	set_bonus_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
 	left_vb.add_child(set_bonus_lbl)
 
@@ -441,6 +454,8 @@ func _build_tab_gear() -> void:
 
 	core_picker = OptionButton.new()
 	core_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	core_picker.clip_text = true
+	core_picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	core_picker.add_theme_font_size_override("font_size", 11)
 	core_picker.item_selected.connect(_on_core_picker_selected)
 	sock_hdr.add_child(core_picker)
@@ -451,12 +466,15 @@ func _build_tab_gear() -> void:
 
 	# CỘT PHẢI: Túi Nạp Giới (Action Bar + Bộ lọc + So sánh chỉ số) + Đan Dược & Nguyên Liệu
 	var right_vb := VBoxContainer.new()
+	right_vb.custom_minimum_size = Vector2(415, 0)
 	right_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_vb.add_theme_constant_override("separation", 5)
 	tab_gear.add_child(right_vb)
 
 	bag_title_lbl = Label.new()
 	bag_title_lbl.text = "TÚI TRANG BỊ NẠP GIỚI (0/48 — DI CHUỘT SO SÁNH VỚI ĐỒ ĐANG MẶC)"
+	bag_title_lbl.clip_text = true
+	bag_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bag_title_lbl.add_theme_font_size_override("font_size", 11)
 	bag_title_lbl.add_theme_color_override("font_color", Color("#70D6FF"))
 	right_vb.add_child(bag_title_lbl)
@@ -469,6 +487,8 @@ func _build_tab_gear() -> void:
 	_quick_equip_btn = Button.new()
 	_quick_equip_btn.text = "⚡ Mặc Nhanh Mạnh Nhất"
 	_quick_equip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_equip_btn.clip_text = true
+	_quick_equip_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_quick_equip_btn.add_theme_font_size_override("font_size", 11)
 	_quick_equip_btn.add_theme_color_override("font_color", Color("#80ED99"))
 	_quick_equip_btn.tooltip_text = "Tự động chọn và mặc món mạnh nhất cho từng ô nếu mạnh hơn đồ đang mặc (+5 Chiến Lực)."
@@ -478,6 +498,8 @@ func _build_tab_gear() -> void:
 	_quick_salvage_btn = Button.new()
 	_quick_salvage_btn.text = "♻ Phân Rã Phàm/Linh"
 	_quick_salvage_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_salvage_btn.clip_text = true
+	_quick_salvage_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_quick_salvage_btn.add_theme_font_size_override("font_size", 11)
 	_quick_salvage_btn.add_theme_color_override("font_color", Color("#FFD166"))
 	_quick_salvage_btn.tooltip_text = "Xác nhận 2 bước để phân rã nhanh mọi đồ Phàm/Linh yếu hơn đồ đang mặc."
@@ -511,6 +533,7 @@ func _build_tab_gear() -> void:
 
 	var sc_bag := ScrollContainer.new()
 	sc_bag.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc_bag.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right_vb.add_child(sc_bag)
 	bag_vb = VBoxContainer.new()
 	bag_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -519,12 +542,15 @@ func _build_tab_gear() -> void:
 
 	var it_title := Label.new()
 	it_title.text = "ĐAN DƯỢC, MA HẠCH & DƯỢC THẢO"
+	it_title.clip_text = true
+	it_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	it_title.add_theme_font_size_override("font_size", 11)
 	it_title.add_theme_color_override("font_color", Color("#52B788"))
 	right_vb.add_child(it_title)
 
 	var sc_items := ScrollContainer.new()
 	sc_items.custom_minimum_size = Vector2(0, 140)
+	sc_items.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right_vb.add_child(sc_items)
 	items_vb = VBoxContainer.new()
 	items_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -553,7 +579,7 @@ func _build_tab_skills() -> void:
 	filter_row.add_child(scope_filter_hb)
 
 	_skill_search_edit = LineEdit.new()
-	_skill_search_edit.custom_minimum_size = Vector2(215, 28)
+	_skill_search_edit.custom_minimum_size = Vector2(180, 28)
 	_skill_search_edit.placeholder_text = "🔍 Tìm tên Đấu Kỹ..."
 	_skill_search_edit.clear_button_enabled = true
 	_skill_search_edit.add_theme_font_size_override("font_size", 11)
@@ -581,6 +607,7 @@ func _build_tab_skills() -> void:
 
 	var sc_sk := ScrollContainer.new()
 	sc_sk.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc_sk.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tab_skills.add_child(sc_sk)
 	skills_vb = VBoxContainer.new()
 	skills_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -925,6 +952,8 @@ func _rebuild_equipped_slots(prof: PlayerProfile) -> void:
 		row.add_child(txt_vb)
 
 		var name_lbl := Label.new()
+		name_lbl.clip_text = true
+		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_lbl.add_theme_font_size_override("font_size", 11)
 		if inst.is_empty():
 			name_lbl.text = "%s — (Trống)" % sname
@@ -937,6 +966,8 @@ func _rebuild_equipped_slots(prof: PlayerProfile) -> void:
 		if not inst.is_empty():
 			var st_lbl := Label.new()
 			st_lbl.text = EquipmentSystem.format_stats_line(inst)
+			st_lbl.clip_text = true
+			st_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			st_lbl.add_theme_font_size_override("font_size", 11)
 			st_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 			txt_vb.add_child(st_lbl)
@@ -966,9 +997,11 @@ func _rebuild_equipped_slots(prof: PlayerProfile) -> void:
 	if set_bonus_lbl != null:
 		if prof.active_set_lines.is_empty():
 			set_bonus_lbl.text = "✦ Bộ Trang Bị (Set Bonus): Chưa kích hoạt (mặc 2+ món cùng bộ để kích hoạt)"
+			set_bonus_lbl.tooltip_text = set_bonus_lbl.text
 			set_bonus_lbl.add_theme_color_override("font_color", Color("#64748B"))
 		else:
 			set_bonus_lbl.text = "✦ Bộ Đang Kích Hoạt: " + " | ".join(prof.active_set_lines)
+			set_bonus_lbl.tooltip_text = set_bonus_lbl.text
 			set_bonus_lbl.add_theme_color_override("font_color", Color("#72EFDD"))
 
 
@@ -1014,12 +1047,15 @@ func _rebuild_core_sockets(prof: PlayerProfile) -> void:
 		var cur_core: String = str(prof.weapon_core_sockets[idx]) if idx < prof.weapon_core_sockets.size() else ""
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		btn.add_theme_font_size_override("font_size", 11)
 		var cap_idx: int = idx
 		if cur_core != "":
 			var cdef2: Dictionary = MmoDatabase.get_item_def(cur_core)
 			var ccol: Color = prof.get_core_socket_def(cur_core).get("color", Color("#FFD166")) as Color
 			btn.text = "💎 Rãnh %d: %s (Tháo)" % [idx + 1, str(cdef2.get("name", cur_core))]
+			btn.tooltip_text = btn.text
 			btn.add_theme_color_override("font_color", ccol)
 			btn.pressed.connect(func() -> void:
 				MmoUiStyle.play_ui_sfx("ui_click")
@@ -1028,6 +1064,7 @@ func _rebuild_core_sockets(prof: PlayerProfile) -> void:
 		elif _selected_core_id != "":
 			var cdef3: Dictionary = MmoDatabase.get_item_def(_selected_core_id)
 			btn.text = "+ Khảm Rãnh %d (%s)" % [idx + 1, str(cdef3.get("name", _selected_core_id))]
+			btn.tooltip_text = btn.text
 			var cap_cid: String = _selected_core_id
 			btn.pressed.connect(func() -> void:
 				MmoUiStyle.play_ui_sfx("ui_click")
@@ -1035,6 +1072,7 @@ func _rebuild_core_sockets(prof: PlayerProfile) -> void:
 			)
 		else:
 			btn.text = "Rãnh %d: (Trống)" % (idx + 1)
+			btn.tooltip_text = btn.text
 			btn.disabled = true
 		sockets_hb.add_child(btn)
 
@@ -1240,12 +1278,16 @@ func _rebuild_gear_bag(prof: PlayerProfile) -> void:
 
 		var nm_lbl := Label.new()
 		nm_lbl.text = "%s%s" % [EquipmentSystem.get_item_display_name(inst), "  ▲ MẠNH HƠN" if is_stronger else ""]
+		nm_lbl.clip_text = true
+		nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nm_lbl.add_theme_font_size_override("font_size", 11)
 		nm_lbl.add_theme_color_override("font_color", Color("#80ED99") if is_stronger else rcol)
 		txt_vb.add_child(nm_lbl)
 
 		var st_lbl := Label.new()
 		st_lbl.text = EquipmentSystem.format_stats_line(inst)
+		st_lbl.clip_text = true
+		st_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		st_lbl.add_theme_font_size_override("font_size", 11)
 		st_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 		txt_vb.add_child(st_lbl)
@@ -1306,6 +1348,8 @@ func _rebuild_inventory_items(prof: PlayerProfile) -> void:
 
 		var lbl := Label.new()
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.clip_text = true
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		lbl.add_theme_font_size_override("font_size", 11)
 		lbl.text = "%s  ×%d" % [str(idef.get("name", iid)), cnt]
 		lbl.add_theme_color_override("font_color", icol)
@@ -1355,6 +1399,8 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		hb.add_child(vb)
 		var t_lbl := Label.new()
 		t_lbl.text = "[%s] %s · Lv.%d" % [keys[i], str(sdef.get("name", sid)).split(" (")[0], sk_lv]
+		t_lbl.clip_text = true
+		t_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		t_lbl.add_theme_font_size_override("font_size", 11)
 		t_lbl.add_theme_color_override("font_color", sb.border_color if sk_lv >= 5 else k_cols[i])
 		vb.add_child(t_lbl)
@@ -1365,9 +1411,12 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			int(round(float(eff_sdef.get("radius_px", sdef.get("radius_px", 120))))),
 			int(eff_sdef.get("max_targets", 6))
 		]
+		s_lbl.clip_text = true
+		s_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		s_lbl.add_theme_font_size_override("font_size", 11)
 		s_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
 		vb.add_child(s_lbl)
+		card.tooltip_text = "%s\n%s" % [t_lbl.text, s_lbl.text]
 
 	# 2. Thanh Lọc Phạm Vi (Tất Cả / Dùng Chung / Riêng Hệ kèm bộ đếm thực tế; mở rộng All 6 Hệ cho Demo Sandbox)
 	_clear_children(scope_filter_hb)
@@ -1488,6 +1537,8 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		var eq_s: String = ("  ★ ĐANG GẮN [%s]" % bound_key) if bound_key != "" else ""
 		var lv_tag: String = " · Lv.%d/%d" % [sk_lv, SkillProgression.MAX_SKILL_LEVEL] if is_unlocked else ""
 		title_lbl.text = "%s%s  [%s · %s]%s" % [str(sdef.get("name", sid)), lv_tag, cat_tag, sc_tag, eq_s]
+		title_lbl.clip_text = true
+		title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		title_lbl.add_theme_font_size_override("font_size", 12)
 		title_lbl.add_theme_color_override("font_color", tier_col if (is_unlocked and sk_lv >= 5) else (Color("#FFD166") if bound_key != "" else (Color("#F8FAFC") if is_unlocked else Color("#64748B"))))
 		info_vb.add_child(title_lbl)
@@ -1516,6 +1567,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			lock_s
 		]
 		stat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stat_lbl.custom_minimum_size = Vector2(120, 0)
 		stat_lbl.add_theme_font_size_override("font_size", 11)
 		stat_lbl.add_theme_color_override("font_color", Color("#72EFDD") if is_unlocked else Color("#FF6B6B"))
 		info_vb.add_child(stat_lbl)
@@ -1523,6 +1575,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 		var desc_lbl := Label.new()
 		desc_lbl.text = str(sdef.get("description", ""))
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.custom_minimum_size = Vector2(120, 0)
 		desc_lbl.add_theme_font_size_override("font_size", 11)
 		desc_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if is_unlocked else Color("#64748B"))
 		info_vb.add_child(desc_lbl)
@@ -1533,7 +1586,7 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			xp_hb.add_theme_constant_override("separation", 8)
 			info_vb.add_child(xp_hb)
 			var xp_bar := ProgressBar.new()
-			xp_bar.custom_minimum_size = Vector2(140, 12)
+			xp_bar.custom_minimum_size = Vector2(100, 12)
 			xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			xp_bar.show_percentage = false
 			if sk_lv >= SkillProgression.MAX_SKILL_LEVEL:
@@ -1545,6 +1598,9 @@ func _rebuild_skills_tab(prof: PlayerProfile) -> void:
 			MmoUiStyle.style_progress_bar(xp_bar, tier_col if sk_lv >= 5 else Color("#2EC4B6"), Color(0.05, 0.07, 0.11, 0.92), Color("#334155"))
 			xp_hb.add_child(xp_bar)
 			var xp_lbl := Label.new()
+			xp_lbl.clip_text = true
+			xp_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			xp_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			xp_lbl.add_theme_font_size_override("font_size", 10)
 			xp_lbl.add_theme_color_override("font_color", Color("#FFE599") if sk_lv >= cap_lv_r else Color("#94A3B8"))
 			if sk_lv >= SkillProgression.MAX_SKILL_LEVEL:

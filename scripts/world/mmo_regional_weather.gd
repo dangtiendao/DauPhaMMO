@@ -10,6 +10,22 @@ const SHADER_AMBIENT_MIST_PATH: String = "res://assets/shaders/ambient_mist.gdsh
 static var _ambient_mist_shader: Shader = null
 
 
+static func get_wind_vector_for_preset(preset: String) -> Vector2:
+	match preset:
+		"desert_sandstorm":
+			return Vector2(1.0, 0.25).normalized() * 1.35
+		"blood_rain":
+			return Vector2(-0.45, 0.90).normalized() * 1.15
+		"yunlan_clouds":
+			return Vector2(0.95, 0.18).normalized() * 0.95
+		"forest_fireflies":
+			return Vector2(0.85, 0.22).normalized() * 0.72
+		"tower_embers", "volcanic_embers":
+			return Vector2(0.18, -1.0).normalized() * 0.85
+		_:
+			return Vector2(0.82, 0.15).normalized() * 0.62
+
+
 static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, overlay_root: Node2D) -> void:
 	if overlay_root == null or DisplayServer.get_name() == "headless":
 		return
@@ -28,6 +44,7 @@ static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, ove
 	var god_ray_strength: float = 0.14
 	var ray_color := Color(1.0, 0.95, 0.80, 1.0)
 	var ray_angle: float = 0.45
+	var sun_dapple_strength: float = 0.0
 
 	match preset:
 		"forest_fireflies":
@@ -35,6 +52,7 @@ static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, ove
 			mist_density = 0.22
 			wind_dir = Vector2(-0.016, 0.005)
 			god_ray_strength = 0.16
+			sun_dapple_strength = 0.14
 			ray_color = Color(0.84, 0.98, 0.70, 1.0)
 			ray_angle = 0.50
 		"yunlan_clouds":
@@ -42,6 +60,7 @@ static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, ove
 			mist_density = 0.42
 			wind_dir = Vector2(-0.028, -0.004)
 			god_ray_strength = 0.10
+			sun_dapple_strength = 0.06
 			ray_color = Color(0.95, 0.98, 1.0, 1.0)
 			ray_angle = 0.42
 		"blood_rain":
@@ -56,6 +75,7 @@ static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, ove
 			mist_density = 0.34
 			wind_dir = Vector2(-0.072, -0.012)
 			god_ray_strength = 0.05
+			sun_dapple_strength = 0.05
 			ray_color = Color(1.0, 0.88, 0.62, 0.85)
 			ray_angle = 0.55
 		"tower_embers", "volcanic_embers":
@@ -78,6 +98,7 @@ static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, ove
 			mist_density = 0.12
 			wind_dir = Vector2(-0.014, 0.004)
 			god_ray_strength = 0.14
+			sun_dapple_strength = 0.10
 			ray_color = Color(1.0, 0.95, 0.80, 1.0)
 			ray_angle = 0.45
 
@@ -87,6 +108,7 @@ static func _attach_atmosphere_mist_layer(preset: String, map_size: Vector2, ove
 	mat.set_shader_parameter("wind_dir", wind_dir)
 	mat.set_shader_parameter("mist_density", mist_density)
 	mat.set_shader_parameter("god_ray_strength", god_ray_strength)
+	mat.set_shader_parameter("sun_dapple_strength", sun_dapple_strength)
 	mat.set_shader_parameter("ray_color", ray_color)
 	mat.set_shader_parameter("ray_angle", ray_angle)
 
@@ -294,4 +316,110 @@ static func build_weather_for_zone(zone_id: String, map_size: Vector2, overlay_r
 			VfxAssets.configure_glow_particles(qi, Color("#FFF8D6"), Color("#FFD166"), false)
 			qi.modulate.a = 0.72
 			overlay_root.add_child(qi)
+
+	_attach_foliage_and_wind_layers(preset, zone_id, map_size, overlay_root, zdef, p_scale)
 	return preset
+
+
+static func _attach_foliage_and_wind_layers(
+	preset: String,
+	zone_id: String,
+	map_size: Vector2,
+	overlay_root: Node2D,
+	zdef: Dictionary,
+	p_scale: float
+) -> void:
+	var lid: String = zone_id.to_lower()
+	var bt: String = str(zdef.get("base_tile", "")).to_lower()
+	var foliage_tex_path: String = ""
+	var foliage_tint := Color(1.0, 1.0, 1.0, 0.84)
+	var base_amount: int = 24
+	if preset == "forest_fireflies":
+		foliage_tex_path = "res://assets/sprites/vfx/leaf_bamboo.png" if (lid.find("truc") != -1 or lid.find("hau_son") != -1 or bt.find("bamboo") != -1) else "res://assets/sprites/vfx/leaf_autumn.png"
+		base_amount = 30
+	elif preset == "yunlan_clouds":
+		foliage_tex_path = "res://assets/sprites/vfx/snowflake_pixel.png"
+		foliage_tint = Color(0.90, 0.96, 1.0, 0.86)
+		base_amount = 34
+	elif lid.find("hoa_tong") != -1 or lid.find("wedding") != -1 or lid.find("yeu_hoa") != -1 or bt.find("blossom") != -1:
+		foliage_tex_path = "res://assets/sprites/vfx/petal_blossom.png"
+		base_amount = 28
+	elif preset == "golden_qi":
+		foliage_tex_path = "res://assets/sprites/vfx/petal_blossom.png" if (lid.find("o_than") != -1 or lid.find("tieu_gia") != -1) else "res://assets/sprites/vfx/leaf_autumn.png"
+		base_amount = 16
+
+	var wind_v: Vector2 = get_wind_vector_for_preset(preset)
+	if foliage_tex_path != "" and ResourceLoader.exists(foliage_tex_path):
+		var f_tex: Texture2D = load(foliage_tex_path) as Texture2D
+		if f_tex != null:
+			var foliage := CPUParticles2D.new()
+			foliage.name = "WeatherFallingFoliage"
+			foliage.position = map_size * 0.5
+			foliage.emitting = true
+			foliage.preprocess = 3.0
+			foliage.amount = maxi(5, int(round(float(base_amount) * p_scale)))
+			foliage.lifetime = 6.2
+			foliage.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			foliage.emission_rect_extents = Vector2(map_size.x * 0.50, map_size.y * 0.48)
+			foliage.direction = Vector2(maxf(0.35, wind_v.x), 0.72).normalized()
+			foliage.spread = 28.0
+			foliage.gravity = Vector2(wind_v.x * 16.0, 14.0)
+			foliage.initial_velocity_min = 24.0
+			foliage.initial_velocity_max = 58.0
+			foliage.angular_velocity_min = -95.0
+			foliage.angular_velocity_max = 115.0
+			foliage.scale_amount_min = 0.44
+			foliage.scale_amount_max = 0.72
+			foliage.texture = f_tex
+			foliage.color_ramp = make_soft_ambient_gradient(foliage_tint)
+			foliage.color = Color.WHITE
+			overlay_root.add_child(foliage)
+
+	# Lớp sương mù sát mặt đất dọc sông/thung lũng
+	if MmoPlatform.should_enable_atmosphere_mist():
+		var gm := CPUParticles2D.new()
+		gm.name = "WeatherGroundMist"
+		gm.position = map_size * 0.5
+		gm.emitting = true
+		gm.preprocess = 2.5
+		gm.amount = maxi(4, int(round(14.0 * p_scale)))
+		gm.lifetime = 8.0
+		gm.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		gm.emission_rect_extents = Vector2(map_size.x * 0.48, map_size.y * 0.46)
+		gm.direction = Vector2(wind_v.x, wind_v.y * 0.35).normalized()
+		gm.spread = 14.0
+		gm.gravity = Vector2.ZERO
+		gm.initial_velocity_min = 12.0
+		gm.initial_velocity_max = 26.0
+		gm.scale_amount_min = 2.6
+		gm.scale_amount_max = 4.8
+		gm.texture = VfxAssets.get_smoke_puff_texture()
+		gm.scale_amount_curve = VfxAssets.get_scale_smoke_curve()
+		var gm_col := Color(0.86, 0.94, 0.98, 0.10) if preset != "blood_rain" else Color(0.68, 0.24, 0.38, 0.12)
+		gm.color_ramp = make_soft_ambient_gradient(gm_col)
+		gm.color = Color.WHITE
+		overlay_root.add_child(gm)
+
+	# Dải gió lùa mảnh cho vùng núi, rừng tre & sa mạc
+	if preset in ["forest_fireflies", "yunlan_clouds", "desert_sandstorm", "golden_qi"]:
+		var gusts := CPUParticles2D.new()
+		gusts.name = "WeatherWindGusts"
+		gusts.position = map_size * 0.5
+		gusts.emitting = true
+		gusts.preprocess = 1.6
+		gusts.amount = maxi(3, int(round(12.0 * p_scale)))
+		gusts.lifetime = 2.6
+		gusts.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		gusts.emission_rect_extents = Vector2(map_size.x * 0.50, map_size.y * 0.48)
+		gusts.direction = wind_v.normalized()
+		gusts.spread = 8.0
+		gusts.gravity = Vector2.ZERO
+		gusts.initial_velocity_min = 150.0
+		gusts.initial_velocity_max = 260.0
+		gusts.particle_flag_align_y = true
+		gusts.scale_amount_min = 0.55
+		gusts.scale_amount_max = 1.15
+		gusts.texture = VfxAssets.get_spark_streak_texture()
+		gusts.color_ramp = make_soft_ambient_gradient(Color(0.92, 0.96, 1.0, 0.16))
+		gusts.color = Color.WHITE
+		overlay_root.add_child(gusts)

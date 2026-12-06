@@ -1103,6 +1103,24 @@ func _run_offline_and_unit_suites() -> void:
 	var cnt_ui_vol5: int = hud_inst.guild_world_modal.world_map_vb.get_child_count()
 	_assert(cnt_ui_villages >= 22 and cnt_ui_grinds >= 20 and cnt_ui_vol5 == 11, "Bộ lọc Bản Đồ [M] phải lọc chính xác Làng (%d), Up Quái (%d) và Quyển V (%d)" % [cnt_ui_villages, cnt_ui_grinds, cnt_ui_vol5])
 
+	# Kiểm tra 2 chế độ Bản Đồ [M] (Tranh Đại Lục vs Lưới 64 Map) + Minimap base_tile + Tile 256x256
+	hud_inst.guild_world_modal._map_view_mode = "map"
+	hud_inst.guild_world_modal._refresh_world_map_tab()
+	var mode_map_ok: bool = hud_inst.guild_world_modal._continental_canvas.visible and (not hud_inst.guild_world_modal._map_scroll.visible)
+	hud_inst.guild_world_modal._map_view_mode = "grid"
+	hud_inst.guild_world_modal._refresh_world_map_tab()
+	var mode_grid_ok: bool = (not hud_inst.guild_world_modal._continental_canvas.visible) and hud_inst.guild_world_modal._map_scroll.visible
+	hud_inst.guild_world_modal._map_view_mode = "map"
+	hud_inst.guild_world_modal._refresh_world_map_tab()
+	var mm_snap_v2: Dictionary = world_inst.get_minimap_snapshot()
+	var cs_tex: Texture2D = MmoUiStyle.get_tex("res://assets/sprites/tiles/courtyard_stone.png")
+	_assert(
+		mode_map_ok and mode_grid_ok
+		and str(mm_snap_v2.get("base_tile", "")) != ""
+		and cs_tex != null and cs_tex.get_size() == Vector2(256, 256),
+		"Bản Đồ [M] 2 chế độ + Minimap base_tile + Tile courtyard_stone 256x256 phải hoạt động đúng"
+	)
+
 	# Kiểm tra Sổ Pending Art Assets đã xuất sẵn cho bước vẽ ảnh sau này
 	_assert(FileAccess.file_exists("res://data/canon_expansion/pending_art_manifest.json") and FileAccess.file_exists("res://docs/story_canon/PENDING_ART_ASSETS.md"), "Phải có đủ sổ pending_art_manifest.json và PENDING_ART_ASSETS.md theo dõi tài nguyên ảnh chờ bổ sung")
 
@@ -1223,6 +1241,7 @@ func _run_offline_and_unit_suites() -> void:
 	await _suite_20_demo_account_and_studio(host, world_inst, hud_inst, tmp_db)
 	await _suite_21_skill_mastery_leveling(host, world_inst, hud_inst, tmp_db)
 	await _suite_22_hybrid_paper_doll_and_overhaul_sync(host, world_inst, hud_inst)
+	await _suite_23_map_blocking_rivers_and_weather(world_inst)
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()
@@ -3254,6 +3273,177 @@ func _suite_22_hybrid_paper_doll_and_overhaul_sync(_host: PlayerProfile, _world_
 				npc_bad += 1
 	_assert(npc_cnt == 105 and npc_bad == 0, "Toàn bộ 105/105 NPC phải đạt chuẩn 512x128 4x1 (count=%d, bad=%d)" % [npc_cnt, npc_bad])
 	await get_tree().process_frame
+
+
+func _suite_23_map_blocking_rivers_and_weather(world_inst: Node2D) -> void:
+	print("--- [Suite 23] Terrain Blocking, Rivers/Bridges, Navigation & 5-Layer Weather ---")
+	var wave4_paths: Array[String] = [
+		"res://assets/sprites/tiles/river_water.png",
+		"res://assets/sprites/tiles/river_lava.png",
+		"res://assets/sprites/tiles/wood_bridge.png",
+		"res://assets/sprites/tiles/stone_bridge.png",
+		"res://assets/sprites/props/bamboo_thicket.png",
+		"res://assets/sprites/props/city_wall_h.png",
+		"res://assets/sprites/props/city_wall_v.png",
+		"res://assets/sprites/props/waterfall_cliff.png",
+		"res://assets/sprites/props/river_reeds.png",
+		"res://assets/sprites/props/lotus_pad.png",
+		"res://assets/sprites/props/ancient_dead_tree.png",
+		"res://assets/sprites/vfx/leaf_bamboo.png",
+		"res://assets/sprites/vfx/leaf_autumn.png",
+		"res://assets/sprites/vfx/petal_blossom.png",
+		"res://assets/sprites/vfx/snowflake_pixel.png"
+	]
+	var missing_w4: int = 0
+	for wp in wave4_paths:
+		if not FileAccess.file_exists(wp):
+			missing_w4 += 1
+	_assert(missing_w4 == 0, "Toàn bộ 15/15 tài nguyên Wave 4 (sông, cầu, thác, rào, lá rơi) phải tồn tại (missing=%d)" % missing_w4)
+
+	var wave5_paths: PackedStringArray = [
+		"res://assets/shaders/water_shoreline.gdshader",
+		"res://assets/sprites/tiles/river_bank_north.png",
+		"res://assets/sprites/tiles/stepping_path.png",
+		"res://assets/sprites/props/bridge_abutment.png",
+		"res://assets/sprites/props/stone_terrace_step.png",
+		"res://assets/sprites/props/vista_mountains.png",
+		"res://assets/sprites/props/fg_bamboo_canopy.png",
+		"res://assets/sprites/props/shore_foam_pebbles.png"
+	]
+	var missing_w5: int = 0
+	for wp5 in wave5_paths:
+		if not FileAccess.file_exists(wp5):
+			missing_w5 += 1
+	_assert(missing_w5 == 0, "Toàn bộ 8/8 tài nguyên chiều sâu 2.5D Wave 5 (shader, bờ sông, đường mòn, núi xa, tán lá) phải tồn tại (missing=%d)" % missing_w5)
+
+	var wave6_paths: PackedStringArray = [
+		"res://assets/sprites/props/mountain_peak_tall.png",
+		"res://assets/sprites/props/mountain_ridge_wide.png",
+		"res://assets/sprites/props/citadel_main_keep.png",
+		"res://assets/sprites/props/fortress_watchtower.png",
+		"res://assets/sprites/props/forest_canopy_cluster.png",
+		"res://assets/sprites/props/stone_plinth_edge.png",
+		"res://assets/sprites/props/calm_stone_canal_border.png"
+	]
+	var missing_w6: int = 0
+	for wp6 in wave6_paths:
+		if not FileAccess.file_exists(wp6):
+			missing_w6 += 1
+	_assert(missing_w6 == 0, "Toàn bộ 7/7 hero asset đa ô Wave 6 (thành trì, đỉnh núi, cụm rừng, thềm đá) phải tồn tại (missing=%d)" % missing_w6)
+	var cm_shader: String = FileAccess.get_file_as_string("res://assets/shaders/char_motion_polish.gdshader")
+	_assert(cm_shader.find("dark_outline_strength") != -1, "Shader nhân vật/quái phải hỗ trợ viền tối 1px tách nền")
+
+	# 1. Kiểm tra đồng bộ tất cả 64 map chính: không map nào trống địa hình, ambient sáng rõ, có structures đa ô và không default_spawn nào bị kẹt
+	var all_ids: Array = []
+	for zid in MmoDatabase.mmo_zone_order:
+		if not all_ids.has(zid):
+			all_ids.append(zid)
+	for zid2 in MmoDatabase.canon_zones_order:
+		if not all_ids.has(zid2):
+			all_ids.append(zid2)
+	var enriched_cnt: int = 0
+	var struct_cnt: int = 0
+	var trapped_spawns: int = 0
+	var bright_amb_cnt: int = 0
+	var path_anchor_cnt: int = 0
+	var diag_path_cnt: int = 0
+	var bad_grove_cnt: int = 0
+	var volc_moss_boulder_cnt: int = 0
+	for z_v in all_ids:
+		var zid: String = str(z_v)
+		var zd: Dictionary = MmoDatabase.get_zone_def(zid)
+		if not (zd.get("water_zones", []) as Array).is_empty() or not (zd.get("blocked_rects", []) as Array).is_empty():
+			enriched_cnt += 1
+		if not (zd.get("structures", []) as Array).is_empty():
+			struct_cnt += 1
+		for st_v in zd.get("structures", []):
+			if st_v is Dictionary and str((st_v as Dictionary).get("kind", "")) == "deep_forest":
+				if not (str((st_v as Dictionary).get("grove_theme", "")) in ["bamboo_grove", "ancient_grove", "deadwood_grove"]):
+					bad_grove_cnt += 1
+		var bt_v: String = str(zd.get("base_tile", "")).to_lower()
+		if zid.find("lava") != -1 or zid.find("dung_nham") != -1 or zid.find("thien_phan") != -1 or bt_v.find("magma") != -1 or bt_v.find("lava") != -1:
+			for pr_v in zd.get("props", []):
+				if pr_v is Dictionary and str((pr_v as Dictionary).get("type", "")) == "boulder":
+					volc_moss_boulder_cnt += 1
+		var ac := Color(str(zd.get("ambient_hex", "#F4F7FA")))
+		var alum: float = ac.r * 0.299 + ac.g * 0.587 + ac.b * 0.114
+		if alum >= 0.72:
+			bright_amb_cnt += 1
+		var pa_list: Array = zd.get("path_anchors", []) as Array
+		if not pa_list.is_empty():
+			path_anchor_cnt += 1
+			for poly_v in pa_list:
+				if poly_v is Array:
+					var poly: Array = poly_v as Array
+					for pi in range(poly.size() - 1):
+						var a_v: Variant = poly[pi]
+						var b_v: Variant = poly[pi + 1]
+						if a_v is Array and b_v is Array and (a_v as Array).size() >= 2 and (b_v as Array).size() >= 2:
+							var dx_p: float = absf(float((b_v as Array)[0]) - float((a_v as Array)[0]))
+							var dy_p: float = absf(float((b_v as Array)[1]) - float((a_v as Array)[1]))
+							if dx_p > 1.0 and dy_p > 1.0:
+								diag_path_cnt += 1
+		var sp: Vector2 = MmoDatabase.get_zone_spawn(zid)
+		if MmoDatabase.is_point_blocked(zid, sp, 16.0):
+			trapped_spawns += 1
+	_assert(enriched_cnt >= 64, "Toàn bộ 64 map phải có water_zones hoặc blocked_rects chi tiết (%d/%d)" % [enriched_cnt, all_ids.size()])
+	_assert(struct_cnt >= 60, "Đa số 64 map phải có hệ structures 1x1..5x6 (%d/%d)" % [struct_cnt, all_ids.size()])
+	_assert(bad_grove_cnt == 0, "Mọi khóm deep_forest phải có grove_theme thuần loài hợp lệ (bad=%d)" % bad_grove_cnt)
+	_assert(volc_moss_boulder_cnt == 0, "Map dung nham không được sót boulder rêu xanh lạc tông (bad=%d)" % volc_moss_boulder_cnt)
+	_assert(bright_amb_cnt >= 64, "Toàn bộ 64 map phải dùng ambient_hex sáng trong (%d/%d)" % [bright_amb_cnt, all_ids.size()])
+	_assert(path_anchor_cnt >= 48, "Đa số map phải có path_anchors nối đường đi tự nhiên (%d/%d)" % [path_anchor_cnt, all_ids.size()])
+	_assert(diag_path_cnt == 0, "Mọi đường path_anchors phải vuông góc 0°/90°, zero đoạn chéo (diag=%d)" % diag_path_cnt)
+	_assert(trapped_spawns == 0, "Zero default_spawn bị kẹt trong chướng ngại vật (trapped=%d)" % trapped_spawns)
+	for cluster_tex in ["bamboo_grove_cluster.png", "rock_outcrop_cluster.png", "volcanic_rock_outcrop.png", "forest_undergrowth_clump.png"]:
+		var full_tp: String = "res://assets/sprites/props/" + cluster_tex
+		_assert(ResourceLoader.exists(full_tp) or FileAccess.file_exists(full_tp), "Tồn tại cụm asset đa ô mới %s" % full_tp)
+
+	# 2. Kiểm tra va chạm Sông vs Cầu vs Tường/Rừng và Dash không xuyên sông trên zone thử nghiệm tổng hợp
+	var prev_zdef: Variant = MmoDatabase.mmo_zones_by_id.get("__test_terrain_zone", null)
+	MmoDatabase.mmo_zones_by_id["__test_terrain_zone"] = {
+		"size": [2560, 1600],
+		"default_spawn": [1280, 400],
+		"water_zones": [
+			{ "rect": [120, 740, 2320, 120], "water_type": "river", "flow_dir": [0.06, 0.0] }
+		],
+		"bridges": [
+			{ "rect": [1180, 710, 200, 180], "style": "wood", "has_lanterns": true }
+		],
+		"blocked_rects": [
+			{ "kind": "bamboo_wall", "rect": [200, 200, 260, 160] }
+		],
+		"props": []
+	}
+	MmoDatabase.clear_zone_collider_cache("__test_terrain_zone")
+
+	_assert(MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(500, 800), 18.0), "Điểm giữa sông không có cầu phải bị chặn")
+	_assert(not MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(1280, 800), 18.0), "Điểm trên cầu gỗ bắc qua sông phải đi qua được")
+	_assert(MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(300, 280), 18.0), "Điểm bên trong khối rừng tre bamboo_wall phải bị chặn")
+
+	var dash_end: Vector2 = MmoDatabase.resolve_movement_segment("__test_terrain_zone", Vector2(500, 700), Vector2(500, 940), 20.0)
+	_assert(dash_end.y < 740.0, "Dash thẳng qua sông không có cầu phải dừng tại bờ bắc (y=%.1f)" % dash_end.y)
+
+	var bridge_cross: Vector2 = MmoDatabase.resolve_movement_segment("__test_terrain_zone", Vector2(1280, 700), Vector2(1280, 940), 20.0)
+	_assert(bridge_cross.y > 860.0, "Đi/Dash dọc trên cầu phải qua được bờ nam (y=%.1f)" % bridge_cross.y)
+
+	var wp_cross: Vector2 = MmoDatabase.get_navigation_waypoint("__test_terrain_zone", Vector2(500, 500), Vector2(500, 1050))
+	_assert(wp_cross.distance_to(Vector2(1280, 800)) < 140.0, "Auto-route qua sông phải hướng qua tâm cầu (wp=%s)" % str(wp_cross))
+
+	if prev_zdef == null:
+		MmoDatabase.mmo_zones_by_id.erase("__test_terrain_zone")
+	else:
+		MmoDatabase.mmo_zones_by_id["__test_terrain_zone"] = prev_zdef
+	MmoDatabase.clear_zone_collider_cache("__test_terrain_zone")
+
+	# 3. Kiểm tra World Stage load_zone + Minimap snapshot + Wind Vector
+	if world_inst != null and world_inst.has_method("load_zone"):
+		world_inst.call("load_zone", "v1_grind_hau_son_truc", [], [])
+		await get_tree().process_frame
+		var snap: Dictionary = world_inst.call("get_minimap_snapshot") as Dictionary
+		_assert((snap.get("water_zones", []) as Array).size() >= 1, "Minimap snapshot của v1_grind_hau_son_truc phải chứa water_zones")
+		_assert((snap.get("blocked_rects", []) as Array).size() >= 1, "Minimap snapshot của v1_grind_hau_son_truc phải chứa blocked_rects")
+	var wv: Vector2 = MmoRegionalWeather.get_wind_vector_for_preset("forest_fireflies")
+	_assert(wv.length() > 0.1, "Vector gió vùng forest_fireflies phải > 0")
 
 
 func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_other_chat: String, role: String, auth_mode: String, username: String, password: String) -> void:

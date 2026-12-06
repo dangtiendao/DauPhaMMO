@@ -605,11 +605,14 @@ func set_click_move_target(world_pos: Vector2, target_npc_id: String = "", targe
 				if mr.size.x > 16.0 and mr.size.y > 16.0:
 					clamped_pos.x = clampf(clamped_pos.x, mr.position.x + 8.0, mr.end.x - 8.0)
 					clamped_pos.y = clampf(clamped_pos.y, mr.position.y + 8.0, mr.end.y - 8.0)
+	var z_id: String = NetworkManager.local_zone_id if NetworkManager != null else ""
+	if z_id != "":
+		clamped_pos = MmoDatabase.resolve_prop_collisions(z_id, clamped_pos, 20.0)
 	_click_move_active = true
 	_click_move_target = clamped_pos
 	_click_target_npc_id = target_npc_id
 	_click_target_stele = target_stele
-	_click_move_zone_guard = NetworkManager.local_zone_id if NetworkManager != null else ""
+	_click_move_zone_guard = z_id
 	_click_move_pulse_t = 0.0
 	if target_npc_id != "" or target_stele:
 		_suppress_attack_frame = true
@@ -1052,15 +1055,25 @@ func _step_auto_farm(delta: float) -> Vector2:
 				if b_prog < b_req:
 					priority_bounty_eid = str(bdef.get("enemy_id", ""))
 
+	var cur_zid: String = NetworkManager.local_zone_id if NetworkManager != null else ""
 	var has_main: bool = false
 	var best_main_pos: Vector2 = Vector2.ZERO
 	var best_main_d2: float = INF
+	var has_same_main: bool = false
+	var best_same_main_pos: Vector2 = Vector2.ZERO
+	var best_same_main_d2: float = INF
 	var has_bounty: bool = false
 	var best_bounty_pos: Vector2 = Vector2.ZERO
 	var best_bounty_d2: float = INF
+	var has_same_bounty: bool = false
+	var best_same_bounty_pos: Vector2 = Vector2.ZERO
+	var best_same_bounty_d2: float = INF
 	var has_any: bool = false
 	var best_any_pos: Vector2 = Vector2.ZERO
 	var best_any_d2: float = INF
+	var has_same_any: bool = false
+	var best_same_any_pos: Vector2 = Vector2.ZERO
+	var best_same_any_d2: float = INF
 
 	for euid in en_map.keys():
 		var en_nd: Node2D = en_map[euid] as Node2D
@@ -1071,29 +1084,51 @@ func _step_auto_farm(delta: float) -> Vector2:
 			continue
 		var e_pos: Vector2 = en_nd.global_position
 		var d2: float = global_position.distance_squared_to(e_pos)
+		var same_bank: bool = (cur_zid == "") or MmoDatabase.is_segment_clear(cur_zid, global_position, e_pos, 16.0)
 		var e_id: String = str(en_nd.get("enemy_id"))
 		if priority_main_eid != "" and e_id == priority_main_eid:
 			if d2 < best_main_d2:
 				best_main_d2 = d2
 				best_main_pos = e_pos
 				has_main = true
+			if same_bank and d2 < best_same_main_d2:
+				best_same_main_d2 = d2
+				best_same_main_pos = e_pos
+				has_same_main = true
 		if priority_bounty_eid != "" and e_id == priority_bounty_eid:
 			if d2 < best_bounty_d2:
 				best_bounty_d2 = d2
 				best_bounty_pos = e_pos
 				has_bounty = true
+			if same_bank and d2 < best_same_bounty_d2:
+				best_same_bounty_d2 = d2
+				best_same_bounty_pos = e_pos
+				has_same_bounty = true
 		if d2 < best_any_d2:
 			best_any_d2 = d2
 			best_any_pos = e_pos
 			has_any = true
+		if same_bank and d2 < best_same_any_d2:
+			best_same_any_d2 = d2
+			best_same_any_pos = e_pos
+			has_same_any = true
 
 	var target_pos: Vector2 = Vector2.ZERO
 	var has_target: bool = false
-	if has_main:
+	if has_same_main:
+		target_pos = best_same_main_pos
+		has_target = true
+	elif has_main:
 		target_pos = best_main_pos
+		has_target = true
+	elif has_same_bounty:
+		target_pos = best_same_bounty_pos
 		has_target = true
 	elif has_bounty:
 		target_pos = best_bounty_pos
+		has_target = true
+	elif has_same_any:
+		target_pos = best_same_any_pos
 		has_target = true
 	elif has_any:
 		target_pos = best_any_pos
@@ -1106,6 +1141,11 @@ func _step_auto_farm(delta: float) -> Vector2:
 	var dist: float = to_t.length()
 	var aim: Vector2 = to_t.normalized() if dist > 1.0 else Vector2.RIGHT
 	if dist > 92.0:
+		if cur_zid != "":
+			var wp: Vector2 = MmoDatabase.get_navigation_waypoint(cur_zid, global_position, target_pos)
+			var to_wp: Vector2 = wp - global_position
+			if to_wp.length() > 1.0:
+				return to_wp.normalized()
 		return aim
 
 	if _af_skill_cd <= 0.0 and cur_qi >= 20.0:
@@ -1182,6 +1222,8 @@ func _trigger_local_dash_fx(move_input: Vector2) -> void:
 	var start_pos: Vector2 = global_position
 	var dest_pos: Vector2 = start_pos + dash_dir * 125.0
 
+	if NetworkManager != null and NetworkManager.local_zone_id != "":
+		dest_pos = MmoDatabase.resolve_movement_segment(NetworkManager.local_zone_id, start_pos, dest_pos, 20.0)
 	if is_inside_tree():
 		var stage: Node = get_tree().get_first_node_in_group("mmo_world_stage")
 		if stage != null:
@@ -1360,7 +1402,13 @@ func _process_local_input_and_prediction(delta: float) -> void:
 						elif stage.has_signal("stele_interacted"):
 							stage.emit_signal("stele_interacted")
 			else:
-				move_input = to_dest / dest_dist
+				var nav_zid: String = NetworkManager.local_zone_id if NetworkManager != null else ""
+				if nav_zid != "":
+					var wp: Vector2 = MmoDatabase.get_navigation_waypoint(nav_zid, global_position, _click_move_target)
+					var to_wp: Vector2 = wp - global_position
+					move_input = (to_wp.normalized()) if to_wp.length() > 1.0 else (to_dest / dest_dist)
+				else:
+					move_input = to_dest / dest_dist
 
 	if dash_pressed and not is_dead:
 		_trigger_local_dash_fx(move_input)
@@ -1373,7 +1421,10 @@ func _process_local_input_and_prediction(delta: float) -> void:
 		NetworkManager.submit_local_input(move_input, dash_pressed)
 
 	if move_input.length() > 0.01 and not is_dead:
-		global_position += move_input * NetworkManager.PLAYER_MOVE_SPEED * delta
+		var pred_pos: Vector2 = global_position + move_input * NetworkManager.PLAYER_MOVE_SPEED * delta
+		if NetworkManager != null and NetworkManager.local_zone_id != "":
+			pred_pos = MmoDatabase.resolve_prop_collisions(NetworkManager.local_zone_id, pred_pos, 20.0)
+		global_position = pred_pos
 		if absf(move_input.x) > 0.05 and attack_pose_timer <= 0.0:
 			body_sprite.flip_h = move_input.x < 0.0
 

@@ -10,6 +10,7 @@ extends RefCounted
 const SHADER_SURFACE: Shader = preload("res://assets/shaders/world_surface_anim.gdshader")
 const SHADER_GROUND_DETAIL: Shader = preload("res://assets/shaders/world_ground_detail.gdshader")
 const SHADER_PROP_WIND_SWAY: Shader = preload("res://assets/shaders/prop_wind_sway.gdshader")
+const SHADER_WATER_SHORELINE: Shader = preload("res://assets/shaders/water_shoreline.gdshader")
 static var _shadow_tex: Texture2D = null
 
 
@@ -119,17 +120,80 @@ static func apply_surface_shader_if_matching(tr: TextureRect, tex_path: String) 
 	tr.material = mat
 
 
-static func apply_ground_detail_shader(tr: TextureRect, rect_size: Vector2, tex_size: Vector2, is_subzone: bool = false, macro_var: float = 0.14) -> void:
+static func apply_ground_detail_shader(
+	tr: TextureRect,
+	rect_size: Vector2,
+	tex_size: Vector2,
+	is_subzone: bool = false,
+	macro_var: float = 0.16,
+	ground_darken: float = 0.94,
+	ground_contrast: float = 1.08,
+	cloud_shadow_strength: float = 0.085,
+	ground_gamma: float = 0.96,
+	ground_gain: float = 1.04,
+	ground_lift: float = 0.02,
+	edge_feather_override: float = -1.0
+) -> void:
 	if tr == null or tr.material != null:
 		return
 	var safe_tex := Vector2(maxf(tex_size.x, 1.0), maxf(tex_size.y, 1.0))
-	var tile_rep := Vector2(maxf(rect_size.x / safe_tex.x, 1.0), maxf(rect_size.y / safe_tex.y, 1.0))
+	var tile_rep := Vector2(maxf(rect_size.x / safe_tex.x, 0.05), maxf(rect_size.y / safe_tex.y, 0.05))
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER_GROUND_DETAIL
 	mat.set_shader_parameter("macro_variation", clampf(macro_var, 0.0, 0.35))
-	mat.set_shader_parameter("edge_feather", 0.085 if is_subzone else 0.0)
+	var ef: float = edge_feather_override if edge_feather_override >= 0.0 else (0.30 if is_subzone else 0.0)
+	mat.set_shader_parameter("edge_feather", clampf(ef, 0.0, 0.42))
+	mat.set_shader_parameter("ground_gamma", clampf(ground_gamma, 0.55, 1.35))
+	mat.set_shader_parameter("ground_gain", clampf(ground_gain, 0.60, 2.80))
+	mat.set_shader_parameter("ground_lift", clampf(ground_lift, -0.05, 0.25))
+	mat.set_shader_parameter("ground_darken", clampf(ground_darken, 0.45, 1.15))
+	mat.set_shader_parameter("ground_contrast", clampf(ground_contrast, 0.8, 1.6))
+	var cloud_s: float = 0.0 if (MmoPlatform.is_mobile() or not MmoPlatform.should_enable_atmosphere_mist()) else clampf(cloud_shadow_strength, 0.0, 0.25)
+	mat.set_shader_parameter("cloud_shadow_strength", cloud_s)
 	mat.set_shader_parameter("tint_col", Color.WHITE)
 	mat.set_shader_parameter("tile_repeat", tile_rep)
+	tr.material = mat
+
+
+static func apply_water_shoreline_shader(
+	tr: TextureRect,
+	rect_size: Vector2,
+	tex_size: Vector2,
+	water_type: String,
+	flow_dir: Vector2
+) -> void:
+	if tr == null:
+		return
+	var safe_tex := Vector2(maxf(tex_size.x, 1.0), maxf(tex_size.y, 1.0))
+	var tile_rep := Vector2(maxf(rect_size.x / safe_tex.x, 0.05), maxf(rect_size.y / safe_tex.y, 0.05))
+	var w_kind: int = 0
+	var s_col := Color(0.70, 0.98, 0.92, 1.0)
+	var d_col := Color(0.24, 0.68, 0.68, 1.0)
+	if water_type == "lava":
+		w_kind = 1
+		s_col = Color(1.0, 0.72, 0.24, 1.0)
+		d_col = Color(0.88, 0.34, 0.12, 1.0)
+	elif water_type == "poison":
+		w_kind = 2
+		s_col = Color(0.68, 1.0, 0.56, 1.0)
+		d_col = Color(0.26, 0.64, 0.36, 1.0)
+	elif water_type == "void":
+		w_kind = 3
+		s_col = Color(0.62, 0.84, 1.0, 1.0)
+		d_col = Color(0.32, 0.28, 0.68, 1.0)
+	elif water_type == "oasis":
+		w_kind = 4
+		s_col = Color(0.62, 0.98, 0.96, 1.0)
+		d_col = Color(0.18, 0.70, 0.78, 1.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER_WATER_SHORELINE
+	mat.set_shader_parameter("water_kind", w_kind)
+	mat.set_shader_parameter("flow_dir", flow_dir)
+	mat.set_shader_parameter("tile_repeat", tile_rep)
+	mat.set_shader_parameter("edge_softness", 0.095)
+	mat.set_shader_parameter("north_bank_shadow", 0.22 if w_kind != 1 else 0.14)
+	mat.set_shader_parameter("shallow_tint", s_col)
+	mat.set_shader_parameter("deep_tint", d_col)
 	tr.material = mat
 
 

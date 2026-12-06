@@ -116,6 +116,8 @@ func _draw() -> void:
 	var sy: float = inner_h / m_size.y
 
 	var ztype: String = str(snap.get("zone_type", "safe"))
+	var base_tile_p: String = str(snap.get("base_tile", ""))
+	var base_tile_tex: Texture2D = MmoUiStyle.get_tex(base_tile_p) if base_tile_p != "" else null
 	var base_c: Color = Color(0.14, 0.20, 0.26, 0.88)
 	if ztype == "contest":
 		base_c = Color(0.11, 0.22, 0.16, 0.88)
@@ -123,14 +125,109 @@ func _draw() -> void:
 		base_c = Color(0.24, 0.10, 0.14, 0.90)
 	if bool(snap.get("is_memory", false)):
 		base_c = Color(0.18, 0.13, 0.26, 0.90)
-	draw_rect(Rect2(pad, pad, inner_w, inner_h), base_c, true)
+	var inner_rc := Rect2(pad, pad, inner_w, inner_h)
+	if base_tile_tex != null:
+		draw_rect(inner_rc, Color(0.08, 0.12, 0.16, 1.0), true)
+		draw_texture_rect(base_tile_tex, inner_rc, true, Color(0.86, 0.90, 0.95, 0.96))
+		draw_rect(inner_rc, Color(base_c.r, base_c.g, base_c.b, 0.12), true)
+	else:
+		draw_rect(inner_rc, base_c.lightened(0.28), true)
 
-	# Khu vực phụ / Lôi đài
+	# Khu vực phụ / Lôi đài / Lối đi đá (vẽ tile thật nếu có)
 	for s in snap.get("sub_zones", []):
 		var rc: Rect2 = s.get("rect", Rect2())
+		var s_rc := Rect2(pad + rc.position.x * sx, pad + rc.position.y * sy, rc.size.x * sx, rc.size.y * sy)
 		var is_arena: bool = bool(s.get("arena_circle", false))
-		var zc: Color = Color(0.36, 0.20, 0.42, 0.78) if is_arena else Color(0.24, 0.29, 0.36, 0.65)
-		draw_rect(Rect2(pad + rc.position.x * sx, pad + rc.position.y * sy, rc.size.x * sx, rc.size.y * sy), zc, true)
+		var st_p: String = str(s.get("tile", ""))
+		var st_tex: Texture2D = MmoUiStyle.get_tex(st_p) if st_p != "" else null
+		if st_tex != null:
+			draw_texture_rect(st_tex, s_rc, true, Color(0.90, 0.92, 0.96, 0.84))
+		else:
+			var zc: Color = Color(0.46, 0.30, 0.52, 0.58) if is_arena else Color(0.34, 0.39, 0.46, 0.50)
+			draw_rect(s_rc, zc, true)
+		if is_arena:
+			var ar_c: Vector2 = s_rc.get_center()
+			var ar_r: float = minf(s_rc.size.x, s_rc.size.y) * 0.40
+			draw_arc(ar_c, ar_r, 0.0, TAU, 24, Color(0.98, 0.84, 0.42, 0.62), 1.4)
+
+	# Lối mòn nối điểm hồi sinh <-> NPC <-> cầu <-> cổng
+	for seg_v in snap.get("path_anchors", []):
+		if not (seg_v is Array):
+			continue
+		var seg_arr: Array = seg_v as Array
+		if seg_arr.size() < 2:
+			continue
+		var pts := PackedVector2Array()
+		for pt_v in seg_arr:
+			if pt_v is Vector2:
+				var pv: Vector2 = pt_v as Vector2
+				pts.append(Vector2(pad + pv.x * sx, pad + pv.y * sy))
+		if pts.size() >= 2:
+			draw_polyline(pts, Color(0.88, 0.78, 0.58, 0.58), 2.4, true)
+
+	# Sông ngòi / Dung nham / Đầm độc (không thể đi qua trừ qua cầu)
+	for wz in snap.get("water_zones", []):
+		if not (wz is Dictionary):
+			continue
+		var wrc: Rect2 = wz.get("rect", Rect2())
+		var mw_rc := Rect2(pad + wrc.position.x * sx, pad + wrc.position.y * sy, maxf(2.0, wrc.size.x * sx), maxf(2.0, wrc.size.y * sy))
+		var w_type: String = str(wz.get("water_type", "river"))
+		var wc := Color(0.10, 0.44, 0.56, 0.88)
+		if w_type == "lava":
+			wc = Color(0.78, 0.24, 0.08, 0.90)
+		elif w_type == "poison":
+			wc = Color(0.24, 0.58, 0.26, 0.86)
+		elif w_type == "void":
+			wc = Color(0.32, 0.20, 0.58, 0.88)
+		draw_rect(mw_rc, wc, true)
+		draw_rect(mw_rc, Color(0.03, 0.06, 0.10, 0.65), false, 1.0)
+
+	# Cầu bắc qua sông
+	for bg in snap.get("bridges", []):
+		if not (bg is Dictionary):
+			continue
+		var brc: Rect2 = bg.get("rect", Rect2())
+		var mb_rc := Rect2(pad + brc.position.x * sx, pad + brc.position.y * sy, maxf(3.0, brc.size.x * sx), maxf(3.0, brc.size.y * sy))
+		var b_style: String = str(bg.get("style", "wood"))
+		var bc := Color(0.64, 0.48, 0.28, 0.96) if b_style == "wood" else Color(0.66, 0.70, 0.76, 0.96)
+		draw_rect(mb_rc, bc, true)
+		draw_rect(mb_rc, Color(0.18, 0.14, 0.08, 0.92), false, 1.0)
+
+	# Chướng ngại vật địa hình: Thành trì / Núi / Rừng đa ô (1x1..5x6) & blocked_rects
+	for st_v in snap.get("structures", []):
+		if not (st_v is Dictionary):
+			continue
+		var st_d: Dictionary = st_v as Dictionary
+		var r_a: Array = st_d.get("rect", [])
+		if r_a.size() < 4:
+			continue
+		var st_rc := Rect2(pad + float(r_a[0]) * sx, pad + float(r_a[1]) * sy, maxf(4.0, float(r_a[2]) * sx), maxf(4.0, float(r_a[3]) * sy))
+		var sk: String = str(st_d.get("kind", "compound"))
+		var scol := Color(0.22, 0.40, 0.26, 0.88) if sk == "deep_forest" else (Color(0.38, 0.34, 0.30, 0.88) if sk == "mountain_massif" else Color(0.54, 0.50, 0.46, 0.92))
+		draw_rect(st_rc, scol, true)
+		draw_rect(st_rc, Color(0.18, 0.16, 0.14, 0.90), false, 1.2)
+
+	for br in snap.get("blocked_rects", []):
+		if not (br is Dictionary):
+			continue
+		if bool((br as Dictionary).get("structure_owned", false)):
+			continue
+		var rrc: Rect2 = br.get("rect", Rect2())
+		var mr_rc := Rect2(pad + rrc.position.x * sx, pad + rrc.position.y * sy, maxf(2.0, rrc.size.x * sx), maxf(2.0, rrc.size.y * sy))
+		var bk_kind: String = str(br.get("kind", "cliff"))
+		var r_col := Color(0.10, 0.28, 0.16, 0.88) if bk_kind == "bamboo_wall" else (Color(0.34, 0.38, 0.44, 0.90) if bk_kind == "wall" else Color(0.26, 0.22, 0.20, 0.88))
+		draw_rect(mr_rc, r_col, true)
+		draw_rect(mr_rc, Color(0.06, 0.08, 0.10, 0.85), false, 1.0)
+
+	# Vignette 4 cạnh nhẹ giúp marker nổi bật mà vẫn sáng rõ
+	for vi in range(4):
+		var vt: float = float(vi + 1) * 4.5
+		var va: float = 0.16 - float(vi) * 0.035
+		var vc := Color(0.04, 0.06, 0.10, va)
+		draw_rect(Rect2(pad, pad + vt - 4.5, inner_w, 4.5), vc, true)
+		draw_rect(Rect2(pad, pad + inner_h - vt, inner_w, 4.5), vc, true)
+		draw_rect(Rect2(pad + vt - 4.5, pad, 4.5, inner_h), vc, true)
+		draw_rect(Rect2(pad + inner_w - vt, pad, 4.5, inner_h), vc, true)
 
 	# Cổng chuyển vùng
 	for pt in snap.get("portals", []):
@@ -254,7 +351,7 @@ func _draw() -> void:
 			var tv := Vector2(cos(ang), sin(ang))
 			draw_line(mt + tv * tick_in, mt + tv * tick_out, qt_col, 1.3, true)
 
-	# Bản thân (Mũi tên vàng kim)
+	# Bản thân (Mũi tên vàng kim kèm bóng đổ tối tăng độ nổi trên nền tile)
 	var perp := Vector2(-facing.y, facing.x)
 	var arrow_pts := PackedVector2Array([
 		mp_hero + facing * 6.8,
@@ -262,6 +359,13 @@ func _draw() -> void:
 		mp_hero - facing * 1.8,
 		mp_hero - facing * 4.0 - perp * 4.2
 	])
+	var arrow_shadow := PackedVector2Array([
+		arrow_pts[0] + Vector2(1.0, 1.2),
+		arrow_pts[1] + Vector2(1.0, 1.2),
+		arrow_pts[2] + Vector2(1.0, 1.2),
+		arrow_pts[3] + Vector2(1.0, 1.2)
+	])
+	draw_colored_polygon(arrow_shadow, Color(0.02, 0.03, 0.06, 0.85))
 	draw_colored_polygon(arrow_pts, Color("#FFD166"))
 	draw_circle(mp_hero, 2.0, Color.WHITE)
 
@@ -312,11 +416,18 @@ func _draw() -> void:
 			draw_string(compass_font, ch_pos + Vector2(1.0, 1.0), ch_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, c_sh)
 			draw_string(compass_font, ch_pos, ch_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, c_fg)
 
-	# Khung viền cổ phong + 4 góc vàng kim
+	# Tọa độ hiện tại [X, Y] gọn ở góc trái dưới + Khung viền kép cổ phong
+	if compass_font != null:
+		var coord_txt: String = "%d, %d" % [int(round(lpos.x)), int(round(lpos.y))]
+		draw_rect(Rect2(pad + 2.0, h - pad - 15.0, 66.0, 13.0), Color(0.02, 0.03, 0.06, 0.72), true)
+		draw_string(compass_font, Vector2(pad + 5.0, h - pad - 4.5), coord_txt, HORIZONTAL_ALIGNMENT_LEFT, 62.0, 9, Color("#CBD5E1"))
+
 	var border_c: Color = Color("#FF4D6D") if ztype == "free_pk" else (Color("#FFD166") if ztype == "contest" else Color("#2EC4B6"))
-	draw_rect(Rect2(0, 0, w, h), border_c, false, 1.6)
+	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.06, 0.90), false, 3.0)
+	draw_rect(Rect2(1.5, 1.5, w - 3.0, h - 3.0), border_c, false, 1.4)
+	draw_rect(Rect2(pad - 1.0, pad - 1.0, inner_w + 2.0, inner_h + 2.0), Color(0.85, 0.68, 0.34, 0.28), false, 1.0)
 	var gc := Color("#FFD166")
-	for c_pt in [[Vector2(1, 1), Vector2(1, 0), Vector2(0, 1)], [Vector2(w - 1, 1), Vector2(-1, 0), Vector2(0, 1)], [Vector2(1, h - 1), Vector2(1, 0), Vector2(0, -1)], [Vector2(w - 1, h - 1), Vector2(-1, 0), Vector2(0, -1)]]:
+	for c_pt in [[Vector2(1.5, 1.5), Vector2(1, 0), Vector2(0, 1)], [Vector2(w - 1.5, 1.5), Vector2(-1, 0), Vector2(0, 1)], [Vector2(1.5, h - 1.5), Vector2(1, 0), Vector2(0, -1)], [Vector2(w - 1.5, h - 1.5), Vector2(-1, 0), Vector2(0, -1)]]:
 		var o: Vector2 = c_pt[0]
-		draw_line(o, o + (c_pt[1] as Vector2) * 8.0, gc, 2.0)
-		draw_line(o, o + (c_pt[2] as Vector2) * 8.0, gc, 2.0)
+		draw_line(o, o + (c_pt[1] as Vector2) * 9.0, gc, 2.0)
+		draw_line(o, o + (c_pt[2] as Vector2) * 9.0, gc, 2.0)

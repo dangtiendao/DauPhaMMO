@@ -33,33 +33,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#9c94a8",
+      "ambient_hex": "#EADBF2",
       "base_tile": "res://assets/sprites/tiles/hac_giac_obsidian.png",
       "default_spawn": [
         380,
         800
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            736,
-            2280,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
-        {
-          "rect": [
-            1216,
-            736,
-            128,
-            724
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             620,
@@ -132,45 +112,17 @@
           ]
         },
         {
-          "type": "boulder",
-          "pos": [
-            580,
-            240
-          ]
-        },
-        {
-          "type": "boulder",
+          "type": "volcanic_rock_outcrop",
           "pos": [
             1000,
             200
           ]
         },
         {
-          "type": "boulder",
-          "pos": [
-            560,
-            1260
-          ]
-        },
-        {
-          "type": "boulder",
+          "type": "volcanic_rock_outcrop",
           "pos": [
             1740,
             240
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            2240,
-            300
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            2240,
-            1300
           ]
         },
         {
@@ -207,6 +159,86 @@
             1420,
             1240
           ]
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            587.6,
+            814.7
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1117.5,
+            820.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1462.5,
+            820.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1816.4,
+            1259.9
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1816.4,
+            1369.7
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1972.4,
+            1417.7
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            583.6,
+            512.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            747.6,
+            608.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1362.0,
+            848.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1198.0,
+            944.0
+          ],
+          "gen_v": 4
         }
       ],
       "npcs": [
@@ -368,6 +400,237 @@
           ],
           "color_hex": "#70D6FF"
         }
+      ],
+      "topology_id": "T08_poison_marsh_atoll",
+      "water_zones": [
+        {
+          "rect": [
+            611.6,
+            425.0,
+            108.0,
+            519.6
+          ],
+          "water_type": "poison",
+          "flow_dir": [
+            0.04,
+            0.04
+          ]
+        },
+        {
+          "rect": [
+            945.0,
+            842.0,
+            690.0,
+            108.0
+          ],
+          "water_type": "poison",
+          "flow_dir": [
+            0.04,
+            0.04
+          ]
+        },
+        {
+          "rect": [
+            1840.4,
+            847.4,
+            108.0,
+            187.6
+          ],
+          "water_type": "poison",
+          "flow_dir": [
+            0.04,
+            0.04
+          ]
+        },
+        {
+          "rect": [
+            1840.4,
+            1205.0,
+            108.0,
+            219.6
+          ],
+          "water_type": "poison",
+          "flow_dir": [
+            0.04,
+            0.04
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            599.6,
+            494.0,
+            132.0,
+            132.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            1214.0,
+            830.0,
+            132.0,
+            132.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Lâm Viên Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            2100.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Đỉnh Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            82.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Vách Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            2094.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Đông Nam",
+          "structure_owned": true
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            459.6,
+            560.0
+          ],
+          [
+            871.6,
+            560.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            690.0
+          ],
+          [
+            1280.0,
+            1102.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            2390.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            1280.0,
+            1430.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Lâm Viên Tây Bắc",
+          "biome": "abyss",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            2100.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Đỉnh Đông Bắc",
+          "biome": "abyss",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            82.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Vách Tây Nam",
+          "biome": "abyss",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            2094.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Đông Nam",
+          "biome": "abyss",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_pk_hac_an_thanh": {
@@ -386,33 +649,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#a68fa8",
+      "ambient_hex": "#EADBF2",
       "base_tile": "res://assets/sprites/tiles/hac_giac_obsidian.png",
       "default_spawn": [
         380,
         800
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            736,
-            2280,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
-        {
-          "rect": [
-            1216,
-            140,
-            128,
-            1320
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             360,
@@ -491,20 +734,6 @@
           ]
         },
         {
-          "type": "soul_tower",
-          "pos": [
-            2200,
-            440
-          ]
-        },
-        {
-          "type": "soul_tower",
-          "pos": [
-            2200,
-            1160
-          ]
-        },
-        {
           "type": "blood_pool_altar",
           "pos": [
             2160,
@@ -526,32 +755,29 @@
           ]
         },
         {
-          "type": "boulder",
-          "pos": [
-            520,
-            260
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            520,
-            1340
-          ]
-        },
-        {
-          "type": "boulder",
+          "type": "volcanic_rock_outcrop",
           "pos": [
             1960,
             240
           ]
         },
         {
-          "type": "boulder",
+          "type": "volcanic_rock_outcrop",
           "pos": [
-            1960,
-            1360
-          ]
+            870.4,
+            1376.0
+          ],
+          "flip_h": false,
+          "gen_v": 7
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1689.6,
+            240.0
+          ],
+          "flip_h": true,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -683,6 +909,174 @@
           ],
           "color_hex": "#C77DFF"
         }
+      ],
+      "topology_id": "T03_canyon_pass_narrows",
+      "water_zones": [],
+      "bridges": [],
+      "blocked_rects": [
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Rừng Lớn Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            1972.0,
+            1012.0,
+            512.0,
+            512.0
+          ],
+          "label": "Dãy Núi Đông Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            2092.0,
+            82.0,
+            384.0,
+            256.0
+          ],
+          "label": "Triền Đồi Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            84.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Tiểu Khóm Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "rect": [
+            102.4,
+            1152.0,
+            151.0,
+            78.5
+          ],
+          "label": "Rặng Đá Tây Nam",
+          "grove_theme": "deadwood_grove"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            380.0,
+            800.0
+          ],
+          [
+            1280.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            170.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            1280.0,
+            1430.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            1280.0,
+            170.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Rừng Lớn Tây Bắc",
+          "biome": "abyss",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 4,
+          "rows": 4,
+          "rect": [
+            1972.0,
+            1012.0,
+            512.0,
+            512.0
+          ],
+          "label": "Dãy Núi Đông Nam",
+          "biome": "abyss",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            2092.0,
+            82.0,
+            384.0,
+            256.0
+          ],
+          "label": "Triền Đồi Đông Bắc",
+          "biome": "abyss",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            84.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Tiểu Khóm Tây Nam",
+          "biome": "abyss",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_lang_hoa_binh_tran": {
@@ -701,33 +1095,13 @@
         2240,
         1440
       ],
-      "ambient_hex": "#d4dce8",
+      "ambient_hex": "#F4F7FA",
       "base_tile": "res://assets/sprites/tiles/courtyard_stone.png",
       "default_spawn": [
         1120,
         720
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            656,
-            1960,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
-        {
-          "rect": [
-            1056,
-            140,
-            128,
-            1160
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             680,
@@ -817,34 +1191,6 @@
           ]
         },
         {
-          "type": "pine",
-          "pos": [
-            440,
-            300
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            1800,
-            300
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            440,
-            1140
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            1800,
-            1140
-          ]
-        },
-        {
           "type": "lantern",
           "pos": [
             500,
@@ -857,6 +1203,24 @@
             1740,
             650
           ]
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            761.6,
+            1238.4
+          ],
+          "flip_h": false,
+          "gen_v": 7
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            1478.4,
+            216.0
+          ],
+          "flip_h": true,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -1016,6 +1380,167 @@
           ],
           "color_hex": "#70D6FF"
         }
+      ],
+      "topology_id": "T10_terraced_herb_brook",
+      "water_zones": [],
+      "bridges": [],
+      "blocked_rects": [
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            80.0,
+            80.0,
+            384.0,
+            256.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            88.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "structure_owned": true
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            1120.0,
+            170.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            2070.0,
+            720.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            1120.0,
+            1270.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            170.0,
+            720.0
+          ],
+          [
+            170.0,
+            500.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            80.0,
+            80.0,
+            384.0,
+            256.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            88.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "biome": "city",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_lang_ngoai_vien_gia_nam": {
@@ -1034,33 +1559,13 @@
         2240,
         1440
       ],
-      "ambient_hex": "#d6e5dc",
+      "ambient_hex": "#F4F7FA",
       "base_tile": "res://assets/sprites/tiles/gia_nam_courtyard.png",
       "default_spawn": [
         1120,
         720
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            656,
-            1960,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
-        {
-          "rect": [
-            1056,
-            140,
-            128,
-            1160
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             340,
@@ -1126,45 +1631,17 @@
           ]
         },
         {
-          "type": "bamboo",
-          "pos": [
-            380,
-            300
-          ]
-        },
-        {
-          "type": "bamboo",
+          "type": "pine",
           "pos": [
             760,
             300
           ]
         },
         {
-          "type": "bamboo",
+          "type": "pine",
           "pos": [
             380,
             580
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            1820,
-            300
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            1820,
-            1140
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            420,
-            1140
           ]
         },
         {
@@ -1201,6 +1678,63 @@
             1720,
             480
           ]
+        },
+        {
+          "type": "lotus_pad",
+          "pos": [
+            306.8,
+            968.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lotus_pad",
+          "pos": [
+            1922.0,
+            968.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1734.9,
+            927.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1890.9,
+            1009.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            485.1,
+            927.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            329.1,
+            1009.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            761.6,
+            1238.4
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -1330,6 +1864,221 @@
           ],
           "color_hex": "#FFD166"
         }
+      ],
+      "topology_id": "T06_crossroad_citadel",
+      "water_zones": [
+        {
+          "rect": [
+            179.2,
+            921.6,
+            455.8,
+            94.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.06,
+            0.0
+          ]
+        },
+        {
+          "rect": [
+            1565.0,
+            921.6,
+            495.8,
+            94.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.06,
+            0.0
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1750.9,
+            909.6,
+            124.0,
+            118.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            345.1,
+            909.6,
+            124.0,
+            118.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            80.0,
+            80.0,
+            384.0,
+            256.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            88.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "structure_owned": true
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1812.9,
+            769.6
+          ],
+          [
+            1812.9,
+            1167.6
+          ]
+        ],
+        [
+          [
+            407.1,
+            769.6
+          ],
+          [
+            407.1,
+            1167.6
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            1120.0,
+            170.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            2070.0,
+            720.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            170.0,
+            720.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            80.0,
+            80.0,
+            384.0,
+            256.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            88.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "biome": "city",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_grind_rung_hoa_nang": {
@@ -1348,23 +2097,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#b6d4be",
+      "ambient_hex": "#EEF7EF",
       "base_tile": "res://assets/sprites/tiles/bamboo_grass.png",
       "default_spawn": [
         380,
         800
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            736,
-            2280,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             1020,
@@ -1440,49 +2179,49 @@
           ]
         },
         {
-          "type": "bamboo",
+          "type": "ancient_dead_tree",
           "pos": [
             660,
             260
           ]
         },
         {
-          "type": "bamboo",
+          "type": "ancient_dead_tree",
           "pos": [
             660,
             1340
           ]
         },
         {
-          "type": "bamboo",
+          "type": "ancient_dead_tree",
           "pos": [
             980,
             540
           ]
         },
         {
-          "type": "bamboo",
+          "type": "ancient_dead_tree",
           "pos": [
             980,
             1060
           ]
         },
         {
-          "type": "pine",
+          "type": "ancient_dead_tree",
           "pos": [
             1580,
             240
           ]
         },
         {
-          "type": "pine",
+          "type": "ancient_dead_tree",
           "pos": [
             1580,
             1360
           ]
         },
         {
-          "type": "boulder",
+          "type": "volcanic_rock_outcrop",
           "pos": [
             1680,
             740
@@ -1493,13 +2232,6 @@
           "pos": [
             2160,
             320
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            2140,
-            1260
           ]
         },
         {
@@ -1515,6 +2247,135 @@
             2240,
             920
           ]
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            228.3,
+            404.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            526.1,
+            404.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            616.1,
+            556.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1078.7,
+            628.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1168.7,
+            780.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1272.9,
+            780.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1574.5,
+            628.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1927.9,
+            628.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            2017.9,
+            780.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1867.6,
+            944.3
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            2060.5,
+            1068.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            2117.5,
+            916.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            2207.5,
+            1068.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            2426.9,
+            1068.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1566.8,
+            752.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "bamboo_grove_cluster",
+          "pos": [
+            870.4,
+            1376.0
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -1662,6 +2523,278 @@
           ],
           "color_hex": "#80ED99"
         }
+      ],
+      "topology_id": "T01_twin_bamboo_creek",
+      "water_zones": [
+        {
+          "rect": [
+            79.4,
+            426.0,
+            595.6,
+            108.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1026.6,
+            650.0,
+            208.4,
+            108.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1405.0,
+            650.0,
+            226.0,
+            108.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1729.0,
+            650.0,
+            265.2,
+            108.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1891.6,
+            655.4,
+            108.0,
+            385.2
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1897.0,
+            938.0,
+            294.0,
+            108.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            2289.0,
+            938.0,
+            191.6,
+            108.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1418.8,
+            638.0,
+            132.0,
+            132.0
+          ],
+          "style": "wood",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            76.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Lớn Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "rect": [
+            1972.0,
+            1140.0,
+            512.0,
+            384.0
+          ],
+          "label": "Dãy Núi Đông Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            2092.0,
+            82.0,
+            384.0,
+            256.0
+          ],
+          "label": "Triền Đồi Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "ancient_grove",
+          "rect": [
+            84.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Tiểu Khóm Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "bamboo_wall",
+          "rect": [
+            1894.4,
+            96.0,
+            166.0,
+            83.5
+          ],
+          "label": "Rừng Trúc Đông Bắc",
+          "grove_theme": "bamboo_grove"
+        },
+        {
+          "kind": "bamboo_wall",
+          "rect": [
+            1894.4,
+            187.5,
+            166.0,
+            83.5
+          ],
+          "label": "Rừng Trúc Đông Bắc",
+          "grove_theme": "bamboo_grove"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            380.0,
+            800.0
+          ],
+          [
+            1280.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1484.8,
+            498.0
+          ],
+          [
+            1484.8,
+            910.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            170.0,
+            800.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "deep_forest",
+          "grove_theme": "bamboo_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            76.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Lớn Tây Bắc",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "mountain_rock",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1972.0,
+            1140.0,
+            512.0,
+            384.0
+          ],
+          "label": "Dãy Núi Đông Nam",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "bamboo_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            2092.0,
+            82.0,
+            384.0,
+            256.0
+          ],
+          "label": "Triền Đồi Đông Bắc",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "ancient_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            84.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Tiểu Khóm Tây Nam",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_lang_noi_vien_ban_mon": {
@@ -1680,33 +2813,13 @@
         2240,
         1440
       ],
-      "ambient_hex": "#c8e0d8",
+      "ambient_hex": "#F4F7FA",
       "base_tile": "res://assets/sprites/tiles/noi_vien_jade.png",
       "default_spawn": [
         1120,
         720
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            656,
-            1960,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
-        {
-          "rect": [
-            1056,
-            140,
-            128,
-            1160
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             440,
@@ -1823,13 +2936,6 @@
         {
           "type": "lantern",
           "pos": [
-            1820,
-            400
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
             1280,
             1040
           ]
@@ -1842,25 +2948,54 @@
           ]
         },
         {
-          "type": "pine",
+          "type": "lotus_pad",
           "pos": [
-            320,
-            260
-          ]
+            798.4,
+            1082.8
+          ],
+          "gen_v": 4
         },
         {
-          "type": "pine",
+          "type": "lantern",
           "pos": [
-            1940,
-            260
-          ]
+            1460.1,
+            1042.8
+          ],
+          "gen_v": 4
         },
         {
-          "type": "pine",
+          "type": "lantern",
           "pos": [
-            1940,
-            1180
-          ]
+            1616.1,
+            1122.8
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            632.0,
+            431.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            761.6,
+            1238.4
+          ],
+          "flip_h": false,
+          "gen_v": 7
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            1478.4,
+            216.0
+          ],
+          "flip_h": true,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -2033,6 +3168,252 @@
           ],
           "color_hex": "#FFD166"
         }
+      ],
+      "topology_id": "T04_island_sanctuary",
+      "water_zones": [
+        {
+          "rect": [
+            509.0,
+            345.6,
+            402.0,
+            92.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.0
+          ]
+        },
+        {
+          "rect": [
+            509.0,
+            1036.8,
+            402.0,
+            92.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            -0.05,
+            0.0
+          ]
+        },
+        {
+          "rect": [
+            1329.0,
+            1036.8,
+            418.2,
+            92.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            -0.05,
+            0.0
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1476.1,
+            1024.8,
+            124.0,
+            116.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            648.0,
+            333.6,
+            124.0,
+            116.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            80.0,
+            80.0,
+            384.0,
+            256.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            88.0,
+            1228.0,
+            128.0,
+            128.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "structure_owned": true
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1538.1,
+            884.8
+          ],
+          [
+            1538.1,
+            1280.8
+          ]
+        ],
+        [
+          [
+            710.0,
+            193.6
+          ],
+          [
+            710.0,
+            589.6
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            170.0,
+            720.0
+          ],
+          [
+            170.0,
+            520.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            170.0,
+            720.0
+          ],
+          [
+            170.0,
+            960.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            1120.0,
+            170.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            1120.0,
+            1270.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            80.0,
+            80.0,
+            384.0,
+            256.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 1,
+          "rows": 1,
+          "rect": [
+            88.0,
+            1228.0,
+            128.0,
+            128.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "biome": "city",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_grind_tham_son_tuyet_vien": {
@@ -2051,23 +3432,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#b9cedb",
+      "ambient_hex": "#EEF6FD",
       "base_tile": "res://assets/sprites/tiles/bac_vuc_storm_slate.png",
       "default_spawn": [
         1280,
         1230
       ],
       "sub_zones": [
-        {
-          "rect": [
-            1216,
-            680,
-            128,
-            780
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             780,
@@ -2134,56 +3505,30 @@
         {
           "type": "pine",
           "pos": [
-            320,
-            320
-          ]
+            820.0,
+            1240.0
+          ],
+          "flip_h": false
         },
         {
-          "type": "pine",
+          "type": "forest_undergrowth_clump",
           "pos": [
-            320,
-            1240
-          ]
+            846.0,
+            1252.0
+          ],
+          "gen_v": 7
         },
         {
-          "type": "pine",
-          "pos": [
-            820,
-            1240
-          ]
-        },
-        {
-          "type": "boulder",
+          "type": "rock_outcrop_cluster",
           "pos": [
             760,
             580
           ]
         },
         {
-          "type": "boulder",
-          "pos": [
-            1560,
-            520
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            2240,
-            1240
-          ]
-        },
-        {
           "type": "ice_pillar",
           "pos": [
             1840,
-            240
-          ]
-        },
-        {
-          "type": "ice_pillar",
-          "pos": [
-            2340,
             240
           ]
         },
@@ -2207,6 +3552,39 @@
             2260,
             440
           ]
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1204.8,
+            918.2
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1204.8,
+            1064.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1372.8,
+            592.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "rock_outcrop_cluster",
+          "pos": [
+            2150.4,
+            800.0
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -2339,6 +3717,177 @@
           ],
           "color_hex": "#80ED99"
         }
+      ],
+      "topology_id": "T05_waterfall_gorge",
+      "water_zones": [
+        {
+          "rect": [
+            1228.8,
+            445.0,
+            116.0,
+            230.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.0,
+            0.085
+          ]
+        },
+        {
+          "rect": [
+            1228.8,
+            845.0,
+            116.0,
+            292.8
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.0,
+            0.085
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1216.8,
+            478.0,
+            140.0,
+            132.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "rect": [
+            76.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            82.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khóm Rừng Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            2094.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Cổ Đông Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "rect": [
+            2063.4,
+            96.0,
+            161.0,
+            86.0
+          ],
+          "label": "Triền Đá Cao",
+          "grove_theme": "deadwood_grove"
+        },
+        {
+          "kind": "cliff",
+          "rect": [
+            2063.4,
+            190.0,
+            161.0,
+            86.0
+          ],
+          "label": "Triền Đá Cao",
+          "grove_theme": "deadwood_grove"
+        },
+        {
+          "kind": "cliff",
+          "rect": [
+            2084.0,
+            1136.0,
+            156.0,
+            83.5
+          ],
+          "label": "Rừng Sâu Đông Nam",
+          "grove_theme": "deadwood_grove"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1076.8,
+            544.0
+          ],
+          [
+            1496.8,
+            544.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "mountain_rock",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            76.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "biome": "frost",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            82.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khóm Rừng Tây Nam",
+          "biome": "frost",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            2094.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Cổ Đông Nam",
+          "biome": "frost",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_boss_thien_phan_dung_nham": {
@@ -2357,23 +3906,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#d6a392",
+      "ambient_hex": "#F5DFD6",
       "base_tile": "res://assets/sprites/tiles/gia_nam_deep_magma.png",
       "default_spawn": [
         1280,
         360
       ],
       "sub_zones": [
-        {
-          "rect": [
-            1216,
-            140,
-            128,
-            420
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             840,
@@ -2480,39 +4019,156 @@
           ]
         },
         {
-          "type": "soul_tower",
-          "pos": [
-            2320,
-            1400
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            420,
-            340
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            2160,
-            340
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            420,
-            1340
-          ]
-        },
-        {
           "type": "dragon_core_orb",
           "pos": [
             1280,
             1380
           ]
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            211.2,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            301.1,
+            1166.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            427.1,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            517.0,
+            1166.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            847.5,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1118.5,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1208.5,
+            1166.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1315.7,
+            1166.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1148.8,
+            579.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1148.8,
+            749.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1386.6,
+            622.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1532.9,
+            466.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1926.0,
+            466.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            2016.0,
+            622.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            2369.8,
+            622.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1761.2,
+            494.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1925.2,
+            594.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1689.6,
+            240.0
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -2614,6 +4270,223 @@
           ],
           "color_hex": "#80ED99"
         }
+      ],
+      "topology_id": "BESPOKE_THIEN_PHAN_LAVA",
+      "water_zones": [
+        {
+          "rect": [
+            103.2,
+            1032.0,
+            431.8,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            705.0,
+            1032.0,
+            190.0,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            1065.0,
+            1032.0,
+            214.2,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            1172.8,
+            493.6,
+            112.0,
+            341.4
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            1178.4,
+            488.0,
+            472.6,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            1749.0,
+            488.0,
+            707.8,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1777.2,
+            476.0,
+            132.0,
+            136.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            512.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            1972.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Đỉnh Núi Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            2222.0,
+            1262.0,
+            256.0,
+            256.0
+          ],
+          "label": "Núi Đá Đông Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            84.0,
+            1260.0,
+            256.0,
+            256.0
+          ],
+          "label": "Cụm Đá Tây Nam",
+          "structure_owned": true
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1843.2,
+            336.0
+          ],
+          [
+            1843.2,
+            752.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 4,
+          "rows": 4,
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            512.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "biome": "volcanic",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1972.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Đỉnh Núi Đông Bắc",
+          "biome": "volcanic",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 2,
+          "rows": 2,
+          "rect": [
+            2222.0,
+            1262.0,
+            256.0,
+            256.0
+          ],
+          "label": "Núi Đá Đông Nam",
+          "biome": "volcanic",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 2,
+          "rows": 2,
+          "rect": [
+            84.0,
+            1260.0,
+            256.0,
+            256.0
+          ],
+          "label": "Cụm Đá Tây Nam",
+          "biome": "volcanic",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_lang_viem_minh_tong_bo": {
@@ -2632,33 +4505,13 @@
         2240,
         1440
       ],
-      "ambient_hex": "#e0d8c8",
+      "ambient_hex": "#F4F7FA",
       "base_tile": "res://assets/sprites/tiles/de_do_palace.png",
       "default_spawn": [
         1120,
         720
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            656,
-            1960,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
-        {
-          "rect": [
-            1056,
-            140,
-            128,
-            1160
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             660,
@@ -2769,32 +4622,45 @@
           ]
         },
         {
-          "type": "pine",
+          "type": "lotus_pad",
           "pos": [
-            380,
-            260
-          ]
+            814.7,
+            391.6
+          ],
+          "gen_v": 4
         },
         {
-          "type": "pine",
+          "type": "lotus_pad",
           "pos": [
-            1860,
-            260
-          ]
+            1425.3,
+            391.6
+          ],
+          "gen_v": 4
         },
         {
-          "type": "pine",
+          "type": "lantern",
           "pos": [
-            380,
-            1180
-          ]
+            978.0,
+            1122.8
+          ],
+          "gen_v": 4
         },
         {
-          "type": "pine",
+          "type": "lantern",
           "pos": [
-            1860,
-            1180
-          ]
+            1262.0,
+            1122.8
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            761.6,
+            1238.4
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -2952,6 +4818,257 @@
           ],
           "color_hex": "#FFD166"
         }
+      ],
+      "topology_id": "T04_island_sanctuary",
+      "water_zones": [
+        {
+          "rect": [
+            729.0,
+            345.6,
+            306.0,
+            92.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.0
+          ]
+        },
+        {
+          "rect": [
+            1205.0,
+            345.6,
+            306.0,
+            92.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.0
+          ]
+        },
+        {
+          "rect": [
+            729.0,
+            1036.8,
+            342.0,
+            92.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            -0.05,
+            0.0
+          ]
+        },
+        {
+          "rect": [
+            1169.0,
+            1036.8,
+            342.0,
+            92.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            -0.05,
+            0.0
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            838.0,
+            1024.8,
+            124.0,
+            116.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            1278.0,
+            1024.8,
+            124.0,
+            116.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            80.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            88.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "structure_owned": true
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            900.0,
+            884.8
+          ],
+          [
+            900.0,
+            1280.8
+          ]
+        ],
+        [
+          [
+            1340.0,
+            884.8
+          ],
+          [
+            1340.0,
+            1280.8
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            170.0,
+            720.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            1120.0,
+            170.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            2070.0,
+            720.0
+          ]
+        ],
+        [
+          [
+            1120.0,
+            720.0
+          ],
+          [
+            1120.0,
+            1270.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            80.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Tây Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "citadel",
+          "grove_theme": "imperial_arch",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1648.0,
+            80.0,
+            512.0,
+            384.0
+          ],
+          "label": "Thành Lũy Đông Bắc",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            88.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Tây Nam",
+          "biome": "city",
+          "walkable_interior": false
+        },
+        {
+          "kind": "compound",
+          "grove_theme": "imperial_arch",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            1768.0,
+            1100.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khu Nhà Đông Nam",
+          "biome": "city",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_grind_van_xa_doc_chuong": {
@@ -2970,23 +5087,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#a6ba9c",
+      "ambient_hex": "#EADBF2",
       "base_tile": "res://assets/sprites/tiles/xuat_van_poison_marsh.png",
       "default_spawn": [
         380,
         800
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            736,
-            2280,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             1040,
@@ -3086,30 +5193,9 @@
           ]
         },
         {
-          "type": "soul_tower",
-          "pos": [
-            2340,
-            200
-          ]
-        },
-        {
-          "type": "boulder",
+          "type": "rock_outcrop_cluster",
           "pos": [
             640,
-            260
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            640,
-            1340
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            2240,
             1340
           ]
         },
@@ -3133,6 +5219,118 @@
             2240,
             920
           ]
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            246.1,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            336.1,
+            1166.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            532.0,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            937.2,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1027.2,
+            1166.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1069.1,
+            1010.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1148.8,
+            619.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1308.8,
+            917.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1552.5,
+            466.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1642.5,
+            622.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1687.5,
+            466.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            2413.8,
+            622.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1144.8,
+            768.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1312.8,
+            864.0
+          ],
+          "gen_v": 4
         }
       ],
       "npcs": [
@@ -3280,6 +5478,235 @@
           ],
           "color_hex": "#FF4D6D"
         }
+      ],
+      "topology_id": "T07_lava_fissure_twin",
+      "water_zones": [
+        {
+          "rect": [
+            103.2,
+            1032.0,
+            571.8,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            871.2,
+            1032.0,
+            263.8,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            1172.8,
+            493.6,
+            112.0,
+            501.4
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            1485.0,
+            488.0,
+            270.0,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        },
+        {
+          "rect": [
+            1925.0,
+            488.0,
+            531.8,
+            112.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.08,
+            -0.02
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1160.8,
+            750.0,
+            136.0,
+            132.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "ancient_grove",
+          "rect": [
+            82.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khóm Rừng Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "ancient_grove",
+          "rect": [
+            2222.0,
+            1262.0,
+            256.0,
+            256.0
+          ],
+          "label": "Rừng Cổ Đông Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "rect": [
+            2048.4,
+            96.0,
+            146.0,
+            68.5
+          ],
+          "label": "Đỉnh Hỏa Diệm",
+          "grove_theme": "ancient_grove"
+        },
+        {
+          "kind": "cliff",
+          "rect": [
+            2048.4,
+            172.5,
+            146.0,
+            68.5
+          ],
+          "label": "Đỉnh Hỏa Diệm",
+          "grove_theme": "ancient_grove"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            380.0,
+            800.0
+          ],
+          [
+            1280.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1020.8,
+            816.0
+          ],
+          [
+            1436.8,
+            816.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            170.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            2390.0,
+            800.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "mountain_rock",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "biome": "mountain",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "ancient_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            82.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Khóm Rừng Tây Nam",
+          "biome": "mountain",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "ancient_grove",
+          "cols": 2,
+          "rows": 2,
+          "rect": [
+            2222.0,
+            1262.0,
+            256.0,
+            256.0
+          ],
+          "label": "Rừng Cổ Đông Nam",
+          "biome": "mountain",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_pk_ma_viem_coc": {
@@ -3298,33 +5725,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#9c90b0",
+      "ambient_hex": "#F5DFD6",
       "base_tile": "res://assets/sprites/tiles/volcanic_basalt.png",
       "default_spawn": [
         380,
         800
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            736,
-            2280,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
-        {
-          "rect": [
-            1216,
-            736,
-            128,
-            724
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             360,
@@ -3403,20 +5810,6 @@
           ]
         },
         {
-          "type": "ice_pillar",
-          "pos": [
-            2160,
-            400
-          ]
-        },
-        {
-          "type": "ice_pillar",
-          "pos": [
-            2160,
-            1200
-          ]
-        },
-        {
           "type": "blood_pool_altar",
           "pos": [
             1960,
@@ -3438,32 +5831,83 @@
           ]
         },
         {
-          "type": "boulder",
-          "pos": [
-            640,
-            240
-          ]
-        },
-        {
-          "type": "boulder",
+          "type": "volcanic_rock_outcrop",
           "pos": [
             640,
             1360
           ]
         },
         {
-          "type": "boulder",
+          "type": "waterfall_cliff",
           "pos": [
-            1960,
-            220
-          ]
+            2048.0,
+            320.0
+          ],
+          "gen_v": 4
         },
         {
-          "type": "boulder",
+          "type": "lava_crystal",
           "pos": [
-            1960,
-            1380
-          ]
+            833.8,
+            1306.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1067.9,
+            1306.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1726.2,
+            1306.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            1816.2,
+            1438.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            872.9,
+            1334.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1028.9,
+            1410.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1687.1,
+            1334.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1531.1,
+            1410.0
+          ],
+          "gen_v": 4
         }
       ],
       "npcs": [
@@ -3596,6 +6040,269 @@
           ],
           "color_hex": "#38BDF8"
         }
+      ],
+      "topology_id": "T09_twin_cliff_arena",
+      "water_zones": [
+        {
+          "rect": [
+            716.8,
+            1328.0,
+            468.2,
+            88.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.065,
+            0.0
+          ]
+        },
+        {
+          "rect": [
+            1375.0,
+            1328.0,
+            468.2,
+            88.0
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.065,
+            0.0
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            888.9,
+            1316.0,
+            124.0,
+            112.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            1547.1,
+            1316.0,
+            124.0,
+            112.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            1972.0,
+            76.0,
+            512.0,
+            512.0
+          ],
+          "label": "Đỉnh Núi Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            1966.0,
+            1134.0,
+            512.0,
+            384.0
+          ],
+          "label": "Núi Đá Đông Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "deadwood_grove",
+          "rect": [
+            84.0,
+            1260.0,
+            256.0,
+            256.0
+          ],
+          "label": "Cụm Đá Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            1152.0,
+            84.0,
+            256.0,
+            128.0
+          ],
+          "label": "Đài Canh Gác",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "rect": [
+            102.4,
+            1152.0,
+            166.0,
+            83.5
+          ],
+          "label": "Rừng Sương Tây Nam",
+          "grove_theme": "deadwood_grove"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            380.0,
+            800.0
+          ],
+          [
+            1280.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            950.9,
+            1176.0
+          ],
+          [
+            950.9,
+            1480.0
+          ]
+        ],
+        [
+          [
+            1609.1,
+            1176.0
+          ],
+          [
+            1609.1,
+            1480.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            170.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            1280.0,
+            1430.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            2390.0,
+            800.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            76.0,
+            76.0,
+            512.0,
+            384.0
+          ],
+          "label": "Sơn Mạch Tây Bắc",
+          "biome": "volcanic",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 4,
+          "rows": 4,
+          "rect": [
+            1972.0,
+            76.0,
+            512.0,
+            512.0
+          ],
+          "label": "Đỉnh Núi Đông Bắc",
+          "biome": "volcanic",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "volcanic_rock",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1966.0,
+            1134.0,
+            512.0,
+            384.0
+          ],
+          "label": "Núi Đá Đông Nam",
+          "biome": "volcanic",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "deadwood_grove",
+          "cols": 2,
+          "rows": 2,
+          "rect": [
+            84.0,
+            1260.0,
+            256.0,
+            256.0
+          ],
+          "label": "Cụm Đá Tây Nam",
+          "biome": "volcanic",
+          "walkable_interior": false
+        },
+        {
+          "kind": "shrine",
+          "grove_theme": "imperial_arch",
+          "cols": 2,
+          "rows": 1,
+          "rect": [
+            1152.0,
+            84.0,
+            256.0,
+            128.0
+          ],
+          "label": "Đài Canh Gác",
+          "biome": "volcanic",
+          "walkable_interior": false
+        }
       ]
     },
     "v2_boss_thien_nhai_trung_dong": {
@@ -3614,23 +6321,13 @@
         2560,
         1600
       ],
-      "ambient_hex": "#a8b8d8",
+      "ambient_hex": "#E6EEFA",
       "base_tile": "res://assets/sprites/tiles/thien_nhai_wormhole.png",
       "default_spawn": [
         380,
         800
       ],
       "sub_zones": [
-        {
-          "rect": [
-            140,
-            736,
-            2280,
-            128
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": ""
-        },
         {
           "rect": [
             320,
@@ -3709,20 +6406,6 @@
           ]
         },
         {
-          "type": "star_obelisk",
-          "pos": [
-            2200,
-            360
-          ]
-        },
-        {
-          "type": "star_obelisk",
-          "pos": [
-            2200,
-            1240
-          ]
-        },
-        {
           "type": "ancient_altar",
           "pos": [
             1680,
@@ -3751,18 +6434,108 @@
           ]
         },
         {
-          "type": "boulder",
-          "pos": [
-            620,
-            240
-          ]
-        },
-        {
-          "type": "boulder",
+          "type": "rock_outcrop_cluster",
           "pos": [
             620,
             1360
           ]
+        },
+        {
+          "type": "waterfall_cliff",
+          "pos": [
+            972.8,
+            336.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            132.3,
+            404.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            222.3,
+            556.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            238.1,
+            404.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            932.7,
+            404.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1207.5,
+            628.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1297.5,
+            780.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1737.9,
+            628.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            2040.5,
+            1068.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            2366.9,
+            1068.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            722.0,
+            528.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "bamboo_grove_cluster",
+          "pos": [
+            870.4,
+            1376.0
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "npcs": [
@@ -3904,6 +6677,277 @@
             800
           ],
           "color_hex": "#38BDF8"
+        }
+      ],
+      "topology_id": "T01_twin_bamboo_creek",
+      "water_zones": [
+        {
+          "rect": [
+            79.4,
+            426.0,
+            211.6,
+            108.0
+          ],
+          "water_type": "void",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            565.0,
+            426.0,
+            206.0,
+            108.0
+          ],
+          "water_type": "void",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            869.0,
+            426.0,
+            254.8,
+            108.0
+          ],
+          "water_type": "void",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1125.0,
+            650.0,
+            330.0,
+            108.0
+          ],
+          "water_type": "void",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1692.2,
+            650.0,
+            182.8,
+            108.0
+          ],
+          "water_type": "void",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            1897.0,
+            938.0,
+            214.0,
+            108.0
+          ],
+          "water_type": "void",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        },
+        {
+          "rect": [
+            2209.0,
+            938.0,
+            271.6,
+            108.0
+          ],
+          "water_type": "void",
+          "flow_dir": [
+            0.075,
+            0.015
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            574.0,
+            414.0,
+            132.0,
+            132.0
+          ],
+          "style": "wood",
+          "has_lanterns": true
+        }
+      ],
+      "blocked_rects": [
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            76.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Lớn Tây Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "rect": [
+            1972.0,
+            1140.0,
+            512.0,
+            384.0
+          ],
+          "label": "Dãy Núi Đông Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            2092.0,
+            82.0,
+            384.0,
+            256.0
+          ],
+          "label": "Triền Đồi Đông Bắc",
+          "structure_owned": true
+        },
+        {
+          "kind": "forest_wall",
+          "grove_theme": "ancient_grove",
+          "rect": [
+            84.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Tiểu Khóm Tây Nam",
+          "structure_owned": true
+        },
+        {
+          "kind": "bamboo_wall",
+          "rect": [
+            1126.4,
+            96.0,
+            240,
+            120
+          ],
+          "label": "Lùm Trúc Bắc",
+          "grove_theme": "bamboo_grove"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            380.0,
+            800.0
+          ],
+          [
+            1280.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            640.0,
+            274.0
+          ],
+          [
+            640.0,
+            686.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            170.0,
+            800.0
+          ]
+        ],
+        [
+          [
+            1280.0,
+            800.0
+          ],
+          [
+            2390.0,
+            800.0
+          ]
+        ]
+      ],
+      "structures": [
+        {
+          "kind": "deep_forest",
+          "grove_theme": "bamboo_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            76.0,
+            76.0,
+            384.0,
+            256.0
+          ],
+          "label": "Rừng Lớn Tây Bắc",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
+        },
+        {
+          "kind": "mountain_massif",
+          "grove_theme": "mountain_rock",
+          "cols": 4,
+          "rows": 3,
+          "rect": [
+            1972.0,
+            1140.0,
+            512.0,
+            384.0
+          ],
+          "label": "Dãy Núi Đông Nam",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "bamboo_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            2092.0,
+            82.0,
+            384.0,
+            256.0
+          ],
+          "label": "Triền Đồi Đông Bắc",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
+        },
+        {
+          "kind": "deep_forest",
+          "grove_theme": "ancient_grove",
+          "cols": 3,
+          "rows": 2,
+          "rect": [
+            84.0,
+            1262.0,
+            384.0,
+            256.0
+          ],
+          "label": "Tiểu Khóm Tây Nam",
+          "biome": "bamboo_forest",
+          "walkable_interior": false
         }
       ]
     }

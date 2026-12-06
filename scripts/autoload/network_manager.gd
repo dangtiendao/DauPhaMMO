@@ -486,11 +486,8 @@ func _server_simulate_step(delta: float) -> void:
 		if absf(vel.x) > 8.0:
 			prof.facing_left = vel.x < 0.0
 
-		var bounds: Rect2 = MmoDatabase.get_zone_bounds(prof.zone_id)
 		var next_pos: Vector2 = prof.pos + vel * delta
-		next_pos.x = clampf(next_pos.x, bounds.position.x, bounds.end.x)
-		next_pos.y = clampf(next_pos.y, bounds.position.y, bounds.end.y)
-		prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, next_pos, 20.0)
+		prof.pos = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, next_pos, 20.0)
 
 		if float(server_portal_cds.get(pid, 0.0)) <= 0.0:
 			_server_check_portals(prof)
@@ -520,12 +517,8 @@ func _server_check_portals(prof: PlayerProfile) -> void:
 						push_dir = (MmoDatabase.get_zone_spawn(prof.zone_id) - p_pos).normalized()
 					if push_dir.length() < 0.05:
 						push_dir = Vector2.RIGHT
-					var bounds: Rect2 = MmoDatabase.get_zone_bounds(prof.zone_id)
 					var pushed: Vector2 = p_pos + push_dir * (rad + 14.0)
-					prof.pos = Vector2(
-						clampf(pushed.x, bounds.position.x, bounds.end.x),
-						clampf(pushed.y, bounds.position.y, bounds.end.y)
-					)
+					prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, pushed, 20.0)
 					_broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -82), "🔒 CỔNG CHƯA MỞ KHÓA!", "#FF6B6B")
 				return
 

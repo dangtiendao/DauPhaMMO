@@ -8,6 +8,7 @@ uniform int surface_mode = 0;
 uniform float speed = 1.0;
 uniform vec4 glow_color : source_color = vec4(1.0, 0.45, 0.08, 1.0);
 uniform float intensity : hint_range(0.0, 1.0) = 0.45;
+uniform vec2 flow_dir = vec2(0.0, 0.0);
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(234.34, 435.345));
@@ -16,8 +17,8 @@ float hash21(vec2 p) {
 }
 
 void fragment() {
-	vec2 uv = UV;
 	float t = TIME * speed;
+	vec2 uv = UV + flow_dir * t;
 
 	if (surface_mode == 1) {
 		// Dung nham: uốn nhẹ nhiệt độ + mạch lửa sáng-tối nhịp thở

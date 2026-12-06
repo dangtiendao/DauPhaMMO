@@ -21,6 +21,10 @@ var stele_pos: Vector2 = Vector2.ZERO
 var has_stele: bool = false
 
 var sub_zone_specs: Array = []
+var path_anchor_specs: Array = []
+var water_zone_specs: Array = []
+var bridge_specs: Array = []
+var blocked_rect_specs: Array = []
 var portal_specs: Array = []
 var player_nodes: Dictionary = {}   # peer_id -> NetworkPlayer
 var enemy_nodes: Dictionary = {}    # enemy_uid -> NetworkEnemy
@@ -36,9 +40,14 @@ var _float_stagger_idx: int = 0
 var _has_loaded_initial_zone: bool = false
 var _stele_hint_label: Label = null
 var _flicker_lights: Array = []
-var _current_horizon_color: Color = Color("#090F1A")
-var _current_border_gold: Color = Color(0.90, 0.74, 0.36)
+var _current_horizon_color: Color = Color("#2C4356")
+var _current_border_gold: Color = Color(0.94, 0.78, 0.44)
 var _current_biome_key: String = "imperial"
+var _current_ground_darken: float = 0.95
+var _current_ground_contrast: float = 1.06
+var _current_ground_gamma: float = 0.96
+var _current_ground_gain: float = 1.03
+var _current_ground_lift: float = 0.015
 static var _runtime_tex_cache: Dictionary = {}
 static var _fallback_decal_cache: Dictionary = {}
 
@@ -138,7 +147,13 @@ func get_minimap_snapshot() -> Dictionary:
 		"map_size": map_size,
 		"zone_type": str(zdef.get("zone_type", "safe")),
 		"is_memory": bool(zdef.get("is_memory_instance", false)),
+		"base_tile": str(zdef.get("base_tile", "")),
 		"sub_zones": sub_zone_specs,
+		"path_anchors": path_anchor_specs,
+		"structures": zdef.get("structures", []),
+		"water_zones": water_zone_specs,
+		"bridges": bridge_specs,
+		"blocked_rects": blocked_rect_specs,
 		"portals": portal_specs,
 		"has_stele": has_stele,
 		"stele_pos": stele_pos,
@@ -856,6 +871,10 @@ func _clear_scene_children() -> void:
 	enemy_nodes.clear()
 	npc_nodes.clear()
 	sub_zone_specs.clear()
+	path_anchor_specs.clear()
+	water_zone_specs.clear()
+	bridge_specs.clear()
+	blocked_rect_specs.clear()
 	portal_specs.clear()
 	_flicker_lights.clear()
 	_bfs_cache_from = ""
@@ -881,8 +900,13 @@ func _resolve_biome_profile(zdef: Dictionary) -> Dictionary:
 	):
 		return {
 			"key": "volcanic",
-			"horizon": Color("#170809"),
-			"border_gold": Color(0.95, 0.56, 0.24)
+			"horizon": Color("#2B1418"),
+			"border_gold": Color(0.96, 0.62, 0.28),
+			"darken": 0.90,
+			"contrast": 1.07,
+			"gamma": 0.98,
+			"gain": 0.98,
+			"lift": 0.01
 		}
 	if (
 		probe.find("hac_giac") != -1 or probe.find("blood") != -1 or probe.find("vong_hon") != -1
@@ -892,8 +916,13 @@ func _resolve_biome_profile(zdef: Dictionary) -> Dictionary:
 	):
 		return {
 			"key": "abyss",
-			"horizon": Color("#110918"),
-			"border_gold": Color(0.76, 0.46, 0.88)
+			"horizon": Color("#231932"),
+			"border_gold": Color(0.80, 0.56, 0.94),
+			"darken": 0.90,
+			"contrast": 1.07,
+			"gamma": 0.97,
+			"gain": 0.99,
+			"lift": 0.01
 		}
 	if (
 		probe.find("desert") != -1 or probe.find("sandstone") != -1 or probe.find("thach_mac") != -1
@@ -902,8 +931,13 @@ func _resolve_biome_profile(zdef: Dictionary) -> Dictionary:
 	):
 		return {
 			"key": "desert",
-			"horizon": Color("#1A120A"),
-			"border_gold": Color(0.94, 0.74, 0.36)
+			"horizon": Color("#4A331C"),
+			"border_gold": Color(0.95, 0.78, 0.42),
+			"darken": 0.88,
+			"contrast": 1.06,
+			"gamma": 1.03,
+			"gain": 0.94,
+			"lift": 0.0
 		}
 	if (
 		probe.find("van_lam") != -1 or probe.find("yunlan") != -1 or probe.find("bang_ha") != -1
@@ -913,8 +947,13 @@ func _resolve_biome_profile(zdef: Dictionary) -> Dictionary:
 	):
 		return {
 			"key": "glacial",
-			"horizon": Color("#0A131E"),
-			"border_gold": Color(0.74, 0.86, 0.96)
+			"horizon": Color("#29445C"),
+			"border_gold": Color(0.78, 0.90, 0.98),
+			"darken": 0.86,
+			"contrast": 1.06,
+			"gamma": 1.04,
+			"gain": 0.92,
+			"lift": 0.0
 		}
 	if (
 		probe.find("bamboo") != -1 or probe.find("jungle") != -1 or probe.find("forest") != -1
@@ -924,8 +963,13 @@ func _resolve_biome_profile(zdef: Dictionary) -> Dictionary:
 	):
 		return {
 			"key": "forest",
-			"horizon": Color("#07130E"),
-			"border_gold": Color(0.76, 0.84, 0.44)
+			"horizon": Color("#234234"),
+			"border_gold": Color(0.82, 0.88, 0.52),
+			"darken": 0.89,
+			"contrast": 1.07,
+			"gamma": 1.01,
+			"gain": 0.95,
+			"lift": 0.0
 		}
 	if (
 		probe.find("tinh_vuc") != -1 or probe.find("tinh_van") != -1 or probe.find("wormhole") != -1
@@ -933,28 +977,73 @@ func _resolve_biome_profile(zdef: Dictionary) -> Dictionary:
 	):
 		return {
 			"key": "cosmic",
-			"horizon": Color("#070A18"),
-			"border_gold": Color(0.58, 0.78, 0.98)
+			"horizon": Color("#1C294A"),
+			"border_gold": Color(0.66, 0.84, 1.0),
+			"darken": 0.90,
+			"contrast": 1.07,
+			"gamma": 0.98,
+			"gain": 0.98,
+			"lift": 0.01
 		}
 	return {
 		"key": "imperial",
-		"horizon": Color("#090F1A"),
-		"border_gold": Color(0.90, 0.74, 0.36)
+		"horizon": Color("#2C4356"),
+		"border_gold": Color(0.94, 0.78, 0.44),
+		"darken": 0.87,
+		"contrast": 1.07,
+		"gamma": 1.03,
+		"gain": 0.93,
+		"lift": 0.0
 	}
 
 
 func _build_ground(zdef: Dictionary) -> void:
 	var biome: Dictionary = _resolve_biome_profile(zdef)
 	_current_biome_key = str(biome.get("key", "imperial"))
-	_current_horizon_color = biome.get("horizon", Color("#090F1A")) as Color
-	_current_border_gold = biome.get("border_gold", Color(0.90, 0.74, 0.36)) as Color
+	_current_horizon_color = biome.get("horizon", Color("#2C4356")) as Color
+	_current_border_gold = biome.get("border_gold", Color(0.94, 0.78, 0.44)) as Color
+	_current_ground_darken = float(biome.get("darken", 0.96))
+	_current_ground_contrast = float(biome.get("contrast", 1.06))
+	_current_ground_gamma = float(biome.get("gamma", 0.97))
+	_current_ground_gain = float(biome.get("gain", 1.03))
+	_current_ground_lift = float(biome.get("lift", 0.015))
 
+	# Layer -12: Nen chan troi sinh dong + nui xa toan canh phia Bac
 	var bg_void := ColorRect.new()
 	bg_void.color = _current_horizon_color
-	bg_void.position = Vector2(-600, -600)
-	bg_void.size = map_size + Vector2(1200, 1200)
+	bg_void.position = Vector2(-720, -720)
+	bg_void.size = map_size + Vector2(1440, 1440)
 	bg_void.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	backdrop_root.add_child(bg_void)
+
+	var sky_band := ColorRect.new()
+	sky_band.color = _current_horizon_color.lightened(0.24)
+	sky_band.position = Vector2(-720, -720)
+	sky_band.size = Vector2(map_size.x + 1440, 740.0)
+	sky_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop_root.add_child(sky_band)
+
+	var vista_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/vista_mountains.png")
+	if vista_tex != null:
+		var vtr := TextureRect.new()
+		vtr.texture = vista_tex
+		vtr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		vtr.position = Vector2(map_rect.position.x - 420.0, map_rect.position.y - 240.0)
+		vtr.size = Vector2(map_rect.size.x + 840.0, 290.0)
+		vtr.stretch_mode = TextureRect.STRETCH_TILE
+		vtr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		vtr.modulate = _current_horizon_color.lightened(0.55)
+		vtr.modulate.a = 0.88
+		vtr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		backdrop_root.add_child(vtr)
+
+	# Bong chieu cao nhe duoi mep vung dat choi de tao cam giac mat dat noi len tren vuc suong
+	var south_drop := ColorRect.new()
+	south_drop.color = Color(_current_horizon_color.r * 0.55, _current_horizon_color.g * 0.58, _current_horizon_color.b * 0.62, 0.55)
+	south_drop.position = Vector2(map_rect.position.x + 8.0, map_rect.end.y)
+	south_drop.size = Vector2(map_rect.size.x - 16.0, 26.0)
+	south_drop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop_root.add_child(south_drop)
 
 	var base_tile: String = str(zdef.get("base_tile", "res://assets/sprites/tiles/courtyard_stone.png"))
 	_add_tiled_rect(map_rect, base_tile, false)
@@ -972,9 +1061,294 @@ func _build_ground(zdef: Dictionary) -> void:
 			_add_tiled_rect(rc, tp, true)
 		sub_zone_specs.append({
 			"rect": rc,
+			"tile": tp,
 			"border_hex": str(s.get("border_hex", "")),
 			"arena_circle": bool(s.get("arena_circle", false))
 		})
+		if bool(s.get("arena_circle", false)):
+			var step_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/stone_terrace_step.png")
+			if step_tex != null:
+				var st_tr := TextureRect.new()
+				st_tr.texture = step_tex
+				st_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				st_tr.position = Vector2(rc.get_center().x - 110.0, rc.end.y - 34.0)
+				st_tr.size = Vector2(220.0, 64.0)
+				st_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				st_tr.modulate = Color(1.0, 0.98, 0.94, 0.88)
+				st_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				backdrop_root.add_child(st_tr)
+
+	_build_path_ribbons(zdef)
+	_build_water_and_bridges(zdef)
+
+
+func _build_path_ribbons(zdef: Dictionary) -> void:
+	var raw_paths: Variant = zdef.get("path_anchors", [])
+	if not (raw_paths is Array):
+		return
+	var path_tex: Texture2D = _load_texture_safe("res://assets/sprites/tiles/stepping_path.png")
+	var wvp_script: Script = WorldVisualPolish
+	for seg_v in (raw_paths as Array):
+		if not (seg_v is Array):
+			continue
+		var pts_arr: Array = seg_v as Array
+		if pts_arr.size() < 2:
+			continue
+		var cleaned_pts: Array = []
+		for pt_v in pts_arr:
+			if pt_v is Array and (pt_v as Array).size() >= 2:
+				cleaned_pts.append(Vector2(float((pt_v as Array)[0]), float((pt_v as Array)[1])))
+		if cleaned_pts.size() < 2:
+			continue
+		path_anchor_specs.append(cleaned_pts)
+		if path_tex == null:
+			continue
+		for pi in range(cleaned_pts.size() - 1):
+			var p1: Vector2 = cleaned_pts[pi] as Vector2
+			var p2: Vector2 = cleaned_pts[pi + 1] as Vector2
+			var seg_pairs: Array = []
+			if absf(p2.x - p1.x) > 1.0 and absf(p2.y - p1.y) > 1.0:
+				var elbow := Vector2(p2.x, p1.y)
+				seg_pairs.append([p1, elbow])
+				seg_pairs.append([elbow, p2])
+			else:
+				seg_pairs.append([p1, p2])
+			for sp_pair in seg_pairs:
+				var a: Vector2 = sp_pair[0] as Vector2
+				var b: Vector2 = sp_pair[1] as Vector2
+				var dx: float = absf(b.x - a.x)
+				var dy: float = absf(b.y - a.y)
+				if maxf(dx, dy) < 20.0:
+					continue
+				var pw: float = 112.0
+				var half_w: float = pw * 0.5
+				var rect_pos: Vector2
+				var rect_sz: Vector2
+				if dx >= dy:
+					var min_x: float = minf(a.x, b.x) - half_w
+					var max_x: float = maxf(a.x, b.x) + half_w
+					var mid_y: float = (a.y + b.y) * 0.5
+					rect_pos = Vector2(min_x, mid_y - half_w)
+					rect_sz = Vector2(max_x - min_x, pw)
+				else:
+					var min_y: float = minf(a.y, b.y) - half_w
+					var max_y: float = maxf(a.y, b.y) + half_w
+					var mid_x: float = (a.x + b.x) * 0.5
+					rect_pos = Vector2(mid_x - half_w, min_y)
+					rect_sz = Vector2(pw, max_y - min_y)
+				var tr := TextureRect.new()
+				tr.texture = path_tex
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.position = rect_pos
+				tr.size = rect_sz
+				tr.stretch_mode = TextureRect.STRETCH_TILE
+				tr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				tr.modulate = Color(1.0, 0.99, 0.96, 0.90)
+				if DisplayServer.get_name() != "headless" and wvp_script.has_method("apply_ground_detail_shader"):
+					wvp_script.call(
+						"apply_ground_detail_shader",
+						tr,
+						tr.size,
+						path_tex.get_size(),
+						true,
+						0.12,
+						_current_ground_darken,
+						1.04,
+						0.06,
+						_current_ground_gamma,
+						_current_ground_gain,
+						_current_ground_lift,
+						0.36
+					)
+				backdrop_root.add_child(tr)
+
+
+func _build_water_and_bridges(zdef: Dictionary) -> void:
+	var wvp_script: Script = WorldVisualPolish
+	var north_bank_tex: Texture2D = _load_texture_safe("res://assets/sprites/tiles/river_bank_north.png")
+	var foam_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/shore_foam_pebbles.png")
+
+	for wz in zdef.get("water_zones", []):
+		if not (wz is Dictionary):
+			continue
+		var w_arr: Array = (wz as Dictionary).get("rect", [])
+		if w_arr.size() < 4:
+			continue
+		var w_rc := Rect2(float(w_arr[0]), float(w_arr[1]), float(w_arr[2]), float(w_arr[3]))
+		var w_type: String = str((wz as Dictionary).get("water_type", "river"))
+		var f_arr: Array = (wz as Dictionary).get("flow_dir", [0.06, 0.0])
+		var f_dir := Vector2(float(f_arr[0]), float(f_arr[1])) if f_arr.size() >= 2 else Vector2(0.06, 0.0)
+		water_zone_specs.append({ "rect": w_rc, "water_type": w_type, "flow_dir": f_dir })
+
+		# Layer -8: Song ha thap 2.5D uon luon huu co qua water_shoreline.gdshader (EXPAND_IGNORE_SIZE giu dung kich thuoc that)
+		var tex_p: String = "res://assets/sprites/tiles/river_lava.png" if w_type == "lava" else "res://assets/sprites/tiles/river_water.png"
+		var w_tex: Texture2D = _load_texture_safe(tex_p)
+		if w_tex != null:
+			var w_organic: Rect2 = w_rc.grow_individual(10.0, 18.0, 10.0, 18.0)
+			var wtr := TextureRect.new()
+			wtr.position = w_organic.position
+			wtr.size = w_organic.size
+			wtr.texture = w_tex
+			wtr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			wtr.stretch_mode = TextureRect.STRETCH_TILE
+			wtr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			wtr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if DisplayServer.get_name() != "headless" and wvp_script.has_method("apply_water_shoreline_shader"):
+				wvp_script.call("apply_water_shoreline_shader", wtr, w_organic.size, w_tex.get_size(), w_type, f_dir)
+			backdrop_root.add_child(wtr)
+
+		# Bo dat co rui xanh 2.5D phia Bac cho map rung co; kenh da trong thanh dung vien da ha thap
+		var bt_lower: String = str(zdef.get("base_tile", "")).to_lower()
+		var is_grassy_base: bool = (_current_biome_key == "forest" or bt_lower.find("grass") != -1 or bt_lower.find("bamboo") != -1 or bt_lower.find("jungle") != -1 or bt_lower.find("herb") != -1 or bt_lower.find("blossom") != -1)
+		if w_rc.size.x >= w_rc.size.y * 1.15 and w_type in ["river", "oasis", "poison"]:
+			if north_bank_tex != null and is_grassy_base:
+				var b_strip := TextureRect.new()
+				b_strip.texture = north_bank_tex
+				b_strip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				b_strip.position = Vector2(w_rc.position.x - 8.0, w_rc.position.y - 24.0)
+				b_strip.size = Vector2(w_rc.size.x + 16.0, 44.0)
+				b_strip.stretch_mode = TextureRect.STRETCH_TILE
+				b_strip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				b_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				b_strip.modulate = Color(0.95, 1.0, 0.94, 0.90) if w_type != "poison" else Color(0.84, 0.96, 0.78, 0.88)
+				backdrop_root.add_child(b_strip)
+			else:
+				var canal_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/calm_stone_canal_border.png")
+				if canal_tex != null:
+					var c_strip := TextureRect.new()
+					c_strip.texture = canal_tex
+					c_strip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					c_strip.position = Vector2(w_rc.position.x - 4.0, w_rc.position.y - 16.0)
+					c_strip.size = Vector2(w_rc.size.x + 8.0, 22.0)
+					c_strip.stretch_mode = TextureRect.STRETCH_TILE
+					c_strip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+					c_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					backdrop_root.add_child(c_strip)
+				else:
+					var stone_lip := ColorRect.new()
+					stone_lip.position = Vector2(w_rc.position.x - 4.0, w_rc.position.y - 6.0)
+					stone_lip.size = Vector2(w_rc.size.x + 8.0, 10.0)
+					stone_lip.color = Color(0.24, 0.22, 0.20, 0.42)
+					stone_lip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					backdrop_root.add_child(stone_lip)
+		elif w_rc.size.y >= w_rc.size.x * 1.15 and w_type in ["river", "oasis", "poison"]:
+			var bank_col := Color(0.16, 0.24, 0.14, 0.34) if is_grassy_base else Color(0.22, 0.22, 0.24, 0.30)
+			for side_x in [w_rc.position.x - 8.0, w_rc.end.x - 2.0]:
+				var v_bank := ColorRect.new()
+				v_bank.position = Vector2(side_x, w_rc.position.y - 4.0)
+				v_bank.size = Vector2(10.0, w_rc.size.y + 8.0)
+				v_bank.color = bank_col
+				v_bank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				backdrop_root.add_child(v_bank)
+
+		if foam_tex != null and w_rc.size.x > 160.0 and w_rc.size.y > 90.0 and is_grassy_base:
+			var foam_step: float = maxf(240.0, w_rc.size.x * 0.28)
+			var fx_cursor: float = w_rc.position.x + 90.0
+			while fx_cursor < w_rc.end.x - 90.0:
+				var fsp := Sprite2D.new()
+				fsp.texture = foam_tex
+				fsp.position = Vector2(fx_cursor, w_rc.end.y - 6.0)
+				fsp.scale = Vector2(0.70, 0.70)
+				fsp.modulate = Color(0.96, 0.98, 1.0, 0.62)
+				backdrop_root.add_child(fsp)
+				fx_cursor += foam_step
+
+	for bg in zdef.get("bridges", []):
+		if not (bg is Dictionary):
+			continue
+		var b_arr: Array = (bg as Dictionary).get("rect", [])
+		if b_arr.size() < 4:
+			continue
+		var b_rc := Rect2(float(b_arr[0]), float(b_arr[1]), float(b_arr[2]), float(b_arr[3]))
+		var b_style: String = str((bg as Dictionary).get("style", "wood"))
+		bridge_specs.append({ "rect": b_rc, "style": b_style })
+
+		var b_shadow := ColorRect.new()
+		b_shadow.name = "BridgeWaterShadow"
+		b_shadow.position = b_rc.position + Vector2(8.0, 14.0)
+		b_shadow.size = b_rc.size
+		b_shadow.color = Color(0.03, 0.06, 0.11, 0.30)
+		b_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		backdrop_root.add_child(b_shadow)
+
+		var b_tex_p: String = "res://assets/sprites/tiles/stone_bridge.png" if b_style == "stone" else "res://assets/sprites/tiles/wood_bridge.png"
+		var b_tex: Texture2D = _load_texture_safe(b_tex_p)
+		if b_tex != null:
+			var btr := TextureRect.new()
+			btr.position = b_rc.position
+			btr.size = b_rc.size
+			btr.texture = b_tex
+			btr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			btr.stretch_mode = TextureRect.STRETCH_TILE
+			btr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			btr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if b_style == "stone":
+				btr.modulate = Color(0.62, 0.50, 0.46, 1.0) if _current_biome_key == "volcanic" else Color(0.84, 0.82, 0.82, 1.0)
+			else:
+				btr.modulate = Color(0.96, 0.92, 0.88, 1.0)
+			if DisplayServer.get_name() != "headless" and wvp_script.has_method("apply_ground_detail_shader"):
+				wvp_script.call(
+					"apply_ground_detail_shader",
+					btr,
+					b_rc.size,
+					b_tex.get_size(),
+					false,
+					0.08,
+					0.88,
+					1.06,
+					0.03,
+					1.02,
+					0.94,
+					0.0,
+					0.02
+				)
+			backdrop_root.add_child(btr)
+
+		var rail_col := Color(0.68, 0.72, 0.78, 0.56) if b_style == "stone" else Color(0.50, 0.33, 0.18, 0.62)
+		var trim_col := Color(0.52, 0.56, 0.62, 0.52) if b_style == "stone" else Color(0.40, 0.25, 0.12, 0.56)
+		var abut_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/bridge_abutment.png")
+		var is_ns: bool = b_rc.size.y >= b_rc.size.x * 0.75
+		for side in [0, 1]:
+			var rail := ColorRect.new()
+			rail.color = rail_col
+			rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if is_ns:
+				rail.position = Vector2(b_rc.position.x if side == 0 else b_rc.end.x - 6.0, b_rc.position.y)
+				rail.size = Vector2(6.0, b_rc.size.y)
+			else:
+				rail.position = Vector2(b_rc.position.x, b_rc.position.y if side == 0 else b_rc.end.y - 6.0)
+				rail.size = Vector2(b_rc.size.x, 6.0)
+			backdrop_root.add_child(rail)
+
+			# Mo cau da/go 2.5D noi muot hai dau cau vao mat dat
+			if abut_tex != null:
+				var ab_sp := Sprite2D.new()
+				ab_sp.texture = abut_tex
+				ab_sp.z_as_relative = false
+				ab_sp.z_index = -5
+				ab_sp.modulate = Color(0.92, 0.90, 0.88, 0.92) if b_style == "stone" else Color(0.86, 0.78, 0.68, 0.90)
+				if is_ns:
+					ab_sp.position = Vector2(b_rc.get_center().x, b_rc.position.y - 6.0 if side == 0 else b_rc.end.y + 6.0)
+					var sw_ab: float = clampf(b_rc.size.x / 176.0, 0.55, 1.15)
+					ab_sp.scale = Vector2(sw_ab, 0.42 if side == 0 else -0.42)
+				else:
+					ab_sp.position = Vector2(b_rc.position.x - 6.0 if side == 0 else b_rc.end.x + 6.0, b_rc.get_center().y)
+					ab_sp.rotation = PI * 0.5
+					var sh_ab: float = clampf(b_rc.size.y / 176.0, 0.55, 1.15)
+					ab_sp.scale = Vector2(sh_ab, 0.42 if side == 0 else -0.42)
+				backdrop_root.add_child(ab_sp)
+			else:
+				var threshold := ColorRect.new()
+				threshold.color = trim_col
+				threshold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				if is_ns:
+					threshold.position = Vector2(b_rc.position.x - 4.0, (b_rc.position.y - 8.0) if side == 0 else (b_rc.end.y - 2.0))
+					threshold.size = Vector2(b_rc.size.x + 8.0, 10.0)
+				else:
+					threshold.position = Vector2((b_rc.position.x - 8.0) if side == 0 else (b_rc.end.x - 2.0), b_rc.position.y - 4.0)
+					threshold.size = Vector2(10.0, b_rc.size.y + 8.0)
+				backdrop_root.add_child(threshold)
 
 
 func _add_tiled_rect(rect_area: Rect2, tex_path: String, is_subzone: bool = false) -> void:
@@ -985,6 +1359,7 @@ func _add_tiled_rect(rect_area: Rect2, tex_path: String, is_subzone: bool = fals
 		return
 	var tr := TextureRect.new()
 	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.position = rect_area.position
 	tr.size = rect_area.size
 	tr.stretch_mode = TextureRect.STRETCH_TILE
@@ -993,7 +1368,20 @@ func _add_tiled_rect(rect_area: Rect2, tex_path: String, is_subzone: bool = fals
 	WorldVisualPolish.apply_surface_shader_if_matching(tr, tex_path)
 	var wvp_script: Script = WorldVisualPolish
 	if tr.material == null and DisplayServer.get_name() != "headless" and wvp_script.has_method("apply_ground_detail_shader"):
-		wvp_script.call("apply_ground_detail_shader", tr, rect_area.size, tex.get_size(), is_subzone, 0.14 if not is_subzone else 0.10)
+		wvp_script.call(
+			"apply_ground_detail_shader",
+			tr,
+			rect_area.size,
+			tex.get_size(),
+			is_subzone,
+			0.16 if not is_subzone else 0.12,
+			_current_ground_darken,
+			_current_ground_contrast,
+			0.08 if not is_subzone else 0.055,
+			_current_ground_gamma,
+			_current_ground_gain,
+			_current_ground_lift
+		)
 	backdrop_root.add_child(tr)
 
 
@@ -1142,6 +1530,167 @@ func _get_prop_defs() -> Dictionary:
 		"stone_fence": {
 			"path": "res://assets/sprites/props/prop_stone_fence.png",
 			"offset": Vector2(0.0, -44.0), "sx": 2.1, "sy": 0.78
+		},
+		"portal_arch": {
+			"path": "res://assets/sprites/props/portal_runic_arch.png",
+			"offset": Vector2(0.0, -78.0), "sx": 2.4, "sy": 1.15,
+			"light": Color("#4CC9F0"), "light_scale": 3.4, "light_energy": 1.15,
+			"halo_scale": 1.48, "halo_alpha": 0.44, "halo_offset": Vector2(0.0, -68.0)
+		},
+		"sign_jade": {
+			"path": "res://assets/sprites/props/sign_post_jade.png",
+			"offset": Vector2(0.0, -50.0), "sx": 1.1, "sy": 0.85,
+			"light": Color("#80ED99"), "light_scale": 1.8, "light_energy": 0.65,
+			"halo_scale": 0.90, "halo_alpha": 0.28, "halo_offset": Vector2(0.0, -56.0)
+		},
+		"cliff_forest": {
+			"path": "res://assets/sprites/props/border_cliff_forest.png",
+			"offset": Vector2(0.0, -58.0), "sx": 3.0, "sy": 1.25
+		},
+		"cliff_desert": {
+			"path": "res://assets/sprites/props/border_cliff_desert.png",
+			"offset": Vector2(0.0, -58.0), "sx": 3.0, "sy": 1.25
+		},
+		"cliff_volcanic": {
+			"path": "res://assets/sprites/props/border_cliff_volcanic.png",
+			"offset": Vector2(0.0, -58.0), "sx": 3.0, "sy": 1.25,
+			"light": Color("#FF5722"), "light_scale": 2.2, "light_energy": 0.85,
+			"halo_scale": 1.15, "halo_alpha": 0.34, "halo_offset": Vector2(0.0, -34.0)
+		},
+		"cliff_glacial": {
+			"path": "res://assets/sprites/props/border_cliff_glacial.png",
+			"offset": Vector2(0.0, -58.0), "sx": 3.0, "sy": 1.25,
+			"light": Color("#70D6FF"), "light_scale": 2.0, "light_energy": 0.72,
+			"halo_scale": 1.05, "halo_alpha": 0.28, "halo_offset": Vector2(0.0, -40.0)
+		},
+		"cliff_abyss": {
+			"path": "res://assets/sprites/props/border_cliff_abyss.png",
+			"offset": Vector2(0.0, -58.0), "sx": 3.0, "sy": 1.25,
+			"light": Color("#9D4EDD"), "light_scale": 2.2, "light_energy": 0.85,
+			"halo_scale": 1.12, "halo_alpha": 0.34, "halo_offset": Vector2(0.0, -40.0)
+		},
+		"bamboo_thicket": {
+			"path": "res://assets/sprites/props/bamboo_thicket.png",
+			"offset": Vector2(0.0, -74.0), "sx": 2.4, "sy": 1.35,
+			"cast_shadow": [2.8, 1.30, Vector2(22.0, 8.0), 0.42],
+			"wind_sway": [0.018, 2.05]
+		},
+		"city_wall_h": {
+			"path": "res://assets/sprites/props/city_wall_h.png",
+			"offset": Vector2(0.0, -58.0), "sx": 2.9, "sy": 1.20,
+			"cast_shadow": [3.2, 1.25, Vector2(18.0, 8.0), 0.44]
+		},
+		"city_wall_v": {
+			"path": "res://assets/sprites/props/city_wall_v.png",
+			"offset": Vector2(0.0, -84.0), "sx": 1.85, "sy": 1.15,
+			"cast_shadow": [2.4, 1.20, Vector2(18.0, 8.0), 0.44]
+		},
+		"waterfall_cliff": {
+			"path": "res://assets/sprites/props/waterfall_cliff.png",
+			"offset": Vector2(0.0, -88.0), "sx": 3.1, "sy": 1.35,
+			"light": Color("#72EFDD"), "light_scale": 2.6, "light_energy": 0.88,
+			"halo_scale": 1.25, "halo_alpha": 0.36, "halo_offset": Vector2(0.0, -28.0)
+		},
+		"river_reeds": {
+			"path": "res://assets/sprites/props/river_reeds.png",
+			"offset": Vector2(0.0, -42.0), "sx": 1.25, "sy": 0.85,
+			"wind_sway": [0.024, 2.35]
+		},
+		"lotus_pad": {
+			"path": "res://assets/sprites/props/lotus_pad.png",
+			"offset": Vector2(0.0, -24.0), "sx": 1.20, "sy": 0.80,
+			"light": Color("#FF9EBB"), "light_scale": 1.7, "light_energy": 0.52,
+			"halo_scale": 0.85, "halo_alpha": 0.28, "halo_offset": Vector2(0.0, -18.0)
+		},
+		"ancient_dead_tree": {
+			"path": "res://assets/sprites/props/ancient_dead_tree.png",
+			"offset": Vector2(0.0, -76.0), "sx": 1.80, "sy": 1.15,
+			"cast_shadow": [2.4, 1.15, Vector2(20.0, 8.0), 0.44]
+		},
+		"cliff_rock_face": {
+			"path": "res://assets/sprites/props/cliff_rock_face.png",
+			"offset": Vector2(0.0, -64.0), "sx": 2.8, "sy": 1.28,
+			"cast_shadow": [3.1, 1.28, Vector2(20.0, 8.0), 0.44]
+		},
+		"cliff_corner": {
+			"path": "res://assets/sprites/props/cliff_corner.png",
+			"offset": Vector2(0.0, -64.0), "sx": 2.6, "sy": 1.25
+		},
+		"bridge_abutment": {
+			"path": "res://assets/sprites/props/bridge_abutment.png",
+			"offset": Vector2(0.0, -24.0), "sx": 2.2, "sy": 1.0
+		},
+		"stone_terrace_step": {
+			"path": "res://assets/sprites/props/stone_terrace_step.png",
+			"offset": Vector2(0.0, -22.0), "sx": 2.4, "sy": 0.95
+		},
+		"vista_mountains": {
+			"path": "res://assets/sprites/props/vista_mountains.png",
+			"offset": Vector2(0.0, -72.0), "sx": 3.0, "sy": 1.0
+		},
+		"fg_bamboo_canopy": {
+			"path": "res://assets/sprites/props/fg_bamboo_canopy.png",
+			"offset": Vector2(0.0, -40.0), "sx": 2.4, "sy": 1.0,
+			"wind_sway": [2.2, 0.9]
+		},
+		"shore_foam_pebbles": {
+			"path": "res://assets/sprites/props/shore_foam_pebbles.png",
+			"offset": Vector2(0.0, -10.0), "sx": 1.8, "sy": 0.72
+		},
+		"mountain_peak_tall": {
+			"path": "res://assets/sprites/props/mountain_peak_tall.png",
+			"offset": Vector2(0.0, -148.0), "sx": 4.2, "sy": 1.65,
+			"cast_shadow": [4.6, 1.55, Vector2(36.0, 12.0), 0.36]
+		},
+		"mountain_ridge_wide": {
+			"path": "res://assets/sprites/props/mountain_ridge_wide.png",
+			"offset": Vector2(0.0, -118.0), "sx": 4.8, "sy": 1.55,
+			"cast_shadow": [5.2, 1.50, Vector2(32.0, 12.0), 0.34]
+		},
+		"citadel_main_keep": {
+			"path": "res://assets/sprites/props/citadel_main_keep.png",
+			"offset": Vector2(0.0, -142.0), "sx": 4.6, "sy": 1.65,
+			"cast_shadow": [5.0, 1.55, Vector2(38.0, 12.0), 0.38]
+		},
+		"fortress_watchtower": {
+			"path": "res://assets/sprites/props/fortress_watchtower.png",
+			"offset": Vector2(0.0, -118.0), "sx": 2.6, "sy": 1.25,
+			"cast_shadow": [3.0, 1.20, Vector2(24.0, 10.0), 0.36]
+		},
+		"forest_canopy_cluster": {
+			"path": "res://assets/sprites/props/forest_canopy_cluster.png",
+			"offset": Vector2(0.0, -118.0), "sx": 3.8, "sy": 1.45,
+			"cast_shadow": [4.2, 1.40, Vector2(28.0, 10.0), 0.34],
+			"wind_sway": [0.012, 1.60]
+		},
+		"stone_plinth_edge": {
+			"path": "res://assets/sprites/props/stone_plinth_edge.png",
+			"offset": Vector2(0.0, -24.0), "sx": 2.6, "sy": 0.90
+		},
+		"calm_stone_canal_border": {
+			"path": "res://assets/sprites/props/calm_stone_canal_border.png",
+			"offset": Vector2(0.0, -14.0), "sx": 2.4, "sy": 0.85
+		},
+		"bamboo_grove_cluster": {
+			"path": "res://assets/sprites/props/bamboo_grove_cluster.png",
+			"offset": Vector2(0.0, -142.0), "sx": 3.4, "sy": 1.35,
+			"cast_shadow": [3.8, 1.35, Vector2(26.0, 10.0), 0.34],
+			"wind_sway": [0.015, 1.85]
+		},
+		"rock_outcrop_cluster": {
+			"path": "res://assets/sprites/props/rock_outcrop_cluster.png",
+			"offset": Vector2(0.0, -86.0), "sx": 3.0, "sy": 1.25,
+			"cast_shadow": [3.2, 1.25, Vector2(20.0, 8.0), 0.32]
+		},
+		"volcanic_rock_outcrop": {
+			"path": "res://assets/sprites/props/volcanic_rock_outcrop.png",
+			"offset": Vector2(0.0, -86.0), "sx": 3.0, "sy": 1.25,
+			"cast_shadow": [3.2, 1.25, Vector2(20.0, 8.0), 0.34]
+		},
+		"forest_undergrowth_clump": {
+			"path": "res://assets/sprites/props/forest_undergrowth_clump.png",
+			"offset": Vector2(0.0, -56.0), "sx": 2.6, "sy": 1.05,
+			"wind_sway": [0.014, 1.95]
 		}
 	}
 
@@ -1195,6 +1744,16 @@ func _spawn_world_prop(ptype: String, pos: Vector2, prop_defs: Dictionary, tex_c
 	sp.position = pos
 	sp.offset = spec["offset"] as Vector2
 	sp.flip_h = flip_h
+	if ptype in ["boulder", "rock_outcrop_cluster", "lantern", "stone_fence", "cliff_rock_face", "mountain_peak_tall", "mountain_ridge_wide"]:
+		match _current_biome_key:
+			"volcanic":
+				sp.modulate = Color(0.66, 0.54, 0.50, 1.0)
+			"abyss":
+				sp.modulate = Color(0.72, 0.68, 0.84, 1.0)
+			"desert":
+				sp.modulate = Color(0.98, 0.90, 0.76, 1.0)
+			"glacial":
+				sp.modulate = Color(0.86, 0.94, 1.0, 1.0)
 	entities_root.add_child(sp)
 
 	var is_visual: bool = (DisplayServer.get_name() != "headless")
@@ -1215,16 +1774,19 @@ func _spawn_world_prop(ptype: String, pos: Vector2, prop_defs: Dictionary, tex_c
 	if spec.has("light"):
 		var light_col: Color = spec["light"] as Color
 		var l_off: Vector2 = spec.get("halo_offset", (spec["offset"] as Vector2) * 0.85) as Vector2
+		var is_dark_biome: bool = _current_biome_key in ["volcanic", "abyss", "cosmic"]
+		var energy_scale: float = 0.42 if is_dark_biome else 0.18
+		var halo_a_scale: float = 0.68 if is_dark_biome else 0.42
 		var pl := PointLight2D.new()
 		pl.texture = TEX_LIGHT_RADIAL
-		pl.texture_scale = float(spec.get("light_scale", 3.0))
-		pl.energy = float(spec.get("light_energy", 1.10))
+		pl.texture_scale = float(spec.get("light_scale", 2.4))
+		pl.energy = float(spec.get("light_energy", 1.10)) * energy_scale
 		pl.color = light_col
 		pl.position = l_off
 		sp.add_child(pl)
 		if is_visual:
-			var h_scale: float = float(spec.get("halo_scale", 1.15))
-			var h_alpha: float = float(spec.get("halo_alpha", 0.42))
+			var h_scale: float = float(spec.get("halo_scale", 1.05))
+			var h_alpha: float = float(spec.get("halo_alpha", 0.42)) * halo_a_scale
 			var halo_sp: Sprite2D = _attach_glow_halo_compat(sp, light_col, h_scale, l_off, h_alpha)
 			_flicker_lights.append({
 				"light": pl,
@@ -1265,6 +1827,340 @@ func _build_props(zdef: Dictionary) -> void:
 			hint.add_theme_constant_override("outline_size", 4)
 			sp.add_child(hint)
 			_stele_hint_label = hint
+		elif ptype == "waterfall_cliff" and DisplayServer.get_name() != "headless":
+			var spray := CPUParticles2D.new()
+			spray.name = "WaterfallSpray"
+			spray.position = Vector2(0.0, -10.0)
+			spray.emitting = true
+			spray.amount = 14
+			spray.lifetime = 1.4
+			spray.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			spray.emission_rect_extents = Vector2(54.0, 12.0)
+			spray.direction = Vector2(0.0, -1.0)
+			spray.spread = 48.0
+			spray.gravity = Vector2(0.0, 18.0)
+			spray.initial_velocity_min = 12.0
+			spray.initial_velocity_max = 32.0
+			spray.scale_amount_min = 0.85
+			spray.scale_amount_max = 1.65
+			spray.texture = VfxAssets.get_smoke_puff_texture()
+			spray.color_ramp = MmoRegionalWeather.make_soft_ambient_gradient(Color(0.84, 0.96, 1.0, 0.34))
+			spray.color = Color.WHITE
+			sp.add_child(spray)
+
+	_build_structures(zdef, prop_defs, tex_cache)
+	_build_terrain_barriers(zdef, prop_defs, tex_cache)
+
+
+func _build_structures(zdef: Dictionary, prop_defs: Dictionary, tex_cache: Dictionary) -> void:
+	var plinth_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/stone_plinth_edge.png")
+	var terrace_step_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/stone_terrace_step.png")
+	var plaza_tile_tex: Texture2D = _load_texture_safe("res://assets/sprites/tiles/thien_phu_grand_citadel.png")
+	if plaza_tile_tex == null:
+		plaza_tile_tex = _load_texture_safe("res://assets/sprites/tiles/courtyard_stone.png")
+	var moss_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/decal_mossy_stones.png")
+
+	for st_v in zdef.get("structures", []):
+		if not (st_v is Dictionary):
+			continue
+		var st: Dictionary = st_v as Dictionary
+		var r_arr: Array = st.get("rect", [])
+		if r_arr.size() < 4:
+			continue
+		var s_rc := Rect2(float(r_arr[0]), float(r_arr[1]), float(r_arr[2]), float(r_arr[3]))
+		var kind: String = str(st.get("kind", "compound"))
+		var cols: int = maxi(1, int(st.get("cols", round(s_rc.size.x / 128.0))))
+		var rows: int = maxi(1, int(st.get("rows", round(s_rc.size.y / 128.0))))
+		var st_rng := RandomNumberGenerator.new()
+		st_rng.seed = int(current_zone_id.hash()) ^ (int(s_rc.position.x) * 41) ^ (int(s_rc.position.y) * 103)
+
+		if kind == "citadel" or kind == "compound":
+			# Tang 1 (Backdrop): Do bong nen cao + Mat san da gach + Mat dung thanh da phia Nam
+			var drop_sh := ColorRect.new()
+			drop_sh.position = s_rc.position + Vector2(10.0, 14.0)
+			drop_sh.size = s_rc.size
+			drop_sh.color = Color(0.05, 0.06, 0.09, 0.32)
+			drop_sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			backdrop_root.add_child(drop_sh)
+
+			if plaza_tile_tex != null:
+				var ptr := TextureRect.new()
+				ptr.texture = plaza_tile_tex
+				ptr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ptr.stretch_mode = TextureRect.STRETCH_TILE
+				ptr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				ptr.position = s_rc.position
+				ptr.size = s_rc.size
+				ptr.modulate = Color(0.92, 0.90, 0.88, 1.0)
+				ptr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				backdrop_root.add_child(ptr)
+
+			if plinth_tex != null:
+				var pl_strip := TextureRect.new()
+				pl_strip.texture = plinth_tex
+				pl_strip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				pl_strip.stretch_mode = TextureRect.STRETCH_TILE
+				pl_strip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				pl_strip.position = Vector2(s_rc.position.x, s_rc.end.y - 16.0)
+				pl_strip.size = Vector2(s_rc.size.x, 34.0)
+				pl_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				backdrop_root.add_child(pl_strip)
+
+			if terrace_step_tex != null:
+				var step_sp := Sprite2D.new()
+				step_sp.texture = terrace_step_tex
+				step_sp.position = Vector2(s_rc.get_center().x, s_rc.end.y + 12.0)
+				step_sp.scale = Vector2(0.75 if kind == "citadel" else 0.56, 0.45)
+				step_sp.modulate = Color(0.92, 0.90, 0.86, 0.95)
+				backdrop_root.add_child(step_sp)
+
+			if kind == "citadel":
+				# Hang Bac: Tuong hau & Chinh Dien dai quy mo
+				var wall_cols: int = maxi(2, cols)
+				for wi in range(wall_cols):
+					var wx: float = s_rc.position.x + (float(wi) + 0.5) * (s_rc.size.x / float(wall_cols))
+					_spawn_world_prop("city_wall_h", Vector2(wx, s_rc.position.y + 42.0), prop_defs, tex_cache, false)
+					if wi == 0 or wi == wall_cols - 1:
+						continue
+					_spawn_world_prop("city_wall_h", Vector2(wx, s_rc.end.y - 10.0), prop_defs, tex_cache, false)
+				for hi in range(maxi(1, rows - 1)):
+					var wy: float = s_rc.position.y + (float(hi) + 0.6) * (s_rc.size.y / float(maxi(1, rows)))
+					_spawn_world_prop("city_wall_v", Vector2(s_rc.position.x + 26.0, wy), prop_defs, tex_cache, false)
+					_spawn_world_prop("city_wall_v", Vector2(s_rc.end.x - 26.0, wy), prop_defs, tex_cache, true)
+
+				var keep_type: String = "citadel_main_keep" if ResourceLoader.exists("res://assets/sprites/props/citadel_main_keep.png") else "alchemy_house"
+				var keep_sp: Sprite2D = _spawn_world_prop(keep_type, Vector2(s_rc.get_center().x, s_rc.position.y + s_rc.size.y * 0.56), prop_defs, tex_cache, false)
+				if keep_sp != null and cols >= 4:
+					var ksc: float = clampf(float(cols) * 0.23, 0.88, 1.25)
+					keep_sp.scale = Vector2(ksc, ksc)
+
+				if cols >= 4:
+					_spawn_world_prop("pavilion", Vector2(s_rc.position.x + s_rc.size.x * 0.22, s_rc.position.y + s_rc.size.y * 0.62), prop_defs, tex_cache, false)
+					_spawn_world_prop("pavilion", Vector2(s_rc.position.x + s_rc.size.x * 0.78, s_rc.position.y + s_rc.size.y * 0.62), prop_defs, tex_cache, true)
+
+				var tw_type: String = "fortress_watchtower" if ResourceLoader.exists("res://assets/sprites/props/fortress_watchtower.png") else "stone_lantern"
+				for corner_pt in [
+					Vector2(s_rc.position.x + 32.0, s_rc.position.y + 44.0),
+					Vector2(s_rc.end.x - 32.0, s_rc.position.y + 44.0),
+					Vector2(s_rc.position.x + 32.0, s_rc.end.y - 8.0),
+					Vector2(s_rc.end.x - 32.0, s_rc.end.y - 8.0)
+				]:
+					var tsp: Sprite2D = _spawn_world_prop(tw_type, corner_pt, prop_defs, tex_cache, corner_pt.x > s_rc.get_center().x)
+					if tsp != null and tw_type == "fortress_watchtower":
+						tsp.scale = Vector2(0.84, 0.84)
+				_spawn_world_prop("gate", Vector2(s_rc.get_center().x, s_rc.end.y + 4.0), prop_defs, tex_cache, false)
+			else:
+				# Compound (2x2 .. 4x3): Cum nha / Duoc Cac / Trach Vien
+				var main_sp: Sprite2D = _spawn_world_prop("alchemy_house", Vector2(s_rc.get_center().x, s_rc.position.y + s_rc.size.y * 0.64), prop_defs, tex_cache, false)
+				if main_sp != null and cols >= 3:
+					main_sp.scale = Vector2(1.08, 1.08)
+				if cols >= 3:
+					_spawn_world_prop("pavilion", Vector2(s_rc.position.x + 86.0, s_rc.position.y + s_rc.size.y * 0.72), prop_defs, tex_cache, false)
+					_spawn_world_prop("market_stall", Vector2(s_rc.end.x - 86.0, s_rc.end.y - 22.0), prop_defs, tex_cache, true)
+				elif cols == 2:
+					_spawn_world_prop("market_stall", Vector2(s_rc.end.x - 62.0, s_rc.end.y - 18.0), prop_defs, tex_cache, false)
+				for fx in [s_rc.position.x + 56.0, s_rc.end.x - 56.0]:
+					_spawn_world_prop("stone_fence", Vector2(fx, s_rc.end.y - 6.0), prop_defs, tex_cache, fx > s_rc.get_center().x)
+
+		elif kind == "mountain_massif":
+			if moss_tex != null:
+				var mcols: int = maxi(1, cols - 1)
+				for mi in range(mcols):
+					var msp := Sprite2D.new()
+					msp.texture = moss_tex
+					msp.position = Vector2(s_rc.position.x + (float(mi) + 0.5) * (s_rc.size.x / float(mcols)), s_rc.end.y - 14.0)
+					msp.scale = Vector2(1.6, 1.1)
+					msp.modulate = Color(0.84, 0.86, 0.84, 0.36)
+					msp.z_as_relative = false
+					msp.z_index = -8
+					backdrop_root.add_child(msp)
+
+			# Tang 3 (Dinh nui cao phia Bac)
+			var has_peak: bool = ResourceLoader.exists("res://assets/sprites/props/mountain_peak_tall.png")
+			var has_ridge: bool = ResourceLoader.exists("res://assets/sprites/props/mountain_ridge_wide.png")
+			var peak_cnt: int = maxi(1, int(ceil(float(cols) / 2.0)))
+			for pi in range(peak_cnt):
+				var px: float = s_rc.position.x + (float(pi) + 0.5) * (s_rc.size.x / float(peak_cnt)) + st_rng.randf_range(-24.0, 24.0)
+				var py: float = s_rc.position.y + minf(165.0, s_rc.size.y * 0.42) + st_rng.randf_range(-12.0, 12.0)
+				var pt_k: String = "mountain_peak_tall" if (has_peak and (pi % 2 == 0 or not has_ridge)) else ("mountain_ridge_wide" if has_ridge else "cliff_rock_face")
+				var psp: Sprite2D = _spawn_world_prop(pt_k, Vector2(px, py), prop_defs, tex_cache, st_rng.randf() < 0.5)
+				if psp != null:
+					var psc: float = st_rng.randf_range(0.95, 1.24) if cols >= 3 else 0.86
+					psp.scale = Vector2(psc, psc)
+
+			# Tang 2 (Suon vach da trung tang)
+			var cliff_biome: String = ("cliff_%s" % _current_biome_key) if _current_biome_key in ["forest", "desert", "volcanic", "glacial", "abyss"] else "cliff_rock_face"
+			var mid_rows: int = maxi(1, rows - 1)
+			for mri in range(mid_rows):
+				var my: float = s_rc.position.y + s_rc.size.y * (0.52 + 0.36 * (float(mri + 1) / float(mid_rows + 1)))
+				for mci in range(maxi(1, cols)):
+					var mx: float = s_rc.position.x + (float(mci) + 0.5) * (s_rc.size.x / float(maxi(1, cols))) + st_rng.randf_range(-20.0, 20.0)
+					var ck: String = cliff_biome if st_rng.randf() < 0.62 else "cliff_rock_face"
+					var csp: Sprite2D = _spawn_world_prop(ck, Vector2(mx, my), prop_defs, tex_cache, st_rng.randf() < 0.5)
+					if csp != null:
+						var csc: float = st_rng.randf_range(0.88, 1.16)
+						csp.scale = Vector2(csc, csc)
+
+			# Tang 1 (Chan nui thoai thoai phia Nam - gom cum da hop biome, khong tron thong/tre hon tap)
+			var is_volcanic_cliff: bool = _current_biome_key in ["volcanic", "abyss"]
+			var rock_k: String = "volcanic_rock_outcrop" if (is_volcanic_cliff and prop_defs.has("volcanic_rock_outcrop")) else ("rock_outcrop_cluster" if prop_defs.has("rock_outcrop_cluster") else "boulder")
+			var foot_clusters: int = maxi(1, int(ceil(float(cols) / 2.0)))
+			for fi in range(foot_clusters):
+				var fx: float = s_rc.position.x + (float(fi) + 0.5) * (s_rc.size.x / float(foot_clusters)) + st_rng.randf_range(-16.0, 16.0)
+				var fy: float = s_rc.end.y - st_rng.randf_range(0.0, 14.0)
+				var fsp: Sprite2D = _spawn_world_prop(rock_k, Vector2(fx, fy), prop_defs, tex_cache, st_rng.randf() < 0.5)
+				if fsp != null:
+					var fsc: float = st_rng.randf_range(0.68, 0.90)
+					fsp.scale = Vector2(fsc, fsc)
+			if _current_biome_key in ["forest", "imperial"] and prop_defs.has("forest_undergrowth_clump"):
+				var ux: float = s_rc.position.x + s_rc.size.x * 0.5 + st_rng.randf_range(-24.0, 24.0)
+				var uy: float = s_rc.end.y + 8.0
+				var usp: Sprite2D = _spawn_world_prop("forest_undergrowth_clump", Vector2(ux, uy), prop_defs, tex_cache, st_rng.randf() < 0.5)
+				if usp != null:
+					usp.scale = Vector2(0.84, 0.84)
+
+		elif kind == "deep_forest":
+			var grove_theme: String = str(st.get("grove_theme", "ancient_grove"))
+			if moss_tex != null and grove_theme != "deadwood_grove":
+				for mi in range(maxi(1, cols)):
+					var msp := Sprite2D.new()
+					msp.texture = moss_tex
+					msp.position = Vector2(s_rc.position.x + (float(mi) + 0.5) * (s_rc.size.x / float(maxi(1, cols))), s_rc.get_center().y + 12.0)
+					msp.scale = Vector2(1.5, 1.2)
+					msp.modulate = Color(0.82, 0.90, 0.78, 0.32)
+					msp.z_as_relative = false
+					msp.z_index = -8
+					backdrop_root.add_child(msp)
+
+			var has_cluster: bool = prop_defs.has("forest_canopy_cluster") and ResourceLoader.exists("res://assets/sprites/props/forest_canopy_cluster.png")
+			var has_bamboo_grove: bool = prop_defs.has("bamboo_grove_cluster") and ResourceLoader.exists("res://assets/sprites/props/bamboo_grove_cluster.png")
+			var cell_w: float = s_rc.size.x / float(cols)
+			var cell_h: float = s_rc.size.y / float(rows)
+			for ry_i in range(rows):
+				var is_front_row: bool = (ry_i == rows - 1)
+				var stagger_x: float = (0.28 * cell_w) if (ry_i % 2 == 1 and cols >= 3) else 0.0
+				for rx_i in range(cols):
+					# Taper corners slightly on large groves for organic non-box outline
+					if rows >= 3 and cols >= 3 and is_front_row and (rx_i == 0 or rx_i == cols - 1) and st_rng.randf() < 0.55:
+						continue
+					var px: float = clampf(s_rc.position.x + (float(rx_i) + 0.5) * cell_w + stagger_x + st_rng.randf_range(-14.0, 14.0), s_rc.position.x + 36.0, s_rc.end.x - 36.0)
+					var py: float = s_rc.position.y + (float(ry_i) + 0.74) * cell_h + st_rng.randf_range(-10.0, 10.0)
+					var tk: String = "pine"
+					if grove_theme == "bamboo_grove":
+						if has_bamboo_grove and (not is_front_row or cols <= 2) and (rx_i % 2 == 0 or ry_i == 0):
+							tk = "bamboo_grove_cluster"
+						elif not is_front_row:
+							tk = "bamboo_thicket"
+						else:
+							tk = "bamboo"
+					elif grove_theme == "deadwood_grove":
+						tk = "ancient_dead_tree"
+					else:
+						if has_cluster and (not is_front_row) and (rx_i % 2 == 0 or rows == 1):
+							tk = "forest_canopy_cluster"
+						else:
+							tk = "pine"
+					var tsp: Sprite2D = _spawn_world_prop(tk, Vector2(px, py), prop_defs, tex_cache, st_rng.randf() < 0.5)
+					if tsp != null:
+						var tsc: float = st_rng.randf_range(0.74, 0.94) if tk in ["bamboo_grove_cluster", "forest_canopy_cluster"] else st_rng.randf_range(0.88, 1.15)
+						tsp.scale = Vector2(tsc, tsc)
+
+			# Vien chan rung thuan loai mem mai (buoi cay / lay song - KHONG da trang xen giua rung)
+			var skirt_k: String = "river_reeds" if grove_theme == "bamboo_grove" else ("volcanic_rock_outcrop" if (grove_theme == "deadwood_grove" and _current_biome_key in ["volcanic", "abyss"]) else ("rock_outcrop_cluster" if grove_theme == "deadwood_grove" else "forest_undergrowth_clump"))
+			if prop_defs.has(skirt_k):
+				var skirt_cnt: int = maxi(1, int(ceil(float(cols) * 0.6)))
+				for fi in range(skirt_cnt):
+					var fx: float = s_rc.position.x + (float(fi) + 0.5) * (s_rc.size.x / float(skirt_cnt)) + st_rng.randf_range(-18.0, 18.0)
+					var fy: float = s_rc.end.y + st_rng.randf_range(-4.0, 8.0)
+					var fsp2: Sprite2D = _spawn_world_prop(skirt_k, Vector2(fx, fy), prop_defs, tex_cache, st_rng.randf() < 0.5)
+					if fsp2 != null:
+						fsp2.scale = Vector2(0.76, 0.76) if skirt_k in ["forest_undergrowth_clump", "volcanic_rock_outcrop", "rock_outcrop_cluster"] else Vector2(1.0, 1.0)
+
+		elif kind == "shrine":
+			if terrace_step_tex != null:
+				var stp := Sprite2D.new()
+				stp.texture = terrace_step_tex
+				stp.position = s_rc.get_center() + Vector2(0.0, 26.0)
+				stp.scale = Vector2(0.48, 0.42)
+				backdrop_root.add_child(stp)
+			_spawn_world_prop("pavilion" if cols >= 2 else "stone_lantern", s_rc.get_center() + Vector2(0.0, 12.0), prop_defs, tex_cache, false)
+
+
+func _build_terrain_barriers(zdef: Dictionary, prop_defs: Dictionary, tex_cache: Dictionary) -> void:
+	var moss_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/decal_mossy_stones.png")
+	for br in zdef.get("blocked_rects", []):
+		if not (br is Dictionary):
+			continue
+		var r_arr: Array = (br as Dictionary).get("rect", [])
+		if r_arr.size() < 4:
+			continue
+		var b_rc := Rect2(float(r_arr[0]), float(r_arr[1]), float(r_arr[2]), float(r_arr[3]))
+		var b_kind: String = str((br as Dictionary).get("kind", "cliff"))
+		blocked_rect_specs.append({ "rect": b_rc, "kind": b_kind })
+		if bool((br as Dictionary).get("structure_owned", false)):
+			continue
+
+		# Dat decal reu/da mem min duoi chan cum rung/vach nui thay cho khoi ColorRect den cung
+		if moss_tex != null and b_kind != "wall":
+			var bed_cols: int = maxi(1, int(round(b_rc.size.x / 180.0)))
+			for bci in range(bed_cols):
+				var bsp := Sprite2D.new()
+				bsp.texture = moss_tex
+				bsp.position = Vector2(b_rc.position.x + (float(bci) + 0.5) * (b_rc.size.x / float(bed_cols)), b_rc.get_center().y + 10.0)
+				bsp.scale = Vector2(1.45, 1.25)
+				bsp.modulate = Color(0.84, 0.92, 0.80, 0.42) if b_kind == "bamboo_wall" else Color(0.82, 0.84, 0.88, 0.36)
+				bsp.z_as_relative = false
+				bsp.z_index = -8
+				backdrop_root.add_child(bsp)
+
+		if b_kind == "wall":
+			var cols_w: int = maxi(1, int(round(b_rc.size.x / 128.0)))
+			var rows_w: int = maxi(1, int(round(b_rc.size.y / 96.0)))
+			var p_wall: String = "city_wall_v" if (b_rc.size.y > b_rc.size.x * 1.2) else "city_wall_h"
+			for ry_i in range(rows_w):
+				for rx_i in range(cols_w):
+					var px: float = b_rc.position.x + (float(rx_i) + 0.5) * (b_rc.size.x / float(cols_w))
+					var py: float = b_rc.position.y + (float(ry_i) + 0.72) * (b_rc.size.y / float(rows_w))
+					_spawn_world_prop(p_wall, Vector2(px, py), prop_defs, tex_cache, ((rx_i + ry_i) % 2 == 1))
+			continue
+
+		# Cum cay/da thuan loai nhap nho theo grove_theme (KHONG tron pine + bamboo + boulder)
+		var br_rng := RandomNumberGenerator.new()
+		br_rng.seed = int(current_zone_id.hash()) ^ (int(b_rc.position.x) * 37) ^ (int(b_rc.position.y) * 97)
+		var g_theme: String = str((br as Dictionary).get("grove_theme", "bamboo_grove" if b_kind == "bamboo_wall" else "ancient_grove"))
+		var cols: int = maxi(1, int(round(b_rc.size.x / 118.0)))
+		var rows: int = maxi(1, int(round(b_rc.size.y / 92.0)))
+		for ry_i in range(rows):
+			for rx_i in range(cols):
+				var cell_w: float = b_rc.size.x / float(cols)
+				var cell_h: float = b_rc.size.y / float(rows)
+				var jitter_x: float = br_rng.randf_range(-16.0, 16.0) if cols > 1 else br_rng.randf_range(-8.0, 8.0)
+				var jitter_y: float = br_rng.randf_range(-12.0, 12.0) if rows > 1 else br_rng.randf_range(-6.0, 6.0)
+				var px: float = clampf(b_rc.position.x + (float(rx_i) + 0.5) * cell_w + jitter_x, b_rc.position.x + 28.0, b_rc.end.x - 28.0)
+				var py: float = clampf(b_rc.position.y + (float(ry_i) + 0.72) * cell_h + jitter_y, b_rc.position.y + 34.0, b_rc.end.y - 12.0)
+				var p_type: String = "cliff_rock_face"
+				if b_kind == "bamboo_wall" or g_theme == "bamboo_grove":
+					p_type = "bamboo_thicket" if (ry_i < rows - 1 or br_rng.randf() < 0.65) else "bamboo"
+				elif b_kind == "forest_wall":
+					p_type = "forest_canopy_cluster" if (ry_i < rows - 1 and prop_defs.has("forest_canopy_cluster")) else "pine"
+				elif _current_biome_key in ["desert", "volcanic", "glacial", "abyss"]:
+					p_type = ("cliff_%s" % _current_biome_key) if br_rng.randf() < 0.65 else "cliff_rock_face"
+				else:
+					p_type = "cliff_forest" if br_rng.randf() < 0.58 else "cliff_rock_face"
+				var sp_b: Sprite2D = _spawn_world_prop(p_type, Vector2(px, py), prop_defs, tex_cache, br_rng.randf() < 0.5)
+				if sp_b != null:
+					var sc: float = br_rng.randf_range(0.84, 1.12)
+					sp_b.scale = Vector2(sc, sc)
+		# Bui cay/lau/cum da dong bo vien mep duoi
+		var fringe_count: int = maxi(1, int(b_rc.size.x / 230.0))
+		for fi in range(fringe_count):
+			var fx: float = b_rc.position.x + br_rng.randf_range(34.0, maxf(36.0, b_rc.size.x - 34.0))
+			var fy: float = b_rc.end.y + br_rng.randf_range(2.0, 10.0)
+			var f_kind: String = "river_reeds" if (b_kind == "bamboo_wall" or g_theme == "bamboo_grove") else ("volcanic_rock_outcrop" if _current_biome_key in ["volcanic", "abyss"] else ("forest_undergrowth_clump" if b_kind == "forest_wall" else "rock_outcrop_cluster"))
+			if prop_defs.has(f_kind):
+				var fsp: Sprite2D = _spawn_world_prop(f_kind, Vector2(fx, fy), prop_defs, tex_cache, br_rng.randf() < 0.5)
+				if fsp != null:
+					fsp.scale = Vector2(0.76, 0.76)
 
 
 func _is_point_clear_of_circles(pt: Vector2, extra_r: float, circles: Array) -> bool:
@@ -1386,6 +2282,12 @@ func _build_procedural_decor(zdef: Dictionary) -> void:
 		var sz_d: Dictionary = sz_v as Dictionary
 		if bool(sz_d.get("arena_circle", false)):
 			arena_rects.append(sz_d["rect"] as Rect2)
+	for wz_v in water_zone_specs:
+		arena_rects.append((wz_v as Dictionary)["rect"] as Rect2)
+	for bg_v in bridge_specs:
+		arena_rects.append((bg_v as Dictionary)["rect"] as Rect2)
+	for br_v in blocked_rect_specs:
+		arena_rects.append((br_v as Dictionary)["rect"] as Rect2)
 
 	# 1) Kiến trúc cảnh quan cho Làng & Thành Trấn (Village & Hub — 100% phi va chạm, thuần thị giác)
 	var map_role: String = str(zdef.get("map_role", ""))
@@ -1544,6 +2446,8 @@ func _build_procedural_decor(zdef: Dictionary) -> void:
 		)
 		if not _is_point_clear_of_circles(cand_pos, 0.0, decal_blockers):
 			continue
+		if _is_point_inside_rects(cand_pos, arena_rects, 24.0):
+			continue
 		var kind_idx: int = rng.randi_range(0, biome_pool.size() - 1)
 		var d_kind: String = biome_pool[kind_idx]
 		var d_path: String = str(decal_paths.get(d_kind, ""))
@@ -1587,27 +2491,123 @@ func _build_procedural_decor(zdef: Dictionary) -> void:
 		decal_blockers.append({ "pos": cand_pos, "r": 135.0 })
 		placed_decals += 1
 
+	# 3) Vanh dai thien nhien 2.5D theo DOAN DONG NHAT doc 4 canh (khong random lon xon tung diem)
+	var b_props: Dictionary = _get_prop_defs()
+	var b_tex_cache: Dictionary = {}
+	var north_kind: String = "cliff_forest"
+	var flank_kind: String = "pine"
+	var south_kind: String = "forest_undergrowth_clump"
+	match _current_biome_key:
+		"forest":
+			var bt_l: String = str(zdef.get("base_tile", "")).to_lower()
+			var is_bamb: bool = bt_l.find("bamboo") != -1 or current_zone_id.find("truc") != -1 or current_zone_id.find("ma_thu") != -1
+			north_kind = "cliff_forest"
+			flank_kind = "bamboo" if is_bamb else "pine"
+			south_kind = "bamboo_grove_cluster" if is_bamb else "forest_undergrowth_clump"
+		"desert":
+			north_kind = "cliff_desert"
+			flank_kind = "rock_outcrop_cluster"
+			south_kind = "rock_outcrop_cluster"
+		"volcanic":
+			north_kind = "cliff_volcanic"
+			flank_kind = "volcanic_rock_outcrop"
+			south_kind = "lava_crystal"
+		"glacial":
+			north_kind = "cliff_glacial"
+			flank_kind = "ice_pillar"
+			south_kind = "rock_outcrop_cluster"
+		"abyss":
+			north_kind = "cliff_abyss"
+			flank_kind = "volcanic_rock_outcrop"
+			south_kind = "ancient_dead_tree"
+		"cosmic":
+			north_kind = "cliff_abyss"
+			flank_kind = "star_obelisk"
+			south_kind = "star_obelisk"
+		_:
+			north_kind = "cliff_forest"
+			flank_kind = "pine"
+			south_kind = "stone_fence"
+
+	var edge_entries: Array = []
+	var cols_b: int = 7
+	for ci in range(cols_b):
+		var tx: float = map_rect.position.x + 120.0 + float(ci) * ((map_rect.size.x - 240.0) / float(maxi(1, cols_b - 1)))
+		edge_entries.append({ "pos": Vector2(tx + rng.randf_range(-24.0, 24.0), map_rect.position.y - rng.randf_range(8.0, 22.0)), "kind": north_kind })
+		edge_entries.append({ "pos": Vector2(tx + rng.randf_range(-24.0, 24.0), map_rect.end.y + rng.randf_range(12.0, 26.0)), "kind": south_kind })
+	for ri in range(3):
+		var ty: float = map_rect.position.y + 220.0 + float(ri) * ((map_rect.size.y - 440.0) / 2.0)
+		edge_entries.append({ "pos": Vector2(map_rect.position.x - rng.randf_range(12.0, 24.0), ty + rng.randf_range(-22.0, 22.0)), "kind": flank_kind })
+		edge_entries.append({ "pos": Vector2(map_rect.end.x + rng.randf_range(12.0, 24.0), ty + rng.randf_range(-22.0, 22.0)), "kind": flank_kind })
+	for ee in edge_entries:
+		var ep: Vector2 = ee["pos"] as Vector2
+		var chosen_bk: String = str(ee["kind"])
+		if not b_props.has(chosen_bk):
+			continue
+		if not _is_point_clear_of_circles(ep, 42.0, keep_clear):
+			continue
+		var b_sp: Sprite2D = _spawn_world_prop(chosen_bk, ep, b_props, b_tex_cache, rng.randf() < 0.5)
+		if b_sp != null:
+			b_sp.modulate = Color(0.94, 0.96, 0.98, 0.95) * b_sp.modulate
+			if chosen_bk in ["bamboo_grove_cluster", "rock_outcrop_cluster", "volcanic_rock_outcrop", "forest_undergrowth_clump"]:
+				b_sp.scale = Vector2(0.82, 0.82)
+
+	# 4) Layer +3: Tan la canh tien canh nhe hai goc tren tao chieu sau parallax
+	if _current_biome_key in ["forest", "imperial"]:
+		var fg_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/fg_bamboo_canopy.png")
+		if fg_tex != null:
+			for corner_i in [0, 1]:
+				var fg_sp := Sprite2D.new()
+				fg_sp.texture = fg_tex
+				fg_sp.position = Vector2(map_rect.position.x + 86.0 if corner_i == 0 else map_rect.end.x - 86.0, map_rect.position.y + 42.0)
+				fg_sp.flip_h = (corner_i == 1)
+				fg_sp.scale = Vector2(0.95, 0.95)
+				fg_sp.modulate = Color(0.96, 1.0, 0.96, 0.52)
+				overlay_root.add_child(fg_sp)
+
 
 func _build_signs(zdef: Dictionary) -> void:
 	for s in zdef.get("signs", []):
 		if not (s is Dictionary):
 			continue
 		var p_arr: Array = s.get("pos", [200, 200])
+		var sign_pos := Vector2(float(p_arr[0]), float(p_arr[1]))
+		var scol := Color(str(s.get("color", "#FFE599")))
+		var card := PanelContainer.new()
+		card.position = sign_pos - Vector2(130.0, 18.0)
+		card.custom_minimum_size = Vector2(260.0, 0.0)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.modulate = Color(1.0, 1.0, 1.0, 0.90)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.035, 0.05, 0.09, 0.78)
+		sb.border_color = Color(scol.r * 0.82, scol.g * 0.78, scol.b * 0.70, 0.65)
+		sb.set_border_width_all(1)
+		sb.border_width_top = 2
+		sb.set_corner_radius_all(5)
+		sb.content_margin_left = 10.0
+		sb.content_margin_right = 10.0
+		sb.content_margin_top = 5.0
+		sb.content_margin_bottom = 5.0
+		card.add_theme_stylebox_override("panel", sb)
+
 		var lbl := Label.new()
-		lbl.position = Vector2(float(p_arr[0]), float(p_arr[1]))
 		lbl.text = str(s.get("text", ""))
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 15)
-		lbl.add_theme_color_override("font_color", Color(str(s.get("color", "#FFE599"))))
-		lbl.add_theme_color_override("font_outline_color", Color("#0B090A"))
-		lbl.add_theme_constant_override("outline_size", 4)
-		overlay_root.add_child(lbl)
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_color_override("font_color", scol)
+		lbl.add_theme_color_override("font_outline_color", Color("#05060A"))
+		lbl.add_theme_constant_override("outline_size", 3)
+		card.add_child(lbl)
+		overlay_root.add_child(card)
 
 
 func _build_portals(zdef: Dictionary) -> void:
 	_bfs_cache_from = ""
 	_bfs_cache_to = ""
 	_bfs_cache_portal_idx = -1
+	var p_defs: Dictionary = _get_prop_defs()
+	var p_tex_cache: Dictionary = {}
+	var has_arch_sprite: bool = ResourceLoader.exists("res://assets/sprites/props/portal_runic_arch.png") or FileAccess.file_exists("res://assets/sprites/props/portal_runic_arch.png")
 	for pt in zdef.get("portals", []):
 		if not (pt is Dictionary):
 			continue
@@ -1617,11 +2617,23 @@ func _build_portals(zdef: Dictionary) -> void:
 		var rad: float = float(pt.get("radius", 74.0))
 		var base_lbl_txt: String = str(pt.get("label", "Cổng Không Gian"))
 		var target_zid: String = str(pt.get("target_zone", ""))
+		if has_arch_sprite:
+			var arch_sp: Sprite2D = _spawn_world_prop("portal_arch", p_pos + Vector2(0.0, 6.0), p_defs, p_tex_cache, false)
+			if arch_sp != null:
+				arch_sp.z_index = -1
+		elif DisplayServer.get_name() != "headless":
+			var pl := PointLight2D.new()
+			pl.texture = TEX_LIGHT_RADIAL
+			pl.texture_scale = 3.1
+			pl.energy = 0.95
+			pl.color = col
+			pl.position = p_pos + Vector2(0.0, -18.0)
+			overlay_root.add_child(pl)
 		var lbl := Label.new()
 		lbl.text = "✦ %s ✦" % base_lbl_txt
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.custom_minimum_size = Vector2(280.0, 0.0)
-		lbl.position = p_pos + Vector2(-140.0, -rad - 24.0)
+		lbl.position = p_pos + Vector2(-140.0, -rad - (42.0 if has_arch_sprite else 24.0))
 		lbl.add_theme_font_size_override("font_size", 13)
 		lbl.add_theme_color_override("font_color", col)
 		lbl.add_theme_color_override("font_outline_color", Color("#05060A"))
@@ -2165,48 +3177,43 @@ func _draw_map_perimeter_frame() -> void:
 	var hc: Color = _current_horizon_color
 	var bg_gold: Color = _current_border_gold
 
-	# Màn sương chuyển tiếp mềm dọc 4 cạnh ngoài map_rect hòa vào nền chân trời theo biome
-	var outer_bands: Array = [
-		[0.0, 22.0, 0.42],
-		[22.0, 56.0, 0.68],
-		[56.0, 110.0, 0.88]
-	]
-	for b_v in outer_bands:
-		var b: Array = b_v as Array
-		var d0: float = float(b[0])
-		var d1: float = float(b[1])
-		var thick: float = d1 - d0
-		var bc := Color(hc.r, hc.g, hc.b, float(b[2]))
-		draw_rect(Rect2(map_rect.position.x - d1, map_rect.position.y - d1, map_rect.size.x + d1 * 2.0, thick), bc, true)
+	# Màn sương chân trời gradient 8 lớp mịn hòa biên map_rect ra bầu trời biome
+	var outer_steps: int = 8
+	var outer_max: float = 136.0
+	for si in range(outer_steps):
+		var t0: float = float(si) / float(outer_steps)
+		var t1: float = float(si + 1) / float(outer_steps)
+		var d0: float = pow(t0, 1.35) * outer_max
+		var d1: float = pow(t1, 1.35) * outer_max
+		var thick: float = maxf(1.0, d1 - d0)
+		var alpha_s: float = lerpf(0.14, 0.88, pow(t1, 0.90))
+		var bc := Color(hc.r, hc.g, hc.b, alpha_s)
+		# Giam do mo phia Bac de giu nui xa toan canh vista_mountains ro net
+		var north_bc := Color(hc.r, hc.g, hc.b, alpha_s * 0.42)
+		draw_rect(Rect2(map_rect.position.x - d1, map_rect.position.y - d1, map_rect.size.x + d1 * 2.0, thick), north_bc, true)
 		draw_rect(Rect2(map_rect.position.x - d1, map_rect.end.y + d0, map_rect.size.x + d1 * 2.0, thick), bc, true)
 		draw_rect(Rect2(map_rect.position.x - d1, map_rect.position.y - d0, thick, map_rect.size.y + d0 * 2.0), bc, true)
 		draw_rect(Rect2(map_rect.end.x + d0, map_rect.position.y - d0, thick, map_rect.size.y + d0 * 2.0), bc, true)
 
-	# Lớp đổ bóng dịu nhẹ vào biên trong map_rect để mép bản đồ có chiều sâu
-	var inner_bands: Array = [
-		[0.0, 14.0, 0.22],
-		[14.0, 32.0, 0.09]
-	]
-	for ib_v in inner_bands:
-		var ib: Array = ib_v as Array
-		var id0: float = float(ib[0])
-		var id1: float = float(ib[1])
-		var ithick: float = id1 - id0
-		var ibc := Color(hc.r, hc.g, hc.b, float(ib[2]))
+	# Lớp đổ bóng dịu 5 bước vào biên trong map_rect giữ ánh sáng ban ngày trong trẻo
+	var inner_steps: int = 5
+	var inner_max: float = 34.0
+	for isi in range(inner_steps):
+		var it0: float = float(isi) / float(inner_steps)
+		var it1: float = float(isi + 1) / float(inner_steps)
+		var id0: float = it0 * inner_max
+		var id1: float = it1 * inner_max
+		var ithick: float = maxf(1.0, id1 - id0)
+		var ib_a: float = lerpf(0.16, 0.02, it1)
+		var ibc := Color(hc.r * 0.82, hc.g * 0.84, hc.b * 0.88, ib_a)
 		draw_rect(Rect2(map_rect.position.x + id0, map_rect.position.y + id0, map_rect.size.x - id0 * 2.0, ithick), ibc, true)
 		draw_rect(Rect2(map_rect.position.x + id0, map_rect.end.y - id1, map_rect.size.x - id0 * 2.0, ithick), ibc, true)
 		draw_rect(Rect2(map_rect.position.x + id0, map_rect.position.y + id1, ithick, map_rect.size.y - id1 * 2.0), ibc, true)
 		draw_rect(Rect2(map_rect.end.x - id1, map_rect.position.y + id1, ithick, map_rect.size.y - id1 * 2.0), ibc, true)
 
-	# Khung viền kép màu cổ kim chạm khắc Tiên Hiệp
-	var outer_rc: Rect2 = map_rect.grow(5.5)
-	var inner_rc: Rect2 = map_rect.grow(-5.5)
-	draw_rect(outer_rc, Color(bg_gold.r * 0.85, bg_gold.g * 0.80, bg_gold.b * 0.72, 0.42), false, 2.0)
-	draw_rect(map_rect, Color(bg_gold.r, bg_gold.g, bg_gold.b, 0.62), false, 2.6)
-	draw_rect(inner_rc, Color(bg_gold.r, bg_gold.g, bg_gold.b, 0.22), false, 1.0)
-
-	# 4 góc chạm hoa văn hồi văn Tiên Hiệp + đinh kim cương cổ kim
-	var corner_col := Color(minf(1.0, bg_gold.r + 0.08), minf(1.0, bg_gold.g + 0.08), minf(1.0, bg_gold.b + 0.06), 0.78)
+	# Đường viền cổ kim mảnh thanh thoát (tránh cảm giác khung vector dày)
+	draw_rect(map_rect, Color(bg_gold.r, bg_gold.g, bg_gold.b, 0.30), false, 1.5)
+	var corner_col := Color(minf(1.0, bg_gold.r + 0.06), minf(1.0, bg_gold.g + 0.06), minf(1.0, bg_gold.b + 0.04), 0.52)
 	var corners: Array = [
 		[Vector2(map_rect.position.x, map_rect.position.y), 1.0, 1.0],
 		[Vector2(map_rect.end.x, map_rect.position.y), -1.0, 1.0],
@@ -2215,45 +3222,24 @@ func _draw_map_perimeter_frame() -> void:
 	]
 	for cr_v in corners:
 		var cr: Array = cr_v as Array
-		var cp: Vector2 = cr[0] as Vector2
-		var sx: float = float(cr[1])
-		var sy: float = float(cr[2])
-		_draw_corner_bracket(cp, sx, sy, 46.0, 9.0, corner_col, 3.0)
-		var stud_c: Vector2 = cp + Vector2(sx * 16.0, sy * 16.0)
-		var stud_pts := PackedVector2Array([
-			stud_c + Vector2(0.0, -5.0),
-			stud_c + Vector2(5.0, 0.0),
-			stud_c + Vector2(0.0, 5.0),
-			stud_c + Vector2(-5.0, 0.0)
-		])
-		draw_colored_polygon(stud_pts, Color(corner_col.r, corner_col.g, corner_col.b, 0.65))
+		_draw_corner_bracket(cr[0] as Vector2, float(cr[1]), float(cr[2]), 34.0, 6.0, corner_col, 2.0)
 
 
 func _draw_sub_zones() -> void:
+	# Bỏ khung chữ nhật & 4 góc bracket vector trên mọi sub_zone thường để nền đất hòa mượt qua shader;
+	# chỉ vẽ trận pháp tròn phát sáng dịu tại khu vực Lôi Đài (arena_circle = true).
 	for s in sub_zone_specs:
 		var rc: Rect2 = s["rect"] as Rect2
-		var b_hex: String = str(s.get("border_hex", ""))
-		if b_hex != "":
-			var bc := Color(b_hex)
-			# Viền phát sáng cực mảnh + 4 góc chạm mờ (alpha 0.28) giúp sub_zone làm mềm biên hòa quyện tự nhiên
-			draw_rect(rc.grow(1.5), Color(bc.r, bc.g, bc.b, 0.10), false, 5.5)
-			draw_rect(rc, Color(bc.r, bc.g, bc.b, 0.22), false, 1.4)
-			var leg: float = clampf(minf(rc.size.x, rc.size.y) * 0.16, 18.0, 38.0)
-			var corner_c := Color(bc.r, bc.g, bc.b, 0.34)
-			_draw_corner_bracket(Vector2(rc.position.x, rc.position.y), 1.0, 1.0, leg, 6.0, corner_c, 2.2)
-			_draw_corner_bracket(Vector2(rc.end.x, rc.position.y), -1.0, 1.0, leg, 6.0, corner_c, 2.2)
-			_draw_corner_bracket(Vector2(rc.position.x, rc.end.y), 1.0, -1.0, leg, 6.0, corner_c, 2.2)
-			_draw_corner_bracket(Vector2(rc.end.x, rc.end.y), -1.0, -1.0, leg, 6.0, corner_c, 2.2)
 		if bool(s.get("arena_circle", false)):
 			var c: Vector2 = rc.get_center()
 			var r: float = minf(rc.size.x, rc.size.y) * 0.42
-			draw_arc(c, r + 2.0, 0.0, TAU, 48, Color(0.95, 0.78, 0.32, 0.14), 6.0)
-			draw_arc(c, r, 0.0, TAU, 48, Color(0.95, 0.78, 0.32, 0.42), 2.2)
-			draw_arc(c, r * 0.62, 0.0, TAU, 36, Color(0.95, 0.78, 0.32, 0.24), 1.4)
+			draw_arc(c, r + 3.0, 0.0, TAU, 48, Color(0.95, 0.78, 0.32, 0.12), 7.0)
+			draw_arc(c, r, 0.0, TAU, 48, Color(0.95, 0.78, 0.32, 0.38), 2.0)
+			draw_arc(c, r * 0.62, 0.0, TAU, 36, Color(0.95, 0.78, 0.32, 0.22), 1.3)
 			for ci in range(4):
 				var ca: float = float(ci) * (PI * 0.5)
 				var d := Vector2(cos(ca), sin(ca))
-				draw_line(c + d * (r * 0.88), c + d * (r * 1.04), Color(0.98, 0.84, 0.42, 0.38), 2.0, true)
+				draw_line(c + d * (r * 0.88), c + d * (r * 1.04), Color(0.98, 0.84, 0.42, 0.34), 1.8, true)
 
 
 func _draw_runic_portal(pos: Vector2, rad: float, col: Color, is_locked: bool, is_quest_target: bool) -> void:

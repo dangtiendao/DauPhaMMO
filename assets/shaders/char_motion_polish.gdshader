@@ -13,6 +13,8 @@ uniform float sway_amp : hint_range(0.0, 0.03) = 0.005;
 uniform float sway_speed : hint_range(0.0, 12.0) = 3.2;
 uniform vec4 rim_color : source_color = vec4(0.44, 0.84, 1.0, 1.0);
 uniform float rim_strength : hint_range(0.0, 1.5) = 0.0;
+uniform float dark_outline_strength : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 outline_color : source_color = vec4(0.05, 0.04, 0.08, 1.0);
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 
 // Tham số Ngoại Hình Trang Bị (mặc định gear_recolor_strength = 0.0 -> Boss/Quái giữ nguyên 100% màu gốc!)
@@ -205,6 +207,19 @@ void fragment() {
 			}
 		}
 		out_col.rgb = recolored;
+	}
+
+	// Viền tối 1px sắc nét ngoài biên hình bóng tách nhân vật/quái khỏi nền bản đồ (khóa trong từng frame)
+	if (dark_outline_strength > 0.01 && tex.a < 0.20) {
+		vec2 px_o = TEXTURE_PIXEL_SIZE;
+		float nb_l = (sample_uv.x - px_o.x < cell_min.x) ? 0.0 : texture(TEXTURE, sample_uv + vec2(-px_o.x, 0.0)).a;
+		float nb_r = (sample_uv.x + px_o.x > cell_max.x) ? 0.0 : texture(TEXTURE, sample_uv + vec2(px_o.x, 0.0)).a;
+		float nb_u = (sample_uv.y - px_o.y < cell_min.y) ? 0.0 : texture(TEXTURE, sample_uv + vec2(0.0, -px_o.y)).a;
+		float nb_d = (sample_uv.y + px_o.y > cell_max.y) ? 0.0 : texture(TEXTURE, sample_uv + vec2(0.0, px_o.y)).a;
+		float max_nb = max(max(nb_l, nb_r), max(nb_u, nb_d));
+		if (max_nb >= 0.45) {
+			out_col = vec4(outline_color.rgb, clamp(outline_color.a * dark_outline_strength, 0.0, 1.0));
+		}
 	}
 
 	// Boss Phase-2 bùng hắc/hỏa khí & viền linh khí phẩm chất (chỉ kích hoạt khi có uniform > 0.01)

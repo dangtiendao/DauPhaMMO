@@ -20,21 +20,24 @@ class ContinentalMapCanvas extends Control:
 	var _edges: Array[Dictionary] = []
 	var _positions: PackedVector2Array = PackedVector2Array()
 	var _focus_vol_title: String = ""
+	var _focus_vol_idx: int = 1
 	var _hovered_idx: int = -1
 	var _pulse_t: float = 0.0
 	var _redraw_accum: float = 0.0
 	var _last_layout_size: Vector2 = Vector2.ZERO
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(0, 175)
+		custom_minimum_size = Vector2(0, 365)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
 		clip_contents = true
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
-	func set_map_data(nodes: Array[Dictionary], edges: Array[Dictionary], vol_title: String) -> void:
+	func set_map_data(nodes: Array[Dictionary], edges: Array[Dictionary], vol_title: String, focus_vol: int = 1) -> void:
 		_nodes = nodes
 		_edges = edges
 		_focus_vol_title = vol_title
+		_focus_vol_idx = focus_vol
 		if _hovered_idx >= _nodes.size():
 			_hovered_idx = -1
 		_compute_layout()
@@ -65,36 +68,53 @@ class ContinentalMapCanvas extends Control:
 		var n: int = _nodes.size()
 		if n <= 0:
 			return
-		var w: float = maxf(size.x, 420.0)
-		var h: float = maxf(size.y, 175.0)
+		var w: float = maxf(size.x, 540.0)
+		var h: float = maxf(size.y, 355.0)
 		_last_layout_size = size
-		var pad_x: float = 54.0
-		var usable_w: float = maxf(120.0, w - pad_x * 2.0)
+		var pad_x: float = 76.0
+		var usable_w: float = maxf(160.0, w - pad_x * 2.0)
 
 		if n <= 7:
-			var y_mid: float = h * 0.56
+			var y_mid: float = h * 0.54
 			for i in range(n):
 				var t: float = 0.5 if n == 1 else float(i) / float(n - 1)
 				var px: float = pad_x + t * usable_w
-				var py: float = y_mid + sin(float(i) * 1.25 + 0.3) * 16.0
+				var py: float = y_mid + sin(float(i) * 1.35 + 0.4) * clampf(h * 0.16, 22.0, 56.0)
 				_positions.append(Vector2(px, py))
 			return
 
-		# Bố cục đường tuyến hình chữ S (2 hàng uốn lượn phong cách Tiên Hiệp)
+		# Bố cục đường tuyến 2 tầng trải rộng trên toàn bộ Tranh Địa Danh cỡ lớn
 		var top_cnt: int = int(ceil(float(n) * 0.5))
 		var bot_cnt: int = n - top_cnt
+		var y_top: float = clampf(h * 0.34, 86.0, 136.0)
+		var y_bot: float = clampf(h * 0.72, 210.0, h - 76.0)
+		var amp_y: float = clampf(h * 0.06, 12.0, 24.0)
 		for i in range(n):
 			if i < top_cnt:
 				var t_top: float = 0.5 if top_cnt <= 1 else float(i) / float(top_cnt - 1)
 				var px_t: float = pad_x + t_top * usable_w
-				var py_t: float = 58.0 + sin(float(i) * 1.30 + 0.4) * 8.5
+				var py_t: float = y_top + sin(float(i) * 1.35 + 0.4) * amp_y
 				_positions.append(Vector2(px_t, py_t))
 			else:
 				var j: int = i - top_cnt
 				var t_bot: float = 0.5 if bot_cnt <= 1 else float(bot_cnt - 1 - j) / float(bot_cnt - 1)
 				var px_b: float = pad_x + t_bot * usable_w
-				var py_b: float = 126.0 + sin(float(j) * 1.30 + 1.9) * 8.5
+				var py_b: float = y_bot + sin(float(j) * 1.35 + 1.9) * amp_y
 				_positions.append(Vector2(px_b, py_b))
+
+	func _draw_octagon(center: Vector2, rad: float, col: Color) -> void:
+		var pts := PackedVector2Array()
+		for i in range(8):
+			var a: float = PI * 0.125 + float(i) * (TAU / 8.0)
+			pts.append(center + Vector2(cos(a), sin(a)) * rad)
+		draw_colored_polygon(pts, col)
+
+	func _draw_octagon_outline(center: Vector2, rad: float, col: Color, width: float) -> void:
+		var pts := PackedVector2Array()
+		for i in range(9):
+			var a: float = PI * 0.125 + float(i % 8) * (TAU / 8.0)
+			pts.append(center + Vector2(cos(a), sin(a)) * rad)
+		draw_polyline(pts, col, width, true)
 
 	func _hit_test(local_pos: Vector2) -> int:
 		var best_idx: int = -1
@@ -190,23 +210,47 @@ class ContinentalMapCanvas extends Control:
 		var font: Font = ThemeDB.fallback_font
 		var pulse: float = 0.5 + 0.5 * sin(_pulse_t * 3.8)
 
-		# 1. Nền bản đồ Đại Lục Đấu Khí 5 Quyển (v2.5 HD pixel-art) + khung kim tuyến
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.035, 0.055, 0.095, 0.96), true)
-		var map_art: Texture2D = MmoUiStyle.get_tex("res://assets/sprites/ui/world_map_continent.png")
-		if map_art != null:
-			var art_rect := Rect2(Vector2(2.0, 22.0), Vector2(maxf(4.0, w - 4.0), maxf(4.0, h - 24.0)))
-			draw_texture_rect(map_art, art_rect, false, Color(0.76, 0.80, 0.88, 0.88))
-			draw_rect(art_rect, Color(0.02, 0.04, 0.08, 0.30), true)
+		# 1. Nền Tranh Sơn Thủy Quyển Riêng (world_map_vol1..5.png) hoặc Đại Lục Toàn Cảnh cỡ lớn
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.025, 0.04, 0.075, 0.98), true)
+		var art_rect := Rect2(Vector2(2.0, 24.0), Vector2(maxf(4.0, w - 4.0), maxf(4.0, h - 26.0)))
+		var vol_tex_path: String = "res://assets/sprites/ui/world_map_vol%d.png" % clampi(_focus_vol_idx, 1, 5)
+		var vol_art: Texture2D = MmoUiStyle.get_tex(vol_tex_path) if _focus_vol_idx > 0 else null
+		if vol_art != null:
+			draw_texture_rect(vol_art, art_rect, false, Color(0.84, 0.86, 0.92, 0.96))
+			draw_rect(art_rect, Color(0.015, 0.025, 0.055, 0.28), true)
 		else:
-			# Đường đồng mức dự phòng nếu thiếu tranh bản đồ
-			for row_i in range(1, 4):
-				var y_line: float = 26.0 + float(row_i) * ((h - 32.0) / 4.0)
-				var pts_bg := PackedVector2Array()
-				for sx in range(0, 17):
-					var tx: float = float(sx) / 16.0
-					pts_bg.append(Vector2(tx * w, y_line + sin(tx * TAU * 1.5 + float(row_i)) * 6.0))
-				draw_polyline(pts_bg, Color(0.24, 0.44, 0.50, 0.13), 1.0, true)
-		draw_rect(Rect2(Vector2(1.0, 1.0), size - Vector2(2.0, 2.0)), Color("#2A4858"), false, 1.5)
+			var map_art: Texture2D = MmoUiStyle.get_tex("res://assets/sprites/ui/world_map_continent.png")
+			if map_art != null:
+				if _focus_vol_idx >= 1 and _focus_vol_idx <= 5:
+					var mw: float = float(map_art.get_width())
+					var mh: float = float(map_art.get_height())
+					var win_w: float = mw * 0.42
+					var frac: float = float(_focus_vol_idx - 1) / 4.0
+					var sx_crop: float = frac * (mw - win_w)
+					draw_texture_rect_region(map_art, art_rect, Rect2(sx_crop, 0.0, win_w, mh), Color(0.82, 0.85, 0.92, 0.94))
+				else:
+					draw_texture_rect(map_art, art_rect, false, Color(0.82, 0.85, 0.92, 0.94))
+				draw_rect(art_rect, Color(0.015, 0.025, 0.055, 0.30), true)
+			else:
+				for row_i in range(1, 5):
+					var y_line: float = 28.0 + float(row_i) * ((h - 34.0) / 5.0)
+					var pts_bg := PackedVector2Array()
+					for sx in range(0, 17):
+						var tx: float = float(sx) / 16.0
+						pts_bg.append(Vector2(tx * w, y_line + sin(tx * TAU * 1.5 + float(row_i)) * 7.0))
+					draw_polyline(pts_bg, Color(0.24, 0.44, 0.50, 0.15), 1.0, true)
+
+		# Vignette tối 4 cạnh trong canvas tranh
+		for vi in range(4):
+			var vt: float = 10.0 * float(vi + 1)
+			var va: float = 0.24 - float(vi) * 0.055
+			var vcol := Color(0.01, 0.02, 0.045, va)
+			draw_rect(Rect2(art_rect.position.x, art_rect.position.y, art_rect.size.x, vt), vcol, true)
+			draw_rect(Rect2(art_rect.position.x, art_rect.end.y - vt, art_rect.size.x, vt), vcol, true)
+			draw_rect(Rect2(art_rect.position.x, art_rect.position.y, vt, art_rect.size.y), vcol, true)
+			draw_rect(Rect2(art_rect.end.x - vt, art_rect.position.y, vt, art_rect.size.y), vcol, true)
+
+		draw_rect(Rect2(Vector2(1.0, 1.0), size - Vector2(2.0, 2.0)), Color("#8A6B2E"), false, 1.5)
 
 		# Góc trang trí kim tuyến
 		var c_col := Color(0.83, 0.64, 0.32, 0.65)
@@ -274,53 +318,67 @@ class ContinentalMapCanvas extends Control:
 			elif role == "free_pk":
 				node_col = Color("#FF4D6D")
 
+			# Thân Huy Hiệu Địa Danh Bát Giác Cổ Phong 3 Lớp (hết cảm giác nút tròn nhựa bóng)
 			var alpha_mul: float = 1.0 if (matches or is_hov or is_here or is_quest) else 0.34
-			var r: float = 11.5 if (is_hov or is_here or is_quest) else 9.5
+			var r: float = 15.0 if (is_hov or is_here or is_quest) else 13.0
 
 			# Hào quang khi di chuột
 			if is_hov:
-				draw_circle(pos, r + 6.5, Color(1.0, 0.90, 0.55, 0.24))
-				draw_arc(pos, r + 5.5, 0.0, TAU, 28, Color("#FFE599"), 1.8, true)
+				_draw_octagon(pos, r + 6.5, Color(1.0, 0.90, 0.55, 0.22))
+				_draw_octagon_outline(pos, r + 5.5, Color("#FFE599"), 1.8)
 
 			# Vòng lục lam phát sáng tại bản đồ người chơi đang đứng
 			if is_here:
-				var cyan_r: float = r + 4.0 + pulse * 3.0
-				draw_circle(pos, cyan_r, Color(0.44, 0.84, 1.0, 0.18))
-				draw_arc(pos, cyan_r, 0.0, TAU, 32, Color(0.44, 0.84, 1.0, 0.78 + 0.22 * pulse), 2.2, true)
+				var cyan_r: float = r + 5.0 + pulse * 3.0
+				draw_circle(pos, cyan_r, Color(0.44, 0.84, 1.0, 0.14))
+				draw_arc(pos, cyan_r, 0.0, TAU, 32, Color(0.44, 0.84, 1.0, 0.82 + 0.18 * pulse), 2.0, true)
 
 			# Hào quang vàng & ngôi sao ★ mục tiêu Nhiệm Vụ Chính
 			if is_quest:
-				var q_r: float = r + 5.0 + pulse * 2.8
+				var q_r: float = r + 5.5 + pulse * 2.8
 				draw_arc(pos, q_r, 0.0, TAU, 32, Color(1.0, 0.82, 0.25, 0.65 + 0.30 * pulse), 1.8, true)
-				_draw_star(pos + Vector2(0.0, -(r + 9.0)), 6.2 + pulse * 1.2, 2.8, Color("#FFD166"))
+				_draw_star(pos + Vector2(0.0, -(r + 10.0)), 6.5 + pulse * 1.2, 3.0, Color("#FFD166"))
 
-			# Thân nút (khóa thì tối màu + viền đỏ trầm + biểu tượng ổ khóa)
+			# Lớp 1: Đổ bóng xuống nền bản đồ
+			_draw_octagon(pos + Vector2(1.5, 2.5), r + 1.0, Color(0.01, 0.015, 0.03, 0.72 * alpha_mul))
 			if not unlocked:
-				draw_circle(pos, r, Color(0.11, 0.12, 0.16, 0.92 * alpha_mul))
-				draw_arc(pos, r, 0.0, TAU, 24, Color(0.62, 0.28, 0.32, 0.85 * alpha_mul), 1.8, true)
-				# Biểu tượng ổ khóa nhỏ ở tâm nút
+				_draw_octagon(pos, r, Color(0.08, 0.09, 0.13, 0.94 * alpha_mul))
+				_draw_octagon_outline(pos, r, Color(0.55, 0.26, 0.30, 0.85 * alpha_mul), 1.8)
 				var lk_col := Color(0.88, 0.56, 0.32, 0.92 * alpha_mul)
-				draw_arc(pos + Vector2(0.0, -2.0), 3.0, PI, TAU, 10, lk_col, 1.4, true)
-				draw_rect(Rect2(pos + Vector2(-4.0, -1.5), Vector2(8.0, 6.0)), lk_col, true)
+				draw_arc(pos + Vector2(0.0, -2.0), 3.2, PI, TAU, 10, lk_col, 1.5, true)
+				draw_rect(Rect2(pos + Vector2(-4.2, -1.5), Vector2(8.4, 6.2)), lk_col, true)
 			else:
-				draw_circle(pos, r, Color(node_col.r * 0.24, node_col.g * 0.24, node_col.b * 0.24, 0.96 * alpha_mul))
-				draw_circle(pos, r - 3.0, Color(node_col.r, node_col.g, node_col.b, 0.88 * alpha_mul))
-				draw_arc(pos, r, 0.0, TAU, 24, Color(node_col.r, node_col.g, node_col.b, alpha_mul), 2.0, true)
-				draw_circle(pos + Vector2(-2.5, -2.5), 2.2, Color(1.0, 1.0, 1.0, 0.45 * alpha_mul))
+				var rim_col: Color = Color("#FFD166") if is_quest else (Color("#70D6FF") if is_here else node_col)
+				_draw_octagon(pos, r, Color(0.045, 0.065, 0.11, 0.96 * alpha_mul))
+				_draw_octagon_outline(pos, r, Color(rim_col.r, rim_col.g, rim_col.b, 0.92 * alpha_mul), 2.0)
+				_draw_octagon_outline(pos, r - 3.2, Color(node_col.r * 0.78, node_col.g * 0.78, node_col.b * 0.78, 0.65 * alpha_mul), 1.0)
+				var glyph: String = "⚔"
+				if role == "village":
+					glyph = "🏘"
+				elif role == "hub":
+					glyph = "🏯"
+				elif role == "boss_field":
+					glyph = "☠"
+				elif role == "free_pk":
+					glyph = "🔥"
+				if font != null:
+					var g_col := Color(node_col.r, node_col.g, node_col.b, 0.95 * alpha_mul)
+					draw_string(font, pos + Vector2(-8.0, 4.0), glyph, HORIZONTAL_ALIGNMENT_CENTER, 16.0, 11, g_col)
 
 			# Huy hiệu số Đấu Giả đang online trên bản đồ
 			if ol_cnt > 0 and font != null:
 				var b_pos: Vector2 = pos + Vector2(r + 1.0, -r + 1.0)
-				draw_circle(b_pos, 6.5, Color(0.06, 0.20, 0.30, 0.95))
-				draw_arc(b_pos, 6.5, 0.0, TAU, 16, Color("#70D6FF"), 1.2, true)
+				draw_circle(b_pos, 6.8, Color(0.05, 0.18, 0.28, 0.96))
+				draw_arc(b_pos, 6.8, 0.0, TAU, 16, Color("#70D6FF"), 1.2, true)
 				draw_string(font, b_pos + Vector2(-6.0, 3.5), str(ol_cnt), HORIZONTAL_ALIGNMENT_CENTER, 12.0, 9, Color("#E0F7FF"))
 
-			# Tên rút gọn của bản đồ bên dưới nút
+			# Tên rút gọn của bản đồ với dải nền tối đọc rõ trên mọi màu tranh nền
 			if font != null:
 				var short_nm: String = str(nd.get("short_name", ""))
-				var txt_col: Color = Color("#70D6FF") if is_here else (Color("#FFD166") if is_quest else (Color("#94A3B8") if not unlocked else Color("#E2E8F0")))
+				var txt_col: Color = Color("#70D6FF") if is_here else (Color("#FFE599") if is_quest else (Color("#94A3B8") if not unlocked else Color("#F1F5F9")))
 				txt_col.a *= alpha_mul
-				draw_string(font, Vector2(pos.x - 48.0, pos.y + r + 13.0), short_nm, HORIZONTAL_ALIGNMENT_CENTER, 96.0, 10, txt_col)
+				draw_rect(Rect2(pos.x - 46.0, pos.y + r + 3.0, 92.0, 14.0), Color(0.02, 0.03, 0.06, 0.72 * alpha_mul), true)
+				draw_string(font, Vector2(pos.x - 46.0, pos.y + r + 13.5), short_nm, HORIZONTAL_ALIGNMENT_CENTER, 92.0, 10, txt_col)
 
 
 var tabs: TabContainer
@@ -350,17 +408,20 @@ const _MAP_VOL_BASE_LABELS: Dictionary = {
 	4: "Q4 · Viễn Cổ",
 	5: "Q5 · Đấu Đế"
 }
-var world_map_vb: VBoxContainer
+var world_map_vb: GridContainer
+var _map_scroll: ScrollContainer
 var world_map_summary_lbl: Label
 var world_map_quest_warp_btn: Button
 var world_map_cur_vol_btn: Button
 var _map_vol_filter: int = 0         # 0 = Tất cả, 1..5 = Quyển I..V
 var _map_role_filter: String = "all" # all | village | grind | boss_pk
+var _map_view_mode: String = "map"   # "map" (Tranh Đại Lục) | "grid" (Lưới 64 Bản Đồ)
 var _map_vol_btns: Dictionary = {}
 var _map_role_btns: Dictionary = {}
 var _map_search_edit: LineEdit
 var _map_search_text: String = ""
 var _map_graph_toggle_btn: Button
+var _map_grid_toggle_btn: Button
 var _continental_canvas: ContinentalMapCanvas
 
 # Tab 2: World Boss 5 Quyển (v2.1 + v2.2)
@@ -817,20 +878,34 @@ func _build_world_map_tab() -> void:
 	role_hb.add_child(_map_search_edit)
 
 	_map_graph_toggle_btn = Button.new()
-	_map_graph_toggle_btn.text = "🗺 Sơ Đồ Tuyến"
+	_map_graph_toggle_btn.text = "🗺 Tranh Đại Lục"
 	_map_graph_toggle_btn.toggle_mode = true
 	_map_graph_toggle_btn.button_pressed = true
 	_map_graph_toggle_btn.add_theme_font_size_override("font_size", 11)
 	_map_graph_toggle_btn.add_theme_color_override("font_color", Color("#72EFDD"))
-	_map_graph_toggle_btn.tooltip_text = "Ẩn / Hiện Sơ Đồ Tuyến trực quan của Quyển đang chọn"
-	_map_graph_toggle_btn.toggled.connect(func(on: bool) -> void:
+	_map_graph_toggle_btn.tooltip_text = "Chế độ 1: Xem Tranh Đại Lục & Sơ Đồ Địa Danh cỡ lớn"
+	_map_graph_toggle_btn.pressed.connect(func() -> void:
 		MmoUiStyle.play_ui_sfx("ui_click")
-		if _continental_canvas != null:
-			_continental_canvas.visible = on
+		_map_view_mode = "map"
+		_refresh_world_map_tab()
 	)
 	role_hb.add_child(_map_graph_toggle_btn)
 
-	# Sơ Đồ Tuyến Đại Lục trực quan (175px tall)
+	_map_grid_toggle_btn = Button.new()
+	_map_grid_toggle_btn.text = "🗂 Lưới 64 Map"
+	_map_grid_toggle_btn.toggle_mode = true
+	_map_grid_toggle_btn.button_pressed = false
+	_map_grid_toggle_btn.add_theme_font_size_override("font_size", 11)
+	_map_grid_toggle_btn.add_theme_color_override("font_color", Color("#FFE599"))
+	_map_grid_toggle_btn.tooltip_text = "Chế độ 2: Xem Lưới 2-3 cột toàn bộ 64 bản đồ với ảnh địa hình thật"
+	_map_grid_toggle_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click")
+		_map_view_mode = "grid"
+		_refresh_world_map_tab()
+	)
+	role_hb.add_child(_map_grid_toggle_btn)
+
+	# Chế Độ 1: Tranh Đại Lục / 5 Quyển cỡ lớn tương tác trực tiếp
 	_continental_canvas = ContinentalMapCanvas.new()
 	_continental_canvas.zone_clicked.connect(func(zid: String) -> void:
 		MmoUiStyle.play_ui_sfx("ui_click")
@@ -843,13 +918,17 @@ func _build_world_map_tab() -> void:
 	)
 	tab.add_child(_continental_canvas)
 
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tab.add_child(sc)
-	world_map_vb = VBoxContainer.new()
+	# Chế Độ 2: Lưới 64 Thẻ Map (2-3 cột) kèm thumbnail địa hình thật
+	_map_scroll = ScrollContainer.new()
+	_map_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_map_scroll.visible = false
+	tab.add_child(_map_scroll)
+	world_map_vb = GridContainer.new()
+	world_map_vb.columns = 2
 	world_map_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	world_map_vb.add_theme_constant_override("separation", 5)
-	sc.add_child(world_map_vb)
+	world_map_vb.add_theme_constant_override("h_separation", 8)
+	world_map_vb.add_theme_constant_override("v_separation", 8)
+	_map_scroll.add_child(world_map_vb)
 
 
 func _build_world_boss_tab() -> void:
@@ -1885,6 +1964,20 @@ func _refresh_world_map_tab() -> void:
 	var graph_zdefs: Array[Dictionary] = []
 	var graph_idx_by_id: Dictionary = {}
 
+	# Đồng bộ hiển thị 2 chế độ: Tranh Đại Lục (map) vs Lưới 64 Bản Đồ (grid)
+	var show_map: bool = (_map_view_mode != "grid")
+	if _continental_canvas != null:
+		_continental_canvas.visible = show_map
+	if _map_scroll != null:
+		_map_scroll.visible = not show_map
+	if _map_graph_toggle_btn != null:
+		_map_graph_toggle_btn.button_pressed = show_map
+		_map_graph_toggle_btn.disabled = show_map
+	if _map_grid_toggle_btn != null:
+		_map_grid_toggle_btn.button_pressed = not show_map
+		_map_grid_toggle_btn.disabled = not show_map
+	world_map_vb.columns = 3 if size.x >= 1120.0 else (1 if MmoPlatform.is_mobile() and size.x < 680.0 else 2)
+
 	for zid_v in display_zones:
 		var zid: String = str(zid_v)
 		var zdef: Dictionary = MmoDatabase.get_zone_def(zid)
@@ -1983,101 +2076,116 @@ func _refresh_world_map_tab() -> void:
 		if not terr_def.is_empty():
 			terr_owner_name = str(terr_owner_by_id.get(str(terr_def.get("id", "")), ""))
 
-		var card_bg: Color = Color(0.14, 0.12, 0.05, 0.95) if is_quest_map else (Color(0.08, 0.07, 0.09, 0.86) if not is_unlocked else Color(0.08, 0.10, 0.15, 0.92))
+		var card_bg: Color = Color(0.14, 0.11, 0.04, 0.96) if is_quest_map else (Color(0.06, 0.06, 0.08, 0.88) if not is_unlocked else Color(0.055, 0.075, 0.125, 0.95))
 		var card_border: Color = Color("#FFD166") if is_quest_map else (Color("#70D6FF") if is_here else (Color("#8B434B") if not is_unlocked else bcol))
 		var card_border_w: int = 2 if (is_quest_map or is_here) else 1
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(card_bg, card_border, card_border_w, 4, 6))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", MmoUiStyle.make_beveled_card_style(card_bg, card_border, card_border_w, 5, 8, 6, 4 if (is_quest_map or is_here) else 3))
 		world_map_vb.add_child(card)
 		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 7)
+		hb.add_theme_constant_override("separation", 8)
 		card.add_child(hb)
 
+		# Ảnh địa hình thật 44x44 lấy từ base_tile của map
+		var tile_frame := PanelContainer.new()
+		tile_frame.custom_minimum_size = Vector2(46, 46)
+		tile_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tile_frame.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.02, 0.03, 0.05, 0.98), card_border.darkened(0.15), 1, 4, 2))
+		hb.add_child(tile_frame)
+		var bt_path: String = str(zdef.get("base_tile", ""))
+		var bt_tex: Texture2D = MmoUiStyle.get_tex(bt_path) if bt_path != "" else null
+		var tile_tr := TextureRect.new()
+		tile_tr.texture = bt_tex
+		tile_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tile_tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tile_tr.custom_minimum_size = Vector2(40, 40)
+		tile_tr.modulate = Color(0.55, 0.55, 0.62, 0.85) if not is_unlocked else Color(0.92, 0.94, 0.98, 1.0)
+		tile_frame.add_child(tile_tr)
+
+		# Cột thông tin 2 tầng
+		var info_vb := VBoxContainer.new()
+		info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_vb.add_theme_constant_override("separation", 2)
+		hb.add_child(info_vb)
+
+		var title_row := HBoxContainer.new()
+		title_row.add_theme_constant_override("separation", 5)
+		info_vb.add_child(title_row)
+
 		var info := Label.new()
-		info.text = "[Q%d·%02d] %s  ·  %s  ·  %s" % [
-			z_vol, shown_idx, zname, zregion, zrealm
-		]
+		info.text = "[Q%d·%02d] %s" % [z_vol, shown_idx, zname]
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.clip_text = true
 		info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.tooltip_text = "%s (%s · %s)" % [zname, zregion, zrealm]
 		info.add_theme_font_size_override("font_size", 11)
 		info.add_theme_color_override("font_color", Color("#70D6FF") if is_here else (Color("#FFE599") if is_quest_map else (Color("#94A3B8") if not is_unlocked else Color("#F1F5F9"))))
-		hb.add_child(info)
+		title_row.add_child(info)
 
 		if is_quest_map:
-			var q_badge_panel := PanelContainer.new()
-			q_badge_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			q_badge_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.24, 0.17, 0.03, 0.96), Color("#FFD166"), 1, 4, 3))
-			if active_quest_title != "":
-				q_badge_panel.tooltip_text = "Mục tiêu Nhiệm Vụ Chính: %s" % active_quest_title
 			var q_badge_lbl := Label.new()
-			q_badge_lbl.text = "★ NV CHÍNH"
+			q_badge_lbl.text = "★ NV"
+			q_badge_lbl.tooltip_text = "Mục tiêu Nhiệm Vụ Chính: %s" % active_quest_title if active_quest_title != "" else "Mục tiêu Nhiệm Vụ Chính"
 			q_badge_lbl.add_theme_font_size_override("font_size", 10)
 			q_badge_lbl.add_theme_color_override("font_color", Color("#FFD166"))
-			q_badge_panel.add_child(q_badge_lbl)
-			hb.add_child(q_badge_panel)
+			title_row.add_child(q_badge_lbl)
 
 		if terr_owner_name != "":
-			var terr_badge_panel := PanelContainer.new()
-			terr_badge_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			terr_badge_panel.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.25, 0.18, 0.04, 0.96), Color("#FFD166"), 1, 4, 3))
-			terr_badge_panel.tooltip_text = "Thành Trì [%s] do Tông Môn 【%s】 chiếm giữ (%s)" % [
-				str(terr_def.get("name", "")), terr_owner_name, str(terr_def.get("buff_desc", ""))
-			]
 			var terr_badge_lbl := Label.new()
-			terr_badge_lbl.text = "🏯 【%s】" % terr_owner_name
+			terr_badge_lbl.text = "🏯%s" % terr_owner_name
+			terr_badge_lbl.tooltip_text = "Thành Trì [%s] do Tông Môn 【%s】 chiếm giữ (%s)" % [str(terr_def.get("name", "")), terr_owner_name, str(terr_def.get("buff_desc", ""))]
 			terr_badge_lbl.add_theme_font_size_override("font_size", 10)
 			terr_badge_lbl.add_theme_color_override("font_color", Color("#FFD166"))
-			terr_badge_panel.add_child(terr_badge_lbl)
-			hb.add_child(terr_badge_panel)
+			title_row.add_child(terr_badge_lbl)
+
+		var sub_row := HBoxContainer.new()
+		sub_row.add_theme_constant_override("separation", 6)
+		info_vb.add_child(sub_row)
+
+		var meta_lbl := Label.new()
+		meta_lbl.text = "%s · %s" % [zregion, zrealm]
+		meta_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		meta_lbl.clip_text = true
+		meta_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		meta_lbl.add_theme_font_size_override("font_size", 10)
+		meta_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
+		sub_row.add_child(meta_lbl)
 
 		if is_visited:
-			var vis_badge := PanelContainer.new()
-			vis_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			vis_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.06, 0.19, 0.12, 0.95), Color("#52B788"), 1, 4, 3))
 			var vis_lbl := Label.new()
-			vis_lbl.text = "✔ Đã Khám Phá"
+			vis_lbl.text = "✔"
+			vis_lbl.tooltip_text = "Đã khám phá"
 			vis_lbl.add_theme_font_size_override("font_size", 10)
 			vis_lbl.add_theme_color_override("font_color", Color("#80ED99"))
-			vis_badge.add_child(vis_lbl)
-			hb.add_child(vis_badge)
-		elif not is_unlocked:
-			var lock_badge := PanelContainer.new()
-			lock_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			lock_badge.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.24, 0.08, 0.09, 0.95), Color("#FF6B6B"), 1, 4, 3))
-			lock_badge.tooltip_text = lock_reason
-			var lock_lbl := Label.new()
-			lock_lbl.text = "🔒 Chặng %d" % req_q_num
-			lock_lbl.add_theme_font_size_override("font_size", 10)
-			lock_lbl.add_theme_color_override("font_color", Color("#FF9F1C"))
-			lock_badge.add_child(lock_lbl)
-			hb.add_child(lock_badge)
+			sub_row.add_child(vis_lbl)
 
 		if online_cnt > 0:
 			var ol_lbl := Label.new()
-			ol_lbl.text = "👥 %d" % online_cnt
+			ol_lbl.text = "👥%d" % online_cnt
 			ol_lbl.tooltip_text = "%d Đấu Giả đang online trên bản đồ này" % online_cnt
 			ol_lbl.add_theme_font_size_override("font_size", 10)
 			ol_lbl.add_theme_color_override("font_color", Color("#70D6FF"))
-			hb.add_child(ol_lbl)
+			sub_row.add_child(ol_lbl)
 
 		var tag_l := Label.new()
 		tag_l.text = role_txt
 		tag_l.add_theme_font_size_override("font_size", 10)
 		tag_l.add_theme_color_override("font_color", bcol)
-		hb.add_child(tag_l)
+		sub_row.add_child(tag_l)
 
 		var warp_b := Button.new()
+		warp_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		warp_b.add_theme_font_size_override("font_size", 10)
 		if is_here:
-			warp_b.text = "Đang ở đây"
+			warp_b.text = "Hiện Tại"
 			warp_b.disabled = true
 		elif not is_unlocked:
 			warp_b.text = "🔒 Chặng %d" % req_q_num
 			warp_b.disabled = true
 			warp_b.tooltip_text = lock_reason
 		else:
-			warp_b.text = "✦ Truyền Tống"
+			warp_b.text = "✦ Tới"
 			warp_b.disabled = false
 		var cap_z: String = zid
 		warp_b.pressed.connect(func() -> void:
@@ -2122,7 +2230,7 @@ func _refresh_world_map_tab() -> void:
 							"is_portal": true
 						})
 		var vol_title: String = str(_MAP_VOL_BASE_LABELS.get(graph_vol, "Quyển %d" % graph_vol))
-		_continental_canvas.set_map_data(graph_nodes, graph_edges, vol_title)
+		_continental_canvas.set_map_data(graph_nodes, graph_edges, vol_title, graph_vol)
 
 	if world_map_summary_lbl != null:
 		var total_ol: int = NetworkManager.local_roster_cache.size()
