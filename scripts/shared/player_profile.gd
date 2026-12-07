@@ -353,7 +353,14 @@ func sync_unlocked_skills_for_realm() -> void:
 
 
 func ensure_skill_mastery_defaults() -> void:
-	for sid_v in unlocked_skills:
+	var all_ids: Array = unlocked_skills.duplicate()
+	for fl_v in owned_flames:
+		var fid: String = str(fl_v)
+		if fid != "":
+			var fsk_id: String = "fskill_%s" % fid
+			if not all_ids.has(fsk_id):
+				all_ids.append(fsk_id)
+	for sid_v in all_ids:
 		var sid: String = str(sid_v)
 		if sid == "":
 			continue
@@ -611,6 +618,8 @@ func compute_combat_power() -> int:
 	var sk_power_bonus: float = 0.0
 	for sid_v in skill_slots:
 		sk_power_bonus += float(maxi(0, get_skill_level(str(sid_v)) - 1)) * 110.0
+	if active_flame_id != "":
+		sk_power_bonus += float(maxi(0, get_skill_level("fskill_%s" % active_flame_id) - 1)) * 110.0
 	return maxi(100, int(round(
 		max_hp * 0.45
 		+ atk * 14.0

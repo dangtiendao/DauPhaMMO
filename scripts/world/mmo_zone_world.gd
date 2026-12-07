@@ -13,6 +13,9 @@ const NET_PLAYER_SCENE: PackedScene = preload("res://scenes/entities/network_pla
 const NET_ENEMY_SCENE: PackedScene = preload("res://scenes/entities/network_enemy.tscn")
 const TEX_LIGHT_RADIAL: Texture2D = preload("res://assets/sprites/vfx/light_radial_128.png")
 const ClientPrefs = preload("res://scripts/ui/mmo_client_prefs.gd")
+const MAX_ACTIVE_SKILL_BURSTS: int = 24
+
+var _active_skill_bursts: Array = []
 
 var current_zone_id: String = ""
 var map_size: Vector2 = Vector2(2560.0, 1600.0)
@@ -2781,6 +2784,19 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 	var col := Color(str(payload.get("color_hex", "#FF9F1C")))
 	var local_pl: Node2D = _get_local_player_node()
 	var is_visual: bool = (DisplayServer.get_name() != "headless")
+	var is_zone_pulse: bool = bool(payload.get("is_zone_pulse", false))
+
+	if is_zone_pulse:
+		# Trận pháp đang tồn tại liên tục: chỉ nổ spark phụ lên quái trúng tick, không reset animation 4x4 chính
+		if is_visual:
+			var hp_list: Array = payload.get("hit_pts", []) as Array if payload.get("hit_pts") is Array else []
+			var pulse_lim: int = mini(hp_list.size(), 8)
+			for pi in range(pulse_lim):
+				var hp_e: Variant = hp_list[pi]
+				if hp_e is Array and (hp_e as Array).size() >= 2:
+					var hp_pos := Vector2(float((hp_e as Array)[0]), float((hp_e as Array)[1])) + Vector2(0.0, -20.0)
+					VfxAssets.spawn_spark_burst(entities_root, hp_pos, col.lightened(0.45), col, 5, 45.0, 125.0, 0.24, Vector2.UP, 180.0, 0.20, 0.40, true)
+		return
 
 	if kind == "boss_hazard":
 		var hz_mode: String = str(payload.get("mode", "pillar"))
@@ -2829,10 +2845,20 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 				actor_nd.trigger_attack_pose(dir, combo_idx)
 
 	var burst := SkillVfxBurst.new()
+	var live_bursts: Array = []
+	for ab in _active_skill_bursts:
+		if is_instance_valid(ab):
+			live_bursts.append(ab)
+	while live_bursts.size() >= MAX_ACTIVE_SKILL_BURSTS:
+		var oldest: SkillVfxBurst = live_bursts.pop_front() as SkillVfxBurst
+		if oldest != null and is_instance_valid(oldest):
+			oldest.queue_free()
+	live_bursts.append(burst)
+	_active_skill_bursts = live_bursts
 	entities_root.add_child(burst)
-	var c_core: Color = col.lightened(0.62)
+	var c_core: Color = Color(str(payload.get("core_hex", ""))) if payload.has("core_hex") else col.lightened(0.62)
 	var c_mid: Color = col
-	var c_outer: Color = col.darkened(0.42)
+	var c_outer: Color = Color(str(payload.get("outer_hex", ""))) if payload.has("outer_hex") else col.darkened(0.42)
 
 	if kind == "slash":
 		var slash_r: float = float(payload.get("radius", 96.0)) * (1.12 if combo_idx == 3 else 0.86)
@@ -2879,13 +2905,18 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 		if bool(payload.get("follow_actor", false)) and actor_nd != null:
 			opts_vfx["follow_target"] = actor_nd
 			opts_vfx["follow_offset"] = Vector2(0, -22)
-		var is_grand: bool = vtype in [
+		var is_grand: bool = (kind == "flame_skill" and rad >= 260.0) or (vtype in [
 			"lotus_detonate", "emperor_five_seals", "creation_heaven_palm",
 			"yellow_springs_wrath", "reincarnation_fire_disc", "purifying_lotus_array",
 			"emperor_soul_avatar", "myriad_flames_meteor", "flame_plaza_seal",
-			"eternal_ruler_cleave", "genesis_fire_lotus"
-		]
-		var dur_v: float = (0.68 if is_grand else 0.50) + 0.04 * float(m_tier)
+			"eternal_ruler_cleave", "genesis_fire_lotus", "flame_blackhole_drain",
+			"flame_emperor_domain", "flame_purify_boss"
+		])
+		var dur_v: float = float(payload.get("vfx_duration", 0.0))
+		if dur_v <= 0.0:
+			var sdef_local: Dictionary = MmoDatabase.get_skill_def(str(payload.get("skill_id", "")))
+			dur_v = SkillProgression.get_vfx_duration(sdef_local, m_tier)
+		dur_v = clampf(dur_v, 0.85, 5.5)
 		burst.configure(vtype, pos + Vector2(0, -18), dir, rad, dur_v, c_core, c_mid, c_outer, opts_vfx)
 		if is_visual:
 			var spark_cnt: int = (20 if is_grand else 12) + m_tier * 5
@@ -2940,10 +2971,10 @@ func _on_combat_vfx_received(zone_id: String, payload: Dictionary) -> void:
 			var shk_dur: float = maxf(0.34 if is_grand else 0.16, 0.16 + float(m_tier) * 0.05)
 			_trigger_local_camera_shake(tier_shk, shk_dur)
 		if (is_grand or m_tier >= 2) and screen_fx != null:
-			var sw_force: float = maxf(0.048 if is_grand else 0.022, 0.020 + float(maxi(0, m_tier - 1)) * 0.013)
-			screen_fx.trigger_shockwave(pos, maxf(rad, 190.0), sw_force, Color("#FFD166").lerp(col, 0.45) if m_tier >= 4 else col, 0.42)
+			var sw_force: float = clampf(0.012 + float(maxi(0, m_tier - 1)) * 0.004 + (0.006 if is_grand else 0.0), 0.012, 0.024)
+			screen_fx.trigger_shockwave(pos, maxf(rad * 1.15, 210.0), sw_force, Color("#FFD166").lerp(col, 0.45) if m_tier >= 4 else col, 0.36)
 			if is_grand or m_tier >= 4:
-				screen_fx.trigger_flash(Color("#FFD166").lerp(col, 0.55) if m_tier >= 4 else col, 0.18 if not is_grand else 0.22, 0.20)
+				screen_fx.trigger_flash(Color("#FFD166").lerp(col, 0.55) if m_tier >= 4 else col, 0.12 if not is_grand else 0.15, 0.16)
 		var sname: String = str(payload.get("skill_name", ""))
 		if sname != "":
 			var lv_tag: String = (" [Lv.%d]" % sk_lv) if sk_lv > 1 else ""

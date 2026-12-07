@@ -23,6 +23,7 @@ if not defined BIN_EXE (
     exit /b 1
 )
 
-echo === KHOI DONG DAUPHAMMO DEMO PREVIEW (FULL 57 SKILL · 61 MAP · 130 QUAI · 28 DI HOA) ===
+echo === KHOI DONG DAUPHAMMO DEMO PREVIEW (57 SKILL 2048PX · 28 TUYET KY DI HOA [X] · 64 MAP · 162 QUAI · LV.1-20) ===
+echo     [F9] Demo Studio (Moc Lv.1/5/10/15/20 · Rong 2048px · 28 Chieu [X]) ^| Phim [X] Tung Tuyet Ky Di Hoa
 start "" "%BIN_EXE%" --path "%PROJECT_DIR%." -- --demo
 exit /b 0

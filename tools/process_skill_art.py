@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 sys.dont_write_bytecode = True
 
@@ -76,7 +76,12 @@ EXTRA_ICON_DEFS = [
 ]
 
 MILESTONE_LEVELS = (5, 10, 15, 20)
-MILESTONE_CELL_PX = {1: 128, 5: 128, 10: 160, 15: 192, 20: 192}
+MILESTONE_CELL_PX = {1: 256, 5: 256, 10: 256, 15: 256, 20: 256}
+WIDE_SKILL_RADIUS_PX = 220
+WIDE_SKILL_CELL_PX = 512
+FLAME_HALO_CELL_PX = 256
+FLAME_SKILL_CELL_PX = 512
+FLAME_ICON_PX = 96
 
 
 def res_to_abs(res_path: str) -> Path:
@@ -277,6 +282,76 @@ def trim_and_strip_grid_lines(cell: Image.Image, margin_px: int = 3) -> Image.Im
     return c
 
 
+def black_to_crisp_alpha_rgba(img: Image.Image, black_cutoff: int = 18) -> Image.Image:
+    """Chuyển nền đen #000000 thành alpha sắc nét, khôi phục bão hòa màu chuẩn không làm xám rìa hay lệch kênh lõi."""
+    rgba = img.convert("RGBA")
+    w, h = rgba.size
+    px = rgba.load()
+    denom = float(max(1, 255 - black_cutoff))
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a < 10:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            peak = max(r, g, b)
+            if peak <= black_cutoff:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            t = min(1.0, max(0.0, (peak - black_cutoff) / denom))
+            alpha_f = pow(t, 0.85)
+            na = int(round(alpha_f * 255.0))
+            if na <= 8:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            # Giữ đúng tỷ lệ màu nguyên thủy khi bù sáng rìa (không để 1 kênh chạm 255 làm đổi màu lõi)
+            target_scale = 0.72 * (1.0 / max(0.20, alpha_f)) + 0.28
+            safe_scale = min(255.0 / float(peak), target_scale)
+            nr = min(255, int(round(r * safe_scale)))
+            ng = min(255, int(round(g * safe_scale)))
+            nb = min(255, int(round(b * safe_scale)))
+            px[x, y] = (nr, ng, nb, na)
+    return rgba
+
+
+def _sharpen_rgba_frame(img: Image.Image, radius: float = 0.9, percent: int = 65) -> Image.Image:
+    """Làm nét vùng viền trung tính, tự động che lõi trắng rực (luma >= 224) để tránh hạt nhiễu đa sắc."""
+    if img.width < 16 or img.height < 16:
+        return img
+    rgba = img.convert("RGBA")
+    w, h = rgba.size
+    r, g, b, a = rgba.split()
+    rgb_orig = Image.merge("RGB", (r, g, b))
+    rgb_sharp = rgb_orig.filter(
+        ImageFilter.UnsharpMask(radius=radius, percent=percent, threshold=4)
+    )
+    opx = rgba.load()
+    spx = rgb_sharp.load()
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out_px = out.load()
+    for y in range(h):
+        for x in range(w):
+            ro, go, bo, ao = opx[x, y]
+            if ao == 0:
+                continue
+            luma = 0.299 * ro + 0.587 * go + 0.114 * bo
+            if luma >= 224.0:
+                out_px[x, y] = (ro, go, bo, ao)
+            elif luma <= 185.0:
+                rs, gs, bs = spx[x, y]
+                out_px[x, y] = (rs, gs, bs, ao)
+            else:
+                blend = (224.0 - luma) / 39.0
+                rs, gs, bs = spx[x, y]
+                out_px[x, y] = (
+                    int(round(ro + (rs - ro) * blend)),
+                    int(round(go + (gs - go) * blend)),
+                    int(round(bo + (bs - bo) * blend)),
+                    ao,
+                )
+    return out
+
+
 def process_icon(src_path: Path, out_path: Path, target_size: int = 56) -> dict[str, Any]:
     raw = Image.open(src_path)
     cleaned = remove_bg_flood_and_defringe(raw, bg_hint="auto", tol=40.0)
@@ -382,17 +457,22 @@ def _strip_cell_captions_and_strays(cell: Image.Image) -> Image.Image:
     return img
 
 
-def process_icon_grid(src_path: Path, out_specs: list[tuple[str, Path]], cols: int = 3, rows: int = 3, target_size: int = 56) -> list[dict[str, Any]]:
-    """Cắt lưới icon (VD 3x3) trên nền #FF00FF thành từng icon 56x56 sắc nét."""
+def process_icon_grid(src_path: Path, out_specs: list[tuple[str, Path]], cols: int = 3, rows: int = 3, target_size: int = 56, hard_alpha: bool = True) -> list[dict[str, Any]]:
+    """Cắt lưới icon (VD 3x3) trên nền #FF00FF/#000000 thành từng icon sắc nét."""
     raw = strip_gemini_star_cell33(Image.open(src_path).convert("RGBA"), cols=cols, rows=rows)
-    cells = slice_grid_cells(raw, cols, rows)
+    bg_mode = detect_bg_mode(raw)
+    cells = slice_grid_cells_smart_black(raw, cols, rows) if bg_mode == "black" else slice_grid_cells(raw, cols, rows)
     reports: list[dict[str, Any]] = []
     for idx, spec in enumerate(out_specs):
         if idx >= len(cells):
             break
         item_id, out_path = spec
-        c = _strip_cell_captions_and_strays(trim_and_strip_grid_lines(cells[idx], margin_px=4))
-        cleaned = remove_bg_flood_and_defringe(c, bg_hint="magenta", tol=46.0)
+        c = trim_and_strip_grid_lines(cells[idx], margin_px=4)
+        if bg_mode == "black":
+            cleaned = black_to_crisp_alpha_rgba(c, black_cutoff=20)
+        else:
+            c = _strip_cell_captions_and_strays(c)
+            cleaned = remove_bg_flood_and_defringe(c, bg_hint="magenta", tol=46.0)
         bb = cleaned.getbbox()
         if bb is None:
             raise ValueError(f"Empty icon cell {idx} in {src_path}")
@@ -403,23 +483,26 @@ def process_icon_grid(src_path: Path, out_specs: list[tuple[str, Path]], cols: i
         nw = max(1, int(round(cw * sc)))
         nh = max(1, int(round(ch * sc)))
         res = sub.resize((nw, nh), Image.Resampling.LANCZOS)
-        rpx = res.load()
-        for y in range(nh):
-            for x in range(nw):
-                r, g, b, a = rpx[x, y]
-                if a < 110:
-                    rpx[x, y] = (0, 0, 0, 0)
-                elif is_magenta_pixel(r, g, b):
-                    rpx[x, y] = (min(r, g + 22), g, min(b, g + 22), 255)
-                else:
-                    rpx[x, y] = (r, g, b, 255)
+        if hard_alpha:
+            rpx = res.load()
+            for y in range(nh):
+                for x in range(nw):
+                    r, g, b, a = rpx[x, y]
+                    if a < 110:
+                        rpx[x, y] = (0, 0, 0, 0)
+                    elif is_magenta_pixel(r, g, b):
+                        rpx[x, y] = (min(r, g + 22), g, min(b, g + 22), 255)
+                    else:
+                        rpx[x, y] = (r, g, b, 255)
+        else:
+            res = _sharpen_rgba_frame(res, radius=0.8, percent=110)
         canvas = Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0))
         canvas.paste(res, ((target_size - nw) // 2, (target_size - nh) // 2), res)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         canvas.save(out_path, "PNG")
-        if item_id:
+        if item_id and not item_id.startswith("fskill_"):
             set_item_status("skill" if not item_id.startswith("extra_") else "extra", item_id, "approved")
-        reports.append(audit_png(out_path, 1, 1, allow_soft_alpha=False))
+        reports.append(audit_png(out_path, 1, 1, allow_soft_alpha=(not hard_alpha or bg_mode == "black")))
     return reports
 
 
@@ -430,8 +513,82 @@ def detect_bg_mode(raw: Image.Image) -> str:
     mag_hits = sum(1 for r, g, b in samples if is_magenta_pixel(r, g, b))
     if mag_hits >= 2:
         return "magenta"
+    # Kiểm tra thêm vùng đệm bên trong (tránh trường hợp Gemini vẽ viền trắng ngoài nền đen)
+    inner_pts = [
+        rgb.getpixel((max(0, int(w * 0.04)), max(0, int(h * 0.04)))),
+        rgb.getpixel((min(w - 1, int(w * 0.96)), max(0, int(h * 0.04)))),
+        rgb.getpixel((max(0, int(w * 0.04)), min(h - 1, int(h * 0.96)))),
+        rgb.getpixel((min(w - 1, int(w * 0.96)), min(h - 1, int(h * 0.96)))),
+    ]
+    dark_hits = sum(1 for r, g, b in (samples + inner_pts) if max(r, g, b) <= 65)
+    if dark_hits >= 3:
+        return "black"
     avg_luma = sum(max(r, g, b) for r, g, b in samples) / 4.0
     return "black" if avg_luma <= 85.0 else "magenta"
+
+
+def _strip_white_borders_and_crosslines(raw: Image.Image, cols: int = 2, rows: int = 2) -> Image.Image:
+    """Xóa sạch viền trắng/xám ngoại vi và đường chữ thập trắng chia lưới (nếu Gemini tự vẽ khung trắng)."""
+    img = raw.convert("RGBA")
+    w, h = img.size
+    px = img.load()
+
+    def is_neutral_bright(r: int, g: int, b: int, min_v: int = 175) -> bool:
+        return min(r, g, b) >= min_v and (max(r, g, b) - min(r, g, b)) <= 38
+
+    # 1. Flood-fill xóa khung viền trắng quanh mép ảnh thành nền đen (0,0,0,255)
+    visited = bytearray(w * h)
+    q: collections.deque[tuple[int, int]] = collections.deque()
+    for x in range(w):
+        for y in (0, 1, h - 2, h - 1):
+            r, g, b, a = px[x, y]
+            if is_neutral_bright(r, g, b, 175):
+                idx = y * w + x
+                if not visited[idx]:
+                    visited[idx] = 1
+                    q.append((x, y))
+    for y in range(h):
+        for x in (0, 1, w - 2, w - 1):
+            r, g, b, a = px[x, y]
+            if is_neutral_bright(r, g, b, 175):
+                idx = y * w + x
+                if not visited[idx]:
+                    visited[idx] = 1
+                    q.append((x, y))
+    max_border_depth = max(24, int(min(w, h) * 0.055))
+    while q:
+        x, y = q.popleft()
+        px[x, y] = (0, 0, 0, 255)
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                # Chỉ đi sâu quanh mép ngoài hoặc dải phân chia giữa các ô để không ăn vào chi tiết chiêu
+                near_edge = (nx < max_border_depth or nx >= w - max_border_depth or ny < max_border_depth or ny >= h - max_border_depth)
+                near_split = any(abs(nx - int(w * k / cols)) <= 16 for k in range(1, cols)) or any(abs(ny - int(h * k / rows)) <= 16 for k in range(1, rows))
+                if not (near_edge or near_split):
+                    continue
+                idx = ny * w + nx
+                if not visited[idx]:
+                    r, g, b, a = px[nx, ny]
+                    if is_neutral_bright(r, g, b, 170):
+                        visited[idx] = 1
+                        q.append((nx, ny))
+
+    # 2. Quét trực tiếp các hàng/cột quanh đường chia lưới nếu vẫn còn vạch kẻ trắng kéo dài > 68% chiều dài
+    for k in range(1, rows):
+        nom_y = int(round(h * k / float(rows)))
+        for y in range(max(0, nom_y - 18), min(h, nom_y + 19)):
+            white_cnt = sum(1 for x in range(w) if is_neutral_bright(px[x, y][0], px[x, y][1], px[x, y][2], 185))
+            if white_cnt >= int(w * 0.65):
+                for x in range(w):
+                    px[x, y] = (0, 0, 0, 255)
+    for k in range(1, cols):
+        nom_x = int(round(w * k / float(cols)))
+        for x in range(max(0, nom_x - 18), min(w, nom_x + 19)):
+            white_cnt = sum(1 for y in range(h) if is_neutral_bright(px[x, y][0], px[x, y][1], px[x, y][2], 185))
+            if white_cnt >= int(h * 0.65):
+                for y in range(h):
+                    px[x, y] = (0, 0, 0, 255)
+    return img
 
 
 def slice_grid_cells(raw: Image.Image, cols: int = 4, rows: int = 4) -> list[Image.Image]:
@@ -517,72 +674,333 @@ def slice_grid_cells_smart_black(raw: Image.Image, cols: int = 4, rows: int = 4)
     return cells
 
 
-def process_vfx_4x4(src_path: Path, out_path: Path, bg_mode: str = "auto", cell_px: int = 128) -> dict[str, Any]:
-    raw = strip_gemini_star_cell33(Image.open(src_path).convert("RGBA"))
+def _extract_clean_vfx_cell_centered(
+    cell: Image.Image,
+    raw_bg_sample: tuple[int, int, int],
+    mode: str,
+    crisp_alpha: bool = True,
+) -> tuple[Image.Image | None, tuple[int, int], tuple[int, int, int, int] | None]:
+    """Khử nền từng ô nhưng giữ nguyên hệ tọa độ gốc quanh tâm ô để không làm nhảy vị trí giữa 16 frame."""
+    c = cell.copy()
+    cw, ch = c.size
+    cpx = c.load()
+    for y in list(range(38)) + list(range(ch - 38, ch)):
+        if 0 <= y < ch:
+            min_ratio = 0.42 if (y < 24 or y >= ch - 24) else 0.55
+            bright = sum(1 for x in range(cw) if min(cpx[x, y][0], cpx[x, y][1], cpx[x, y][2]) >= 55 and (max(cpx[x, y][:3]) - min(cpx[x, y][:3])) <= 36)
+            if bright >= int(cw * min_ratio):
+                for x in range(cw):
+                    cpx[x, y] = (0, 0, 0, 0)
+    for x in list(range(38)) + list(range(cw - 38, cw)):
+        if 0 <= x < cw:
+            min_ratio = 0.42 if (x < 24 or x >= cw - 24) else 0.55
+            bright = sum(1 for y in range(ch) if min(cpx[x, y][0], cpx[x, y][1], cpx[x, y][2]) >= 55 and (max(cpx[x, y][:3]) - min(cpx[x, y][:3])) <= 36)
+            if bright >= int(ch * min_ratio):
+                for y in range(ch):
+                    cpx[x, y] = (0, 0, 0, 0)
+    c = trim_and_strip_grid_lines(c, margin_px=2)
+    if mode == "black":
+        bpx = c.load()
+        bw, bh = c.size
+        q_edge = [(x, 0) for x in range(bw)] + [(x, bh - 1) for x in range(bw)] + [(0, y) for y in range(bh)] + [(bw - 1, y) for y in range(bh)]
+        seen_edge: set[tuple[int, int]] = set()
+        while q_edge:
+            ex, ey = q_edge.pop()
+            if (ex, ey) in seen_edge:
+                continue
+            seen_edge.add((ex, ey))
+            er, eg, eb, ea = bpx[ex, ey]
+            if ea > 0 and min(er, eg, eb) >= 185 and (max(er, eg, eb) - min(er, eg, eb)) <= 34:
+                bpx[ex, ey] = (0, 0, 0, 0)
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = ex + dx, ey + dy
+                    if 0 <= nx < bw and 0 <= ny < bh and (nx, ny) not in seen_edge:
+                        q_edge.append((nx, ny))
+        bg_val = max(raw_bg_sample) if max(raw_bg_sample) < 55 else 8
+        dyn_cutoff = min(38, max(18, bg_val + 12))
+        c = black_to_crisp_alpha_rgba(c, black_cutoff=dyn_cutoff) if crisp_alpha else black_to_additive_rgba(c, black_cutoff=dyn_cutoff)
+    else:
+        c = remove_bg_flood_and_defringe(c, bg_hint=mode, tol=40.0)
+    bbox = c.getbbox()
+    return c, (cw, ch), bbox
+
+
+def process_vfx_4x4(
+    src_path: Path,
+    out_path: Path,
+    bg_mode: str = "auto",
+    cell_px: int = 256,
+    crisp_alpha: bool = True,
+    sharpen: bool = True,
+) -> dict[str, Any]:
+    raw = _strip_white_borders_and_crosslines(
+        strip_gemini_star_cell33(Image.open(src_path).convert("RGBA")),
+        cols=4,
+        rows=4,
+    )
     mode = detect_bg_mode(raw) if bg_mode == "auto" else bg_mode
     cells = slice_grid_cells_smart_black(raw, 4, 4) if mode == "black" else slice_grid_cells(raw, 4, 4)
+    c0 = raw.convert("RGB").getpixel((2, 2))
 
-    processed_cells: list[Image.Image] = []
-    global_max_dim = 1
-    cropped_list: list[Image.Image | None] = []
-
+    max_half_extent = 1.0
+    extracted: list[tuple[Image.Image | None, tuple[int, int], tuple[int, int, int, int] | None]] = []
     for cell in cells:
-        c = cell.copy()
-        cw, ch = c.size
-        cpx = c.load()
-        # Chỉ xóa đường kẻ lưới trắng/xám sáng dọc mép ngoài nếu thực sự có đường kẻ chia ô
-        for y in list(range(38)) + list(range(ch - 38, ch)):
-            if 0 <= y < ch:
-                min_ratio = 0.42 if (y < 24 or y >= ch - 24) else 0.55
-                bright = sum(1 for x in range(cw) if min(cpx[x, y][0], cpx[x, y][1], cpx[x, y][2]) >= 55 and (max(cpx[x, y][:3]) - min(cpx[x, y][:3])) <= 36)
-                if bright >= int(cw * min_ratio):
-                    for x in range(cw):
-                        cpx[x, y] = (0, 0, 0, 0)
-        for x in list(range(38)) + list(range(cw - 38, cw)):
-            if 0 <= x < cw:
-                min_ratio = 0.42 if (x < 24 or x >= cw - 24) else 0.55
-                bright = sum(1 for y in range(ch) if min(cpx[x, y][0], cpx[x, y][1], cpx[x, y][2]) >= 55 and (max(cpx[x, y][:3]) - min(cpx[x, y][:3])) <= 36)
-                if bright >= int(ch * min_ratio):
-                    for y in range(ch):
-                        cpx[x, y] = (0, 0, 0, 0)
-        c = trim_and_strip_grid_lines(c, margin_px=2)
-        if mode == "black":
-            c0 = rgb_bg_sample if "rgb_bg_sample" in locals() else raw.convert("RGB").getpixel((2, 2))
-            dyn_cutoff = min(72, max(18, max(c0) + 12))
-            c = black_to_additive_rgba(c, black_cutoff=dyn_cutoff)
-        else:
-            c = remove_bg_flood_and_defringe(c, bg_hint=mode, tol=40.0)
-        bbox = c.getbbox()
-        if bbox is None:
-            cropped_list.append(None)
-        else:
-            sub = c.crop(bbox)
-            global_max_dim = max(global_max_dim, sub.size[0], sub.size[1])
-            cropped_list.append(sub)
+        cleaned, (cw, ch), bbox = _extract_clean_vfx_cell_centered(cell, c0, mode, crisp_alpha=crisp_alpha)
+        if bbox is not None:
+            hx = max(abs(bbox[0] - cw * 0.5), abs(bbox[2] - cw * 0.5))
+            hy = max(abs(bbox[1] - ch * 0.5), abs(bbox[3] - ch * 0.5))
+            max_half_extent = max(max_half_extent, hx, hy)
+        extracted.append((cleaned, (cw, ch), bbox))
 
-    # Dùng chung scale tương đối dựa trên frame lớn nhất để chiêu nở dần từ nhỏ -> to tự nhiên!
-    target_inner = cell_px - 8
-    shared_scale = target_inner / float(max(1, global_max_dim))
+    target_half = (cell_px - max(10, cell_px // 30)) * 0.5
+    shared_scale = target_half / max(1.0, max_half_extent)
 
     sheet = Image.new("RGBA", (cell_px * 4, cell_px * 4), (0, 0, 0, 0))
-    for idx, sub in enumerate(cropped_list):
+    for idx, (cleaned, (cw, ch), bbox) in enumerate(extracted[:16]):
         col = idx % 4
         row = idx // 4
         tile = Image.new("RGBA", (cell_px, cell_px), (0, 0, 0, 0))
-        if sub is not None:
+        if cleaned is not None and bbox is not None:
+            sub = cleaned.crop(bbox)
             sw, sh = sub.size
             nw = max(1, int(round(sw * shared_scale)))
             nh = max(1, int(round(sh * shared_scale)))
             res = sub.resize((nw, nh), Image.Resampling.LANCZOS)
-            ox = (cell_px - nw) // 2
-            oy = (cell_px - nh) // 2
+            if sharpen:
+                res = _sharpen_rgba_frame(res, radius=0.85, percent=60)
+            sub_cx = (bbox[0] + bbox[2]) * 0.5 - cw * 0.5
+            sub_cy = (bbox[1] + bbox[3]) * 0.5 - ch * 0.5
+            ox = max(2, min(cell_px - nw - 2, int(round(cell_px * 0.5 + sub_cx * shared_scale - nw * 0.5))))
+            oy = max(2, min(cell_px - nh - 2, int(round(cell_px * 0.5 + sub_cy * shared_scale - nh * 0.5))))
             tile.paste(res, (ox, oy), res)
-        processed_cells.append(tile)
         sheet.paste(tile, (col * cell_px, row * cell_px))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(out_path, "PNG")
+    sheet.save(out_path, "PNG", compress_level=1)
     return audit_png(out_path, cols=4, rows=4, allow_soft_alpha=(mode == "black"))
+
+
+def _extract_clean_vfx_cell(cell: Image.Image, raw_bg_sample: tuple[int, int, int], mode: str, crisp_alpha: bool = True) -> Image.Image | None:
+    cleaned, _, bbox = _extract_clean_vfx_cell_centered(cell, raw_bg_sample, mode, crisp_alpha=crisp_alpha)
+    if cleaned is None or bbox is None:
+        return None
+    return cleaned.crop(bbox)
+
+
+def stitch_four_2x2_to_vfx_4x4(
+    part_paths: list[Path],
+    out_path: Path,
+    bg_mode: str = "black",
+    cell_px: int = 512,
+    crisp_alpha: bool = True,
+    sharpen: bool = True,
+) -> dict[str, Any]:
+    """Ghép 4 ảnh lưới 2x2 (16 frame chất lượng 512px/frame) thành sheet 4x4 2048x2048 khóa tâm cố định và sạch viền."""
+    if len(part_paths) != 4:
+        raise ValueError(f"Expected 4 2x2 parts, got {len(part_paths)}")
+
+    extracted: list[tuple[Image.Image | None, tuple[int, int], tuple[int, int, int, int] | None]] = []
+    max_half_extent = 1.0
+    detected_mode = "black" if bg_mode == "auto" else bg_mode
+
+    for p in part_paths:
+        raw = _strip_white_borders_and_crosslines(
+            strip_gemini_star_cell33(Image.open(p).convert("RGBA"), cols=2, rows=2),
+            cols=2,
+            rows=2,
+        )
+        mode = "black" if bg_mode in ("black", "auto") else detect_bg_mode(raw)
+        detected_mode = mode
+        cells = slice_grid_cells_smart_black(raw, 2, 2) if mode == "black" else slice_grid_cells(raw, 2, 2)
+        c0 = raw.convert("RGB").getpixel((2, 2))
+        for cell in cells:
+            cleaned, (cw, ch), bbox = _extract_clean_vfx_cell_centered(cell, c0, mode, crisp_alpha=crisp_alpha)
+            if bbox is not None:
+                # Khóa tâm quanh đúng tâm cell gốc (cw/2, ch/2) để 16 frame không bị nhảy lắc vị trí
+                hx = max(abs(bbox[0] - cw * 0.5), abs(bbox[2] - cw * 0.5))
+                hy = max(abs(bbox[1] - ch * 0.5), abs(bbox[3] - ch * 0.5))
+                max_half_extent = max(max_half_extent, hx, hy)
+            extracted.append((cleaned, (cw, ch), bbox))
+
+    target_half = (cell_px - max(14, cell_px // 28)) * 0.5
+    shared_scale = min(target_half / max(1.0, max_half_extent), (cell_px - 8) / float(max(1, int(max_half_extent * 2.0))))
+
+    sheet = Image.new("RGBA", (cell_px * 4, cell_px * 4), (0, 0, 0, 0))
+    for idx, (cleaned, (cw, ch), bbox) in enumerate(extracted[:16]):
+        col = idx % 4
+        row = idx // 4
+        tile = Image.new("RGBA", (cell_px, cell_px), (0, 0, 0, 0))
+        if cleaned is not None and bbox is not None:
+            sub = cleaned.crop(bbox)
+            sw, sh = sub.size
+            nw = max(1, int(round(sw * shared_scale)))
+            nh = max(1, int(round(sh * shared_scale)))
+            res = sub.resize((nw, nh), Image.Resampling.BICUBIC)
+            if sharpen:
+                res = _sharpen_rgba_frame(res, radius=0.85, percent=55)
+            # Giữ nguyên offset tâm so với tâm ô gốc
+            sub_cx = (bbox[0] + bbox[2]) * 0.5 - cw * 0.5
+            sub_cy = (bbox[1] + bbox[3]) * 0.5 - ch * 0.5
+            dst_cx = cell_px * 0.5 + sub_cx * shared_scale
+            dst_cy = cell_px * 0.5 + sub_cy * shared_scale
+            ox = int(round(dst_cx - nw * 0.5))
+            oy = int(round(dst_cy - nh * 0.5))
+            # Kẹp an toàn trong tile tránh cắt lẹm biên
+            ox = max(2, min(cell_px - nw - 2, ox))
+            oy = max(2, min(cell_px - nh - 2, oy))
+            tile.paste(res, (ox, oy), res)
+        sheet.paste(tile, (col * cell_px, row * cell_px))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path, "PNG", compress_level=1)
+    return audit_png(out_path, cols=4, rows=4, allow_soft_alpha=(detected_mode == "black"), check_continuity=True)
+
+
+def validate_2x2_phase_image(src_path: Path, phase_idx: int) -> dict[str, Any]:
+    """Kiểm tra nhanh ngay sau khi tải từng Phase 2x2: đủ 4 ô, sạch nền đen, không ô đen sót & không rỗng sớm."""
+    if not src_path.exists():
+        return {"ok": False, "reason": "missing_file", "cell_ratios": []}
+    with Image.open(src_path) as im:
+        if im.width < 512 or im.height < 512:
+            return {"ok": False, "reason": f"too_small:{im.width}x{im.height}", "cell_ratios": []}
+        raw = _strip_white_borders_and_crosslines(
+            strip_gemini_star_cell33(im.convert("RGBA"), cols=2, rows=2),
+            cols=2,
+            rows=2,
+        )
+    mode = detect_bg_mode(raw)
+    if mode != "black":
+        # Nếu hơn 50% góc trong cũng sáng trắng thay vì đen -> lỗi nền
+        rgb = raw.convert("RGB")
+        w, h = rgb.size
+        pts = [(int(w * 0.08), int(h * 0.08)), (int(w * 0.92), int(h * 0.08)), (int(w * 0.08), int(h * 0.92)), (int(w * 0.92), int(h * 0.92))]
+        if sum(1 for x, y in pts if max(rgb.getpixel((x, y))) > 75) >= 3:
+            return {"ok": False, "reason": "non_black_background", "cell_ratios": []}
+    cells = slice_grid_cells_smart_black(raw, 2, 2)
+    c0 = raw.convert("RGB").getpixel((2, 2))
+    ratios: list[float] = []
+    for ci, cell in enumerate(cells):
+        cleaned, (cw, ch), bbox = _extract_clean_vfx_cell_centered(cell, c0, "black", crisp_alpha=True)
+        if cleaned is None or bbox is None:
+            ratios.append(0.0)
+            continue
+        cpx = cleaned.load()
+        step = max(2, min(cw, ch) // 96)
+        non_empty = 0
+        total_s = 0
+        for y in range(0, ch, step):
+            for x in range(0, cw, step):
+                total_s += 1
+                if cpx[x, y][3] > 28:
+                    non_empty += 1
+        ratios.append(round(non_empty / max(1, total_s), 4))
+
+    req_cells = 4 if int(phase_idx) in (1, 2, 3) else 2
+    for ci in range(req_cells):
+        if ci >= len(ratios) or ratios[ci] < 0.006:
+            return {"ok": False, "reason": f"empty_cell_{ci}_in_phase_{phase_idx}", "cell_ratios": ratios}
+        if ratios[ci] > 0.94:
+            return {"ok": False, "reason": f"overfilled_box_cell_{ci}", "cell_ratios": ratios}
+    return {"ok": True, "reason": "ok", "cell_ratios": ratios}
+
+
+def _apply_milestone_tier_fx(master_path: Path, out_path: Path, tier: int, layout_kind: str = "hero_burst", color_rgb: tuple[int, int, int] = (255, 205, 95)) -> dict[str, Any]:
+    """Tạo offline (0 quota Gemini) bản Lv.5 / Lv.10 từ Lv.1 hoặc Lv.15 từ Lv.20 giữ nguyên 2048x2048 & 16 frame liên mạch."""
+    from PIL import ImageDraw
+    with Image.open(master_path) as src_im:
+        sheet = src_im.convert("RGBA")
+    w, h = sheet.size
+    cw, ch = w // 4, h // 4
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    cr, cg, cb = color_rgb
+    is_iso = (layout_kind == "ground_iso35")
+    for idx in range(16):
+        col, row = idx % 4, idx // 4
+        tile = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch))
+        bbox = tile.getbbox()
+        if bbox is None:
+            continue
+        # Tăng sáng lõi & rực màu theo tầng (Lv.5: +12%, Lv.10: +20% + vòng ấn chú, Lv.15: +10% + hào quang Đế Kim)
+        px = tile.load()
+        boost = 1.12 if tier == 5 else (1.18 if tier == 10 else 1.08)
+        for y in range(ch):
+            for x in range(cw):
+                r, g, b, a = px[x, y]
+                if a == 0:
+                    continue
+                luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+                if luma > 0.62:
+                    white_add = (luma - 0.62) * (42.0 if tier >= 10 else 26.0)
+                    px[x, y] = (
+                        min(255, int(r * boost + white_add)),
+                        min(255, int(g * boost + white_add)),
+                        min(255, int(b * boost + white_add)),
+                        a,
+                    )
+                else:
+                    px[x, y] = (
+                        min(255, int(r * boost)),
+                        min(255, int(g * boost)),
+                        min(255, int(b * boost)),
+                        a,
+                    )
+        if tier in (10, 15) and idx <= 13:
+            # Ghép vòng ấn chú mảnh phía dưới/sau theo góc nhìn để phân biệt rõ cấp Lv.10 / Lv.15
+            ring_layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(ring_layer)
+            rx = int(cw * (0.40 if tier == 10 else 0.43))
+            ry = int(rx * (0.56 if is_iso else 1.0)) if layout_kind != "directional" else rx
+            if layout_kind != "directional":
+                cx_t, cy_t = cw // 2, int(ch * (0.54 if is_iso else 0.50))
+                alpha_ring = 95 if idx < 12 else int(95 * (14 - idx) / 3.0)
+                draw.ellipse((cx_t - rx, cy_t - ry, cx_t + rx, cy_t + ry), outline=(cr, cg, cb, alpha_ring), width=3)
+                rx2, ry2 = int(rx * 0.84), int(ry * 0.84)
+                draw.ellipse((cx_t - rx2, cy_t - ry2, cx_t + rx2, cy_t + ry2), outline=(255, 245, 200, int(alpha_ring * 0.8)), width=2)
+                for tick in range(8):
+                    ang = tick * (math.pi / 4.0) + idx * 0.22
+                    x1 = cx_t + int(math.cos(ang) * rx2)
+                    y1 = cy_t + int(math.sin(ang) * ry2)
+                    x2 = cx_t + int(math.cos(ang) * rx)
+                    y2 = cy_t + int(math.sin(ang) * ry)
+                    draw.line((x1, y1, x2, y2), fill=(255, 248, 210, alpha_ring), width=2)
+            tile = Image.alpha_composite(ring_layer, tile)
+        out.paste(tile, (col * cw, row * ch))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out.save(out_path, "PNG", compress_level=1)
+    return audit_png(out_path, cols=4, rows=4, allow_soft_alpha=True)
+
+
+def build_offline_milestones(skill_id: str = "") -> dict[str, int]:
+    """Tạo lại toàn bộ _lv5/_lv10 từ Lv.1 và _lv15 từ Lv.20 (0 quota Gemini)."""
+    skills_raw = json.loads(SKILLS_JSON.read_text(encoding="utf-8"))["skills"]
+    elem_colors = {
+        "hoa": (255, 138, 60),
+        "bang": (112, 214, 255),
+        "loi": (199, 125, 255),
+        "phong": (128, 237, 153),
+        "doc": (130, 230, 90),
+        "moc": (105, 235, 130),
+        "shared": (255, 209, 102),
+    }
+    built = 0
+    for s in skills_raw:
+        sid = s["id"]
+        if skill_id and sid != skill_id:
+            continue
+        behav = s.get("behavior", "")
+        layout_k = "directional" if behav in ("flame_wave", "flame_dash", "thunder_blink", "ice_dragon_lance", "wind_blade_wave", "poison_needles", "eternal_ruler_cleave") else ("ground_iso35" if behav in ("flame_plaza_seal", "purifying_lotus_array", "glacier_domain", "wood_thorn_domain", "poison_fog_zone", "wind_cyclone_zone", "space_lock", "ocean_seal") else "hero_burst")
+        col_rgb = elem_colors.get(s.get("element_scope", "shared"), (255, 209, 102))
+        p_lv1 = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}.png")
+        p_lv20 = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv20.png")
+        if p_lv1.exists():
+            _apply_milestone_tier_fx(p_lv1, res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv5.png"), 5, layout_k, col_rgb)
+            _apply_milestone_tier_fx(p_lv1, res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv10.png"), 10, layout_k, col_rgb)
+            built += 2
+        if p_lv20.exists():
+            _apply_milestone_tier_fx(p_lv20, res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv15.png"), 15, layout_k, (255, 215, 110))
+            built += 1
+    print(f"[OfflineMilestones] built={built}")
+    return {"built": built}
 
 
 def measure_idle_reference_height() -> tuple[int, int]:
@@ -722,14 +1140,15 @@ def process_player_4x4(src_path: Path, out_path: Path, mask_out_path: Path | Non
     return audit_png(out_path, cols=4, rows=4, allow_soft_alpha=False)
 
 
-def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool = False) -> dict[str, Any]:
+def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool = False, check_continuity: bool = False) -> dict[str, Any]:
     img = Image.open(path).convert("RGBA")
     w, h = img.size
     px = img.load()
     semi_alpha = 0
     magenta_warn = 0
-    for y in range(h):
-        for x in range(w):
+    step_s = 2 if w >= 1536 else 1
+    for y in range(0, h, step_s):
+        for x in range(0, w, step_s):
             r, g, b, a = px[x, y]
             if not allow_soft_alpha and 0 < a < 255:
                 semi_alpha += 1
@@ -738,20 +1157,68 @@ def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool =
 
     min_diff = 100.0
     avg_diff = 0.0
+    black_box_cells = 0
+    premature_empty = 0
+    max_centroid_shift = 0.0
     if cols * rows > 1:
         cw, ch = w // cols, h // rows
         diffs: list[float] = []
         frames: list[Image.Image] = []
+        centroids: list[tuple[float, float] | None] = []
+        cell_step = max(2, cw // 96)
         for r_i in range(rows):
             for c_i in range(cols):
-                frames.append(img.crop((c_i * cw, r_i * ch, (c_i + 1) * cw, (r_i + 1) * ch)))
+                fr = img.crop((c_i * cw, r_i * ch, (c_i + 1) * cw, (r_i + 1) * ch))
+                frames.append(fr)
+                if check_continuity:
+                    fpx = fr.load()
+                    # 1. Phát hiện ô vuông nền đen chưa tách sạch ở 4 góc ô
+                    corner_black = 0
+                    corner_tot = 0
+                    band = max(8, cw // 16)
+                    for yy in list(range(0, band, 2)) + list(range(ch - band, ch, 2)):
+                        for xx in list(range(0, band, 2)) + list(range(cw - band, cw, 2)):
+                            corner_tot += 1
+                            rr, gg, bb, aa = fpx[xx, yy]
+                            if aa > 210 and max(rr, gg, bb) <= 14:
+                                corner_black += 1
+                    if corner_tot > 0 and (corner_black / float(corner_tot)) >= 0.35:
+                        black_box_cells += 1
+                    # 2. Phát hiện rỗng sớm trước frame 12 + tính trọng tâm
+                    act = 0
+                    tot = 0
+                    wx_sum = 0.0
+                    wy_sum = 0.0
+                    w_sum = 0.0
+                    for yy in range(0, ch, cell_step):
+                        for xx in range(0, cw, cell_step):
+                            tot += 1
+                            aa = fpx[xx, yy][3]
+                            if aa > 24:
+                                act += 1
+                                wx_sum += xx * aa
+                                wy_sum += yy * aa
+                                w_sum += aa
+                    idx_f = r_i * cols + c_i
+                    if idx_f <= 11 and (act / float(max(1, tot))) < 0.004:
+                        premature_empty += 1
+                    centroids.append((wx_sum / w_sum, wy_sum / w_sum) if w_sum > 0 else None)
+
+        if check_continuity:
+            valid_c = [c for c in centroids[:12] if c is not None]
+            for i in range(len(valid_c) - 1):
+                dx = valid_c[i + 1][0] - valid_c[i][0]
+                dy = valid_c[i + 1][1] - valid_c[i][1]
+                shift = math.hypot(dx, dy) / float(max(1, cw))
+                max_centroid_shift = max(max_centroid_shift, shift)
+
         for i in range(len(frames) - 1):
             p1 = frames[i].load()
             p2 = frames[i + 1].load()
             changed = 0
             active = 0
-            for y in range(ch):
-                for x in range(cw):
+            for y in range(0, ch, cell_step):
+                for x in range(0, cw, cell_step):
                     c1 = p1[x, y]
                     c2 = p2[x, y]
                     if c1[3] > 20 or c2[3] > 20:
@@ -763,7 +1230,7 @@ def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool =
         min_diff = round(min(diffs), 1) if diffs else 0.0
         avg_diff = round(sum(diffs) / len(diffs), 1) if diffs else 0.0
 
-    return {
+    res: dict[str, Any] = {
         "path": str(path),
         "width": w,
         "height": h,
@@ -772,6 +1239,11 @@ def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool =
         "min_diff_pct": min_diff,
         "avg_diff_pct": avg_diff,
     }
+    if check_continuity:
+        res["black_box_cells"] = black_box_cells
+        res["premature_empty"] = premature_empty
+        res["max_centroid_shift"] = round(max_centroid_shift, 3)
+    return res
 
 
 def backup_file_if_needed(res_path: str, bucket: str, item_id: str) -> str:
@@ -940,10 +1412,48 @@ def set_item_status(kind: str, item_id: str, status: str, note: str = "", milest
     save_state(state)
 
 
-def verify_all(allow_partial_milestones: bool = False) -> int:
+def reprocess_normal_hd() -> dict[str, int]:
+    """Tái xuất toàn bộ asset VFX 1024x1024 gốc trong _staging thành sheet 1024x1024 (256px/frame) sắc nét (không ghi đè sheet 2048x2048 đã vẽ lại)."""
+    staging_dir = TOOLS_DIR / "_staging"
+    skills_raw = json.loads(SKILLS_JSON.read_text(encoding="utf-8"))["skills"]
+    flames_raw = json.loads(FLAMES_JSON.read_text(encoding="utf-8"))["flames"]
+    updated_skills = 0
+    skipped_2048 = 0
+    updated_flames = 0
+
+    for s in skills_raw:
+        sid = s["id"]
+        jobs = [(staging_dir / f"raw_vfx_{sid}.png", res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}.png"))]
+        for mlv in MILESTONE_LEVELS:
+            jobs.append((staging_dir / f"raw_{sid}_lv{mlv}.png", res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv{mlv}.png")))
+        for src_p, dst_p in jobs:
+            if not src_p.exists():
+                continue
+            if dst_p.exists():
+                with Image.open(dst_p) as cur_im:
+                    if cur_im.width >= 2048 and cur_im.height >= 2048:
+                        skipped_2048 += 1
+                        continue
+            process_vfx_4x4(src_p, dst_p, bg_mode="auto", cell_px=256, crisp_alpha=True, sharpen=True)
+            updated_skills += 1
+
+    for f in flames_raw:
+        fid = f["id"]
+        src_p = staging_dir / f"raw_flame_{fid}.png"
+        dst_p = res_to_abs(f"res://assets/sprites/vfx/flame_{fid}.png")
+        if src_p.exists():
+            process_vfx_4x4(src_p, dst_p, bg_mode="auto", cell_px=FLAME_HALO_CELL_PX, crisp_alpha=True, sharpen=True)
+            updated_flames += 1
+
+    print(f"[ReprocessHD] skills_1024={updated_skills} skipped_2048={skipped_2048} flames_1024={updated_flames}")
+    return {"skills": updated_skills, "skipped_2048": skipped_2048, "flames": updated_flames}
+
+
+def verify_all(allow_partial_milestones: bool = False, allow_partial_hq: bool = True, check_continuity: bool = False) -> int:
     skills_raw = json.loads(SKILLS_JSON.read_text(encoding="utf-8"))["skills"]
     flames_raw = json.loads(FLAMES_JSON.read_text(encoding="utf-8"))["flames"]
     errors = 0
+    continuity_errs = 0
     checked_icons = 0
     for s in skills_raw:
         icon_p = res_to_abs(s["icon"])
@@ -982,75 +1492,141 @@ def verify_all(allow_partial_milestones: bool = False) -> int:
             errors += 1
         checked_4x4 += 1
 
+    flame_hq_vfx_ok = 0
+    flame_hq_icon_ok = 0
     for f in flames_raw:
         fid = f["id"]
         fp = res_to_abs(f"res://assets/sprites/vfx/flame_{fid}.png")
         if not fp.exists():
             print(f"[ERR] Missing flame 4x4: {fp.name}")
             errors += 1
-            continue
-        rep = audit_png(fp, 4, 4, allow_soft_alpha=True)
-        if rep["width"] != 512 or rep["height"] != 512:
-            print(f"[ERR] Bad flame 4x4 {fp.name}: {rep}")
-            errors += 1
-        checked_4x4 += 1
+        else:
+            rep = audit_png(fp, 4, 4, allow_soft_alpha=True)
+            if rep["width"] not in (512, 1024) or rep["width"] != rep["height"]:
+                print(f"[ERR] Bad flame 4x4 {fp.name}: {rep}")
+                errors += 1
+            checked_4x4 += 1
+
+        fsk = f.get("flame_skill")
+        if isinstance(fsk, dict):
+            fvfx = res_to_abs(str(fsk.get("vfx_sheet", f"res://assets/sprites/vfx/vfx_fskill_{fid}.png")))
+            if fvfx.exists():
+                frep = audit_png(fvfx, 4, 4, allow_soft_alpha=True, check_continuity=check_continuity)
+                if frep["width"] == 2048 and frep["height"] == 2048:
+                    if check_continuity and (frep.get("black_box_cells", 0) > 0 or frep.get("premature_empty", 0) > 0):
+                        print(f"[ERR] Continuity issue in {fvfx.name}: black_box={frep.get('black_box_cells')} empty={frep.get('premature_empty')}")
+                        continuity_errs += 1
+                        errors += 1
+                    else:
+                        flame_hq_vfx_ok += 1
+                elif not allow_partial_hq:
+                    print(f"[ERR] Bad flame skill VFX {fvfx.name} (expected 2048x2048): {frep}")
+                    errors += 1
+            elif not allow_partial_hq:
+                print(f"[ERR] Missing flame skill VFX: {fvfx.name}")
+                errors += 1
+
+            fic = res_to_abs(str(fsk.get("icon", f"res://assets/sprites/icons/skill_fskill_{fid}.png")))
+            if fic.exists():
+                irep = audit_png(fic, 1, 1, allow_soft_alpha=True)
+                if irep["width"] in (56, 96) and irep["height"] == irep["width"] and irep["magenta_warn"] < 150:
+                    flame_hq_icon_ok += 1
+                elif not allow_partial_hq:
+                    print(f"[ERR] Bad flame skill icon {fic.name}: {irep}")
+                    errors += 1
+            elif not allow_partial_hq:
+                print(f"[ERR] Missing flame skill icon: {fic.name}")
+                errors += 1
 
     evolved_ok = 0
     evolved_expected = len(skills_raw) * len(MILESTONE_LEVELS)
+    wide_2048_ok = 0
+    wide_2048_expected = sum(1 for s in skills_raw if int(s.get("radius_px", 0)) >= WIDE_SKILL_RADIUS_PX) * (1 + len(MILESTONE_LEVELS))
     for s in skills_raw:
         sid = s["id"]
+        is_wide = int(s.get("radius_px", 0)) >= WIDE_SKILL_RADIUS_PX
         bp = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}.png")
         if not bp.exists():
             print(f"[ERR] Missing base skill 4x4: {bp.name}")
             errors += 1
         else:
-            rep = audit_png(bp, 4, 4, allow_soft_alpha=True)
-            if rep["width"] != 512 or rep["height"] != 512:
+            rep = audit_png(bp, 4, 4, allow_soft_alpha=True, check_continuity=check_continuity)
+            if rep["width"] not in (512, 1024, 2048) or rep["width"] != rep["height"]:
                 print(f"[ERR] Bad base skill 4x4 {bp.name}: {rep}")
                 errors += 1
+            elif check_continuity and (rep.get("black_box_cells", 0) > 0 or rep.get("premature_empty", 0) > 0):
+                print(f"[ERR] Continuity issue in {bp.name}: black_box={rep.get('black_box_cells')} empty={rep.get('premature_empty')}")
+                continuity_errs += 1
+                errors += 1
+            elif is_wide:
+                if rep["width"] == 2048:
+                    wide_2048_ok += 1
+                elif not allow_partial_hq:
+                    print(f"[ERR] Wide skill {bp.name} not 2048x2048 yet: {rep['width']}x{rep['height']}")
+                    errors += 1
             checked_4x4 += 1
 
         for mlv in MILESTONE_LEVELS:
-            exp_dim = MILESTONE_CELL_PX[mlv] * 4
             mp = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv{mlv}.png")
             if not mp.exists():
                 if not allow_partial_milestones:
                     print(f"[ERR] Missing evolved skill 4x4: {mp.name}")
                     errors += 1
                 continue
-            rep = audit_png(mp, 4, 4, allow_soft_alpha=True)
-            if rep["width"] != exp_dim or rep["height"] != exp_dim:
-                print(f"[ERR] Bad evolved skill 4x4 {mp.name} (expected {exp_dim}x{exp_dim}): {rep}")
+            rep = audit_png(mp, 4, 4, allow_soft_alpha=True, check_continuity=check_continuity)
+            if rep["width"] not in (512, 640, 768, 1024, 2048) or rep["width"] != rep["height"]:
+                print(f"[ERR] Bad evolved skill 4x4 {mp.name}: {rep}")
+                errors += 1
+            elif check_continuity and (rep.get("black_box_cells", 0) > 0 or rep.get("premature_empty", 0) > 0):
+                print(f"[ERR] Continuity issue in {mp.name}: black_box={rep.get('black_box_cells')} empty={rep.get('premature_empty')}")
+                continuity_errs += 1
                 errors += 1
             else:
                 evolved_ok += 1
+                if is_wide:
+                    if rep["width"] == 2048:
+                        wide_2048_ok += 1
+                    elif not allow_partial_hq:
+                        print(f"[ERR] Wide evolved skill {mp.name} not 2048x2048 yet: {rep['width']}x{rep['height']}")
+                        errors += 1
             checked_4x4 += 1
 
     expected_icons = len(skills_raw) + len(EXTRA_ICON_DEFS)
-    print(f"[VerifyAll] icons={checked_icons}/{expected_icons} sheets_4x4={checked_4x4} evolved={evolved_ok}/{evolved_expected} errors={errors}")
+    print(
+        f"[VerifyAll] icons={checked_icons}/{expected_icons} sheets_4x4={checked_4x4} "
+        f"evolved={evolved_ok}/{evolved_expected} wide_2048={wide_2048_ok}/{wide_2048_expected} "
+        f"flame_vfx_2048={flame_hq_vfx_ok}/{len(flames_raw)} flame_icons={flame_hq_icon_ok}/{len(flames_raw)} "
+        f"continuity_errs={continuity_errs} errors={errors}"
+    )
     return 0 if errors == 0 else 1
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--init-state", action="store_true")
-    ap.add_argument("--mode", choices=["icon", "icon-grid", "vfx4x4", "player4x4"])
+    ap.add_argument("--reprocess-normal-hd", action="store_true")
+    ap.add_argument("--mode", choices=["icon", "icon-grid", "vfx4x4", "stitch2x2", "player4x4"])
     ap.add_argument("--cols", type=int, default=3)
     ap.add_argument("--rows", type=int, default=3)
     ap.add_argument("--specs", default="", help="JSON file of [[id, out_path], ...] for icon-grid")
     ap.add_argument("--in", dest="src", default="")
+    ap.add_argument("--parts", nargs=4, default=[], help="4 2x2 part PNGs for stitch2x2 mode")
     ap.add_argument("--out", dest="dst", default="")
     ap.add_argument("--mask-out", dest="mask_dst", default="")
     ap.add_argument("--bg", default="auto", choices=["auto", "black", "magenta"])
     ap.add_argument("--milestone", type=int, default=1, choices=[1, 5, 10, 15, 20])
     ap.add_argument("--cell-px", type=int, default=0)
+    ap.add_argument("--target-px", type=int, default=56)
     ap.add_argument("--kind", default="")
     ap.add_argument("--id", dest="item_id", default="")
     ap.add_argument("--set-status", action="store_true")
     ap.add_argument("--status", default="in_review", choices=["pending", "in_review", "approved", "redraw"])
     ap.add_argument("--note", default="")
     ap.add_argument("--verify-all", action="store_true")
+    ap.add_argument("--check-continuity", action="store_true")
+    ap.add_argument("--build-offline-milestones", action="store_true")
     ap.add_argument("--allow-partial-milestones", action="store_true")
+    ap.add_argument("--strict-hq", action="store_true")
     ap.add_argument("--no-state", action="store_true")
     args = ap.parse_args()
 
@@ -1062,8 +1638,20 @@ def main() -> int:
         )
         return 0
 
+    if args.reprocess_normal_hd:
+        reprocess_normal_hd()
+        return 0
+
+    if args.build_offline_milestones:
+        build_offline_milestones(args.item_id)
+        return 0
+
     if args.verify_all:
-        return verify_all(allow_partial_milestones=args.allow_partial_milestones)
+        return verify_all(
+            allow_partial_milestones=args.allow_partial_milestones,
+            allow_partial_hq=(not args.strict_hq),
+            check_continuity=args.check_continuity,
+        )
 
     if args.set_status:
         set_item_status(args.kind, args.item_id, args.status, args.note, milestone=args.milestone)
@@ -1076,8 +1664,17 @@ def main() -> int:
             return 2
         raw_specs = json.loads(Path(args.specs).read_text(encoding="utf-8"))
         out_specs = [(sp[0], res_to_abs(sp[1]) if sp[1].startswith("res://") else Path(sp[1])) for sp in raw_specs]
-        reps = process_icon_grid(Path(args.src), out_specs, cols=args.cols, rows=args.rows)
+        reps = process_icon_grid(Path(args.src), out_specs, cols=args.cols, rows=args.rows, target_size=args.target_px, hard_alpha=(args.target_px <= 56))
         print(json.dumps({"count": len(reps), "reports": reps}, ensure_ascii=False))
+        return 0
+
+    if args.mode == "stitch2x2":
+        if len(args.parts) != 4 or not args.dst:
+            ap.print_help()
+            return 2
+        cpx = args.cell_px if args.cell_px > 0 else WIDE_SKILL_CELL_PX
+        rep = stitch_four_2x2_to_vfx_4x4([Path(p) for p in args.parts], Path(args.dst), bg_mode=args.bg, cell_px=cpx, crisp_alpha=True, sharpen=True)
+        print(json.dumps(rep, ensure_ascii=False))
         return 0
 
     if args.mode == "vfx4x4" and not args.dst and args.item_id:
@@ -1095,11 +1692,11 @@ def main() -> int:
     src = Path(args.src)
     dst = Path(args.dst)
     if args.mode == "icon":
-        rep = process_icon(src, dst)
-        if args.item_id:
+        rep = process_icon(src, dst, target_size=args.target_px)
+        if args.item_id and not args.no_state:
             set_item_status("skill", args.item_id, "approved", args.note)
     elif args.mode == "vfx4x4":
-        cpx = args.cell_px if args.cell_px > 0 else MILESTONE_CELL_PX.get(args.milestone, 128)
+        cpx = args.cell_px if args.cell_px > 0 else MILESTONE_CELL_PX.get(args.milestone, 256)
         rep = process_vfx_4x4(src, dst, bg_mode=args.bg, cell_px=cpx)
         rep["milestone"] = args.milestone
         rep["cell_px"] = cpx
@@ -1108,7 +1705,7 @@ def main() -> int:
     else:
         mask_p = Path(args.mask_dst) if args.mask_dst else None
         rep = process_player_4x4(src, dst, mask_out_path=mask_p)
-        if args.item_id:
+        if args.item_id and not args.no_state:
             set_item_status("player", args.item_id, "approved", args.note)
 
     print(json.dumps(rep, ensure_ascii=False))

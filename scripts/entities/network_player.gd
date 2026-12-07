@@ -12,11 +12,13 @@ const CLICK_MOVE_STOP_DIST: float = 32.0
 const CLICK_INTERACT_DIST: float = 115.0
 const WAYPOINT_POLL_INTERVAL: float = 0.15
 const AF_SKILL_KEYS: Array[String] = ["Q", "E", "R", "F"]
+const ALL_SKILL_SLOT_KEYS: Array[String] = ["Q", "E", "R", "F", "X"]
 const SKILL_BUFFER_MAP: Dictionary = {
 	"skill_q": "Q",
 	"skill_e": "E",
 	"skill_r": "R",
-	"skill_f": "F"
+	"skill_f": "F",
+	"flame_skill": "X"
 }
 
 var profile: PlayerProfile = null
@@ -85,8 +87,8 @@ var _element_color: Color = Color("#FF6B35")
 var _local_atk_cd: float = 0.0
 var _dash_cd_local: float = 0.0
 var _dash_predict_grace: float = 0.0
-var _local_skill_cds: Dictionary = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0 }
-var _local_skill_submit_cd: Dictionary = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0 }
+var _local_skill_cds: Dictionary = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0, "X": 0.0 }
+var _local_skill_submit_cd: Dictionary = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0, "X": 0.0 }
 var _buffered_action: String = ""
 var _buffer_timer: float = 0.0
 var _suppress_attack_frame: bool = false
@@ -946,7 +948,7 @@ func _process(delta: float) -> void:
 		_dash_cd_local = maxf(0.0, _dash_cd_local - delta)
 	if _dash_predict_grace > 0.0:
 		_dash_predict_grace = maxf(0.0, _dash_predict_grace - delta)
-	for sk in AF_SKILL_KEYS:
+	for sk in ALL_SKILL_SLOT_KEYS:
 		var rem_cd: float = float(_local_skill_cds.get(sk, 0.0))
 		if rem_cd > 0.0:
 			_local_skill_cds[sk] = maxf(0.0, rem_cd - delta)
@@ -1149,11 +1151,15 @@ func _step_auto_farm(delta: float) -> Vector2:
 		return aim
 
 	if _af_skill_cd <= 0.0 and cur_qi >= 20.0:
-		var slot_k: String = AF_SKILL_KEYS[_af_skill_idx % 4]
-		trigger_attack_pose(aim)
-		NetworkManager.submit_skill_cast(slot_k, aim)
-		_af_skill_idx = (_af_skill_idx + 1) % 4
-		_af_skill_cd = 1.15
+		if _is_skill_ready("X"):
+			_fire_skill("X", aim)
+			_af_skill_cd = 1.15
+		else:
+			var slot_k: String = AF_SKILL_KEYS[_af_skill_idx % 4]
+			trigger_attack_pose(aim)
+			NetworkManager.submit_skill_cast(slot_k, aim)
+			_af_skill_idx = (_af_skill_idx + 1) % 4
+			_af_skill_cd = 1.15
 	elif _af_attack_cd <= 0.0:
 		trigger_attack_pose(aim)
 		NetworkManager.submit_basic_attack(aim)
@@ -1202,7 +1208,10 @@ func _fire_basic_attack(aim_dir: Vector2) -> void:
 
 func _fire_skill(slot_key: String, aim_dir: Vector2) -> void:
 	trigger_attack_pose(aim_dir)
-	NetworkManager.submit_skill_cast(slot_key, aim_dir)
+	if slot_key == "X":
+		NetworkManager.submit_flame_skill_cast(aim_dir)
+	else:
+		NetworkManager.submit_skill_cast(slot_key, aim_dir)
 	_local_skill_submit_cd[slot_key] = 0.08 if _is_gm_no_cd_active() else 0.16
 
 
@@ -1312,9 +1321,9 @@ func _process_local_input_and_prediction(delta: float) -> void:
 			var mouse_delta: Vector2 = get_global_mouse_position() - global_position
 			aim_dir = mouse_delta.normalized() if mouse_delta.length_squared() > 1.0 else (Vector2.LEFT if (body_sprite != null and body_sprite.flip_h) else Vector2.RIGHT)
 
-		# Đấu Kỹ [Q / E / R / F] kèm Input Buffering (0.18s)
+		# Đấu Kỹ [Q / E / R / F] + Dị Hỏa Bí Kỹ [X] kèm Input Buffering (0.18s)
 		var fired_combat_action: bool = false
-		for act_k in ["skill_q", "skill_e", "skill_r", "skill_f"]:
+		for act_k in ["skill_q", "skill_e", "skill_r", "skill_f", "flame_skill"]:
 			if Input.is_action_just_pressed(act_k):
 				var slot_k: String = str(SKILL_BUFFER_MAP[act_k])
 				if _is_skill_ready(slot_k):

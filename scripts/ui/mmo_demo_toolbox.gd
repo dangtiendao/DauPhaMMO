@@ -1,8 +1,8 @@
 extends PanelContainer
 ## Bảng Demo Studio Nổi [F9] cho Tài Khoản Demo / GM (DauPhaMMO):
 ## - Không khóa thao tác di chuyển/chiến đấu bên ngoài trừ khi đang gõ vào ô tìm kiếm.
-## - Cho phép test tức thì: 57 Đấu Kỹ 6 Hệ (Tung ngay hoặc gắn Q/E/R/F), 0s Cooldown & Bất Tử,
-##   61+ Bản Đồ Canon (dịch chuyển tức thì), 130 Quái & Boss (triệu hồi & dọn nhanh),
+## - Cho phép test tức thì: 57 Đấu Kỹ 6 Hệ (kèm 33 Chiêu Diện Rộng 2048px), 28 Tuyệt Kỹ Dị Hỏa [X],
+##   Mốc Tiến Hóa VFX Lv.1/5/10/15/20, 0s Cooldown & Bất Tử, 64 Bản Đồ Canon, 162 Quái & Boss,
 ##   28 Hỏa Chủng, 9 Ngoại Trang, 6 Hệ Nguyên Tố, Cảnh Giới R1–R12 & 8 Bạn Đồng Hành.
 
 var _profile: Dictionary = {}
@@ -13,9 +13,10 @@ var _god_btn: Button
 var _status_lbl: Label
 var _tabs: TabContainer
 
-# Tab 1: Đấu Kỹ
+# Tab 1: Đấu Kỹ & Tuyệt Kỹ Dị Hỏa [X]
 var _skill_search: LineEdit
 var _skill_scope: String = "all"
+var _skill_tier_hb: HBoxContainer
 var _skill_filter_hb: HFlowContainer
 var _skill_list_vb: VBoxContainer
 
@@ -140,11 +141,22 @@ func _build_ui() -> void:
 	_god_btn.pressed.connect(func() -> void: _send_gm("/god"))
 	toggle_hb.add_child(_god_btn)
 
+	var flame_x_btn := Button.new()
+	flame_x_btn.text = "🔥 [X]"
+	flame_x_btn.add_theme_font_size_override("font_size", 11)
+	flame_x_btn.add_theme_color_override("font_color", Color("#FF9F1C"))
+	flame_x_btn.tooltip_text = "Tung ngay Tuyệt Kỹ Dị Hỏa [X] đang trang bị"
+	flame_x_btn.pressed.connect(func() -> void:
+		MmoUiStyle.play_ui_sfx("ui_click", 0.04)
+		NetworkManager.submit_flame_skill_cast(_compute_preview_aim_dir())
+	)
+	toggle_hb.add_child(flame_x_btn)
+
 	var kit_btn := Button.new()
 	kit_btn.text = "✦ Full Kit"
 	kit_btn.add_theme_font_size_override("font_size", 11)
 	kit_btn.add_theme_color_override("font_color", Color("#FFD166"))
-	kit_btn.tooltip_text = "Cấp ngay Cảnh Giới 12, 57 Đấu Kỹ, 28 Dị Hỏa, 8 Đồng Hành, 61 Map & Đồ Đế +15"
+	kit_btn.tooltip_text = "Cấp ngay Cảnh Giới 12, 57 Đấu Kỹ (2048px Wide), 28 Dị Hỏa [X], 8 Đồng Hành, 64 Map & Đồ Đế +15"
 	kit_btn.pressed.connect(func() -> void: _send_gm("/demo_kit"))
 	toggle_hb.add_child(kit_btn)
 
@@ -164,15 +176,19 @@ func _build_ui() -> void:
 
 func _build_tab_skills() -> void:
 	var vb := VBoxContainer.new()
-	vb.name = "Đấu Kỹ (57)"
+	vb.name = "Đấu Kỹ (57+28)"
 	vb.add_theme_constant_override("separation", 5)
 	_tabs.add_child(vb)
 
 	_skill_search = LineEdit.new()
-	_skill_search.placeholder_text = "🔍 Tìm tên Đấu Kỹ hoặc ID (vd: hỏa liên, băng, lôi...)"
+	_skill_search.placeholder_text = "🔍 Tìm tên Đấu Kỹ, Tuyệt Kỹ [X] hoặc ID (vd: hỏa liên, đế viêm, 2048...)"
 	_skill_search.clear_button_enabled = true
 	_skill_search.text_changed.connect(func(_t: String) -> void: _rebuild_skills_list())
 	vb.add_child(_skill_search)
+
+	_skill_tier_hb = HBoxContainer.new()
+	_skill_tier_hb.add_theme_constant_override("separation", 4)
+	vb.add_child(_skill_tier_hb)
 
 	_skill_filter_hb = HFlowContainer.new()
 	_skill_filter_hb.add_theme_constant_override("h_separation", 4)
@@ -319,12 +335,47 @@ func _compute_preview_aim_dir() -> Vector2:
 	return Vector2.LEFT if bool(_profile.get("facing_left", false)) else Vector2.RIGHT
 
 
+func _get_profile_skill_level(skill_id: String) -> int:
+	var mastery_v: Variant = _profile.get("skill_mastery", {})
+	if mastery_v is Dictionary and (mastery_v as Dictionary).has(skill_id):
+		var ent_v: Variant = (mastery_v as Dictionary)[skill_id]
+		if ent_v is Dictionary:
+			return clampi(int((ent_v as Dictionary).get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+	return 1
+
+
 func _rebuild_skills_list() -> void:
 	if _skill_filter_hb == null or _skill_list_vb == null:
 		return
+	if _skill_tier_hb != null:
+		_clear_children(_skill_tier_hb)
+		var tier_lbl := Label.new()
+		tier_lbl.text = "Mốc VFX:"
+		tier_lbl.add_theme_font_size_override("font_size", 10)
+		tier_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
+		_skill_tier_hb.add_child(tier_lbl)
+		var sample_lv: int = _get_profile_skill_level("toai_thach_chuong")
+		var fsample_lv: int = _get_profile_skill_level("fskill_di_hoa_01_de_viem")
+		for lv_opt in [1, 5, 10, 15, 20]:
+			var lvb := Button.new()
+			lvb.text = "Lv.%d" % lv_opt
+			lvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lvb.add_theme_font_size_override("font_size", 10)
+			var is_active_tier: bool = (sample_lv == lv_opt and fsample_lv == lv_opt)
+			lvb.disabled = is_active_tier
+			if is_active_tier:
+				lvb.add_theme_color_override("font_color", Color("#80ED99"))
+			elif lv_opt >= 10:
+				lvb.add_theme_color_override("font_color", Color("#FFD166"))
+			var cap_lv: int = lv_opt
+			lvb.pressed.connect(func() -> void: _send_gm("/skill_lv %d" % cap_lv))
+			_skill_tier_hb.add_child(lvb)
+
 	_clear_children(_skill_filter_hb)
 	for f_def in [
-		{ "id": "all", "lbl": "Tất Cả" },
+		{ "id": "all", "lbl": "Tất Cả (57)" },
+		{ "id": "wide", "lbl": "⚡ Rộng 2048px (33)" },
+		{ "id": "flame_x", "lbl": "🔥 Dị Hỏa [X] (28)" },
 		{ "id": "shared", "lbl": "Chung" },
 		{ "id": "hoa", "lbl": "Hỏa" },
 		{ "id": "bang", "lbl": "Băng" },
@@ -337,6 +388,10 @@ func _rebuild_skills_list() -> void:
 		var fid: String = str(f_def["id"])
 		b.text = str(f_def["lbl"])
 		b.add_theme_font_size_override("font_size", 10)
+		if fid == "wide":
+			b.add_theme_color_override("font_color", Color("#72EFDD"))
+		elif fid == "flame_x":
+			b.add_theme_color_override("font_color", Color("#FF9F1C"))
 		b.disabled = (_skill_scope == fid)
 		b.pressed.connect(func() -> void:
 			_skill_scope = fid
@@ -347,21 +402,113 @@ func _rebuild_skills_list() -> void:
 	_clear_children(_skill_list_vb)
 	var q: String = _skill_search.text.strip_edges().to_lower() if _skill_search != null else ""
 	var shown: int = 0
+
+	if _skill_scope == "flame_x":
+		var cur_fl: String = str(_profile.get("active_flame_id", "pham_hoa"))
+		for fl_v in MmoDatabase.flames_ordered:
+			if not (fl_v is Dictionary):
+				continue
+			var fl: Dictionary = fl_v as Dictionary
+			var fid: String = str(fl.get("id", ""))
+			var fsk: Dictionary = MmoDatabase.get_flame_skill_def(fid)
+			if fsk.is_empty():
+				continue
+			var fsk_id: String = str(fsk.get("id", "fskill_%s" % fid))
+			var fsk_name: String = str(fsk.get("name", fid))
+			var fname: String = str(fl.get("name", fid)).split(" (")[0]
+			if q != "" and fsk_name.to_lower().find(q) == -1 and fsk_id.to_lower().find(q) == -1 and fname.to_lower().find(q) == -1 and fid.to_lower().find(q) == -1:
+				continue
+			shown += 1
+
+			var f_col_hex: String = str(fl.get("mid_hex", "#FF9F1C"))
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.09, 0.06, 0.08, 0.95), Color(f_col_hex), 1, 5, 5))
+			_skill_list_vb.add_child(card)
+
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 6)
+			card.add_child(row)
+
+			var ic := TextureRect.new()
+			ic.texture = MmoUiStyle.get_skill_icon_tex(fsk_id)
+			ic.custom_minimum_size = Vector2(32, 32)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(ic)
+
+			var info := VBoxContainer.new()
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(info)
+
+			var nm_lbl := Label.new()
+			nm_lbl.text = "%s · %s" % [fsk_name, fname]
+			nm_lbl.clip_text = true
+			nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			nm_lbl.add_theme_font_size_override("font_size", 11)
+			nm_lbl.add_theme_color_override("font_color", Color(f_col_hex).lightened(0.2))
+			info.add_child(nm_lbl)
+
+			var f_lv: int = _get_profile_skill_level(fsk_id)
+			var f_rad: int = int(roundf(float(fsk.get("radius_px", 0.0))))
+			var f_dur: float = SkillProgression.get_vfx_duration(fsk, SkillProgression.get_milestone_tier(f_lv))
+			var sub_lbl := Label.new()
+			sub_lbl.text = "%s · Lv.%d · ⏱%.1fs · 2048px · R%d" % [fsk_id, f_lv, f_dur, int(fsk.get("unlock_realm", 1))]
+			sub_lbl.clip_text = true
+			sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			sub_lbl.add_theme_font_size_override("font_size", 10)
+			sub_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
+			info.add_child(sub_lbl)
+
+			var eq_b := Button.new()
+			eq_b.text = "✓ Đang Đeo" if cur_fl == fid else "🔥 Đeo"
+			eq_b.custom_minimum_size = Vector2(64, 28)
+			eq_b.add_theme_font_size_override("font_size", 10)
+			eq_b.disabled = (cur_fl == fid)
+			var cap_fid: String = fid
+			eq_b.pressed.connect(func() -> void:
+				MmoUiStyle.play_ui_sfx("ui_click", 0.04)
+				NetworkManager.request_equip_flame(cap_fid)
+			)
+			row.add_child(eq_b)
+
+			var cast_fb := Button.new()
+			cast_fb.text = "⚡ [X]"
+			cast_fb.custom_minimum_size = Vector2(54, 28)
+			cast_fb.add_theme_font_size_override("font_size", 10)
+			cast_fb.add_theme_color_override("font_color", Color("#80ED99"))
+			var cap_fsk_id: String = fsk_id
+			cast_fb.pressed.connect(func() -> void:
+				var d: Vector2 = _compute_preview_aim_dir()
+				_send_gm("/cast %s %.3f %.3f" % [cap_fsk_id, d.x, d.y])
+			)
+			row.add_child(cast_fb)
+
+		if shown == 0:
+			var emp_f := Label.new()
+			emp_f.text = "Không tìm thấy Tuyệt Kỹ Dị Hỏa [X] phù hợp."
+			emp_f.add_theme_font_size_override("font_size", 11)
+			_skill_list_vb.add_child(emp_f)
+		return
+
 	for sk_v in MmoDatabase.skills_ordered:
 		if not (sk_v is Dictionary):
 			continue
 		var sdef: Dictionary = sk_v as Dictionary
 		var sid: String = str(sdef.get("id", ""))
 		var sc: String = str(sdef.get("element_scope", "shared"))
-		if _skill_scope != "all" and sc != _skill_scope:
+		var is_wide: bool = float(sdef.get("radius_px", 0.0)) >= 220.0
+		if _skill_scope == "wide":
+			if not is_wide:
+				continue
+		elif _skill_scope != "all" and sc != _skill_scope:
 			continue
 		var sname: String = str(sdef.get("name", sid))
-		if q != "" and sname.to_lower().find(q) == -1 and sid.to_lower().find(q) == -1:
+		if q != "" and sname.to_lower().find(q) == -1 and sid.to_lower().find(q) == -1 and (not is_wide or "2048".find(q) == -1):
 			continue
 		shown += 1
 
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.06, 0.09, 0.14, 0.94), Color("#334155"), 1, 5, 5))
+		card.add_theme_stylebox_override("panel", MmoUiStyle.make_flat_panel_style(Color(0.06, 0.09, 0.14, 0.94), Color("#38BDF8") if is_wide else Color("#334155"), 1, 5, 5))
 		_skill_list_vb.add_child(card)
 
 		var row := HBoxContainer.new()
@@ -384,11 +531,13 @@ func _rebuild_skills_list() -> void:
 		nm_lbl.clip_text = true
 		nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nm_lbl.add_theme_font_size_override("font_size", 11)
-		nm_lbl.add_theme_color_override("font_color", Color("#FFE599"))
+		nm_lbl.add_theme_color_override("font_color", Color("#72EFDD") if is_wide else Color("#FFE599"))
 		info.add_child(nm_lbl)
 
+		var sk_lv: int = _get_profile_skill_level(sid)
+		var sk_dur: float = SkillProgression.get_vfx_duration(sdef, SkillProgression.get_milestone_tier(sk_lv))
 		var sub_lbl := Label.new()
-		sub_lbl.text = "%s · %s · R%d" % [sid, MmoDatabase.get_skill_scope_label(sdef), int(sdef.get("unlock_realm", 1))]
+		sub_lbl.text = "%s · %s · R%d · Lv.%d · ⏱%.1fs%s" % [sid, MmoDatabase.get_skill_scope_label(sdef), int(sdef.get("unlock_realm", 1)), sk_lv, sk_dur, " · 2048px" if is_wide else ""]
 		sub_lbl.clip_text = true
 		sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		sub_lbl.add_theme_font_size_override("font_size", 10)
@@ -715,9 +864,9 @@ func _rebuild_style_tab() -> void:
 		ob.pressed.connect(func() -> void: _send_gm("/outfit " + cap_oid))
 		o_grid.add_child(ob)
 
-	# 4. 28 Dị Hỏa / Thú Hỏa (Nhuộm màu chiêu tức thì!)
+	# 4. 28 Dị Hỏa / Thú Hỏa (Hào quang + Nhuộm màu + Tung Tuyệt Kỹ [X]!)
 	var f_hdr := Label.new()
-	f_hdr.text = "🔥 28 DỊ HỎA & THÚ HỎA (ĐỔI MÀU CHIÊU)"
+	f_hdr.text = "🔥 28 DỊ HỎA & THÚ HỎA (HALO + CHIÊU [X])"
 	f_hdr.add_theme_font_size_override("font_size", 12)
 	f_hdr.add_theme_color_override("font_color", Color("#FF9F1C"))
 	_style_vb.add_child(f_hdr)
@@ -733,6 +882,13 @@ func _rebuild_style_tab() -> void:
 			continue
 		var fl: Dictionary = fl_v as Dictionary
 		var fid: String = str(fl.get("id", ""))
+		var fsk: Dictionary = MmoDatabase.get_flame_skill_def(fid)
+		var fsk_id: String = str(fsk.get("id", "fskill_%s" % fid))
+		var cell := HBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 2)
+		f_grid.add_child(cell)
+
 		var fb := Button.new()
 		fb.text = str(fl.get("name", fid)).split(" (")[0]
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -746,7 +902,20 @@ func _rebuild_style_tab() -> void:
 			MmoUiStyle.play_ui_sfx("ui_click", 0.04)
 			NetworkManager.request_equip_flame(cap_fid)
 		)
-		f_grid.add_child(fb)
+		cell.add_child(fb)
+
+		var fxb := Button.new()
+		fxb.text = "⚡X"
+		fxb.custom_minimum_size = Vector2(30, 0)
+		fxb.tooltip_text = str(fsk.get("name", fsk_id))
+		fxb.add_theme_font_size_override("font_size", 10)
+		fxb.add_theme_color_override("font_color", Color("#80ED99"))
+		var cap_fsk_id: String = fsk_id
+		fxb.pressed.connect(func() -> void:
+			var d: Vector2 = _compute_preview_aim_dir()
+			_send_gm("/cast %s %.3f %.3f" % [cap_fsk_id, d.x, d.y])
+		)
+		cell.add_child(fxb)
 
 	# 5. 8 Bạn Đồng Hành
 	var c_hdr := Label.new()

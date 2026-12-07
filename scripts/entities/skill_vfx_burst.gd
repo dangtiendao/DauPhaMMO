@@ -23,9 +23,11 @@ const ENERGY_LOTUS_MODES: Array[String] = [
 	"poison_palm"
 ]
 
+const MAX_CUSTOM_VFX_CACHE: int = 24
 static var _slash_arc_tex: Texture2D = null
 static var _fire_lotus_tex: Texture2D = null
 static var _custom_vfx_cache: Dictionary = {}
+static var _custom_vfx_lru: Array[String] = []
 
 var vfx_mode: String = "melee_slash"
 var skill_id: String = ""
@@ -89,12 +91,21 @@ static func _get_custom_vfx_tex(res_path: String) -> Texture2D:
 	if res_path == "":
 		return null
 	if _custom_vfx_cache.has(res_path):
+		var idx_lru: int = _custom_vfx_lru.find(res_path)
+		if idx_lru != -1:
+			_custom_vfx_lru.remove_at(idx_lru)
+		_custom_vfx_lru.append(res_path)
 		return _custom_vfx_cache[res_path] as Texture2D
 	if ResourceLoader.exists(res_path):
 		var t: Texture2D = load(res_path) as Texture2D
-		_custom_vfx_cache[res_path] = t
+		if t != null:
+			_custom_vfx_cache[res_path] = t
+			_custom_vfx_lru.append(res_path)
+			while _custom_vfx_lru.size() > MAX_CUSTOM_VFX_CACHE:
+				var oldest: String = _custom_vfx_lru[0]
+				_custom_vfx_lru.remove_at(0)
+				_custom_vfx_cache.erase(oldest)
 		return t
-	_custom_vfx_cache[res_path] = null
 	return null
 
 
@@ -122,32 +133,67 @@ func _setup_shader_sprite() -> void:
 	# 1. Ưu tiên nạp bộ Spritesheet VFX Độc Bản 4x4 (16 frame) theo mốc cấp (Lv.20 -> 15 -> 10 -> 5 -> base)
 	if skill_id != "":
 		var resolved_path: String = SkillProgression.resolve_vfx_asset_path(skill_id, skill_level)
+		if resolved_path == "" and skill_id.begins_with("fskill_") and flame_id != "":
+			var fb_flame: String = "res://assets/sprites/vfx/flame_%s.png" % flame_id
+			if ResourceLoader.exists(fb_flame):
+				resolved_path = fb_flame
 		var skill_tex: Texture2D = _get_custom_vfx_tex(resolved_path)
 		if skill_tex != null:
 			var sp_sk := Sprite2D.new()
 			sp_sk.name = "VfxCustom4x4Sprite"
 			sp_sk.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 			sp_sk.texture = skill_tex
-			sp_sk.hframes = 4
-			sp_sk.vframes = 4
-			sp_sk.frame = 0
+			var tier_col: Color = SkillProgression.get_tier_border_color(skill_level) if milestone_tier >= 1 else mid_color
+			var crisp_mat: ShaderMaterial = VfxAssets.create_crisp_vfx_material(
+				0.26,
+				1.14 + 0.05 * float(milestone_tier),
+				tier_col,
+				0.07 * float(milestone_tier)
+			)
+			var use_blend_shader: bool = (crisp_mat != null)
+			if use_blend_shader:
+				sp_sk.hframes = 1
+				sp_sk.vframes = 1
+				sp_sk.frame = 0
+				crisp_mat.set_shader_parameter("frame_blend_enabled", true)
+				crisp_mat.set_shader_parameter("sheet_cols", 4.0)
+				crisp_mat.set_shader_parameter("sheet_rows", 4.0)
+				crisp_mat.set_shader_parameter("frame_a", 0.0)
+				crisp_mat.set_shader_parameter("frame_b", 1.0)
+				crisp_mat.set_shader_parameter("frame_blend", 0.0)
+				sp_sk.material = crisp_mat
+			else:
+				sp_sk.hframes = 4
+				sp_sk.vframes = 4
+				sp_sk.frame = 0
+				sp_sk.material = VfxAssets.get_additive_material()
 			sp_sk.centered = true
-			sp_sk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			sp_sk.material = VfxAssets.get_additive_material()
+			sp_sk.z_index = 2
+			sp_sk.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			var directional_mode: bool = vfx_mode in [
 				"flame_wave", "flame_dash", "thunder_blink", "ice_dragon_lance",
 				"wind_blade_wave", "poison_needles", "eternal_ruler_cleave", "toai_thach", "bat_cuc_bang"
 			]
 			sp_sk.rotation = aim_angle if directional_mode else 0.0
 			var frame_px: float = maxf(64.0, float(skill_tex.get_width()) / 4.0)
-			_shader_base_scale = maxf(0.85, (radius_px * 2.1) / frame_px)
+			var desired_scale: float = maxf(0.85, (radius_px * 2.05) / frame_px)
+			_shader_base_scale = (desired_scale * 0.25) if use_blend_shader else desired_scale
 			sp_sk.scale = Vector2(_shader_base_scale, _shader_base_scale)
-			var boost: float = 1.0 + 0.05 * float(milestone_tier)
-			sp_sk.modulate = Color(boost, boost, boost, 0.96)
+			sp_sk.modulate = Color(1.0, 1.0, 1.0, 0.98)
 			add_child(sp_sk)
 			_shader_sprite = sp_sk
+			_shader_mat = crisp_mat
 			_shader_kind = "custom_4x4"
-			_attach_canon_flame_overlay()
+			var domain_spin: bool = (not directional_mode) and (vfx_mode in [
+				"flame_plaza_seal", "purifying_lotus_array", "glazed_lotus_vortex",
+				"reincarnation_fire_disc", "glacier_domain", "wind_cyclone_zone",
+				"poison_fog_zone", "wood_thorn_domain", "flame_lava_lotus_zone",
+				"flame_emperor_domain", "flame_blackhole_drain", "flame_yinyang_pull",
+				"flame_slow_cloud"
+			] or skill_id.begins_with("fskill_di_hoa_0"))
+			_shader_spin_speed = (0.35 if domain_spin else 0.0) * (1.0 if flip_dir >= 0.0 else -1.0)
+			if not skill_id.begins_with("fskill_"):
+				_attach_canon_flame_overlay()
 			return
 	if vfx_mode == "melee_slash":
 		var tex: Texture2D = _get_slash_arc_tex()
@@ -230,30 +276,112 @@ func _attach_canon_flame_overlay() -> void:
 	sp_f.vframes = 4
 	sp_f.frame = 0
 	sp_f.centered = true
-	sp_f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp_f.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	sp_f.material = VfxAssets.get_additive_material()
-	_flame_overlay_scale = maxf(0.75, (radius_px * 1.45) / 128.0)
+	_flame_overlay_scale = maxf(0.75, (radius_px * 1.35) / maxf(64.0, float(ftex.get_width()) / 4.0))
 	sp_f.scale = Vector2(_flame_overlay_scale, _flame_overlay_scale)
-	sp_f.modulate = Color(1.0, 1.0, 1.0, 0.78)
+	sp_f.modulate = Color(1.0, 1.0, 1.0, 0.45)
 	sp_f.z_index = 1
 	add_child(sp_f)
 	_flame_overlay_sprite = sp_f
 
 
+func _compute_lifecycle_envelope() -> Dictionary:
+	var t: float = clampf(elapsed / maxf(0.05, duration), 0.0, 1.0)
+	var fade_in: float = clampf(elapsed / 0.06, 0.0, 1.0)
+	if duration <= 0.78:
+		var pos_short: float = clampf(t * 15.0, 0.0, 15.0)
+		var fa_s: int = clampi(int(floor(pos_short)), 0, 15)
+		var fb_s: int = mini(15, fa_s + 1)
+		var bl_s: float = clampf(pos_short - float(fa_s), 0.0, 1.0)
+		var env_s: float = fade_in * clampf(1.0 - pow(t, 3.0), 0.0, 1.0)
+		return { "fa": fa_s, "fb": fb_s, "blend": bl_s, "alpha": env_s, "pulse": 0.94 + 0.14 * _ease_out_expo(t), "stage": 1 }
+
+	# Vòng đời 3 giai đoạn: Intro (0..8) -> Sustain Loop (8..11) -> Outro (12..15)
+	var intro_dur: float = clampf(duration * 0.22, 0.26, 0.42)
+	var outro_dur: float = clampf(duration * 0.24, 0.34, 0.54)
+	var sustain_end: float = maxf(intro_dur + 0.10, duration - outro_dur)
+	if elapsed < intro_dur:
+		var u: float = clampf(elapsed / maxf(0.01, intro_dur), 0.0, 1.0)
+		var pos_i: float = u * 8.0
+		var fa_i: int = clampi(int(floor(pos_i)), 0, 8)
+		var fb_i: int = mini(8, fa_i + 1)
+		return {
+			"fa": fa_i,
+			"fb": fb_i,
+			"blend": clampf(pos_i - float(fa_i), 0.0, 1.0),
+			"alpha": fade_in,
+			"pulse": 0.86 + 0.18 * _ease_out_cubic(u),
+			"stage": 0
+		}
+	if elapsed < sustain_end:
+		var s_t: float = elapsed - intro_dur
+		var loop_fps: float = 7.5
+		var phase: float = fposmod(s_t * loop_fps, 4.0)
+		var idx0: int = int(floor(phase)) % 4
+		var idx1: int = (idx0 + 1) % 4
+		var fa_l: int = 8 + idx0
+		var fb_l: int = 8 + idx1
+		var bl_l: float = clampf(phase - floor(phase), 0.0, 1.0)
+		# Nhịp kết nối mượt 100ms cuối Sustain về Frame 12 để tránh khựng sang Outro
+		var rem_sus: float = sustain_end - elapsed
+		if rem_sus < 0.12:
+			fb_l = 12
+			bl_l = clampf(1.0 - rem_sus / 0.12, 0.0, 1.0)
+		return {
+			"fa": fa_l,
+			"fb": fb_l,
+			"blend": bl_l,
+			"alpha": 1.0,
+			"pulse": 1.02 + 0.035 * sin(s_t * 5.2),
+			"stage": 1
+		}
+	var o_u: float = clampf((elapsed - sustain_end) / maxf(0.01, duration - sustain_end), 0.0, 1.0)
+	var pos_o: float = 12.0 + o_u * 3.0
+	var fa_o: int = clampi(int(floor(pos_o)), 12, 15)
+	var fb_o: int = mini(15, fa_o + 1)
+	var env_o: float = clampf(1.0 - pow(o_u, 1.45), 0.0, 1.0)
+	return {
+		"fa": fa_o,
+		"fb": fb_o,
+		"blend": clampf(pos_o - float(fa_o), 0.0, 1.0),
+		"alpha": env_o,
+		"pulse": 1.04 - 0.10 * o_u,
+		"stage": 2
+	}
+
+
 func _update_shader_sprite(delta: float) -> void:
 	var t: float = clampf(elapsed / duration, 0.0, 1.0)
+	var lc: Dictionary = _compute_lifecycle_envelope()
 	if _flame_overlay_sprite != null and is_instance_valid(_flame_overlay_sprite):
 		var f_tot: int = maxi(1, _flame_overlay_sprite.hframes * _flame_overlay_sprite.vframes)
-		_flame_overlay_sprite.frame = clampi(int(floor(t * float(f_tot))), 0, f_tot - 1)
-		_flame_overlay_sprite.modulate.a = 0.80 * clampf(1.0 - pow(t, 2.4), 0.0, 1.0)
+		if duration > 0.78:
+			var f_phase: int = int(floor(fposmod(elapsed * 10.0, float(f_tot))))
+			_flame_overlay_sprite.frame = clampi(f_phase, 0, f_tot - 1)
+			_flame_overlay_sprite.modulate.a = 0.72 * float(lc["alpha"])
+		else:
+			_flame_overlay_sprite.frame = clampi(int(floor(t * float(f_tot))), 0, f_tot - 1)
+			_flame_overlay_sprite.modulate.a = 0.80 * clampf(1.0 - pow(t, 2.4), 0.0, 1.0)
 	if _shader_sprite == null or not is_instance_valid(_shader_sprite):
 		return
 	if _shader_kind == "custom_4x4":
-		var tot: int = maxi(1, _shader_sprite.hframes * _shader_sprite.vframes)
-		_shader_sprite.frame = clampi(int(floor(t * float(tot))), 0, tot - 1)
-		var sc_c: float = _shader_base_scale * (0.94 + 0.14 * _ease_out_expo(t))
+		var fa: int = int(lc["fa"])
+		var fb: int = int(lc["fb"])
+		var bl: float = float(lc["blend"])
+		var alpha_env: float = float(lc["alpha"])
+		var pulse_sc: float = float(lc["pulse"])
+		if _shader_mat != null:
+			_shader_mat.set_shader_parameter("frame_a", float(fa))
+			_shader_mat.set_shader_parameter("frame_b", float(fb))
+			_shader_mat.set_shader_parameter("frame_blend", bl)
+		else:
+			_shader_sprite.frame = fa
+		var sc_c: float = _shader_base_scale * pulse_sc
 		_shader_sprite.scale = Vector2(sc_c, sc_c)
-		_shader_sprite.modulate.a = 0.96 * clampf(1.0 - pow(t, 3.0), 0.0, 1.0)
+		if absf(_shader_spin_speed) > 0.001:
+			_shader_sprite.rotation += _shader_spin_speed * delta
+		_shader_sprite.modulate.a = 0.98 * alpha_env
 		return
 	if _shader_mat == null:
 		return
@@ -414,6 +542,15 @@ func _ease_out_cubic(t: float) -> float:
 
 func _draw() -> void:
 	var t: float = clampf(elapsed / duration, 0.0, 1.0)
+	if _shader_kind == "custom_4x4":
+		# Khi đã có Sprite 4x4 sắc nét (1024/2048px), giữ nguyên tâm chiêu sạch thoáng,
+		# chỉ vẽ thêm quỹ đạo lướt/sét nhảy nếu là chiêu di chuyển hoặc chuỗi sét + vòng AoE mốc!
+		if vfx_mode == "flame_dash":
+			_draw_flame_dash(t)
+		elif vfx_mode == "thunder_blink" or vfx_mode == "chain_lightning":
+			_draw_thunder_blink(t)
+		_draw_milestone_layers(t)
+		return
 	match vfx_mode:
 		"melee_slash":
 			_draw_melee_slash(t)
@@ -539,10 +676,10 @@ func _draw() -> void:
 func _draw_milestone_layers(t: float) -> void:
 	if vfx_mode in ["melee_slash", "windup_charge", "boss_strike_arc", "ground_crater", "dan_lei_pillar"]:
 		return
-	var fade: float = clampf(1.0 - pow(t, 1.85), 0.0, 1.0)
+	var fade: float = float(_compute_lifecycle_envelope()["alpha"]) if duration > 0.78 else clampf(1.0 - pow(t, 1.85), 0.0, 1.0)
 	if fade <= 0.01:
 		return
-	var ease_t: float = _ease_out_expo(t)
+	var ease_t: float = _ease_out_expo(clampf(elapsed / minf(0.45, duration), 0.0, 1.0)) if duration > 0.78 else _ease_out_expo(t)
 	var scope_r: float = radius_px * (0.72 + 0.30 * ease_t)
 
 	# 1. Vòng Phạm Vi Ảnh Hưởng (AoE Scope Ring) trên mặt đất khớp đúng radius_px từng cấp

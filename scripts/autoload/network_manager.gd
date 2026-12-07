@@ -708,6 +708,15 @@ func submit_skill_cast(slot_key: String, aim_dir: Vector2) -> void:
 		rpc_server_cast_skill.rpc_id(1, slot_key, aim_dir)
 
 
+func submit_flame_skill_cast(aim_dir: Vector2) -> void:
+	if not is_connected_client:
+		return
+	if is_running_server and local_peer_id == 1:
+		combat_sim.handle_player_flame_skill(1, aim_dir)
+	else:
+		rpc_server_cast_flame_skill.rpc_id(1, aim_dir)
+
+
 func request_equip_gear(item_uid: String) -> void:
 	if not is_connected_client:
 		return
@@ -1300,6 +1309,16 @@ func rpc_server_cast_skill(slot_key: String, aim_dir: Vector2) -> void:
 			if ops_svc != null and not ops_svc.check_rpc_rate_limit(sender_id, "cast_skill"):
 				return
 			combat_sim.handle_player_skill(sender_id, slot_key, aim_dir)
+
+
+@rpc("any_peer", "reliable")
+func rpc_server_cast_flame_skill(aim_dir: Vector2) -> void:
+	if is_running_server and combat_sim != null:
+		var sender_id: int = multiplayer.get_remote_sender_id()
+		if sender_id > 0:
+			if ops_svc != null and not ops_svc.check_rpc_rate_limit(sender_id, "cast_skill"):
+				return
+			combat_sim.handle_player_flame_skill(sender_id, aim_dir)
 
 
 @rpc("any_peer", "reliable")

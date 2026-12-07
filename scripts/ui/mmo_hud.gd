@@ -131,6 +131,7 @@ var moba_dock_panel: PanelContainer
 var mobile_controls: MmoMobileControls
 var slot_lmb: MmoSlotButton
 var skill_slots_ui: Dictionary = {}   # "Q"/"E"/"R"/"F" -> MmoSlotButton
+var slot_flame_skill: MmoSlotButton
 var slot_dash: MmoSlotButton
 var slot_pill_hp: MmoSlotButton
 var slot_pill_qi: MmoSlotButton
@@ -142,8 +143,8 @@ var sys_menu_agg_badge: Panel
 var sys_menu_grid: GridContainer
 var _sys_menu_collapsed: bool = false
 var sys_slots_ui: Dictionary = {}     # "I","K","J","L","H","P","U","T","G","C" -> MmoSlotButton
-var skill_cds: Dictionary = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0, "SPC": 0.0 }
-var skill_cd_totals: Dictionary = { "Q": 4.0, "E": 4.0, "R": 4.0, "F": 4.0, "SPC": 0.85 }
+var skill_cds: Dictionary = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0, "X": 0.0, "SPC": 0.0 }
+var skill_cd_totals: Dictionary = { "Q": 4.0, "E": 4.0, "R": 4.0, "F": 4.0, "X": 7.5, "SPC": 0.85 }
 var _combo_display_step: int = 0
 var _combo_display_timer: float = 0.0
 
@@ -356,6 +357,8 @@ func _process(delta: float) -> void:
 			var tot: float = float(skill_cd_totals.get(k, 1.0))
 			if k == "SPC" and slot_dash != null:
 				slot_dash.set_cooldown(rem, tot)
+			elif k == "X" and slot_flame_skill != null:
+				slot_flame_skill.set_cooldown(rem, tot)
 			elif skill_slots_ui.has(k):
 				(skill_slots_ui[k] as MmoSlotButton).set_cooldown(rem, tot)
 
@@ -2000,15 +2003,15 @@ func _get_hud_aim_dir() -> Vector2:
 
 
 func _build_bottom_center_moba_dock(root: Control) -> void:
-	# Thanh Chiêu Thức MOBA CHỈ 8 Ô CHIẾN ĐẤU — Căn giữa hoàn hảo, đệm trong tránh đè viền vàng/ngọc!
+	# Thanh Chiêu Thức MOBA 9 Ô CHIẾN ĐẤU ([LMB] [Q][E][R][F] [X: Dị Hỏa] | [SPC] [1] [2])
 	moba_dock_panel = PanelContainer.new()
 	var dock := moba_dock_panel
 	dock.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	dock.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	dock.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	dock.offset_left = -252
+	dock.offset_left = -284
 	dock.offset_top = -94
-	dock.offset_right = 252
+	dock.offset_right = 284
 	dock.offset_bottom = -8
 	dock.add_theme_stylebox_override("panel", MmoUiStyle.make_xianxia_panel_style("xianxia", 20, 15))
 	root.add_child(dock)
@@ -2053,6 +2056,17 @@ func _build_bottom_center_moba_dock(root: Control) -> void:
 		_bind_slot_tooltip(btn)
 		hb.add_child(btn)
 		skill_slots_ui[sk_k] = btn
+
+	# [X] Dị Hỏa Bí Kỹ (54px) — Kỹ năng chủ động riêng của Hỏa Chủng đang trang bị
+	slot_flame_skill = MmoSlotButton.new()
+	slot_flame_skill.configure_slot("X", 54, Color("#FF6B35"))
+	slot_flame_skill.set_slot_visual(MmoUiStyle.get_skill_icon_tex("fskill_pham_hoa"), "12 QI", false, false, false, Color("#FFD166"))
+	slot_flame_skill.pressed.connect(func() -> void:
+		_mark_onboarding_step(2)
+		NetworkManager.submit_flame_skill_cast(_get_hud_aim_dir())
+	)
+	_bind_slot_tooltip(slot_flame_skill)
+	hb.add_child(slot_flame_skill)
 
 	hb.add_child(VSeparator.new())
 
@@ -2217,6 +2231,8 @@ func _sync_keybind_labels() -> void:
 		if skill_slots_ui.has(sk_k):
 			var lbl: String = MmoClientPrefs.get_action_key_label(str(sk_actions[sk_k]), str(sk_k))
 			(skill_slots_ui[sk_k] as MmoSlotButton).set_key_label(lbl)
+	if slot_flame_skill != null:
+		slot_flame_skill.set_key_label(MmoClientPrefs.get_action_key_label("flame_skill", "X"))
 	if slot_dash != null:
 		slot_dash.set_key_label(MmoClientPrefs.get_action_key_label("dash", "SPC"))
 	if slot_pill_hp != null:
@@ -3425,6 +3441,42 @@ func _on_profile_updated(prof_dict: Dictionary) -> void:
 		var title_c: Color = SkillProgression.get_tier_border_color(sk_lv) if sk_lv >= 5 else Color("#FFD166")
 		slot_btn.set_tooltip_info("%s · Lv.%d" % [str(sdef.get("name", sid)), sk_lv], sub_t, desc_t, title_c)
 
+	# Cập nhật Ô [X] Dị Hỏa Bí Kỹ theo active_flame_id
+	if slot_flame_skill != null:
+		var fid: String = prof.active_flame_id if prof.active_flame_id != "" else "pham_hoa"
+		var fdef: Dictionary = MmoDatabase.get_flame_def(fid)
+		var fsk_def: Dictionary = MmoDatabase.get_flame_skill_def(fid)
+		if not fsk_def.is_empty():
+			var fsk_id: String = str(fsk_def.get("id", "fskill_%s" % fid))
+			var f_ent: Dictionary = prof.get_skill_mastery_entry(fsk_id)
+			var f_lv: int = int(f_ent.get("level", 1))
+			var f_xp: int = int(f_ent.get("xp", 0))
+			var f_eff: Dictionary = SkillProgression.get_effective_skill_stats(fsk_def, f_lv)
+			var f_qi: int = int(f_eff.get("qi_cost", fsk_def.get("qi_cost", 12)))
+			var f_low: bool = (prof.qi < float(f_qi))
+			var f_col := Color(str(fdef.get("mid_hex", "#FF6B35")))
+			slot_flame_skill.accent_color = f_col
+			slot_flame_skill.set_slot_visual(MmoUiStyle.get_skill_icon_tex(fsk_id), "%d QI" % f_qi, false, true, f_low, Color("#FF6B6B") if f_low else f_col.lightened(0.25))
+			slot_flame_skill.set_skill_level(f_lv)
+			var f_bind: String = MmoClientPrefs.get_action_key_label("flame_skill", "X")
+			var f_cd: float = float(f_eff.get("cooldown", fsk_def.get("cooldown", 8.0)))
+			var f_rad: int = int(round(float(f_eff.get("radius_px", fsk_def.get("radius_px", 125.0)))))
+			var f_mt: int = int(f_eff.get("max_targets", 6))
+			var f_req_xp: int = SkillProgression.get_xp_for_next_level(f_lv)
+			var f_xp_line: String = "✦ Đạt tối đa Lv.20!" if f_lv >= SkillProgression.MAX_SKILL_LEVEL else "Kinh nghiệm: %d / %d XP" % [f_xp, f_req_xp]
+			var f_sub: String = "[%s] %s · QI: %d · CD: %.1fs" % [f_bind, str(fdef.get("name", fid)), f_qi, f_cd]
+			var f_desc: String = "%s\nHệ số: %d%% ATK + %d%% SOUL · Tầm: %dpx · Tối đa: %d mục tiêu\n%s (Dùng: %d · Hạ/Hỗ trợ: %d)" % [
+				str(fsk_def.get("description", "")),
+				int(round(float(f_eff.get("atk_ratio", 1.8)) * 100.0)),
+				int(round(float(f_eff.get("soul_ratio", 0.25)) * 100.0)),
+				f_rad,
+				f_mt,
+				f_xp_line,
+				int(f_ent.get("casts", 0)),
+				int(f_ent.get("kills", 0))
+			]
+			slot_flame_skill.set_tooltip_info("%s · Lv.%d" % [str(fsk_def.get("name", fid)), f_lv], f_sub, f_desc, SkillProgression.get_tier_border_color(f_lv) if f_lv >= 5 else f_col.lightened(0.25))
+
 	# Smart [1] / [2] Pills — hiển thị Đan HP/QI tốt nhất đang có + tổng số lượng!
 	var inv: Dictionary = prof.inventory
 	if slot_pill_hp != null:
@@ -3706,6 +3758,21 @@ func _on_zone_snapshot_received(_zone_id: String, player_snaps: Dictionary, enem
 						var q_cost: float = float(eff_q.get("qi_cost", 0.0))
 						var low_q: bool = (_target_qi < q_cost)
 						(skill_slots_ui[k] as MmoSlotButton).set_low_resource_state(low_q, Color("#FF6B6B") if low_q else Color("#90E0EF"))
+			if slot_flame_skill != null:
+				var fid_q: String = str(_current_profile.get("active_flame_id", "pham_hoa"))
+				if fid_q == "":
+					fid_q = "pham_hoa"
+				var fsk_q: Dictionary = MmoDatabase.get_flame_skill_def(fid_q)
+				if not fsk_q.is_empty():
+					var fsk_id_q: String = str(fsk_q.get("id", "fskill_%s" % fid_q))
+					var flv_q: int = 1
+					var sm_f: Variant = _current_profile.get("skill_mastery", {})
+					if sm_f is Dictionary and (sm_f as Dictionary).has(fsk_id_q) and (sm_f as Dictionary)[fsk_id_q] is Dictionary:
+						flv_q = clampi(int(((sm_f as Dictionary)[fsk_id_q] as Dictionary).get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+					var feff_q: Dictionary = SkillProgression.get_effective_skill_stats(fsk_q, flv_q)
+					var fq_cost: float = float(feff_q.get("qi_cost", 0.0))
+					var flow_q: bool = (_target_qi < fq_cost)
+					slot_flame_skill.set_low_resource_state(flow_q, Color("#FF6B6B") if flow_q else slot_flame_skill.accent_color.lightened(0.25))
 
 	# Cập nhật Thanh Máu Boss
 	var active_boss: Array = []
@@ -3777,7 +3844,9 @@ func _on_skill_cooldown_started(slot_key: String, duration: float) -> void:
 	_mark_onboarding_step(2)
 	skill_cds[slot_key] = duration
 	skill_cd_totals[slot_key] = maxf(0.1, duration)
-	if skill_slots_ui.has(slot_key):
+	if slot_key == "X" and slot_flame_skill != null:
+		slot_flame_skill.set_cooldown(duration, duration)
+	elif skill_slots_ui.has(slot_key):
 		(skill_slots_ui[slot_key] as MmoSlotButton).set_cooldown(duration, duration)
 
 

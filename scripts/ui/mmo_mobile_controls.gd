@@ -11,7 +11,8 @@ const JOY_KNOB_RADIUS: float = 29.0
 const JOY_DEADZONE: float = 0.12
 const SKILL_DRAG_AIM_THRESHOLD: float = 22.0
 const SKILL_DRAG_CANCEL_DIST: float = 118.0
-const SKILL_KEYS: Array[String] = ["Q", "E", "R", "F"]
+const SKILL_KEYS: Array[String] = ["Q", "E", "R", "F", "X"]
+const REGULAR_SKILL_KEYS: Array[String] = ["Q", "E", "R", "F"]
 
 var _hud: Node = null
 var _ui_scale: float = 1.0
@@ -94,7 +95,7 @@ func _init_button_defs() -> void:
 		"R": {
 			"center": Vector2.ZERO, "radius": 32.0, "kind": "skill", "slot": "R",
 			"label": "R", "sub": "", "color": Color("#C77DFF"),
-			"icon": MmoUiStyle.get_skill_icon_tex("hoa_lien_tieu"),
+			"icon": MmoUiStyle.get_skill_icon_tex("tu_van_duc_kich"),
 			"cd_rem": 0.0, "cd_tot": 4.0, "locked": false, "low_qi": false, "visible": true
 		},
 		"F": {
@@ -102,6 +103,12 @@ func _init_button_defs() -> void:
 			"label": "TUYỆT", "sub": "", "color": Color("#FF4D6D"),
 			"icon": MmoUiStyle.get_skill_icon_tex("phat_no_hoa_lien"),
 			"cd_rem": 0.0, "cd_tot": 6.0, "locked": false, "low_qi": false, "visible": true
+		},
+		"X": {
+			"center": Vector2.ZERO, "radius": 30.0, "kind": "skill", "slot": "X",
+			"label": "HỎA", "sub": "", "color": Color("#FF6B35"),
+			"icon": MmoUiStyle.get_skill_icon_tex("fskill_pham_hoa"),
+			"cd_rem": 0.0, "cd_tot": 7.5, "locked": false, "low_qi": false, "visible": true
 		},
 		"dash": {
 			"center": Vector2.ZERO, "radius": 30.0, "kind": "dash", "slot": "SPC",
@@ -178,16 +185,17 @@ func _recompute_layout() -> void:
 		"R": 112.0,   # Hướng 11 giờ
 		"F": 77.0     # Tuyệt Kỹ hướng 12h30 (cách mép phải ~27px, cực vừa tầm đầu ngón cái)
 	}
-	for sk in SKILL_KEYS:
+	for sk in REGULAR_SKILL_KEYS:
 		var rad: float = deg_to_rad(float(angles_deg[sk]))
 		var pos: Vector2 = atk_c + Vector2(cos(rad), -sin(rad)) * arc_r
 		_set_btn_geom(sk, pos, (36.0 if sk == "F" else 32.0) * s)
 
+	_set_btn_geom("X", atk_c + Vector2(-38.0 * s, -218.0 * s), 30.0 * s)
 	_set_btn_geom("dash", atk_c + Vector2(-230.0 * s, 4.0 * s), 30.0 * s)
 	_set_btn_geom("target", atk_c + Vector2(-206.0 * s, -74.0 * s), 24.0 * s)
 	_set_btn_geom("pill_hp", atk_c + Vector2(-176.0 * s, -144.0 * s), 25.0 * s)
 	_set_btn_geom("pill_qi", atk_c + Vector2(-112.0 * s, -196.0 * s), 25.0 * s)
-	_set_btn_geom("interact", atk_c + Vector2(-24.0 * s, -228.0 * s), 32.0 * s)
+	_set_btn_geom("interact", atk_c + Vector2(38.0 * s, -228.0 * s), 30.0 * s)
 
 
 func _set_btn_geom(btn_id: String, center: Vector2, radius: float) -> void:
@@ -216,8 +224,8 @@ func sync_from_profile(prof_dict: Dictionary) -> void:
 	else:
 		(_buttons["attack"] as Dictionary)["icon"] = MmoUiStyle.get_tex("res://assets/sprites/icons/skill_unarmed.png")
 
-	for i in range(SKILL_KEYS.size()):
-		var sk: String = SKILL_KEYS[i]
+	for i in range(REGULAR_SKILL_KEYS.size()):
+		var sk: String = REGULAR_SKILL_KEYS[i]
 		var sid: String = str(slots[i]) if i < slots.size() else ""
 		var sdef: Dictionary = MmoDatabase.get_skill_def(sid)
 		var sk_lv: int = 1
@@ -232,6 +240,26 @@ func sync_from_profile(prof_dict: Dictionary) -> void:
 		bd["low_qi"] = (not is_locked) and (cur_qi < qi_cost)
 		bd["lv"] = 0 if is_locked else sk_lv
 		bd["sub"] = ("%d" % int(round(qi_cost))) if (not is_locked and qi_cost > 0.0) else ("KHÓA" if is_locked else "")
+
+	var active_fid: String = str(prof_dict.get("active_flame_id", "pham_hoa"))
+	if active_fid == "":
+		active_fid = "pham_hoa"
+	var fdef_m: Dictionary = MmoDatabase.get_flame_def(active_fid)
+	var fsk_m: Dictionary = MmoDatabase.get_flame_skill_def(active_fid)
+	if not fsk_m.is_empty() and _buttons.has("X"):
+		var fsk_id_m: String = str(fsk_m.get("id", "fskill_%s" % active_fid))
+		var f_lv_m: int = 1
+		if skill_mastery.has(fsk_id_m) and skill_mastery[fsk_id_m] is Dictionary:
+			f_lv_m = clampi(int((skill_mastery[fsk_id_m] as Dictionary).get("level", 1)), 1, SkillProgression.MAX_SKILL_LEVEL)
+		var f_eff_m: Dictionary = SkillProgression.get_effective_skill_stats(fsk_m, f_lv_m)
+		var f_qi_m: float = float(f_eff_m.get("qi_cost", fsk_m.get("qi_cost", 12.0)))
+		var bd_x: Dictionary = _buttons["X"] as Dictionary
+		bd_x["icon"] = MmoUiStyle.get_skill_icon_tex(fsk_id_m)
+		bd_x["color"] = Color(str(fdef_m.get("mid_hex", "#FF6B35")))
+		bd_x["locked"] = false
+		bd_x["low_qi"] = (cur_qi < f_qi_m)
+		bd_x["lv"] = f_lv_m
+		bd_x["sub"] = "%d" % int(round(f_qi_m)) if f_qi_m > 0.0 else "HỎA"
 
 	var inv_raw: Variant = prof_dict.get("inventory", {})
 	var inv: Dictionary = inv_raw as Dictionary if inv_raw is Dictionary else {}
@@ -578,6 +606,8 @@ func _trigger_skill(slot_key: String, aim_override: Vector2) -> void:
 	var local_pl: Node = _get_local_player()
 	if local_pl != null and local_pl.has_method("trigger_virtual_skill"):
 		local_pl.call("trigger_virtual_skill", slot_key, aim)
+	elif slot_key == "X":
+		NetworkManager.submit_flame_skill_cast(aim)
 	else:
 		NetworkManager.submit_skill_cast(slot_key, aim)
 	if _hud != null and _hud.has_method("_mark_onboarding_step"):

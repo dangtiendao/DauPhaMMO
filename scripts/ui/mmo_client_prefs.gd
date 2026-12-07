@@ -16,6 +16,7 @@ const DEFAULT_KEYBINDS: Dictionary = {
 	"skill_e": KEY_E,
 	"skill_r": KEY_R,
 	"skill_f": KEY_F,
+	"flame_skill": KEY_X,
 	"quick_heal": KEY_1,
 	"quick_qi": KEY_2,
 	"toggle_auto_farm": KEY_Z,
@@ -34,7 +35,7 @@ const DEFAULT_KEYBINDS: Dictionary = {
 }
 
 const REBINDABLE_ORDER: Array[String] = [
-	"skill_q", "skill_e", "skill_r", "skill_f",
+	"skill_q", "skill_e", "skill_r", "skill_f", "flame_skill",
 	"dash", "interact", "quick_heal", "quick_qi",
 	"toggle_auto_farm", "toggle_pk_flag",
 	"toggle_gear", "toggle_skills", "toggle_quests",
@@ -52,6 +53,7 @@ const ACTION_LABELS: Dictionary = {
 	"skill_e": "Đấu Kỹ Ô 2 [E]",
 	"skill_r": "Đấu Kỹ Ô 3 [R]",
 	"skill_f": "Tuyệt Kỹ Ô 4 [F]",
+	"flame_skill": "Dị Hỏa Bí Kỹ [X]",
 	"quick_heal": "Uống Nhanh Đan HP",
 	"quick_qi": "Uống Nhanh Đan Đấu Khí",
 	"toggle_auto_farm": "Bật/Tắt Auto-Farm",

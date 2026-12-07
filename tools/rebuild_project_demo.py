@@ -101,6 +101,17 @@ def res_to_rel_url(p: str) -> str:
     return f"../{rel}?t={mtime}"
 
 
+def _png_dim_label(res_path: str) -> str:
+    fp = res_to_abs(res_path)
+    if fp is None:
+        return ""
+    try:
+        with Image.open(fp) as im:
+            return f"{im.width}×{im.height}"
+    except Exception:
+        return ""
+
+
 def load_json_safe(p: Path) -> Any:
     if not p.exists():
         return {}
@@ -540,14 +551,20 @@ def build_payload(focus_override: str = "") -> dict[str, Any]:
         item["radius_px"] = sdef.get("radius_px", 120)
         item["unlock_realm"] = sdef.get("unlock_realm", 1)
         item["category"] = sdef.get("category", "burst")
+        item["vfx_duration"] = float(sdef.get("vfx_duration", 2.0))
+        item["is_wide"] = int(item.get("radius_px", 0)) >= 220
         tiers: dict[str, str] = {"lv1": item["vfx_url"]}
+        tier_dims: dict[str, str] = {"lv1": _png_dim_label(s.get("vfx_path", ""))}
         ready_tiers: list[int] = [1] if vfx_p is not None else []
         for mlv in (5, 10, 15, 20):
-            m_url = res_to_rel_url(f"res://assets/sprites/vfx/vfx_{sid}_lv{mlv}.png")
+            m_res = f"res://assets/sprites/vfx/vfx_{sid}_lv{mlv}.png"
+            m_url = res_to_rel_url(m_res)
             tiers[f"lv{mlv}"] = m_url
+            tier_dims[f"lv{mlv}"] = _png_dim_label(m_res)
             if m_url:
                 ready_tiers.append(mlv)
         item["vfx_tiers"] = tiers
+        item["tier_dims"] = tier_dims
         item["ready_tiers"] = ready_tiers
         skills.append(item)
 
@@ -555,10 +572,22 @@ def build_payload(focus_override: str = "") -> dict[str, Any]:
     for f in state.get("flames", []):
         fid = f.get("id", "")
         fdef = flames_json.get(fid, {})
-        vfx_p = res_to_abs(f.get("vfx_path", ""))
+        vfx_res = f.get("vfx_path", "")
+        vfx_p = res_to_abs(vfx_res)
+        fsk_raw = fdef.get("flame_skill")
+        fsk = dict(fsk_raw) if isinstance(fsk_raw, dict) else {}
+        fsk_icon_res = str(fsk.get("icon", f"res://assets/sprites/icons/skill_fskill_{fid}.png"))
+        fsk_vfx_res = str(fsk.get("vfx_sheet", f"res://assets/sprites/vfx/vfx_fskill_{fid}.png"))
+        fsk_vfx_url = res_to_rel_url(fsk_vfx_res)
         item = dict(f)
         item["has_vfx_new"] = vfx_p is not None
-        item["vfx_url"] = res_to_rel_url(f.get("vfx_path", ""))
+        item["vfx_url"] = res_to_rel_url(vfx_res)
+        item["halo_dim"] = _png_dim_label(vfx_res)
+        item["icon_url"] = res_to_rel_url(fsk_icon_res)
+        item["skill_vfx_url"] = fsk_vfx_url
+        item["skill_vfx_dim"] = _png_dim_label(fsk_vfx_res)
+        item["has_flame_skill"] = bool(fsk_vfx_url and item["icon_url"])
+        item["flame_skill"] = fsk
         item["atk_mult"] = fdef.get("atk_mult", 1.0)
         item["exp_bonus_pct"] = fdef.get("exp_bonus_pct", 0.0)
         item["alchemy_bonus_pct"] = fdef.get("alchemy_bonus_pct", 0.0)
@@ -1046,6 +1075,7 @@ let selectedIdBySection = {
   maps: DATA.zones[0]?.id || ""
 };
 let selectedTier = "lv1";
+let flameViewMode = "both";
 let selectedPoseIdx = 0;
 let enemyRowFilter = -1;
 let animPlaying = true;
@@ -1053,6 +1083,7 @@ let mapsAtlasMode = "2d";
 let animFps = 22;
 let animFrame = 0;
 let lastTick = performance.now();
+let vfxPlayStartMs = performance.now();
 
 // Image cache for relative URLs
 const imgCache = new Map();
@@ -1096,11 +1127,18 @@ let modCfg = { pose: "idle", chest: "thanh_bao", legs: "trong_giap", boots: "gia
 
 function renderStats() {
   const readySkills = DATA.skills.filter(s => s.has_vfx_new).length;
+  const wideSkills = DATA.skills.filter(s => s.is_wide);
+  const wide2048Sheets = wideSkills.reduce((acc, s) => {
+    const dims = s.tier_dims || {};
+    return acc + ["lv1","lv5","lv10","lv15","lv20"].filter(k => dims[k] === "2048×2048").length;
+  }, 0);
+  const readyFlameSkills = DATA.flames.filter(f => f.has_flame_skill).length;
   const readyEnemies = DATA.enemies.filter(e => e.status === "approved").length;
   const readyNpcs = DATA.npcs.filter(n => n.status === "approved").length;
   document.getElementById("statsBar").innerHTML = `
     <span class="pill">⚔ Kỹ năng: <b>${readySkills}/${DATA.skills.length}</b></span>
-    <span class="pill">🔥 Hỏa chủng: <b>${DATA.flames.length}</b></span>
+    <span class="pill">⚡ Wide 2048px: <b>${wide2048Sheets}/${wideSkills.length * 5}</b></span>
+    <span class="pill">🔥 Dị Hỏa [X]: <b>${readyFlameSkills}/${DATA.flames.length}</b></span>
     <span class="pill">🎒 Trang bị &amp; VP: <b>${DATA.gear_items.length}</b></span>
     <span class="pill">👹 Quái/Boss: <b>${readyEnemies}/${DATA.enemies.length}</b></span>
     <span class="pill">🧑 NPC/Đồng hành: <b>${readyNpcs}/${DATA.npcs.length} + ${DATA.companions.length}</b></span>
@@ -1114,6 +1152,8 @@ function getInspectorList() {
   if (activeSection === "skills") {
     if (subFilter === "flames") {
       list = DATA.flames.map(f => ({ ...f, _kind: "flame" }));
+    } else if (subFilter === "wide") {
+      list = DATA.skills.filter(s => s.is_wide).map(s => ({ ...s, _kind: "skill" }));
     } else {
       list = DATA.skills
         .filter(s => subFilter === "all" || s.element_scope === subFilter)
@@ -1186,11 +1226,13 @@ function renderInspector() {
 function renderInspectorFilters() {
   const fb = document.getElementById("inspectorFilters");
   if (activeSection === "skills") {
+    const wideCount = DATA.skills.filter(s => s.is_wide).length;
     const opts = [
       ["all", `Tất cả Đấu Kỹ (${DATA.skills.length})`],
+      ["wide", `⚡ Diện Rộng 2048px (${wideCount})`],
       ["shared", "Dùng Chung (27)"],
       ["hoa", "Hỏa"], ["bang", "Băng"], ["loi", "Lôi"], ["phong", "Phong"], ["doc", "Độc"], ["moc", "Mộc"],
-      ["flames", `🔥 28 Hỏa Chủng`]
+      ["flames", `🔥 28 Hỏa Chủng + Tuyệt Kỹ [X]`]
     ];
     fb.innerHTML = opts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("");
   } else if (activeSection === "gear_items") {
@@ -1232,7 +1274,26 @@ function renderInspectorStage(item) {
 
   if (activeSection === "skills") {
     if (item._kind === "flame") {
+      const fsk = item.flame_skill || {};
+      extraCtrl = `
+        <select onchange="selectedPoseIdx=parseInt(this.value,10);drawInspectorCanvas()">
+          ${DATA.player_poses.map((p, i) => `<option value="${i}" ${i===selectedPoseIdx?"selected":""}>Dáng: ${p.name}</option>`).join("")}
+        </select>
+        <button class="${flameViewMode==="both"?"active":""}" onclick="flameViewMode='both';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">✦ Cả Hai</button>
+        <button class="${flameViewMode==="skill"?"active":""}" onclick="flameViewMode='skill';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">💥 Chiêu [X]</button>
+        <button class="${flameViewMode==="halo"?"active":""}" onclick="flameViewMode='halo';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">🔥 Hào Quang</button>`;
       rightHtml = `
+        <div class="box" style="border-color:${item.mid_hex||"var(--gold)"}; margin-bottom:8px;">
+          <div class="box-label" style="color:var(--gold)">⚡ Tuyệt Kỹ Dị Hỏa [X]: ${fsk.name || item.name}</div>
+          <div style="display:flex; gap:10px; align-items:center; width:100%;">
+            ${item.icon_url ? `<img src="${item.icon_url}" width="64" height="64" style="border-radius:8px; border:1px solid ${item.mid_hex||"#ffd166"}; background:#070b11;">` : ""}
+            <div style="font-size:11px; line-height:1.45; flex:1;">
+              <div><code>${fsk.behavior || "flame_active"}</code> · R${fsk.unlock_realm || 1} · QI <b>${fsk.qi_cost || 0}</b> · CD <b>${fsk.cooldown || 0}s</b> · ⏱ Tồn tại <b>${Number(fsk.vfx_duration || 2.5).toFixed(1)}s</b></div>
+              <div><b>${Math.round((fsk.atk_ratio||1)*100)}% ATK + ${Math.round((fsk.soul_ratio||0)*100)}% SOUL</b> · Bán kính <b>${fsk.radius_px || 0}px</b>${fsk.stun_sec ? ` · Choáng ${fsk.stun_sec}s` : ""}${fsk.buff_duration ? ` · Buff ${fsk.buff_duration}s` : ""}</div>
+              <div style="color:#cbd5e1; margin-top:2px;">${fsk.description || ""}</div>
+            </div>
+          </div>
+        </div>
         <div class="compare-row">
           <div class="box">
             <div class="box-label">Bảng Màu 3 Tầng</div>
@@ -1244,17 +1305,25 @@ function renderInspectorStage(item) {
             <div style="font-size:11px; color:var(--muted);">Rank #${item.rank || "-"} · ${item.phan_quyet_tier || ""}</div>
           </div>
           <div class="box">
-            <div class="box-label">Chỉ Số &amp; Hiệu Ứng</div>
+            <div class="box-label">Chỉ Số Nội Tại &amp; Liên Hoa</div>
             <div style="font-size:11px; text-align:center;">ATK ×${item.atk_mult} · +${item.exp_bonus_pct}% EXP · +${item.alchemy_bonus_pct}% Đan<br><span style="color:var(--gold)">${item.lotus_effect || ""}</span></div>
           </div>
         </div>
-        <div class="card-panel" style="margin-top:8px;">
-          <div class="box-label" style="margin-bottom:6px;">Sprite Sheet Hỏa Chủng</div>
-          ${item.vfx_url ? `<img src="${item.vfx_url}" class="px-img" style="width:100%; max-width:420px;">` : `<span style="color:var(--muted)">Chưa có sheet</span>`}
+        <div class="compare-row" style="margin-top:8px;">
+          <div class="card-panel">
+            <div class="box-label" style="margin-bottom:6px;">VFX Tuyệt Kỹ [X] 4×4 (${item.skill_vfx_dim || "2048×2048"})</div>
+            ${item.skill_vfx_url ? `<img src="${item.skill_vfx_url}" style="width:100%; max-width:260px; border:1px solid rgba(255,255,255,0.12); background:#070b11;">` : `<span style="color:var(--muted)">Chưa có VFX [X]</span>`}
+          </div>
+          <div class="card-panel">
+            <div class="box-label" style="margin-bottom:6px;">Hào Quang Sau Lưng 4×4 (${item.halo_dim || "1024×1024"})</div>
+            ${item.vfx_url ? `<img src="${item.vfx_url}" style="width:100%; max-width:260px; border:1px solid rgba(255,255,255,0.12); background:#070b11;">` : `<span style="color:var(--muted)">Chưa có hào quang</span>`}
+          </div>
         </div>`;
     } else {
       const tiers = item.vfx_tiers || { lv1: item.vfx_url || "" };
+      const dims = item.tier_dims || {};
       const sheetUrl = tiers[selectedTier] || tiers.lv1 || item.vfx_url || "";
+      const sheetDim = dims[selectedTier] || dims.lv1 || "";
       const tierDefs = [["lv1","Lv.1"],["lv5","Lv.5"],["lv10","Lv.10"],["lv15","Lv.15"],["lv20","Lv.20"]];
       extraCtrl = `
         <select onchange="selectedPoseIdx=parseInt(this.value,10);drawInspectorCanvas()">
@@ -1262,7 +1331,7 @@ function renderInspectorStage(item) {
         </select>`;
       rightHtml = `
         <div class="box">
-          <div class="box-label">Mốc Tiến Hóa VFX 4×4</div>
+          <div class="box-label">Mốc Tiến Hóa VFX 4×4 · ${item.is_wide ? "⚡ Diện Rộng HQ (2048×2048)" : "✦ Crisp HD (1024×1024)"}</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             ${tierDefs.map(([k, l]) => `<button class="${selectedTier===k?"active":""}" style="opacity:${tiers[k]?1:0.4}" onclick="selectedTier='${k}';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">${tiers[k]?"✦":"○"} ${l}</button>`).join("")}
           </div>
@@ -1277,12 +1346,12 @@ function renderInspectorStage(item) {
           </div>
           <div class="box">
             <div class="box-label">Thông Số Đấu Kỹ</div>
-            <div style="font-size:11px; text-align:center;">QI ${item.qi_cost} · CD ${item.cooldown}s · R${item.unlock_realm}<br>${Math.round((item.atk_ratio||1)*100)}% ATK + ${Math.round((item.soul_ratio||0)*100)}% SOUL · ${item.radius_px}px</div>
+            <div style="font-size:11px; text-align:center;">QI ${item.qi_cost} · CD ${item.cooldown}s · R${item.unlock_realm} · ⏱ <b>${Number(item.vfx_duration || 2.0).toFixed(1)}s</b><br>${Math.round((item.atk_ratio||1)*100)}% ATK + ${Math.round((item.soul_ratio||0)*100)}% SOUL · ${item.radius_px}px</div>
           </div>
         </div>
         <div class="card-panel" style="margin-top:8px;">
-          <div class="box-label" style="margin-bottom:6px;">Lưới 4×4 (${selectedTier.toUpperCase()})</div>
-          ${sheetUrl ? `<img src="${sheetUrl}" class="px-img" style="width:100%; max-width:420px;">` : `<span style="color:var(--muted)">Chưa có VFX sheet</span>`}
+          <div class="box-label" style="margin-bottom:6px;">Lưới 4×4 (${selectedTier.toUpperCase()}${sheetDim ? " · " + sheetDim : ""})</div>
+          ${sheetUrl ? `<img src="${sheetUrl}" style="width:100%; max-width:420px; border:1px solid rgba(255,255,255,0.12); background:#070b11;">` : `<span style="color:var(--muted)">Chưa có VFX sheet</span>`}
         </div>`;
     }
   } else if (activeSection === "gear_items") {
@@ -1845,6 +1914,19 @@ function drawInspectorCanvas() {
 
   // Skills & Flames
   const poseObj = DATA.player_poses[selectedPoseIdx] || DATA.player_poses[0];
+  if (item._kind === "flame" && (flameViewMode === "halo" || flameViewMode === "both")) {
+    const hIm = loadImg(item.vfx_url || "");
+    if (hIm && hIm.complete && hIm.naturalWidth > 0) {
+      const hf = animFrame % 16;
+      const hw = hIm.naturalWidth / 4, hh = hIm.naturalHeight / 4;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(hIm, (hf % 4)*hw, Math.floor(hf / 4)*hh, hw, hh, cx - 105, footY - 190, 210, 210);
+      ctx.restore();
+    }
+  }
   const pIm = loadImg(poseObj && poseObj.sheet_url ? poseObj.sheet_url : DATA.player_idle_url);
   if (pIm && pIm.complete && pIm.naturalWidth > 0) {
     const rows = (poseObj && poseObj.sheet_url) ? 4 : 2;
@@ -1853,17 +1935,54 @@ function drawInspectorCanvas() {
     const dw = cw * 2.0, dh = ch * 2.0;
     ctx.drawImage(pIm, (fi % 4)*cw, Math.floor(fi / 4)*ch, cw, ch, cx - dw*0.5, footY - dh + 18, dw, dh);
   }
-  const vSrc = item._kind === "flame" ? (item.vfx_url || "") : ((item.vfx_tiers && (item.vfx_tiers[selectedTier] || item.vfx_tiers.lv1)) || item.vfx_url || "");
-  const vIm = loadImg(vSrc);
-  if (vIm && vIm.complete && vIm.naturalWidth > 0) {
-    const vf = animFrame % 16;
-    const vw = vIm.naturalWidth / 4, vh = vIm.naturalHeight / 4;
-    const boost = selectedTier === "lv20" ? 1.28 : (selectedTier === "lv15" ? 1.22 : (selectedTier === "lv10" ? 1.15 : (selectedTier === "lv5" ? 1.08 : 1.0)));
-    const dw = 240 * boost, dh = 240 * boost;
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.drawImage(vIm, (vf % 4)*vw, Math.floor(vf / 4)*vh, vw, vh, cx - dw*0.5, footY - dh*0.62, dw, dh);
-    ctx.restore();
+  const drawVfx = item._kind !== "flame" || flameViewMode === "skill" || flameViewMode === "both";
+  if (drawVfx) {
+    const vSrc = item._kind === "flame" ? (item.skill_vfx_url || "") : ((item.vfx_tiers && (item.vfx_tiers[selectedTier] || item.vfx_tiers.lv1)) || item.vfx_url || "");
+    const vIm = loadImg(vSrc);
+    if (vIm && vIm.complete && vIm.naturalWidth > 0) {
+      const vw = vIm.naturalWidth / 4, vh = vIm.naturalHeight / 4;
+      const boost = item._kind === "flame" ? 1.15 : (selectedTier === "lv20" ? 1.28 : (selectedTier === "lv15" ? 1.22 : (selectedTier === "lv10" ? 1.15 : (selectedTier === "lv5" ? 1.08 : 1.0))));
+      const durSec = item._kind === "flame" ? Number((item.flame_skill && item.flame_skill.vfx_duration) || 2.5) : Number(item.vfx_duration || 2.0);
+      let fa = animFrame % 16, fb = fa, bl = 0, alphaEnv = 0.98, pulse = 1.0, stageTxt = "";
+      if (animPlaying) {
+        const elSec = ((performance.now() - vfxPlayStartMs) * 0.001) % durSec;
+        const intro = Math.min(0.42, Math.max(0.26, durSec * 0.22));
+        const outro = Math.min(0.54, Math.max(0.34, durSec * 0.24));
+        const susEnd = Math.max(intro + 0.1, durSec - outro);
+        const fadeIn = Math.min(1, elSec / 0.06);
+        if (elSec < intro) {
+          const p = (elSec / intro) * 8.0;
+          fa = Math.min(8, Math.floor(p)); fb = Math.min(8, fa + 1); bl = p - fa;
+          alphaEnv = fadeIn; pulse = 0.88 + 0.14 * (elSec / intro); stageTxt = "Khởi";
+        } else if (elSec < susEnd) {
+          const sT = elSec - intro;
+          const ph = (sT * 7.5) % 4.0;
+          const i0 = Math.floor(ph) % 4, i1 = (i0 + 1) % 4;
+          fa = 8 + i0; fb = 8 + i1; bl = ph - Math.floor(ph);
+          const rem = susEnd - elSec;
+          if (rem < 0.12) { fb = 12; bl = 1 - rem / 0.12; }
+          alphaEnv = 1.0; pulse = 1.02 + 0.03 * Math.sin(sT * 5.2); stageTxt = "Duy trì";
+        } else {
+          const ou = Math.min(1, (elSec - susEnd) / Math.max(0.01, durSec - susEnd));
+          const p = 12.0 + ou * 3.0;
+          fa = Math.min(15, Math.floor(p)); fb = Math.min(15, fa + 1); bl = p - fa;
+          alphaEnv = Math.max(0, 1 - Math.pow(ou, 1.45)); pulse = 1.04 - 0.1 * ou; stageTxt = "Tan";
+        }
+        if (lbl) lbl.textContent = `F${fa}/15 · ${stageTxt} (${elSec.toFixed(1)}/${durSec.toFixed(1)}s)`;
+      }
+      const dw = 240 * boost * pulse, dh = 240 * boost * pulse;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = Math.max(0, alphaEnv * (1 - bl));
+      ctx.drawImage(vIm, (fa % 4)*vw, Math.floor(fa / 4)*vh, vw, vh, cx - dw*0.5, footY - dh*0.62, dw, dh);
+      if (bl > 0.01 && fb !== fa) {
+        ctx.globalAlpha = Math.max(0, alphaEnv * bl);
+        ctx.drawImage(vIm, (fb % 4)*vw, Math.floor(fb / 4)*vh, vw, vh, cx - dw*0.5, footY - dh*0.62, dw, dh);
+      }
+      ctx.restore();
+    }
   }
 }
 
@@ -1872,10 +1991,12 @@ function renderInspectorCatalog(list, selId) {
   grid.innerHTML = list.map(x => {
     const isSel = x.id === selId;
     const thumb = x.icon_url || x.sheet_url || x.vfx_url || x.base_tile_url || "";
-    const sub = x.element_scope ? `${x.id} · ${x.element_scope}` : (x.realm_label || x.zone_badge || x.cat || x.role || x.id);
+    const sub = x._kind === "flame"
+      ? `[X] ${(x.flame_skill && x.flame_skill.name) || "Hỏa Kỹ"} · ⏱ ${Number((x.flame_skill&&x.flame_skill.vfx_duration)||2.5).toFixed(1)}s`
+      : (x.element_scope ? `${x.is_wide ? "⚡2048" : "HD"} · ⏱ ${Number(x.vfx_duration||2.0).toFixed(1)}s · ${(x.ready_tiers||[]).length}/5 mốc` : (x.realm_label || x.zone_badge || x.cat || x.role || x.id));
     return `
       <div class="card-item ${isSel ? "selected" : ""}" onclick="selectInspectorItem('${x.id}')">
-        ${thumb ? `<img src="${thumb}" width="42" height="42" class="px-img" style="object-fit:contain;">` : `<div style="width:42px;height:42px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;">${activeSection==="maps"?"🗺":"✦"}</div>`}
+        ${thumb ? `<img src="${thumb}" width="42" height="42" class="${x._kind==="flame"||x._kind==="skill"?"":"px-img"}" style="object-fit:contain; border-radius:6px; background:#070b11;">` : `<div style="width:42px;height:42px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;">${activeSection==="maps"?"🗺":"✦"}</div>`}
         <div class="card-meta">
           <div class="card-title">${x.is_boss ? "☠ " : ""}${x.name}</div>
           <div class="card-sub">${sub}</div>
@@ -1884,7 +2005,7 @@ function renderInspectorCatalog(list, selId) {
   }).join("");
 }
 
-window.selectInspectorItem = id => { selectedIdBySection[activeSection] = id; animFrame = 0; renderInspector(); };
+window.selectInspectorItem = id => { selectedIdBySection[activeSection] = id; animFrame = 0; vfxPlayStartMs = performance.now(); renderInspector(); };
 window.jumpToMap = zid => { subFilter = "all"; subFilter2 = "all"; selectedIdBySection.maps = zid; setSection("maps"); };
 window.tryGearOnHero = (gid, slot) => { dressState.eq[slot] = gid; dressState.flash = 1.0; setSection("character"); setCharSub("dress"); };
 
@@ -2304,7 +2425,7 @@ function renderOverview() {
           <div class="box-label">Cách 1: Demo 1-Click (Không cần mở Server)</div>
           <div>• Chạy file <code>CHAY_DEMO_PREVIEW.bat</code> ở thư mục gốc dự án.</div>
           <div>• Hoặc mở <code>CHAY_CLIENT.bat</code> → bấm nút <b>⚡ Vào Demo Preview</b> ở Sảnh.</div>
-          <div>• Tự mở bảng <b>Demo Studio [F9]</b> để tung 57 Đấu Kỹ, dịch chuyển 64 Map, gọi 130 Quái/Boss, đổi 28 Dị Hỏa.</div>
+          <div>• Tự mở bảng <b>Demo Studio [F9]</b> để tung 57 Đấu Kỹ (165 sheet Wide 2048×2048 sắc nét), dùng <b>28 Tuyệt Kỹ Dị Hỏa [X]</b> (icon 96×96 + VFX 2048×2048), dịch chuyển 64 Map, gọi 130 Quái/Boss.</div>
         </div>
         <div class="box" style="align-items:flex-start;">
           <div class="box-label">Cách 2: Tài Khoản Full trên Dedicated Server</div>
@@ -2382,9 +2503,9 @@ function loop(now) {
   if ((now - lastTick) >= (1000 / animFps)) {
     lastTick = now;
     if (animPlaying || modPlaying) animFrame = (animFrame + 1) % 16;
-    if (activeSection !== "character" && activeSection !== "overview") drawInspectorCanvas();
     if (activeSection === "character" && dressState.sub === "modular") drawModularCanvas();
   }
+  if (activeSection !== "character" && activeSection !== "overview") drawInspectorCanvas();
   if (activeSection === "character") {
     if (dressState.sub === "dress") {
       drawTieuViem(document.getElementById("dressMainCanvas").getContext("2d"), 260, 260, dressState.eq, {

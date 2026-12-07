@@ -10,6 +10,8 @@ var suppression_rules: Dictionary = {}
 
 var flames_by_id: Dictionary = {}
 var flames_ordered: Array = []
+var flame_skills_by_id: Dictionary = {}
+var flame_skills_by_flame_id: Dictionary = {}
 var skills_by_id: Dictionary = {}
 var skills_ordered: Array = []
 var items_by_id: Dictionary = {}
@@ -72,6 +74,7 @@ func _setup_input_map() -> void:
 	_bind_key("skill_e", KEY_E)
 	_bind_key("skill_r", KEY_R)
 	_bind_key("skill_f", KEY_F)
+	_bind_key("flame_skill", KEY_X)
 	_bind_key("toggle_quests", KEY_J)
 	_bind_key("toggle_gear", KEY_I)
 	_bind_key("toggle_skills", KEY_K)
@@ -132,10 +135,22 @@ func _load_shared_databases() -> void:
 	var f_data: Dictionary = _load_json_dict("res://data/flames.json")
 	flames_by_id.clear()
 	flames_ordered = []
+	flame_skills_by_id.clear()
+	flame_skills_by_flame_id.clear()
 	for entry in f_data.get("flames", []):
 		if entry is Dictionary:
-			flames_ordered.append(entry)
-			flames_by_id[str(entry.get("id", ""))] = entry
+			var f_ent: Dictionary = entry as Dictionary
+			var fid: String = str(f_ent.get("id", ""))
+			flames_ordered.append(f_ent)
+			flames_by_id[fid] = f_ent
+			var fsk_raw: Variant = f_ent.get("flame_skill", {})
+			if fsk_raw is Dictionary and not (fsk_raw as Dictionary).is_empty():
+				var fsk: Dictionary = (fsk_raw as Dictionary).duplicate(true)
+				fsk["flame_id"] = fid
+				fsk["element_scope"] = "flame"
+				fsk["category"] = _infer_skill_category(str(fsk.get("behavior", "flame_mortal_spark")))
+				flame_skills_by_id[str(fsk.get("id", ""))] = fsk
+				flame_skills_by_flame_id[fid] = fsk
 
 	var s_data: Dictionary = _load_json_dict("res://data/skills.json")
 	skills_by_id.clear()
@@ -1050,7 +1065,9 @@ func get_enemy_def(enemy_id: String) -> Dictionary:
 
 
 func get_skill_def(skill_id: String) -> Dictionary:
-	return skills_by_id.get(skill_id, {}) as Dictionary
+	if skills_by_id.has(skill_id):
+		return skills_by_id.get(skill_id, {}) as Dictionary
+	return flame_skills_by_id.get(skill_id, {}) as Dictionary
 
 
 func get_skill_stats_at_level(skill_id: String, level: int = 1) -> Dictionary:
@@ -1061,15 +1078,15 @@ func _infer_skill_category(behavior: String) -> String:
 	match behavior:
 		"flame_dash", "thunder_blink", "wing_cyclone", "wind_haste_buff":
 			return "mobility"
-		"pull_pulse", "sonic_stun", "golden_roar", "space_lock", "spatial_giant_palm", "yellow_springs_wrath", "ice_shards", "ice_dragon_lance", "frost_shatter_nova", "wood_vine_root":
+		"pull_pulse", "sonic_stun", "golden_roar", "space_lock", "spatial_giant_palm", "yellow_springs_wrath", "ice_shards", "ice_dragon_lance", "frost_shatter_nova", "wood_vine_root", "flame_yinyang_pull", "flame_thunder_paralyze", "flame_slow_cloud", "flame_dragon_stun", "flame_frost_burn":
 			return "control"
-		"flame_shield", "flame_buff", "flame_buff_tier2", "flame_buff_tier3", "xiao_clan_crest", "emperor_soul_avatar", "ice_shield", "thunder_overdrive", "wood_party_heal", "wood_bark_shield":
+		"flame_shield", "flame_buff", "flame_buff_tier2", "flame_buff_tier3", "xiao_clan_crest", "emperor_soul_avatar", "ice_shield", "thunder_overdrive", "wood_party_heal", "wood_bark_shield", "flame_earth_shield", "flame_guard_aura", "flame_life_bloom":
 			return "buff_shield"
-		"poison_palm", "glazed_lotus_vortex", "yellow_springs_palm", "poison_needles", "poison_detonate":
+		"poison_palm", "glazed_lotus_vortex", "yellow_springs_palm", "poison_needles", "poison_detonate", "flame_poison_corrode", "flame_chain_plague", "flame_inner_burn", "flame_qi_void_burn":
 			return "dot_debuff"
-		"flame_clone", "thunder_clone", "ten_golden_puppets", "purifying_lotus_array", "flame_plaza_seal", "glacier_domain", "wind_cyclone_zone", "poison_fog_zone", "wood_thorn_domain":
+		"flame_clone", "thunder_clone", "ten_golden_puppets", "purifying_lotus_array", "flame_plaza_seal", "glacier_domain", "wind_cyclone_zone", "poison_fog_zone", "wood_thorn_domain", "flame_pack_rush", "flame_lava_lotus_zone":
 			return "summon_zone"
-		"fire_lotus_ult", "reincarnation_fire_disc", "myriad_flames_meteor", "eternal_ruler_cleave", "genesis_fire_lotus", "wind_sword_storm", "woeful_poison_body", "wood_genesis_bloom":
+		"fire_lotus_ult", "reincarnation_fire_disc", "myriad_flames_meteor", "eternal_ruler_cleave", "genesis_fire_lotus", "wind_sword_storm", "woeful_poison_body", "wood_genesis_bloom", "flame_purify_boss", "flame_blackhole_drain", "flame_emperor_domain":
 			return "ultimate"
 		_:
 			return "burst"
@@ -1161,6 +1178,10 @@ func get_item_def(item_id: String) -> Dictionary:
 
 func get_flame_def(flame_id: String) -> Dictionary:
 	return flames_by_id.get(flame_id, {}) as Dictionary
+
+
+func get_flame_skill_def(flame_id: String) -> Dictionary:
+	return flame_skills_by_flame_id.get(flame_id, {}) as Dictionary
 
 
 func get_recipe_def(recipe_id: String) -> Dictionary:

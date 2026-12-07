@@ -64,7 +64,7 @@ func clear_all() -> void:
 
 func init_player(peer_id: int) -> void:
 	player_atk_cds[peer_id] = 0.0
-	player_skill_cds[peer_id] = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0 }
+	player_skill_cds[peer_id] = { "Q": 0.0, "E": 0.0, "R": 0.0, "F": 0.0, "X": 0.0 }
 	player_combo_step[peer_id] = 0
 	player_combo_timer[peer_id] = 0.0
 	player_buffs[peer_id] = {}
@@ -147,6 +147,8 @@ func get_player_dmg_taken_mult(peer_id: int) -> float:
 		m *= 0.75
 	if buffs.has("ice_shield"):
 		m *= 0.85
+	if buffs.has("flame_guard_aura"):
+		m *= 0.70
 	if net != null and net.endgame_svc != null:
 		var tb: Dictionary = net.endgame_svc.get_tower_bonuses(peer_id)
 		m *= maxf(0.40, 1.0 - float(tb.get("dmg_red", 0.0)))
@@ -157,6 +159,8 @@ func get_player_crit_bonus(peer_id: int) -> float:
 	var buffs: Dictionary = player_buffs.get(peer_id, {}) as Dictionary
 	if buffs.has("thunder_overdrive"):
 		return 0.35 + float((buffs["thunder_overdrive"] as Dictionary).get("bonus_add", 0.0))
+	if buffs.has("flame_crit_burst"):
+		return 0.35
 	return 0.0
 
 
@@ -631,6 +635,7 @@ func _tick_summon_zones(delta: float) -> void:
 				"skill_level": sz_lv,
 				"vfx_type": str(sz.get("vfx_type", "flame_clone")),
 				"skill_name": "",
+				"is_zone_pulse": true,
 				"x": center.x,
 				"y": center.y,
 				"dx": 1.0,
@@ -1068,7 +1073,8 @@ static func resolve_skill_cast_pose(skill_id: String, behavior: String) -> Strin
 	] or behavior in [
 		"flame_shield", "flame_buff", "flame_buff_tier2", "flame_buff_tier3",
 		"ice_shield", "thunder_overdrive", "woeful_poison_body",
-		"wood_bark_shield", "wood_party_heal", "xiao_clan_crest", "ten_golden_puppets"
+		"wood_bark_shield", "wood_party_heal", "xiao_clan_crest", "ten_golden_puppets",
+		"flame_earth_shield", "flame_guard_aura", "flame_life_bloom"
 	]:
 		return "cast_buff"
 	if skill_id in [
@@ -1078,6 +1084,9 @@ static func resolve_skill_cast_pose(skill_id: String, behavior: String) -> Strin
 		"hoang_tuyen_thien_no", "bang_phong_van_ly", "thien_suong_bang_ha_tran",
 		"phong_cuc_lac_nhat", "van_moc_truong_sinh_quyet",
 		"hoa_lien_phan_than", "tam_thien_loi_huyen_than"
+	] or behavior in [
+		"flame_purify_boss", "flame_blackhole_drain", "flame_emperor_domain",
+		"flame_dragon_stun", "flame_crit_burst", "flame_shield_break", "flame_qi_void_burn"
 	]:
 		return "cast_ult"
 	return "cast_palm"
@@ -1128,6 +1137,44 @@ func handle_player_skill(peer_id: int, slot_key: String, aim_dir: Vector2) -> vo
 		var cd_val: float = maxf(maxf(1.5, base_cd_raw * 0.42), eff_cd_raw * (1.0 - prof.cooldown_red) * get_player_cd_mult(peer_id))
 		cds[slot_key] = cd_val
 		net._send_skill_cooldown(peer_id, slot_key, cd_val)
+
+	_execute_skill_def(prof, eff_sdef, aim_dir)
+
+
+func handle_player_flame_skill(peer_id: int, aim_dir: Vector2) -> void:
+	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
+	if prof == null or prof.is_dead:
+		return
+	var no_cd_mode: bool = bool(prof.story_flags.get("gm_no_cd", false))
+	if not player_skill_cds.has(peer_id):
+		init_player(peer_id)
+	var cds: Dictionary = player_skill_cds[peer_id]
+	if not no_cd_mode and float(cds.get("X", 0.0)) > 0.0:
+		return
+
+	var fid: String = prof.active_flame_id if prof.active_flame_id != "" else "pham_hoa"
+	var sdef: Dictionary = MmoDatabase.get_flame_skill_def(fid)
+	if sdef.is_empty():
+		return
+	var skill_id: String = str(sdef.get("id", "fskill_%s" % fid))
+	var sk_lv: int = prof.get_skill_level(skill_id)
+	var eff_sdef: Dictionary = SkillProgression.get_effective_skill_stats(sdef, sk_lv)
+	var qi_cost: float = 0.0 if no_cd_mode else float(eff_sdef.get("qi_cost", 15.0))
+	if prof.qi < qi_cost:
+		net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -68), "Không đủ Đấu Khí!", "#4CC9F0")
+		return
+
+	if no_cd_mode:
+		prof.qi = prof.max_qi
+		cds["X"] = 0.0
+		net._send_skill_cooldown(peer_id, "X", 0.0)
+	else:
+		prof.qi = maxf(0.0, prof.qi - qi_cost)
+		var base_cd_raw: float = maxf(1.5, float(sdef.get("cooldown", 8.0)))
+		var eff_cd_raw: float = float(eff_sdef.get("cooldown", base_cd_raw))
+		var cd_val: float = maxf(maxf(1.5, base_cd_raw * 0.42), eff_cd_raw * (1.0 - prof.cooldown_red) * get_player_cd_mult(peer_id))
+		cds["X"] = cd_val
+		net._send_skill_cooldown(peer_id, "X", cd_val)
 
 	_execute_skill_def(prof, eff_sdef, aim_dir)
 
@@ -1677,6 +1724,175 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			opts["ignore_def"] = true
 			_heal_caster_and_allies(prof, 0.35, rad, 0.40, 0.0, false, 0.0)
 			poise_val = 90.0
+		# --- 28 KỸ NĂNG RIÊNG CỦA DỊ HỎA / THÚ HỎA [X] ---
+		"flame_mortal_spark", "flame_beast_nova":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 75.0
+			opts["burn_dps"] = maxf(10.0, prof.soul * 0.55 + eff_atk * 0.18)
+			opts["burn_dur"] = 3.5
+			poise_val = 34.0
+		"flame_beast_chain":
+			vfx_type = "flame_skill_cast"
+			custom_damage_handled = true
+			var fjumps: int = int(eff_sdef.get("max_jumps", 3))
+			_cast_chain_lightning(prof, dir, rad, dmg * 0.85, 36.0 * float(eff_sdef.get("poise_mult", 1.0)), realm_pen, fjumps, sk_lv, hit_meta, opts)
+		"flame_synth_lotus":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 115.0
+			opts["qi_refund_per_hit"] = maxi(4, int(opts.get("qi_refund_per_hit", 0)) + 4)
+			opts["burn_dps"] = maxf(16.0, prof.soul * 0.75 + eff_atk * 0.25)
+			opts["burn_dur"] = 4.0
+			poise_val = 46.0
+		"flame_poison_corrode", "flame_chain_plague":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 105.0
+			opts["def_shred_pct"] = 0.25 if behavior == "flame_poison_corrode" else 0.20
+			opts["def_shred_dur"] = 6.0
+			opts["poison_dps"] = maxf(18.0, prof.soul * 0.90 + eff_atk * 0.30)
+			opts["poison_dur"] = 6.0
+			opts["poison_stacks_add"] = 2
+			opts["poison_explode"] = (behavior == "flame_chain_plague")
+			poise_val = 44.0
+		"flame_earth_shield":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos
+			follow_actor = true
+			var e_sh: float = roundf(prof.max_hp * 0.15)
+			_grant_player_buff(prof, "flame_earth_shield", maxf(4.5, buff_dur), "🛡 Huyền Hoàng Thuẫn", el_col, e_sh)
+			poise_val = 52.0
+		"flame_pack_rush":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 115.0
+			_spawn_summon_zone(prof, center, rad, maxf(3.0, buff_dur), 1.15, dmg * 0.42, "flame_skill_cast", el_col, false, 0.0, prof.soul * 0.6, true, "flame_skill_cast")
+			poise_val = 48.0
+		"flame_yinyang_pull":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 120.0
+			pull_in = true
+			stun_s = maxf(stun_s, 1.2)
+			poise_val = 56.0
+		"flame_lava_lotus_zone":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 125.0
+			opts["burn_dps"] = maxf(24.0, prof.soul * 1.1 + eff_atk * 0.32)
+			opts["burn_dur"] = 4.0
+			_spawn_summon_zone(prof, center, rad * 0.9, maxf(3.0, buff_dur), 1.0, dmg * 0.35, "flame_skill_cast", el_col, false, 0.0, opts["burn_dps"], false, "")
+			poise_val = 58.0
+		"flame_thunder_paralyze", "flame_dragon_stun":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 120.0
+			stun_s = maxf(stun_s, 2.0 if behavior == "flame_dragon_stun" else 1.2)
+			opts["boss_stun_ok"] = (behavior == "flame_dragon_stun")
+			poise_val = 68.0
+		"flame_meteor_shards":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 130.0
+			hit_centers = [center, center + Vector2(rad * 0.55, 0), center - Vector2(rad * 0.55, 0)]
+			dmg *= 0.65
+			poise_val = 54.0
+		"flame_slow_cloud":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 120.0
+			opts["slow_dur"] = maxf(4.0, buff_dur)
+			_spawn_summon_zone(prof, center, rad, maxf(3.5, buff_dur), 1.1, dmg * 0.30, "flame_skill_cast", el_col, false, 0.0, prof.soul * 0.7, false, "", {"slow_dur": 2.5})
+			poise_val = 48.0
+		"flame_tsunami_shred":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 135.0
+			opts["def_shred_pct"] = 0.25
+			opts["def_shred_dur"] = 5.0
+			poise_val = 62.0
+		"flame_inner_burn", "flame_qi_void_burn":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 130.0
+			opts["def_shred_pct"] = 0.40 if behavior == "flame_inner_burn" else 0.55
+			opts["def_shred_dur"] = 5.0
+			opts["burn_dps"] = maxf(32.0, prof.soul * 1.45 + eff_atk * 0.42)
+			opts["burn_dur"] = 5.0
+			if behavior == "flame_qi_void_burn":
+				opts["ignore_def"] = true
+			poise_val = 66.0
+		"flame_guard_aura":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos
+			follow_actor = true
+			_grant_player_buff(prof, "flame_guard_aura", maxf(4.0, buff_dur), "🛡 Quy Linh -30% DMG", el_col, roundf(prof.max_hp * 0.12))
+			poise_val = 54.0
+		"flame_frost_burn":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 125.0
+			stun_s = maxf(stun_s, 1.1)
+			opts["slow_dur"] = 5.0
+			opts["burn_dps"] = maxf(28.0, prof.soul * 1.25 + eff_atk * 0.35)
+			opts["burn_dur"] = 5.0
+			poise_val = 64.0
+		"flame_soul_wind":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 130.0
+			stun_s = maxf(stun_s, 1.4)
+			dmg += prof.soul * 1.2
+			poise_val = 64.0
+		"flame_star_heal":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos
+			var st_heal: float = roundf(prof.max_hp * 0.12)
+			prof.hp = minf(prof.max_hp, prof.hp + st_heal)
+			net._broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -82), "+%d HP (Tinh Không)" % int(st_heal), "#F72585")
+			poise_val = 66.0
+		"flame_karma_scaling":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 130.0
+			var k_entry: Dictionary = prof.get_skill_mastery_entry(skill_id)
+			var k_bonus: float = minf(0.45, float(int(k_entry.get("kills", 0))) * 0.005)
+			dmg *= (1.0 + k_bonus)
+			poise_val = 70.0
+		"flame_shield_break":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 135.0
+			opts["break_shield"] = true
+			opts["def_shred_pct"] = 0.60
+			opts["def_shred_dur"] = 6.0
+			opts["vuln_dur"] = 5.0
+			opts["vuln_mult"] = 1.30
+			stun_s = maxf(stun_s, 1.5)
+			poise_val = 180.0
+		"flame_crit_burst":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 135.0
+			opts["crit_bonus"] = float(opts.get("crit_bonus", 0.0)) + 0.40
+			poise_val = 74.0
+		"flame_life_bloom":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos
+			follow_actor = true
+			_heal_caster_and_allies(prof, 0.25, rad, 0.15, 0.0, true, maxf(4.0, buff_dur))
+			poise_val = 58.0
+		"flame_purify_boss":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos
+			opts["ignore_def"] = true
+			opts["boss_stun_ok"] = true
+			opts["purify_boss"] = true
+			stun_s = maxf(stun_s, 2.0)
+			poise_val = 96.0
+		"flame_blackhole_drain":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos + dir * 145.0
+			pull_in = true
+			opts["lifesteal_pct"] = 0.14
+			opts["qi_refund_per_hit"] = maxi(5, int(opts.get("qi_refund_per_hit", 0)) + 5)
+			_spawn_summon_zone(prof, center, rad, maxf(3.5, buff_dur), 0.95, dmg * 0.34, "flame_skill_cast", el_col, false, 0.30, prof.soul * 1.3, true, "flame_skill_cast", {"pull_in": true})
+			poise_val = 92.0
+		"flame_emperor_domain":
+			vfx_type = "flame_skill_cast"
+			center = prof.pos
+			opts["ignore_def"] = true
+			opts["boss_stun_ok"] = true
+			opts["purify_boss"] = true
+			opts["burn_dps"] = maxf(45.0, prof.soul * 1.8 + eff_atk * 0.5)
+			opts["burn_dur"] = 6.0
+			_spawn_summon_zone(prof, center, rad, maxf(4.0, buff_dur), 1.15, dmg * 0.32, "flame_skill_cast", el_col, false, 0.55, opts["burn_dps"], true, "flame_skill_cast")
+			poise_val = 115.0
 		_:
 			vfx_type = "toai_thach"
 
@@ -1699,14 +1915,20 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			_grant_player_buff(prof, "dash_shield_m15", 2.5, "✦ Thân Pháp Thuẫn", el_col, d_sh)
 
 		var cast_pose: String = resolve_skill_cast_pose(skill_id, behavior)
+		var is_fskill: bool = skill_id.begins_with("fskill_")
+		var payload_fid: String = str(eff_sdef.get("flame_id", prof.active_flame_id)) if is_fskill else prof.active_flame_id
+		if payload_fid == "":
+			payload_fid = prof.active_flame_id
+		var vfx_dur_val: float = SkillProgression.get_vfx_duration(eff_sdef, SkillProgression.get_milestone_tier(sk_lv))
 		var vfx_payload: Dictionary = {
-			"kind": "skill",
+			"kind": "flame_skill" if is_fskill else "skill",
 			"peer_id": peer_id,
 			"skill_id": skill_id,
 			"skill_level": sk_lv,
 			"cast_pose": cast_pose,
-			"flame_id": prof.active_flame_id,
+			"flame_id": payload_fid,
 			"vfx_type": vfx_type,
+			"vfx_duration": vfx_dur_val,
 			"skill_name": str(eff_sdef.get("name", "Đấu Kỹ")).split(" (")[0],
 			"x": start_pos.x if has_trail else center.x,
 			"y": start_pos.y if has_trail else center.y,
@@ -1717,6 +1939,12 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			"color_hex": el_col,
 			"follow_actor": follow_actor
 		}
+		if is_fskill:
+			var fdef_v: Dictionary = MmoDatabase.get_flame_def(payload_fid)
+			if not fdef_v.is_empty():
+				vfx_payload["color_hex"] = str(fdef_v.get("mid_hex", el_col))
+				vfx_payload["core_hex"] = str(fdef_v.get("core_hex", "#FFF3B0"))
+				vfx_payload["outer_hex"] = str(fdef_v.get("outer_hex", "#9E2A2B"))
 		if has_trail:
 			vfx_payload["end_x"] = end_pos.x
 			vfx_payload["end_y"] = end_pos.y
@@ -1755,6 +1983,12 @@ func _cast_chain_lightning(
 	out_meta: Dictionary = {},
 	base_opts: Dictionary = {}
 ) -> void:
+	var c_sid: String = str(base_opts.get("skill_id", "loi_ho_bao_liet"))
+	var c_sdef: Dictionary = MmoDatabase.get_skill_def(c_sid)
+	var c_is_fskill: bool = c_sid.begins_with("fskill_")
+	var c_fid: String = str(c_sdef.get("flame_id", prof.active_flame_id)) if c_is_fskill else prof.active_flame_id
+	var c_name: String = str(c_sdef.get("name", "LÔI HỒ BẠO LIỆT")).split(" (")[0].to_upper()
+	var c_dur: float = SkillProgression.get_vfx_duration(c_sdef, SkillProgression.get_milestone_tier(skill_level))
 	var zid: String = prof.zone_id
 	ensure_zone_populated(zid)
 	var cur_origin: Vector2 = prof.pos
@@ -1784,7 +2018,7 @@ func _cast_chain_lightning(
 		var jump_scale: float = pow(0.88, float(jumps))
 		var jump_opts: Dictionary = base_opts.duplicate()
 		jump_opts["realm_pen"] = realm_pen
-		jump_opts["skill_id"] = "loi_ho_bao_liet"
+		jump_opts["skill_id"] = c_sid
 		jump_opts["skill_level"] = skill_level
 		jump_opts["max_targets"] = 1
 		var seg_meta: Dictionary = { "hit_pts": [], "eligible_hits": 0 }
@@ -1792,23 +2026,24 @@ func _cast_chain_lightning(
 		if not out_meta.is_empty():
 			out_meta["eligible_hits"] = int(out_meta.get("eligible_hits", 0)) + int(seg_meta.get("eligible_hits", 0))
 		net._broadcast_combat_vfx(zid, {
-			"kind": "skill",
+			"kind": "flame_skill" if c_is_fskill else "skill",
 			"peer_id": prof.peer_id,
-			"skill_id": "loi_ho_bao_liet",
+			"skill_id": c_sid,
 			"skill_level": skill_level,
 			"cast_pose": "cast_palm",
-			"flame_id": prof.active_flame_id,
+			"flame_id": c_fid,
 			"vfx_type": "chain_lightning",
-			"skill_name": "LÔI HỒ BẠO LIỆT" if jumps == 0 else "",
+			"vfx_duration": c_dur if jumps == 0 else minf(c_dur, 1.3),
+			"skill_name": c_name if jumps == 0 else "",
 			"x": cur_origin.x,
 			"y": cur_origin.y,
 			"end_x": tgt_pos.x,
 			"end_y": tgt_pos.y,
 			"dx": seg_dir.x,
 			"dy": seg_dir.y,
-			"radius": 90.0,
+			"radius": 90.0 if not c_is_fskill else rad * 0.65,
 			"hit_pts": seg_meta.get("hit_pts", []),
-			"color_hex": "#C77DFF",
+			"color_hex": "#70D6FF" if c_is_fskill else "#C77DFF",
 			"follow_actor": false
 		})
 		cur_origin = tgt_pos
@@ -1816,23 +2051,24 @@ func _cast_chain_lightning(
 	if jumps == 0:
 		var end_p: Vector2 = prof.pos + dir * 190.0
 		net._broadcast_combat_vfx(zid, {
-			"kind": "skill",
+			"kind": "flame_skill" if c_is_fskill else "skill",
 			"peer_id": prof.peer_id,
-			"skill_id": "loi_ho_bao_liet",
+			"skill_id": c_sid,
 			"skill_level": skill_level,
 			"cast_pose": "cast_palm",
-			"flame_id": prof.active_flame_id,
+			"flame_id": c_fid,
 			"vfx_type": "chain_lightning",
-			"skill_name": "LÔI HỒ BẠO LIỆT",
+			"vfx_duration": c_dur,
+			"skill_name": c_name,
 			"x": prof.pos.x,
 			"y": prof.pos.y,
 			"end_x": end_p.x,
 			"end_y": end_p.y,
 			"dx": dir.x,
 			"dy": dir.y,
-			"radius": 110.0,
+			"radius": 110.0 if not c_is_fskill else rad * 0.75,
 			"hit_pts": [],
-			"color_hex": "#C77DFF",
+			"color_hex": "#70D6FF" if c_is_fskill else "#C77DFF",
 			"follow_actor": false
 		})
 
@@ -2100,6 +2336,11 @@ func _apply_player_aoe_damage(
 			en["slow_timer"] = maxf(float(en.get("slow_timer", 0.0)), float(opts["slow_dur"]))
 		if float(opts.get("root_dur", 0.0)) > 0.0 and str(en["ai_type"]) != "dummy":
 			en["root_timer"] = maxf(float(en.get("root_timer", 0.0)), float(opts["root_dur"]) * (0.60 if bool(en["is_boss"]) else 1.0))
+		if bool(opts.get("break_shield", false)) and str(en["ai_type"]) != "dummy":
+			en["poise"] = float(en["max_poise"])
+		if bool(opts.get("purify_boss", false)) and bool(en["is_boss"]):
+			en["phase"] = 1
+			en["poise"] = float(en["max_poise"])
 
 		# Đẩy lùi / Hút gom & Choáng / Phá Thế
 		if str(en["ai_type"]) != "dummy":
@@ -2149,6 +2390,11 @@ func _apply_player_aoe_damage(
 				continue
 			if victim.pos.distance_to(center) <= radius + 16.0:
 				already_hit_uids[pvp_key] = true
+				if bool(opts.get("break_shield", false)) or bool(opts.get("purify_boss", false)):
+					victim.shield_hp = 0.0
+				if bool(opts.get("purify_boss", false)) and player_buffs.has(victim.peer_id):
+					(player_buffs[victim.peer_id] as Dictionary).clear()
+					_sync_profile_buffs(victim)
 				var eff_vdef: float = 0.0 if ignore_def else victim.def * 0.4
 				var pvp_dmg: float = maxf(5.0, (pvp_base_dmg - eff_vdef) * pvp_scale)
 				_apply_damage_to_player(victim, pvp_dmg, attacker.display_name, Vector2.ZERO, attacker)

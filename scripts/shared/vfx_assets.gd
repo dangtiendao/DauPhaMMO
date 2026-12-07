@@ -8,6 +8,7 @@ const FLAME_SHADER_PATH: String = "res://assets/shaders/di_hoa_palette.gdshader"
 const CHAR_MOTION_SHADER_PATH: String = "res://assets/shaders/char_motion_polish.gdshader"
 const SPACE_SHOCKWAVE_SHADER_PATH: String = "res://assets/shaders/space_shockwave.gdshader"
 const ENERGY_DISSOLVE_SHADER_PATH: String = "res://assets/shaders/vfx_energy_dissolve.gdshader"
+const VFX_CRISP_ALPHA_SHADER_PATH: String = "res://assets/shaders/vfx_crisp_alpha.gdshader"
 
 static var _glow_dot_tex: Texture2D
 static var _spark_streak_tex: Texture2D
@@ -18,6 +19,7 @@ static var _flame_shader: Shader
 static var _char_motion_shader: Shader
 static var _space_shockwave_shader: Shader
 static var _energy_dissolve_shader: Shader
+static var _vfx_crisp_alpha_shader: Shader
 static var _scale_pop_curve: Curve
 static var _scale_smoke_curve: Curve
 static var _scale_ember_curve: Curve
@@ -131,6 +133,31 @@ static func get_energy_dissolve_shader() -> Shader:
 	if _energy_dissolve_shader == null:
 		_energy_dissolve_shader = load(ENERGY_DISSOLVE_SHADER_PATH)
 	return _energy_dissolve_shader
+
+
+static func get_vfx_crisp_alpha_shader() -> Shader:
+	if _vfx_crisp_alpha_shader == null and ResourceLoader.exists(VFX_CRISP_ALPHA_SHADER_PATH):
+		_vfx_crisp_alpha_shader = load(VFX_CRISP_ALPHA_SHADER_PATH)
+	return _vfx_crisp_alpha_shader
+
+
+static func create_crisp_vfx_material(
+	sharpness: float = 0.28,
+	glow_boost: float = 1.18,
+	tier_col: Color = Color("#FFD166"),
+	tier_strength: float = 0.0
+) -> ShaderMaterial:
+	var sh: Shader = get_vfx_crisp_alpha_shader()
+	if sh == null:
+		return null
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("sharpen_amount", sharpness)
+	mat.set_shader_parameter("alpha_cutoff", 0.03)
+	mat.set_shader_parameter("glow_boost", glow_boost)
+	mat.set_shader_parameter("tier_rim_color", tier_col)
+	mat.set_shader_parameter("tier_rim_strength", tier_strength)
+	return mat
 
 
 static func create_space_shockwave_material() -> ShaderMaterial:

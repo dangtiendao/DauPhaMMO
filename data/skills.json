@@ -12,14 +12,15 @@
       "behavior": "melee_burst",
       "qi_cost": 10,
       "cooldown": 3.5,
-      "atk_ratio": 1.60,
-      "soul_ratio": 0.10,
+      "atk_ratio": 1.6,
+      "soul_ratio": 0.1,
       "radius_px": 95,
       "knockback": 260,
       "realm_pen": 0.05,
       "unlocked_start": true,
       "unlock_source": "Chương 01 — Đấu Kỹ Nhập Môn (Dùng Chung 6 Hệ)",
-      "description": "Đấu kỹ nhập môn phổ thông: Vận Đấu Chi Khí vào lòng bàn tay tung chưởng lực vỡ đá."
+      "description": "Đấu kỹ nhập môn phổ thông: Vận Đấu Chi Khí vào lòng bàn tay tung chưởng lực vỡ đá.",
+      "vfx_duration": 1.1
     },
     {
       "id": "bao_bo",
@@ -39,7 +40,8 @@
       "realm_pen": 0.08,
       "unlocked_start": true,
       "unlock_source": "Chương 01 — Thân Pháp Căn Bản (Dùng Chung 6 Hệ)",
-      "description": "Dồn Đấu Khí nổ dưới lòng bàn chân lao vọt về phía trước, để lại vệt chấn động đánh văng địch."
+      "description": "Dồn Đấu Khí nổ dưới lòng bàn chân lao vọt về phía trước, để lại vệt chấn động đánh văng địch.",
+      "vfx_duration": 1.2
     },
     {
       "id": "hap_xuy_chuong",
@@ -56,10 +58,11 @@
       "soul_ratio": 0.25,
       "radius_px": 200,
       "knockback": -360,
-      "realm_pen": 0.10,
+      "realm_pen": 0.1,
       "unlocked_start": true,
       "unlock_source": "Chương 01 — Phòng Đấu Giá Mễ Đặc Nhĩ (Dùng Chung 6 Hệ)",
-      "description": "Tạo lốc chân không hút gom toàn bộ quái xung quanh vào trước mặt rồi chấn nổ bằng kình lực."
+      "description": "Tạo lốc chân không hút gom toàn bộ quái xung quanh vào trước mặt rồi chấn nổ bằng kình lực.",
+      "vfx_duration": 1.9
     },
     {
       "id": "su_tu_ngam",
@@ -80,7 +83,8 @@
       "realm_pen": 0.18,
       "unlocked_start": true,
       "unlock_source": "Chương 02 — Âm Ba Công Pháp (Dùng Chung 6 Hệ)",
-      "description": "Tiếng gầm Đấu Khí chấn động hồn phách, gây sát thương theo Linh Hồn Lực và LÀM CHOÁNG kẻ địch 1.8 giây!"
+      "description": "Tiếng gầm Đấu Khí chấn động hồn phách, gây sát thương theo Linh Hồn Lực và LÀM CHOÁNG kẻ địch 1.8 giây!",
+      "vfx_duration": 2.0
     },
     {
       "id": "bat_cuc_bang",
@@ -100,7 +104,8 @@
       "realm_pen": 0.22,
       "unlocked_start": false,
       "unlock_source": "Chương 01 — Cận Chiến Ám Kình (Dùng Chung 6 Hệ)",
-      "description": "Lao tới một bước cực nhanh tung cú thúc chỏ nổ 8 tầng Ám Kình xuyên thủng Phòng ngự mục tiêu."
+      "description": "Lao tới một bước cực nhanh tung cú thúc chỏ nổ 8 tầng Ám Kình xuyên thủng Phòng ngự mục tiêu.",
+      "vfx_duration": 1.9
     },
     {
       "id": "diem_phan_phe_lang_xich",
@@ -113,15 +118,16 @@
       "behavior": "flame_wave",
       "qi_cost": 24,
       "cooldown": 6.5,
-      "atk_ratio": 3.00,
+      "atk_ratio": 3.0,
       "soul_ratio": 0.45,
       "radius_px": 78,
       "projectile_speed": 520,
       "knockback": 340,
-      "realm_pen": 0.30,
+      "realm_pen": 0.3,
       "unlocked_start": false,
       "unlock_source": "Hỏa Hệ — Đấu Kỹ Đặc Trưng Khởi Đầu (Cảnh Giới 1)",
-      "description": "Tuyệt học Hỏa Hệ: Vung trọng xích chém ra Cột Sóng Lửa khổng lồ càn quét xuyên thấu mọi kẻ địch trên đường thẳng."
+      "description": "Tuyệt học Hỏa Hệ: Vung trọng xích chém ra Cột Sóng Lửa khổng lồ càn quét xuyên thấu mọi kẻ địch trên đường thẳng.",
+      "vfx_duration": 1.8
     },
     {
       "id": "luc_hop_du_than_xich",
@@ -141,7 +147,8 @@
       "realm_pen": 0.25,
       "unlocked_start": false,
       "unlock_source": "Hỏa Hệ — Đấu Giả (Cảnh Giới 2)",
-      "description": "Xoay trọng xích tạo Hỏa Thuẫn 360 độ hất tung toàn bộ kẻ địch áp sát và miễn thương 1.2 giây!"
+      "description": "Xoay trọng xích tạo Hỏa Thuẫn 360 độ hất tung toàn bộ kẻ địch áp sát và miễn thương 1.2 giây!",
+      "vfx_duration": 2.2
     },
     {
       "id": "tu_van_duc_kich",
@@ -161,7 +168,8 @@
       "realm_pen": 0.26,
       "unlocked_start": false,
       "unlock_source": "Phong Hệ — Đấu Giả (Cảnh Giới 2)",
-      "description": "Bung đôi cánh Phong Dực lao vút trên không chém lốc xoáy càn quét cả đàn Ma Thú!"
+      "description": "Bung đôi cánh Phong Dực lao vút trên không chém lốc xoáy càn quét cả đàn Ma Thú!",
+      "vfx_duration": 2.1
     },
     {
       "id": "thien_hoa_tam_huyen_bien",
@@ -174,15 +182,16 @@
       "behavior": "flame_buff",
       "qi_cost": 32,
       "cooldown": 18.0,
-      "atk_ratio": 1.40,
-      "soul_ratio": 0.30,
+      "atk_ratio": 1.4,
+      "soul_ratio": 0.3,
       "radius_px": 150,
       "knockback": 380,
       "buff_duration": 10.0,
       "realm_pen": 0.35,
       "unlocked_start": false,
       "unlock_source": "Chương 02 — Bí Pháp Phần Viêm Cốc (Dùng Chung 6 Hệ)",
-      "description": "Đốt cháy hỏa lực Hỏa Chủng kích phát Bí Pháp trong 10 giây: Tăng +45% Công Kích & +20% Tốc Độ xuất chiêu!"
+      "description": "Đốt cháy hỏa lực Hỏa Chủng kích phát Bí Pháp trong 10 giây: Tăng +45% Công Kích & +20% Tốc Độ xuất chiêu!",
+      "vfx_duration": 2.4
     },
     {
       "id": "lac_doc_am_chuong",
@@ -202,7 +211,8 @@
       "realm_pen": 0.36,
       "unlocked_start": false,
       "unlock_source": "Độc Hệ — Đấu Giả (Cảnh Giới 2)",
-      "description": "Phóng luồng Lạc Độc đen nén: Gắn +2 tầng Độc, ăn mòn -30% DEF trong 10 giây & gây Độc Nổ Lan khi hạ địch!"
+      "description": "Phóng luồng Lạc Độc đen nén: Gắn +2 tầng Độc, ăn mòn -30% DEF trong 10 giây & gây Độc Nổ Lan khi hạ địch!",
+      "vfx_duration": 2.1
     },
     {
       "id": "phat_no_hoa_lien",
@@ -215,7 +225,7 @@
       "behavior": "fire_lotus_ult",
       "qi_cost": 48,
       "cooldown": 15.0,
-      "atk_ratio": 4.90,
+      "atk_ratio": 4.9,
       "soul_ratio": 1.25,
       "radius_px": 215,
       "projectile_speed": 360,
@@ -223,7 +233,8 @@
       "realm_pen": 0.52,
       "unlocked_start": false,
       "unlock_source": "Hỏa Hệ — Đại Đấu Sư (Cảnh Giới 4)",
-      "description": "Tuyệt kỹ độc sáng Hỏa Hệ: Dung hợp hỏa diễm tạo Đóa Sen Lửa xoay tròn nổ tung thiên địa!"
+      "description": "Tuyệt kỹ độc sáng Hỏa Hệ: Dung hợp hỏa diễm tạo Đóa Sen Lửa xoay tròn nổ tung thiên địa!",
+      "vfx_duration": 2.4
     },
     {
       "id": "tam_thien_loi_dong",
@@ -237,13 +248,14 @@
       "qi_cost": 20,
       "cooldown": 5.0,
       "atk_ratio": 2.35,
-      "soul_ratio": 0.40,
+      "soul_ratio": 0.4,
       "radius_px": 155,
       "knockback": 280,
       "realm_pen": 0.38,
       "unlocked_start": false,
       "unlock_source": "Lôi Hệ — Phong Lôi Các (Cảnh Giới 2)",
-      "description": "Thân pháp bí truyền Phong Lôi Các: Hóa thành hồ quang lôi điện lóe biến xuyên không, giáng sấm sét xé rách toàn bộ kẻ địch dọc đường!"
+      "description": "Thân pháp bí truyền Phong Lôi Các: Hóa thành hồ quang lôi điện lóe biến xuyên không, giáng sấm sét xé rách toàn bộ kẻ địch dọc đường!",
+      "vfx_duration": 1.2
     },
     {
       "id": "su_ho_toai_kim_ngam",
@@ -257,14 +269,15 @@
       "qi_cost": 26,
       "cooldown": 7.0,
       "atk_ratio": 2.85,
-      "soul_ratio": 0.90,
+      "soul_ratio": 0.9,
       "radius_px": 245,
       "knockback": 340,
       "stun_sec": 2.4,
       "realm_pen": 0.42,
       "unlocked_start": false,
       "unlock_source": "Chương 05 — Tàng Thư Các Già Nam (Dùng Chung 6 Hệ)",
-      "description": "Âm ba đấu kỹ thượng đẳng Tàng Thư Các Già Nam: Kết tụ tiếng gầm Sư-Hổ kim sắc chấn nát hộ thuẫn và LÀM CHOÁNG kẻ địch 2.4 giây!"
+      "description": "Âm ba đấu kỹ thượng đẳng Tàng Thư Các Già Nam: Kết tụ tiếng gầm Sư-Hổ kim sắc chấn nát hộ thuẫn và LÀM CHOÁNG kẻ địch 2.4 giây!",
+      "vfx_duration": 2.2
     },
     {
       "id": "de_an_quyet",
@@ -285,7 +298,8 @@
       "realm_pen": 0.46,
       "unlocked_start": false,
       "unlock_source": "Chương 05 — Ấn Pháp Cổ Tộc (Dùng Chung 6 Hệ)",
-      "description": "Ấn pháp truyền thừa đỉnh cao của Cổ Tộc: Kết ấn Khai Sơn đập tan mặt đất, bùng nổ sát thương hủy diệt & choáng 1.8 giây phá nát tư thế Boss!"
+      "description": "Ấn pháp truyền thừa đỉnh cao của Cổ Tộc: Kết ấn Khai Sơn đập tan mặt đất, bùng nổ sát thương hủy diệt & choáng 1.8 giây phá nát tư thế Boss!",
+      "vfx_duration": 2.1
     },
     {
       "id": "hoa_lien_phan_than",
@@ -306,7 +320,8 @@
       "realm_pen": 0.45,
       "unlocked_start": false,
       "unlock_source": "Hỏa Hệ — Đấu Vương (Cảnh Giới 6)",
-      "description": "Ngưng tụ hỏa lực thành Hỏa Liên Phân Thân tác chiến tự động 6.5 giây thu hút hỏa lực, rồi phát nổ đóa hỏa liên thiêu rụi quần địch!"
+      "description": "Ngưng tụ hỏa lực thành Hỏa Liên Phân Thân tác chiến tự động 6.5 giây thu hút hỏa lực, rồi phát nổ đóa hỏa liên thiêu rụi quần địch!",
+      "vfx_duration": 4.5
     },
     {
       "id": "dai_liet_phach_quan",
@@ -324,10 +339,11 @@
       "radius_px": 185,
       "knockback": 540,
       "stun_sec": 2.0,
-      "realm_pen": 0.50,
+      "realm_pen": 0.5,
       "unlocked_start": false,
       "unlock_source": "Chương 06 — Tuyệt Học Bá Thương (Dùng Chung 6 Hệ)",
-      "description": "Tuyệt học Bá Thương Liễu Kình truyền trao: Hóa Đấu Khí thành cự trảo kim hoàng xé rách không gian, gây sát thương cực đại, phá nát tư thế & choáng 2.0 giây!"
+      "description": "Tuyệt học Bá Thương Liễu Kình truyền trao: Hóa Đấu Khí thành cự trảo kim hoàng xé rách không gian, gây sát thương cực đại, phá nát tư thế & choáng 2.0 giây!",
+      "vfx_duration": 2.0
     },
     {
       "id": "luu_ly_lien_tam",
@@ -340,7 +356,7 @@
       "behavior": "glazed_lotus_vortex",
       "qi_cost": 40,
       "cooldown": 10.5,
-      "atk_ratio": 4.80,
+      "atk_ratio": 4.8,
       "soul_ratio": 1.35,
       "radius_px": 235,
       "knockback": -380,
@@ -348,7 +364,8 @@
       "realm_pen": 0.58,
       "unlocked_start": false,
       "unlock_source": "Hỏa Hệ — Đấu Tông (Cảnh Giới 8)",
-      "description": "Đỉnh phong Hỏa Hệ: Tạo xoáy hỏa liên xanh-tím hút gọn quần địch rồi kích nổ Tâm Hỏa Nội Thiêu xuyên giáp gây Thiêu Đốt cực mạnh!"
+      "description": "Đỉnh phong Hỏa Hệ: Tạo xoáy hỏa liên xanh-tím hút gọn quần địch rồi kích nổ Tâm Hỏa Nội Thiêu xuyên giáp gây Thiêu Đốt cực mạnh!",
+      "vfx_duration": 3.5
     },
     {
       "id": "phien_hai_an",
@@ -369,7 +386,8 @@
       "realm_pen": 0.62,
       "unlocked_start": false,
       "unlock_source": "Chương 07 — Ấn Pháp Cổ Tộc (Dùng Chung 6 Hệ)",
-      "description": "Tầng thứ 2 của Đế Ấn Quyết: Ngưng tụ sóng thần Kim-Thanh đập nát chiến tuyến! CỘNG HƯỞNG 1.8x BẠO KÍCH lên mục tiêu vừa dính Khai Sơn Ấn / Phá Giáp!"
+      "description": "Tầng thứ 2 của Đế Ấn Quyết: Ngưng tụ sóng thần Kim-Thanh đập nát chiến tuyến! CỘNG HƯỞNG 1.8x BẠO KÍCH lên mục tiêu vừa dính Khai Sơn Ấn / Phá Giáp!",
+      "vfx_duration": 2.4
     },
     {
       "id": "thien_hoa_nhi_bien",
@@ -382,15 +400,16 @@
       "behavior": "flame_buff_tier2",
       "qi_cost": 42,
       "cooldown": 20.0,
-      "atk_ratio": 2.60,
-      "soul_ratio": 1.00,
+      "atk_ratio": 2.6,
+      "soul_ratio": 1.0,
       "radius_px": 200,
       "buff_duration": 16.0,
       "knockback": 380,
-      "realm_pen": 0.60,
+      "realm_pen": 0.6,
       "unlocked_start": false,
       "unlock_source": "Chương 07 — Bí Pháp Phần Viêm Cốc (Dùng Chung 6 Hệ)",
-      "description": "Đốt cháy Song Dị Hỏa trong 16 giây: +65% ATK, +30% SPD, đòn đánh thường tự động phóng Kiếm Khí Lưu Ly tầm xa!"
+      "description": "Đốt cháy Song Dị Hỏa trong 16 giây: +65% ATK, +30% SPD, đòn đánh thường tự động phóng Kiếm Khí Lưu Ly tầm xa!",
+      "vfx_duration": 2.5
     },
     {
       "id": "khong_gian_phong_toa",
@@ -403,7 +422,7 @@
       "behavior": "space_lock",
       "qi_cost": 36,
       "cooldown": 9.5,
-      "atk_ratio": 3.40,
+      "atk_ratio": 3.4,
       "soul_ratio": 1.35,
       "radius_px": 250,
       "knockback": 0,
@@ -411,7 +430,8 @@
       "realm_pen": 0.65,
       "unlocked_start": false,
       "unlock_source": "Chương 08 — Quyền Năng Đấu Tông (Dùng Chung 6 Hệ)",
-      "description": "Quyền năng đặc hữu cảnh giới Đấu Tông: Bóp méo khóa cứng không gian diện rộng làm tê liệt mọi kẻ địch 2.6 giây và đánh dấu chịu thêm +25% sát thương!"
+      "description": "Quyền năng đặc hữu cảnh giới Đấu Tông: Bóp méo khóa cứng không gian diện rộng làm tê liệt mọi kẻ địch 2.6 giây và đánh dấu chịu thêm +25% sát thương!",
+      "vfx_duration": 2.4
     },
     {
       "id": "de_an_co_de_an",
@@ -424,7 +444,7 @@
       "behavior": "emperor_five_seals",
       "qi_cost": 48,
       "cooldown": 10.5,
-      "atk_ratio": 6.20,
+      "atk_ratio": 6.2,
       "soul_ratio": 1.65,
       "radius_px": 265,
       "knockback": 680,
@@ -432,7 +452,8 @@
       "realm_pen": 0.72,
       "unlocked_start": false,
       "unlock_source": "Chương 08 — Ngũ Ấn Cổ Tộc (Dùng Chung 6 Hệ)",
-      "description": "Tuyệt học tối thượng Cổ Tộc: Hợp nhất Ngũ Ấn đập nát chiến trường (Cộng hưởng 1.5x lên địch bị Choáng / Vỡ Thế)!"
+      "description": "Tuyệt học tối thượng Cổ Tộc: Hợp nhất Ngũ Ấn đập nát chiến trường (Cộng hưởng 1.5x lên địch bị Choáng / Vỡ Thế)!",
+      "vfx_duration": 2.5
     },
     {
       "id": "thien_hoa_tam_bien",
@@ -445,15 +466,16 @@
       "behavior": "flame_buff_tier3",
       "qi_cost": 48,
       "cooldown": 22.0,
-      "atk_ratio": 3.40,
-      "soul_ratio": 1.40,
+      "atk_ratio": 3.4,
+      "soul_ratio": 1.4,
       "radius_px": 230,
       "buff_duration": 16.0,
       "knockback": 460,
-      "realm_pen": 0.70,
+      "realm_pen": 0.7,
       "unlocked_start": false,
       "unlock_source": "Chương 08 — Thánh Địa Phần Viêm Cốc (Dùng Chung 6 Hệ)",
-      "description": "Đốt cháy Tam Trọng Dị Hỏa trong 16 giây: +85% ATK, +45% SPD, -30% hồi chiêu Đấu Kỹ và tung sóng lửa xuyên giáp trên mọi đòn đánh!"
+      "description": "Đốt cháy Tam Trọng Dị Hỏa trong 16 giây: +85% ATK, +45% SPD, -30% hồi chiêu Đấu Kỹ và tung sóng lửa xuyên giáp trên mọi đòn đánh!",
+      "vfx_duration": 3.6
     },
     {
       "id": "kinh_hon_chuong",
@@ -466,15 +488,16 @@
       "behavior": "soul_shock_palm",
       "qi_cost": 34,
       "cooldown": 7.5,
-      "atk_ratio": 3.20,
-      "soul_ratio": 4.80,
+      "atk_ratio": 3.2,
+      "soul_ratio": 4.8,
       "radius_px": 240,
       "knockback": 380,
       "stun_sec": 2.0,
       "realm_pen": 0.75,
       "unlocked_start": false,
       "unlock_source": "Chương 08 — Nội Vực Đan Tháp (Dùng Chung 6 Hệ)",
-      "description": "Công kích trực diện vào Linh Hồn đối thủ (bỏ qua giáp vật lý, cộng hưởng cực lớn theo chỉ số SOUL)!"
+      "description": "Công kích trực diện vào Linh Hồn đối thủ (bỏ qua giáp vật lý, cộng hưởng cực lớn theo chỉ số SOUL)!",
+      "vfx_duration": 2.1
     },
     {
       "id": "tam_thien_loi_huyen_than",
@@ -487,15 +510,16 @@
       "behavior": "thunder_clone",
       "qi_cost": 46,
       "cooldown": 15.0,
-      "atk_ratio": 2.40,
-      "soul_ratio": 1.20,
+      "atk_ratio": 2.4,
+      "soul_ratio": 1.2,
       "radius_px": 225,
       "buff_duration": 12.0,
       "knockback": 340,
       "realm_pen": 0.68,
       "unlocked_start": false,
       "unlock_source": "Lôi Hệ — Đấu Vương (Cảnh Giới 6)",
-      "description": "Tách ra Lôi Huyễn Phân Thân kế thừa 80% sức mạnh thực thể chiến đấu gọng kìm suốt 12 giây, phóng liên hoàn tia sét tím và nổ Lôi Ngục!"
+      "description": "Tách ra Lôi Huyễn Phân Thân kế thừa 80% sức mạnh thực thể chiến đấu gọng kìm suốt 12 giây, phóng liên hoàn tia sét tím và nổ Lôi Ngục!",
+      "vfx_duration": 4.5
     },
     {
       "id": "khong_gian_dai_thu_an",
@@ -508,15 +532,16 @@
       "behavior": "spatial_giant_palm",
       "qi_cost": 46,
       "cooldown": 8.5,
-      "atk_ratio": 6.50,
-      "soul_ratio": 2.20,
+      "atk_ratio": 6.5,
+      "soul_ratio": 2.2,
       "radius_px": 285,
       "knockback": -560,
       "stun_sec": 2.2,
       "realm_pen": 0.78,
       "unlocked_start": false,
       "unlock_source": "Chương 09 — Quyền Năng Đấu Tôn (Dùng Chung 6 Hệ)",
-      "description": "Quyền năng Đấu Tôn xé rách hư không: Triệu hồi cự thủ ấn bạc hút gom toàn bộ địch về tâm điểm, phá khiên, choáng 2.2s và giảm 30% Phòng Ngự!"
+      "description": "Quyền năng Đấu Tôn xé rách hư không: Triệu hồi cự thủ ấn bạc hút gom toàn bộ địch về tâm điểm, phá khiên, choáng 2.2s và giảm 30% Phòng Ngự!",
+      "vfx_duration": 2.4
     },
     {
       "id": "dai_thien_tao_hoa_chuong",
@@ -529,15 +554,16 @@
       "behavior": "creation_heaven_palm",
       "qi_cost": 68,
       "cooldown": 12.5,
-      "atk_ratio": 11.50,
-      "soul_ratio": 3.40,
+      "atk_ratio": 11.5,
+      "soul_ratio": 3.4,
       "radius_px": 310,
       "knockback": 780,
       "stun_sec": 2.8,
       "realm_pen": 0.88,
       "unlocked_start": false,
       "unlock_source": "Chương 09 — Di Tích Đấu Thánh (Dùng Chung 6 Hệ)",
-      "description": "Đấu Kỹ Thiên Giai Sơ Cấp: Cự chưởng đen-vàng nghiền nát quy tắc không gian vùng rộng, phá tan mọi kết giới Boss và nổ sóng khúc xạ hủy diệt!"
+      "description": "Đấu Kỹ Thiên Giai Sơ Cấp: Cự chưởng đen-vàng nghiền nát quy tắc không gian vùng rộng, phá tan mọi kết giới Boss và nổ sóng khúc xạ hủy diệt!",
+      "vfx_duration": 2.5
     },
     {
       "id": "thap_tuyet_kim_khoi_tran",
@@ -550,15 +576,16 @@
       "behavior": "ten_golden_puppets",
       "qi_cost": 56,
       "cooldown": 18.0,
-      "atk_ratio": 4.20,
-      "soul_ratio": 1.60,
+      "atk_ratio": 4.2,
+      "soul_ratio": 1.6,
       "radius_px": 270,
       "buff_duration": 15.0,
       "knockback": 420,
       "realm_pen": 0.82,
       "unlocked_start": false,
       "unlock_source": "Lôi Hệ — Hư Không Lôi Trì (Cảnh Giới 8)",
-      "description": "Đỉnh phong Lôi Hệ: Triệu hồi 10 Kim Sắc Thiên Yêu Khôi bày trận nối sét Hắc Ma Lôi oanh tạc suốt 15s và giảm 50% sát thương nhận vào!"
+      "description": "Đỉnh phong Lôi Hệ: Triệu hồi 10 Kim Sắc Thiên Yêu Khôi bày trận nối sét Hắc Ma Lôi oanh tạc suốt 15s và giảm 50% sát thương nhận vào!",
+      "vfx_duration": 5.0
     },
     {
       "id": "toc_van_tieu_toc",
@@ -571,15 +598,16 @@
       "behavior": "xiao_clan_crest",
       "qi_cost": 0,
       "cooldown": 42.0,
-      "atk_ratio": 5.50,
-      "soul_ratio": 2.80,
+      "atk_ratio": 5.5,
+      "soul_ratio": 2.8,
       "radius_px": 280,
       "buff_duration": 18.0,
       "knockback": 520,
       "realm_pen": 0.95,
       "unlocked_start": false,
       "unlock_source": "Chương 09 — Đáy Thiên Mộ Tầng 3 (Dùng Chung 6 Hệ)",
-      "description": "Kích hoạt Ấn Ký Huyết Mạch Đấu Đế: Hồi đầy 100% Đấu Khí tức khắc, +100% ATK (cộng dồn với Tam Huyền Biến) suốt 18 giây!"
+      "description": "Kích hoạt Ấn Ký Huyết Mạch Đấu Đế: Hồi đầy 100% Đấu Khí tức khắc, +100% ATK (cộng dồn với Tam Huyền Biến) suốt 18 giây!",
+      "vfx_duration": 4.2
     },
     {
       "id": "hoang_tuyen_chuong",
@@ -592,15 +620,16 @@
       "behavior": "yellow_springs_palm",
       "qi_cost": 66,
       "cooldown": 9.5,
-      "atk_ratio": 14.50,
-      "soul_ratio": 4.20,
+      "atk_ratio": 14.5,
+      "soul_ratio": 4.2,
       "radius_px": 310,
       "knockback": 680,
       "stun_sec": 2.4,
       "realm_pen": 0.92,
       "unlocked_start": false,
       "unlock_source": "Chương 10 — Cửu U Hoàng Tuyền (Dùng Chung 6 Hệ)",
-      "description": "Thiên Giai Trung Cấp: Bắn chỉ lực âm hàn xuyên giáp rồi giáng Hoàng Tuyền Chưởng hút cạn sinh cơ vùng rộng (+6% HP hút máu, giảm tốc 3s)!"
+      "description": "Thiên Giai Trung Cấp: Bắn chỉ lực âm hàn xuyên giáp rồi giáng Hoàng Tuyền Chưởng hút cạn sinh cơ vùng rộng (+6% HP hút máu, giảm tốc 3s)!",
+      "vfx_duration": 2.3
     },
     {
       "id": "hoang_tuyen_thien_no",
@@ -613,15 +642,16 @@
       "behavior": "yellow_springs_wrath",
       "qi_cost": 82,
       "cooldown": 15.0,
-      "atk_ratio": 4.50,
-      "soul_ratio": 22.00,
+      "atk_ratio": 4.5,
+      "soul_ratio": 22.0,
       "radius_px": 460,
       "knockback": 720,
       "stun_sec": 4.0,
       "realm_pen": 0.96,
       "unlocked_start": false,
       "unlock_source": "Chương 10 — Đáy Hồ Cửu U (Dùng Chung 6 Hệ)",
-      "description": "Thiên Giai Cao Cấp (Hồn Kỹ): Tiếng gầm Hoàng Tuyền chấn động toàn màn hình tính theo 2.200% SOUL — Choáng Linh Hồn 4s cả Boss Đấu Thánh!"
+      "description": "Thiên Giai Cao Cấp (Hồn Kỹ): Tiếng gầm Hoàng Tuyền chấn động toàn màn hình tính theo 2.200% SOUL — Choáng Linh Hồn 4s cả Boss Đấu Thánh!",
+      "vfx_duration": 4.0
     },
     {
       "id": "phat_no_luan_hoi",
@@ -634,15 +664,16 @@
       "behavior": "reincarnation_fire_disc",
       "qi_cost": 94,
       "cooldown": 16.5,
-      "atk_ratio": 19.50,
-      "soul_ratio": 5.50,
+      "atk_ratio": 19.5,
+      "soul_ratio": 5.5,
       "radius_px": 340,
       "knockback": -640,
       "stun_sec": 3.0,
       "realm_pen": 0.98,
       "unlocked_start": false,
       "unlock_source": "Chương 10 — Công Phá Pháo Đài Nhân Điện (Dùng Chung 6 Hệ)",
-      "description": "Tuyệt học Thiên Giai Dị Hỏa: Nén 4 Dị Hỏa nghịch chuyển thành đĩa lửa Đen–Trắng cắt đôi không gian, hút nát kẻ địch vào khe nứt hư không!"
+      "description": "Tuyệt học Thiên Giai Dị Hỏa: Nén 4 Dị Hỏa nghịch chuyển thành đĩa lửa Đen–Trắng cắt đôi không gian, hút nát kẻ địch vào khe nứt hư không!",
+      "vfx_duration": 4.0
     },
     {
       "id": "tinh_lien_yeu_tran",
@@ -655,16 +686,17 @@
       "behavior": "purifying_lotus_array",
       "qi_cost": 98,
       "cooldown": 22.0,
-      "atk_ratio": 12.00,
-      "soul_ratio": 6.50,
+      "atk_ratio": 12.0,
+      "soul_ratio": 6.5,
       "radius_px": 390,
       "buff_duration": 12.0,
       "knockback": 360,
       "stun_sec": 2.5,
-      "realm_pen": 1.00,
+      "realm_pen": 1.0,
       "unlocked_start": false,
       "unlock_source": "Chương 10 — Yêu Hỏa Không Gian (Dùng Chung 6 Hệ)",
-      "description": "Bung 12 cánh sen lửa trắng-hồng khóa chặt chiến trường suốt 12 giây: Tịnh hóa toàn bộ tà khí, giảm 50% DEF kẻ địch và thiêu đốt liên tục!"
+      "description": "Bung 12 cánh sen lửa trắng-hồng khóa chặt chiến trường suốt 12 giây: Tịnh hóa toàn bộ tà khí, giảm 50% DEF kẻ địch và thiêu đốt liên tục!",
+      "vfx_duration": 5.0
     },
     {
       "id": "de_hon_phap_tuong",
@@ -677,16 +709,17 @@
       "behavior": "emperor_soul_avatar",
       "qi_cost": 90,
       "cooldown": 18.0,
-      "atk_ratio": 10.50,
-      "soul_ratio": 28.00,
+      "atk_ratio": 10.5,
+      "soul_ratio": 28.0,
       "radius_px": 480,
       "buff_duration": 14.0,
       "knockback": 740,
       "stun_sec": 3.5,
-      "realm_pen": 1.00,
+      "realm_pen": 1.0,
       "unlocked_start": false,
       "unlock_source": "Chương 11 — Táng Thiên Sơn Mạch (Dùng Chung 6 Hệ)",
-      "description": "Triệu hồi Đế Hồn Pháp Tướng Kim Sắc vạn trượng suốt 14 giây: Hộ Thuẫn 45% HP và cộng thêm +100% chỉ số SOUL thành Sát Thương Chuẩn!"
+      "description": "Triệu hồi Đế Hồn Pháp Tướng Kim Sắc vạn trượng suốt 14 giây: Hộ Thuẫn 45% HP và cộng thêm +100% chỉ số SOUL thành Sát Thương Chuẩn!",
+      "vfx_duration": 4.5
     },
     {
       "id": "van_hoa_phan_thuong_khung",
@@ -699,15 +732,16 @@
       "behavior": "myriad_flames_meteor",
       "qi_cost": 105,
       "cooldown": 14.0,
-      "atk_ratio": 24.00,
-      "soul_ratio": 9.50,
+      "atk_ratio": 24.0,
+      "soul_ratio": 9.5,
       "radius_px": 460,
       "knockback": 680,
       "stun_sec": 2.8,
-      "realm_pen": 1.00,
+      "realm_pen": 1.0,
       "unlocked_start": false,
       "unlock_source": "Chương 11 — Đà Xá Cổ Đế Động Phủ (Dùng Chung 6 Hệ)",
-      "description": "Gọi mưa thiên thạch 23 sắc Dị Hỏa trút xuống thiêu rụi mọi kết giới & hồi tức thì +18% HP cho toàn đội nhờ Sinh Linh Chi Diễm (#5)!"
+      "description": "Gọi mưa thiên thạch 23 sắc Dị Hỏa trút xuống thiêu rụi mọi kết giới & hồi tức thì +18% HP cho toàn đội nhờ Sinh Linh Chi Diễm (#5)!",
+      "vfx_duration": 4.2
     },
     {
       "id": "di_hoa_quang_truong",
@@ -720,16 +754,17 @@
       "behavior": "flame_plaza_seal",
       "qi_cost": 115,
       "cooldown": 20.0,
-      "atk_ratio": 22.00,
-      "soul_ratio": 12.00,
+      "atk_ratio": 22.0,
+      "soul_ratio": 12.0,
       "radius_px": 500,
       "buff_duration": 10.0,
       "knockback": 420,
       "stun_sec": 4.5,
-      "realm_pen": 1.00,
+      "realm_pen": 1.0,
       "unlocked_start": false,
       "unlock_source": "Chương 11 — Cửu Tiêu Thương Khung (Dùng Chung 6 Hệ)",
-      "description": "Dựng 23 Cột Lửa Vĩnh Hằng khóa cứng mọi mục tiêu (kể cả Superboss 4.5 giây!), giảm 60% Phòng Ngự & xóa toàn bộ khiên chắn địch!"
+      "description": "Dựng 23 Cột Lửa Vĩnh Hằng khóa cứng mọi mục tiêu (kể cả Superboss 4.5 giây!), giảm 60% Phòng Ngự & xóa toàn bộ khiên chắn địch!",
+      "vfx_duration": 5.0
     },
     {
       "id": "hang_co_xich_tram",
@@ -742,15 +777,16 @@
       "behavior": "eternal_ruler_cleave",
       "qi_cost": 96,
       "cooldown": 11.5,
-      "atk_ratio": 28.50,
-      "soul_ratio": 8.00,
+      "atk_ratio": 28.5,
+      "soul_ratio": 8.0,
       "radius_px": 430,
       "knockback": 860,
       "stun_sec": 3.0,
-      "realm_pen": 1.00,
+      "realm_pen": 1.0,
       "unlocked_start": false,
       "unlock_source": "Chương 11 — Cửu Tiêu Thương Khung (Dùng Chung 6 Hệ)",
-      "description": "Vòng luân hồi 23 Dị Hỏa xoay quanh Dị Hỏa Hằng Cổ Xích bổ nứt đôi bầu trời — 100% Xuyên Giáp & Hút máu 10%!"
+      "description": "Vòng luân hồi 23 Dị Hỏa xoay quanh Dị Hỏa Hằng Cổ Xích bổ nứt đôi bầu trời — 100% Xuyên Giáp & Hút máu 10%!",
+      "vfx_duration": 2.4
     },
     {
       "id": "hang_co_di_hoa_lien",
@@ -763,15 +799,16 @@
       "behavior": "genesis_fire_lotus",
       "qi_cost": 140,
       "cooldown": 24.0,
-      "atk_ratio": 42.00,
-      "soul_ratio": 18.00,
+      "atk_ratio": 42.0,
+      "soul_ratio": 18.0,
       "radius_px": 560,
       "knockback": 920,
       "stun_sec": 5.0,
-      "realm_pen": 1.00,
+      "realm_pen": 1.0,
       "unlocked_start": false,
       "unlock_source": "Chương 11 — Đại Thiên Thế Giới (Dùng Chung 6 Hệ)",
-      "description": "Đỉnh cao tối thượng 23 sắc lửa #1 Đế Viêm: Ngưng tụ tinh cầu sáng thế dừng thời gian toàn chiến trường 5 giây rồi phát nổ xuyên giáp 100%!"
+      "description": "Đỉnh cao tối thượng 23 sắc lửa #1 Đế Viêm: Ngưng tụ tinh cầu sáng thế dừng thời gian toàn chiến trường 5 giây rồi phát nổ xuyên giáp 100%!",
+      "vfx_duration": 4.5
     },
     {
       "id": "huyen_bang_toai",
@@ -791,7 +828,8 @@
       "realm_pen": 0.14,
       "unlocked_start": false,
       "unlock_source": "Băng Hệ — Đấu Kỹ Đặc Trưng Khởi Đầu (Cảnh Giới 1)",
-      "description": "Bắn chùm mảnh Huyền Băng sắc lẹm theo hình quạt trước mặt, gây sát thương Băng & LÀM CHẬM kẻ địch 3.5 giây!"
+      "description": "Bắn chùm mảnh Huyền Băng sắc lẹm theo hình quạt trước mặt, gây sát thương Băng & LÀM CHẬM kẻ địch 3.5 giây!",
+      "vfx_duration": 1.3
     },
     {
       "id": "bang_chi_giap",
@@ -812,7 +850,8 @@
       "realm_pen": 0.22,
       "unlocked_start": false,
       "unlock_source": "Băng Hệ — Đấu Giả (Cảnh Giới 2)",
-      "description": "Ngưng tụ Hàn Băng thành Hộ Thuẫn 38% Max HP, giảm 15% sát thương nhận & tự động LÀM CHẬM mọi kẻ địch tấn công trong 6 giây!"
+      "description": "Ngưng tụ Hàn Băng thành Hộ Thuẫn 38% Max HP, giảm 15% sát thương nhận & tự động LÀM CHẬM mọi kẻ địch tấn công trong 6 giây!",
+      "vfx_duration": 2.2
     },
     {
       "id": "huyen_bang_toan_long_thu",
@@ -826,14 +865,15 @@
       "qi_cost": 30,
       "cooldown": 7.2,
       "atk_ratio": 3.25,
-      "soul_ratio": 0.80,
+      "soul_ratio": 0.8,
       "radius_px": 95,
       "knockback": 320,
       "stun_sec": 2.0,
       "realm_pen": 0.36,
       "unlocked_start": false,
       "unlock_source": "Băng Hệ — Đại Đấu Sư (Cảnh Giới 4)",
-      "description": "Tuyệt học Băng Hoàng Hải Ba Đông: Phóng Băng Long Thương xoắn ốc xuyên thấu 3 đoạn thẳng, ĐÓNG BĂNG 2.0s & làm chậm 4.0s!"
+      "description": "Tuyệt học Băng Hoàng Hải Ba Đông: Phóng Băng Long Thương xoắn ốc xuyên thấu 3 đoạn thẳng, ĐÓNG BĂNG 2.0s & làm chậm 4.0s!",
+      "vfx_duration": 2.0
     },
     {
       "id": "bang_phong_van_ly",
@@ -846,15 +886,16 @@
       "behavior": "frost_shatter_nova",
       "qi_cost": 38,
       "cooldown": 9.5,
-      "atk_ratio": 4.40,
+      "atk_ratio": 4.4,
       "soul_ratio": 1.25,
       "radius_px": 240,
       "knockback": 420,
       "stun_sec": 2.4,
-      "realm_pen": 0.50,
+      "realm_pen": 0.5,
       "unlocked_start": false,
       "unlock_source": "Băng Hệ — Đấu Vương (Cảnh Giới 6)",
-      "description": "Kích nổ sóng Hàn Băng diện rộng Đóng Băng 2.4s — KÍCH HOẠT VỠ BĂNG gây ×1.45 sát thương lên mọi mục tiêu đang bị Làm Chậm hoặc Choáng!"
+      "description": "Kích nổ sóng Hàn Băng diện rộng Đóng Băng 2.4s — KÍCH HOẠT VỠ BĂNG gây ×1.45 sát thương lên mọi mục tiêu đang bị Làm Chậm hoặc Choáng!",
+      "vfx_duration": 2.3
     },
     {
       "id": "thien_suong_bang_ha_tran",
@@ -867,8 +908,8 @@
       "behavior": "glacier_domain",
       "qi_cost": 46,
       "cooldown": 16.0,
-      "atk_ratio": 3.60,
-      "soul_ratio": 1.60,
+      "atk_ratio": 3.6,
+      "soul_ratio": 1.6,
       "radius_px": 285,
       "buff_duration": 8.0,
       "knockback": 240,
@@ -876,7 +917,8 @@
       "realm_pen": 0.65,
       "unlocked_start": false,
       "unlock_source": "Băng Hệ — Đấu Tông (Cảnh Giới 8)",
-      "description": "Đỉnh phong Băng Hệ: Khai mở Băng Hà Trận suốt 8 giây giảm 35% DEF, làm chậm & liên tục giáng sương băng đóng băng toàn bộ kẻ địch trong vùng!"
+      "description": "Đỉnh phong Băng Hệ: Khai mở Băng Hà Trận suốt 8 giây giảm 35% DEF, làm chậm & liên tục giáng sương băng đóng băng toàn bộ kẻ địch trong vùng!",
+      "vfx_duration": 4.5
     },
     {
       "id": "loi_ho_bao_liet",
@@ -889,14 +931,15 @@
       "behavior": "chain_lightning",
       "qi_cost": 15,
       "cooldown": 4.5,
-      "atk_ratio": 1.90,
-      "soul_ratio": 0.40,
+      "atk_ratio": 1.9,
+      "soul_ratio": 0.4,
       "radius_px": 250,
       "knockback": 180,
       "realm_pen": 0.16,
       "unlocked_start": false,
       "unlock_source": "Lôi Hệ — Đấu Kỹ Đặc Trưng Khởi Đầu (Cảnh Giới 1)",
-      "description": "Phóng tia Lôi Hồ nhảy chuỗi liên hoàn qua tối đa 4 kẻ địch gần nhau, gây sát thương Lôi tức thì trên diện rộng!"
+      "description": "Phóng tia Lôi Hồ nhảy chuỗi liên hoàn qua tối đa 4 kẻ địch gần nhau, gây sát thương Lôi tức thì trên diện rộng!",
+      "vfx_duration": 2.1
     },
     {
       "id": "loi_dinh_cuong_kich",
@@ -910,7 +953,7 @@
       "qi_cost": 28,
       "cooldown": 14.0,
       "atk_ratio": 2.45,
-      "soul_ratio": 0.70,
+      "soul_ratio": 0.7,
       "radius_px": 195,
       "buff_duration": 10.0,
       "knockback": 340,
@@ -918,7 +961,8 @@
       "realm_pen": 0.42,
       "unlocked_start": false,
       "unlock_source": "Lôi Hệ — Đại Đấu Sư (Cảnh Giới 4)",
-      "description": "Bộc phát Lôi Thể trong 10 giây: Tăng +35% Tỷ Lệ Bạo Kích, +25% Tốc Độ di chuyển & giật sét làm choáng 1.2s toàn bộ kẻ địch xung quanh!"
+      "description": "Bộc phát Lôi Thể trong 10 giây: Tăng +35% Tỷ Lệ Bạo Kích, +25% Tốc Độ di chuyển & giật sét làm choáng 1.2s toàn bộ kẻ địch xung quanh!",
+      "vfx_duration": 2.3
     },
     {
       "id": "thanh_phong_kiem_khi",
@@ -938,7 +982,8 @@
       "realm_pen": 0.15,
       "unlocked_start": false,
       "unlock_source": "Phong Hệ — Đấu Kỹ Đặc Trưng Khởi Đầu (Cảnh Giới 1)",
-      "description": "Kiếm pháp nhập môn Vân Lam Tông: Vung 3 luồng Kiếm Khí Thanh Phong tầm xa chém xuyên thẳng hàng kẻ địch!"
+      "description": "Kiếm pháp nhập môn Vân Lam Tông: Vung 3 luồng Kiếm Khí Thanh Phong tầm xa chém xuyên thẳng hàng kẻ địch!",
+      "vfx_duration": 1.2
     },
     {
       "id": "thanh_phong_don",
@@ -951,15 +996,16 @@
       "behavior": "wind_haste_buff",
       "qi_cost": 24,
       "cooldown": 13.0,
-      "atk_ratio": 1.80,
-      "soul_ratio": 0.40,
+      "atk_ratio": 1.8,
+      "soul_ratio": 0.4,
       "radius_px": 180,
       "buff_duration": 10.0,
       "knockback": 460,
-      "realm_pen": 0.30,
+      "realm_pen": 0.3,
       "unlocked_start": false,
       "unlock_source": "Phong Hệ — Đại Đấu Sư (Cảnh Giới 4)",
-      "description": "Hòa thân vào gió trong 10 giây: Tăng +35% Tốc Độ di chuyển, GIẢM 30% Hồi Chiêu Đấu Kỹ & thổi văng mọi địch áp sát!"
+      "description": "Hòa thân vào gió trong 10 giây: Tăng +35% Tốc Độ di chuyển, GIẢM 30% Hồi Chiêu Đấu Kỹ & thổi văng mọi địch áp sát!",
+      "vfx_duration": 2.2
     },
     {
       "id": "phong_quyen_tan_van",
@@ -973,14 +1019,15 @@
       "qi_cost": 36,
       "cooldown": 11.5,
       "atk_ratio": 2.85,
-      "soul_ratio": 0.90,
+      "soul_ratio": 0.9,
       "radius_px": 235,
       "buff_duration": 6.5,
       "knockback": -380,
       "realm_pen": 0.48,
       "unlocked_start": false,
       "unlock_source": "Phong Hệ — Đấu Vương (Cảnh Giới 6)",
-      "description": "Triệu hồi Đại Lốc Xoáy Phong Nhận tồn tại 6.5 giây liên tục hút gom quần địch vào tâm xoáy và chém rách nhiều nhịp!"
+      "description": "Triệu hồi Đại Lốc Xoáy Phong Nhận tồn tại 6.5 giây liên tục hút gom quần địch vào tâm xoáy và chém rách nhiều nhịp!",
+      "vfx_duration": 4.2
     },
     {
       "id": "phong_cuc_lac_nhat",
@@ -993,7 +1040,7 @@
       "behavior": "wind_sword_storm",
       "qi_cost": 46,
       "cooldown": 14.0,
-      "atk_ratio": 5.60,
+      "atk_ratio": 5.6,
       "soul_ratio": 1.45,
       "radius_px": 275,
       "knockback": 540,
@@ -1001,7 +1048,8 @@
       "realm_pen": 0.68,
       "unlocked_start": false,
       "unlock_source": "Phong Hệ — Đấu Tông (Cảnh Giới 8)",
-      "description": "Trấn tông tuyệt học Vân Lam Tông: Gọi vạn đạo Kiếm Khí Phong Cực đổ xuống như nhật thực, phá -25% Phòng Ngự & choáng 2.0 giây!"
+      "description": "Trấn tông tuyệt học Vân Lam Tông: Gọi vạn đạo Kiếm Khí Phong Cực đổ xuống như nhật thực, phá -25% Phòng Ngự & choáng 2.0 giây!",
+      "vfx_duration": 3.8
     },
     {
       "id": "bich_luc_doc_cham",
@@ -1021,7 +1069,8 @@
       "realm_pen": 0.18,
       "unlocked_start": false,
       "unlock_source": "Độc Hệ — Đấu Kỹ Đặc Trưng Khởi Đầu (Cảnh Giới 1)",
-      "description": "Phóng loạt châm Bích Lục thấm kịch độc, gắn +2 tầng Độc (tối đa 5 tầng) rút máu tăng tiến mỗi giây!"
+      "description": "Phóng loạt châm Bích Lục thấm kịch độc, gắn +2 tầng Độc (tối đa 5 tầng) rút máu tăng tiến mỗi giây!",
+      "vfx_duration": 1.3
     },
     {
       "id": "man_thien_doc_vu",
@@ -1034,7 +1083,7 @@
       "behavior": "poison_fog_zone",
       "qi_cost": 30,
       "cooldown": 12.0,
-      "atk_ratio": 1.90,
+      "atk_ratio": 1.9,
       "soul_ratio": 0.95,
       "radius_px": 240,
       "buff_duration": 8.0,
@@ -1042,7 +1091,8 @@
       "realm_pen": 0.42,
       "unlocked_start": false,
       "unlock_source": "Độc Hệ — Đại Đấu Sư (Cảnh Giới 4)",
-      "description": "Rải vùng Độc Vụ kịch độc tồn tại 8 giây, mỗi nhịp ăn mòn -25% DEF, cộng dồn thêm tầng Độc & rút máu toàn bộ địch bên trong!"
+      "description": "Rải vùng Độc Vụ kịch độc tồn tại 8 giây, mỗi nhịp ăn mòn -25% DEF, cộng dồn thêm tầng Độc & rút máu toàn bộ địch bên trong!",
+      "vfx_duration": 4.5
     },
     {
       "id": "ach_nan_doc_boc",
@@ -1055,14 +1105,15 @@
       "behavior": "poison_detonate",
       "qi_cost": 36,
       "cooldown": 9.0,
-      "atk_ratio": 3.20,
-      "soul_ratio": 1.40,
+      "atk_ratio": 3.2,
+      "soul_ratio": 1.4,
       "radius_px": 260,
       "knockback": 400,
-      "realm_pen": 0.60,
+      "realm_pen": 0.6,
       "unlocked_start": false,
       "unlock_source": "Độc Hệ — Đấu Vương (Cảnh Giới 6)",
-      "description": "Kích nổ toàn bộ tầng Độc trên mục tiêu thành SÁT THƯƠNG CHUẨN bỏ qua giáp — mỗi tầng Độc cộng thêm +45% sát thương vụ nổ!"
+      "description": "Kích nổ toàn bộ tầng Độc trên mục tiêu thành SÁT THƯƠNG CHUẨN bỏ qua giáp — mỗi tầng Độc cộng thêm +45% sát thương vụ nổ!",
+      "vfx_duration": 2.4
     },
     {
       "id": "ach_nan_doc_the",
@@ -1075,15 +1126,16 @@
       "behavior": "woeful_poison_body",
       "qi_cost": 48,
       "cooldown": 18.0,
-      "atk_ratio": 4.80,
-      "soul_ratio": 2.10,
+      "atk_ratio": 4.8,
+      "soul_ratio": 2.1,
       "radius_px": 290,
       "buff_duration": 12.0,
       "knockback": 480,
       "realm_pen": 0.72,
       "unlocked_start": false,
       "unlock_source": "Độc Hệ — Đấu Tông (Cảnh Giới 8)",
-      "description": "Đỉnh phong Độc Hệ: Giải phóng Ách Nan Độc Thể giảm 45% DEF, gắn đầy 5 tầng Độc, hút máu 10% & tăng +55% Công Kích suốt 12 giây!"
+      "description": "Đỉnh phong Độc Hệ: Giải phóng Ách Nan Độc Thể giảm 45% DEF, gắn đầy 5 tầng Độc, hút máu 10% & tăng +55% Công Kích suốt 12 giây!",
+      "vfx_duration": 4.5
     },
     {
       "id": "thanh_dang_trien_nhieu",
@@ -1096,14 +1148,15 @@
       "behavior": "wood_vine_root",
       "qi_cost": 14,
       "cooldown": 4.8,
-      "atk_ratio": 1.70,
+      "atk_ratio": 1.7,
       "soul_ratio": 0.45,
       "radius_px": 185,
       "knockback": 0,
       "realm_pen": 0.14,
       "unlocked_start": false,
       "unlock_source": "Mộc Hệ — Đấu Kỹ Đặc Trưng Khởi Đầu (Cảnh Giới 1)",
-      "description": "Gọi cổ đằng trồi từ mặt đất TRÓI CHÂN toàn bộ kẻ địch 2.4 giây đồng thời rút sinh cơ hồi ngay +6% HP!"
+      "description": "Gọi cổ đằng trồi từ mặt đất TRÓI CHÂN toàn bộ kẻ địch 2.4 giây đồng thời rút sinh cơ hồi ngay +6% HP!",
+      "vfx_duration": 1.4
     },
     {
       "id": "xuan_phong_hoa_vu",
@@ -1121,10 +1174,11 @@
       "radius_px": 280,
       "buff_duration": 8.0,
       "knockback": 180,
-      "realm_pen": 0.20,
+      "realm_pen": 0.2,
       "unlocked_start": false,
       "unlock_source": "Mộc Hệ — Đấu Giả (Cảnh Giới 2)",
-      "description": "Mưa xuân sinh cơ hồi tức thì +24% Sinh Lực cho bản thân & toàn Tổ Đội gần kề, kèm hồi +3.5% HP/giây trong 8 giây!"
+      "description": "Mưa xuân sinh cơ hồi tức thì +24% Sinh Lực cho bản thân & toàn Tổ Đội gần kề, kèm hồi +3.5% HP/giây trong 8 giây!",
+      "vfx_duration": 2.5
     },
     {
       "id": "co_moc_ho_than",
@@ -1142,10 +1196,11 @@
       "radius_px": 230,
       "buff_duration": 8.0,
       "knockback": 360,
-      "realm_pen": 0.30,
+      "realm_pen": 0.3,
       "unlocked_start": false,
       "unlock_source": "Mộc Hệ — Đại Đấu Sư (Cảnh Giới 4)",
-      "description": "Dựng Khiên Cổ Mộc 42% Max HP (cấp thêm Khiên 22% HP cho đồng đội gần kề), giảm 25% sát thương nhận & PHẢN 30% sát thương địch!"
+      "description": "Dựng Khiên Cổ Mộc 42% Max HP (cấp thêm Khiên 22% HP cho đồng đội gần kề), giảm 25% sát thương nhận & PHẢN 30% sát thương địch!",
+      "vfx_duration": 2.4
     },
     {
       "id": "kinh_cuc_tran",
@@ -1158,15 +1213,16 @@
       "behavior": "wood_thorn_domain",
       "qi_cost": 36,
       "cooldown": 14.0,
-      "atk_ratio": 2.60,
-      "soul_ratio": 1.20,
+      "atk_ratio": 2.6,
+      "soul_ratio": 1.2,
       "radius_px": 260,
       "buff_duration": 9.0,
       "knockback": 120,
       "realm_pen": 0.45,
       "unlocked_start": false,
       "unlock_source": "Mộc Hệ — Đấu Vương (Cảnh Giới 6)",
-      "description": "Bày trận gai Mộc suốt 9 giây: Liên tục trói chân & xuyên thương kẻ địch, đồng thời hồi +6% HP và +8% Đấu Khí mỗi nhịp cho đồng đội!"
+      "description": "Bày trận gai Mộc suốt 9 giây: Liên tục trói chân & xuyên thương kẻ địch, đồng thời hồi +6% HP và +8% Đấu Khí mỗi nhịp cho đồng đội!",
+      "vfx_duration": 4.5
     },
     {
       "id": "van_moc_truong_sinh_quyet",
@@ -1179,15 +1235,16 @@
       "behavior": "wood_genesis_bloom",
       "qi_cost": 46,
       "cooldown": 17.0,
-      "atk_ratio": 4.60,
-      "soul_ratio": 2.20,
+      "atk_ratio": 4.6,
+      "soul_ratio": 2.2,
       "radius_px": 320,
       "knockback": 520,
       "stun_sec": 2.6,
       "realm_pen": 0.72,
       "unlocked_start": false,
       "unlock_source": "Mộc Hệ — Đấu Tông (Cảnh Giới 8)",
-      "description": "Đỉnh phong Mộc Hệ: Triệu hồi Cổ Thụ Trường Sinh hồi ngay +35% HP & +40% Đấu Khí cho toàn Tổ Đội và bùng nổ sát thương chuẩn làm choáng 2.6s!"
+      "description": "Đỉnh phong Mộc Hệ: Triệu hồi Cổ Thụ Trường Sinh hồi ngay +35% HP & +40% Đấu Khí cho toàn Tổ Đội và bùng nổ sát thương chuẩn làm choáng 2.6s!",
+      "vfx_duration": 4.0
     }
   ]
 }

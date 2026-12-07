@@ -654,10 +654,36 @@ func handle_gm_command(peer_id: int, raw_cmd: String) -> Dictionary:
 		net._send_profile_sync(peer_id, prof)
 		net._broadcast_player_appearance(prof)
 		net.persist_player_now(prof)
-		net._server_send_notice(peer_id, "✦ [GM] Đã cấp trọn bộ Demo Kit (Viêm Đế R12 · 57 Đấu Kỹ · 28 Hỏa · 8 Đồng Hành · 61 Map · Đồ Đế +15)!")
+		net._server_send_notice(peer_id, "✦ [GM] Đã cấp trọn bộ Demo Kit (Viêm Đế R12 · 57 Đấu Kỹ · 28 Hỏa [X] · 8 Đồng Hành · 64 Map · Đồ Đế +15)!")
 		return { "ok": true, "cmd": "demo_kit" }
 
-	net._server_send_notice(peer_id, "Lệnh không hợp lệ. Các lệnh GM: /stats, /announce, /spawn_boss, /spawn, /clear_mobs, /cast, /nocd, /god, /element, /outfit, /realm, /demo_kit, /tp, /unlock_maps, /kick, /ban, /unban")
+	if cmd == "/skill_lv":
+		if parts.size() < 2 or not parts[1].is_valid_int():
+			net._server_send_notice(peer_id, "Cú pháp: /skill_lv <1..20>")
+			return { "ok": false, "msg": "Thiếu cấp đấu kỹ." }
+		var lv: int = clampi(int(parts[1]), 1, SkillProgression.MAX_SKILL_LEVEL)
+		prof.ensure_skill_mastery_defaults()
+		var touched: int = 0
+		for sk_v in MmoDatabase.skills_ordered:
+			if sk_v is Dictionary:
+				var sid: String = str((sk_v as Dictionary).get("id", ""))
+				if sid != "":
+					prof.skill_mastery[sid] = { "level": lv, "xp": 0, "casts": 0, "kills": 0 }
+					touched += 1
+		for fl_v in MmoDatabase.flames_ordered:
+			if fl_v is Dictionary:
+				var fid: String = str((fl_v as Dictionary).get("id", ""))
+				if fid != "":
+					var fsid: String = "fskill_%s" % fid
+					prof.skill_mastery[fsid] = { "level": lv, "xp": 0, "casts": 0, "kills": 0 }
+					touched += 1
+		prof.recalc_stats(true)
+		net._send_profile_sync(peer_id, prof)
+		net.persist_player_now(prof)
+		net._server_send_notice(peer_id, "⚡ [GM] Đã đặt %d Đấu Kỹ & Tuyệt Kỹ Dị Hỏa [X] lên Mốc Lv.%d!" % [touched, lv])
+		return { "ok": true, "cmd": "skill_lv", "level": lv, "count": touched }
+
+	net._server_send_notice(peer_id, "Lệnh không hợp lệ. Các lệnh GM: /stats, /announce, /spawn_boss, /spawn, /clear_mobs, /cast, /skill_lv, /nocd, /god, /element, /outfit, /realm, /demo_kit, /tp, /unlock_maps, /kick, /ban, /unban")
 	return { "ok": false, "msg": "Lệnh không hợp lệ." }
 
 

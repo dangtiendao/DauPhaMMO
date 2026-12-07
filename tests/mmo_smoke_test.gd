@@ -1242,6 +1242,7 @@ func _run_offline_and_unit_suites() -> void:
 	await _suite_21_skill_mastery_leveling(host, world_inst, hud_inst, tmp_db)
 	await _suite_22_hybrid_paper_doll_and_overhaul_sync(host, world_inst, hud_inst)
 	await _suite_23_map_blocking_rivers_and_weather(world_inst)
+	await _suite_24_crisp_vfx_and_flame_skills(host, world_inst, hud_inst, tmp_db)
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()
@@ -2729,7 +2730,9 @@ func _suite_20_demo_account_and_studio(_host: PlayerProfile, _world_inst: Node2D
 	var r_nocd: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/nocd")
 	var r_god: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/god")
 	var r_sp: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/spawn hoang_da_son_lang 2")
+	var r_lv: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/skill_lv 15")
 	var r_cast: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/cast huyen_bang_toan_long_thu 1 0")
+	var r_fcast: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/cast fskill_di_hoa_01_de_viem 1 0")
 	var r_clr: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/clear_mobs")
 	var r_el: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/element loi")
 	var r_out: Dictionary = NetworkManager.ops_svc.handle_gm_command(d_pid, "/outfit outfit_tinh_van")
@@ -2738,27 +2741,39 @@ func _suite_20_demo_account_and_studio(_host: PlayerProfile, _world_inst: Node2D
 		bool(r_nocd.get("ok", false))
 		and bool(r_god.get("ok", false)) and NetworkManager.combat_sim.is_player_invulnerable(d_pid)
 		and bool(r_sp.get("ok", false)) and int(r_sp.get("count", 0)) == 2
+		and bool(r_lv.get("ok", false)) and gm_demo.get_skill_level("huyen_bang_toan_long_thu") == 15 and gm_demo.get_skill_level("fskill_di_hoa_01_de_viem") == 15
 		and bool(r_cast.get("ok", false))
+		and bool(r_fcast.get("ok", false))
 		and bool(r_clr.get("ok", false)) and int(r_clr.get("cleared", 0)) == 2
 		and bool(r_el.get("ok", false)) and gm_demo.element_id == "loi"
 		and bool(r_out.get("ok", false)) and gm_demo.outfit_id == "outfit_tinh_van"
 		and bool(r_rlm.get("ok", false)) and gm_demo.realm_index == 9 and gm_demo.stage == 5,
-		"Các lệnh GM Sandbox (/nocd, /god, /spawn, /cast, /clear_mobs, /element, /outfit, /realm) phải hoạt động chuẩn xác"
+		"Các lệnh GM Sandbox (/nocd, /god, /spawn, /skill_lv, /cast, /cast fskill_, /clear_mobs, /element, /outfit, /realm) phải hoạt động chuẩn xác"
 	)
 
 	var slot_cross_ok: bool = NetworkManager.combat_sim.handle_set_skill_slot(d_pid, "Q", "thien_suong_bang_ha_tran")
 	_assert(slot_cross_ok and gm_demo.skill_slots[0] == "thien_suong_bang_ha_tran", "Tài khoản Demo (demo_all_skills) phải gắn được chiêu của mọi Hệ lên Q/E/R/F")
 
+	var wide_cards: int = 0
+	var fx_cards: int = 0
 	if hud_inst != null and hud_inst.get("demo_toolbox") != null:
 		var tb: MmoDemoToolbox = hud_inst.get("demo_toolbox") as MmoDemoToolbox
 		tb.open_studio(gm_demo.to_dict())
 		for ti in range(4):
 			tb._active_tab = ti
 			tb._rebuild_current_tab()
+		tb._active_tab = 0
+		tb._skill_scope = "wide"
+		tb._rebuild_skills_list()
+		wide_cards = tb._skill_list_vb.get_child_count()
+		tb._skill_scope = "flame_x"
+		tb._rebuild_skills_list()
+		fx_cards = tb._skill_list_vb.get_child_count()
+		tb._skill_scope = "all"
 		tb.visible = false
 	_assert(
-		hud_inst != null and hud_inst.get("demo_toolbox") != null and FileAccess.file_exists("res://CHAY_DEMO_PREVIEW.bat"),
-		"MmoDemoToolbox [F9] trên HUD và CHAY_DEMO_PREVIEW.bat phải tồn tại và hoạt động sạch"
+		hud_inst != null and hud_inst.get("demo_toolbox") != null and wide_cards == 33 and fx_cards == 28 and FileAccess.file_exists("res://CHAY_DEMO_PREVIEW.bat"),
+		"MmoDemoToolbox [F9] (33 Wide 2048px + 28 Dị Hỏa [X]) trên HUD và CHAY_DEMO_PREVIEW.bat phải tồn tại và hoạt động sạch"
 	)
 
 	NetworkManager.combat_sim.remove_player(d_pid)
@@ -2978,10 +2993,10 @@ func _suite_21_skill_mastery_leveling(_host: PlayerProfile, _world_inst: Node2D,
 		resolved_lv1 == "res://assets/sprites/vfx/vfx_toai_thach_chuong.png"
 		and resolved_lv10 == "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv10.png"
 		and resolved_lv20 == "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv20.png"
-		and tex20 != null and tex20.get_width() == 768
+		and tex20 != null and tex20.get_width() >= 1024
 		and resolved_fb.begins_with("res://assets/sprites/vfx/vfx_van_moc_truong_sinh_quyet")
 		and SkillProgression.resolve_vfx_asset_path("nonexistent_skill_999", 20) == "",
-		"resolve_vfx_asset_path phải chọn đúng gốc/512, _lv10/640, _lv20/768 (w=%d) và fallback sạch (%s)" % [
+		"resolve_vfx_asset_path phải chọn đúng gốc, _lv10, _lv20 HD (>=1024px, w=%d) và fallback sạch (%s)" % [
 			tex20.get_width() if tex20 != null else 0, resolved_fb
 		]
 	)
@@ -3444,6 +3459,272 @@ func _suite_23_map_blocking_rivers_and_weather(world_inst: Node2D) -> void:
 		_assert((snap.get("blocked_rects", []) as Array).size() >= 1, "Minimap snapshot của v1_grind_hau_son_truc phải chứa blocked_rects")
 	var wv: Vector2 = MmoRegionalWeather.get_wind_vector_for_preset("forest_fireflies")
 	_assert(wv.length() > 0.1, "Vector gió vùng forest_fireflies phải > 0")
+
+
+func _suite_24_crisp_vfx_and_flame_skills(host: PlayerProfile, world_inst: Node2D, hud_inst: CanvasLayer, tmp_db: String) -> void:
+	print("[Suite 24] Kiểm thử Crisp VFX Shader & 28 Tuyệt Kỹ Dị Hỏa [X]...")
+
+	# 24.1 Toàn bộ 28 Dị Hỏa đều có flame_skill riêng hợp lệ và tra được qua MmoDatabase
+	_assert(
+		MmoDatabase.flame_skills_by_flame_id.size() == 28
+		and MmoDatabase.flames_by_id.size() == 28,
+		"MmoDatabase phải nạp đủ 28 flame_skill cho 28 Dị Hỏa (%d/%d)" % [
+			MmoDatabase.flame_skills_by_flame_id.size(), MmoDatabase.flames_by_id.size()
+		]
+	)
+	var all_flame_skills_ok: bool = true
+	for fid_v in MmoDatabase.flames_by_id.keys():
+		var fid: String = str(fid_v)
+		var fsk: Dictionary = MmoDatabase.get_flame_skill_def(fid)
+		var fsk_id: String = str(fsk.get("id", ""))
+		var beh: String = str(fsk.get("behavior", ""))
+		if fsk.is_empty() or fsk_id != ("fskill_%s" % fid) or not beh.begins_with("flame_") or float(fsk.get("cooldown", 0.0)) <= 0.0:
+			all_flame_skills_ok = false
+			break
+		if MmoDatabase.get_skill_def(fsk_id).is_empty():
+			all_flame_skills_ok = false
+			break
+	_assert(all_flame_skills_ok, "Mỗi Dị Hỏa phải có flame_skill hợp lệ (id=fskill_<fid>, behavior=flame_*, cooldown>0) và tra được bằng get_skill_def()")
+
+	# 24.2 Crisp VFX Shader + HD texture resolve (vfx_crisp_alpha.gdshader + fskill fallback)
+	var crisp_mat: ShaderMaterial = VfxAssets.create_crisp_vfx_material()
+	_assert(
+		crisp_mat != null and crisp_mat.shader != null and crisp_mat.shader.resource_path.ends_with("vfx_crisp_alpha.gdshader"),
+		"VfxAssets.create_crisp_vfx_material() phải trả về ShaderMaterial dùng vfx_crisp_alpha.gdshader"
+	)
+
+	var path_lv10: String = SkillProgression.resolve_vfx_asset_path("toai_thach_chuong", 10)
+	var tex_lv10: Texture2D = load(path_lv10) as Texture2D
+	var path_flame: String = SkillProgression.resolve_vfx_asset_path("fskill_di_hoa_01_de_viem", 1)
+	var tex_flame: Texture2D = load(path_flame) as Texture2D
+	_assert(
+		path_lv10 == "res://assets/sprites/vfx/vfx_toai_thach_chuong_lv10.png"
+		and tex_lv10 != null and tex_lv10.get_width() >= 1024
+		and (path_flame == "res://assets/sprites/vfx/vfx_fskill_di_hoa_01_de_viem.png" or path_flame == "res://assets/sprites/vfx/flame_di_hoa_01_de_viem.png")
+		and tex_flame != null and tex_flame.get_width() >= 1024,
+		"VFX HD (>=1024px) và fallback fskill_di_hoa_01_de_viem phải resolve và nạp được texture (%s w=%d, %s w=%d)" % [
+			path_lv10, tex_lv10.get_width() if tex_lv10 != null else 0,
+			path_flame, tex_flame.get_width() if tex_flame != null else 0
+		]
+	)
+
+	var vfx_flame := SkillVfxBurst.new()
+	add_child(vfx_flame)
+	vfx_flame.configure("flame_skill", Vector2(220, 220), Vector2.RIGHT, 260.0, 4.5, Color("#FFF1D0"), Color("#FF5400"), Color("#9E2A2B"), {
+		"skill_id": "fskill_di_hoa_01_de_viem",
+		"flame_id": "di_hoa_01_de_viem",
+		"skill_level": 1
+	})
+	vfx_flame.elapsed = 0.10
+	var lc_intro: Dictionary = vfx_flame._compute_lifecycle_envelope()
+	vfx_flame.elapsed = 2.00
+	var lc_sus: Dictionary = vfx_flame._compute_lifecycle_envelope()
+	vfx_flame.elapsed = 4.35
+	var lc_out: Dictionary = vfx_flame._compute_lifecycle_envelope()
+	_assert(
+		vfx_flame.skill_id == "fskill_di_hoa_01_de_viem" and vfx_flame.flame_id == "di_hoa_01_de_viem"
+		and int(lc_intro.get("stage", -1)) == 0
+		and int(lc_sus.get("stage", -1)) == 1 and int(lc_sus.get("fa", -1)) >= 8 and int(lc_sus.get("fa", 99)) <= 11 and is_equal_approx(float(lc_sus.get("alpha", 0.0)), 1.0)
+		and int(lc_out.get("stage", -1)) == 2 and int(lc_out.get("fa", -1)) >= 12,
+		"SkillVfxBurst phải hỗ trợ vòng đời 3 pha (Intro=0 -> Sustain Loop 8..11=1 -> Outro 12..15=2) cho chiêu 4.5s"
+	)
+	remove_child(vfx_flame)
+	vfx_flame.free()
+
+	# 24.2b Kiểm tra 3 tầng vfx_duration (1.0..5.0s) cho toàn bộ 57 Đấu Kỹ + 28 Dị Hỏa [X], Shader frame_blend & is_zone_pulse
+	var t1_cnt: int = 0
+	var t2_cnt: int = 0
+	var t3_cnt: int = 0
+	var dur_ok: bool = true
+	for sk_v24 in MmoDatabase.skills_ordered:
+		var sd24: Dictionary = sk_v24 as Dictionary
+		var dv: float = float(sd24.get("vfx_duration", 0.0))
+		if dv < 1.0 or dv > 5.0:
+			dur_ok = false
+		elif dv <= 1.45:
+			t1_cnt += 1
+		elif dv <= 2.55:
+			t2_cnt += 1
+		else:
+			t3_cnt += 1
+	for fl_v24 in MmoDatabase.flames_ordered:
+		var fl24: Dictionary = fl_v24 as Dictionary
+		var fsd24: Dictionary = MmoDatabase.get_flame_skill_def(str(fl24.get("id", "")))
+		var dfv: float = float(fsd24.get("vfx_duration", 0.0))
+		if dfv < 1.0 or dfv > 5.0:
+			dur_ok = false
+		elif dfv <= 1.45:
+			t1_cnt += 1
+		elif dfv <= 2.55:
+			t2_cnt += 1
+		else:
+			t3_cnt += 1
+	_assert(
+		dur_ok and t1_cnt >= 6 and t2_cnt >= 35 and t3_cnt >= 30,
+		"Toàn bộ 57 Đấu Kỹ & 28 Dị Hỏa [X] phải có vfx_duration hợp lệ 1.0..5.0s qua đủ 3 tầng (t1=%d, t2=%d, t3=%d)" % [t1_cnt, t2_cnt, t3_cnt]
+	)
+	if crisp_mat != null:
+		crisp_mat.set_shader_parameter("frame_blend_enabled", true)
+		crisp_mat.set_shader_parameter("frame_a", 8.0)
+		crisp_mat.set_shader_parameter("frame_b", 9.0)
+		crisp_mat.set_shader_parameter("frame_blend", 0.5)
+	_assert(
+		crisp_mat != null and bool(crisp_mat.get_shader_parameter("frame_blend_enabled")) and is_equal_approx(float(crisp_mat.get_shader_parameter("frame_blend")), 0.5),
+		"Shader vfx_crisp_alpha phải hỗ trợ frame_blend_enabled, frame_a, frame_b, frame_blend"
+	)
+	if world_inst != null and world_inst.has_method("_on_combat_vfx_received"):
+		var ent_root_24: Node = world_inst.get("entities_root") as Node
+		var cz_24: String = str(world_inst.get("current_zone_id"))
+		if ent_root_24 != null and cz_24 != "":
+			var cnt_before_pulse: int = ent_root_24.get_child_count()
+			world_inst.call("_on_combat_vfx_received", cz_24, {
+				"kind": "skill",
+				"skill_id": "di_hoa_quang_truong",
+				"is_zone_pulse": true,
+				"x": 300.0,
+				"y": 300.0,
+				"color_hex": "#FF9F1C"
+			})
+			_assert(ent_root_24.get_child_count() == cnt_before_pulse, "Nhịp is_zone_pulse của Trận Pháp không được sinh SkillVfxBurst mới làm reset frame 0")
+
+	# 24.3 Server Authoritative [X] handle_player_flame_skill + purify_boss + cooldown X + Mastery persistence
+	var test_zid: String = ""
+	for zid_k in MmoDatabase.mmo_zones_by_id.keys():
+		var z_info: Dictionary = MmoDatabase.mmo_zones_by_id[zid_k] as Dictionary
+		if str(z_info.get("zone_type", "safe")) != "safe":
+			test_zid = str(zid_k)
+			break
+	_assert(test_zid != "", "Phải tìm thấy ít nhất 1 Zone chiến đấu để test Tuyệt Kỹ Dị Hỏa [X]")
+
+	var sim: ZoneCombatSim = NetworkManager.combat_sim
+	var sp24_pid: int = 99240
+	var sim_p := PlayerProfile.new()
+	sim_p.peer_id = sp24_pid
+	sim_p.display_name = "FlameSkillTester"
+	sim_p.element_id = "hoa"
+	sim_p.realm_index = 10
+	sim_p.stage = 5
+	sim_p.atk = 360.0
+	sim_p.max_hp = 5000.0
+	sim_p.hp = 5000.0
+	sim_p.max_qi = 600.0
+	sim_p.qi = 600.0
+	sim_p.owned_flames = ["pham_hoa", "di_hoa_01_de_viem"]
+	sim_p.active_flame_id = "di_hoa_01_de_viem"
+	sim_p.zone_id = test_zid
+	sim_p.channel_id = 0
+	sim_p.pos = Vector2(1200.0, 1200.0)
+	sim_p.ensure_skill_mastery_defaults()
+	NetworkManager.server_players[sp24_pid] = sim_p
+	sim.init_player(sp24_pid)
+
+	sim.ensure_zone_populated(test_zid, false, 0)
+	var prev_enemies: Array = (sim.zone_enemies.get(test_zid, []) as Array).duplicate(true)
+	var boss24: Dictionary = {
+		"uid": 99241,
+		"enemy_id": "test_boss_flame24",
+		"name": "Boss Tà Hỏa Test",
+		"ai_type": "boss",
+		"realm_index": 10,
+		"tier_level": SkillProgression.get_cultivation_tier(10, 5),
+		"pos": sim_p.pos + Vector2(85.0, 0.0),
+		"spawn_pos": sim_p.pos + Vector2(85.0, 0.0),
+		"hp": 25000.0,
+		"max_hp": 25000.0,
+		"poise": 0.0,
+		"max_poise": 300.0,
+		"atk": 20.0,
+		"def": 10.0,
+		"alive": true,
+		"is_boss": true,
+		"is_elite": false,
+		"phase": 2,
+		"khu_id": 0,
+		"stagger_timer": 0.0,
+		"stun_timer": 0.0,
+		"hit_flash": 0.0,
+		"poison_timer": 0.0,
+		"poison_stacks": 0,
+		"burn_timer": 0.0,
+		"burn_dps": 0.0,
+		"vuln_timer": 0.0,
+		"vuln_mult": 1.0,
+		"slow_timer": 0.0,
+		"root_timer": 0.0,
+		"seal_mark_timer": 0.0,
+		"def_shred_timer": 0.0,
+		"def_shred_pct": 0.0,
+		"aggro": {},
+		"skill_contrib": {}
+	}
+	sim.zone_enemies[test_zid] = [boss24]
+
+	sim.handle_player_flame_skill(sp24_pid, Vector2.RIGHT)
+	var cd_x: float = float((sim.player_skill_cds.get(sp24_pid, {}) as Dictionary).get("X", 0.0))
+	var boss_hp_after: float = float(boss24.get("hp", 25000.0))
+	var boss_phase_after: int = int(boss24.get("phase", 2))
+	var boss_stagger_after: float = float(boss24.get("stagger_timer", 0.0))
+	var flame_ent: Dictionary = sim_p.get_skill_mastery_entry("fskill_di_hoa_01_de_viem")
+
+	_assert(
+		cd_x > 0.0
+		and sim_p.qi < 600.0
+		and boss_hp_after < 25000.0
+		and boss_phase_after == 1
+		and boss_stagger_after > 0.0
+		and int(flame_ent.get("casts", 0)) >= 1,
+		"Tuyệt kỹ Đế Viêm [X] phải trừ Khí, bật CD[X]=%.1f, gây damage Boss (%.0f->%.0f), purify phase (%d), phá thế stagger=%.1f và tăng mastery casts" % [
+			cd_x, 25000.0, boss_hp_after, boss_phase_after, boss_stagger_after
+		]
+	)
+
+	sim.zone_enemies[test_zid] = prev_enemies
+	NetworkManager.server_players.erase(sp24_pid)
+	sim.player_skill_cds.erase(sp24_pid)
+
+	# 24.4 PersistenceStore roundtrip cho fskill_de_viem + HUD slot_flame_skill & Mobile button X
+	var db24 := PersistenceStore.new(tmp_db)
+	var p24 := PlayerProfile.new()
+	p24.display_name = "FlameMaster24"
+	p24.element_id = "hoa"
+	p24.realm_index = 10
+	p24.grant_starter_kit()
+	p24.owned_flames = ["pham_hoa", "di_hoa_01_de_viem"]
+	p24.active_flame_id = "di_hoa_01_de_viem"
+	p24.ensure_skill_mastery_defaults()
+	var cp_lv1: int = p24.compute_combat_power()
+	p24.apply_skill_mastery_progress("fskill_di_hoa_01_de_viem", 12000, 12, 4)
+	var fsk_lv_up: int = p24.get_skill_level("fskill_di_hoa_01_de_viem")
+	var cp_lv_up: int = p24.compute_combat_power()
+	var reg24: Dictionary = db24.register_account("flame_user_24", "pw24pass", p24)
+	_assert(bool(reg24.get("ok", false)), "Đăng ký tài khoản test Tuyệt Kỹ Dị Hỏa phải thành công")
+	var auth24: Dictionary = db24.authenticate_account("flame_user_24", "pw24pass")
+	var loaded24 := PlayerProfile.from_dict(auth24.get("character", {}) as Dictionary)
+	_assert(
+		fsk_lv_up > 1 and cp_lv_up > cp_lv1 and loaded24.get_skill_level("fskill_di_hoa_01_de_viem") == fsk_lv_up,
+		"Mastery fskill_di_hoa_01_de_viem phải tăng cấp (Lv.%d) + tăng Lực Chiến (%d->%d) và giữ nguyên qua PersistenceStore" % [
+			fsk_lv_up, cp_lv1, cp_lv_up
+		]
+	)
+
+	_assert(
+		hud_inst.slot_flame_skill != null
+		and hud_inst.slot_flame_skill.key_label_text == "X"
+		and hud_inst.mobile_controls != null
+		and hud_inst.mobile_controls._buttons.has("X"),
+		"HUD phải có ô Tuyệt Kỹ Dị Hỏa [X] (slot_flame_skill) và Mobile Controls phải có nút tròn X"
+	)
+	if hud_inst.slot_flame_skill != null:
+		hud_inst._on_skill_cooldown_started("X", 6.5)
+		_assert(
+			hud_inst.slot_flame_skill.cd_remaining >= 6.0,
+			"HUD _on_skill_cooldown_started('X') phải cập nhật cooldown trên ô Tuyệt Kỹ Dị Hỏa"
+		)
+		hud_inst.slot_flame_skill.set_cooldown(0.0, 1.0)
+		hud_inst.slot_flame_skill.cd_remaining = 0.0
+
+	if host != null and is_instance_valid(world_inst):
+		pass
 
 
 func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_other_chat: String, role: String, auth_mode: String, username: String, password: String) -> void:

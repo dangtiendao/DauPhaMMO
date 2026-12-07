@@ -461,7 +461,32 @@ func _rebuild_flames_list(prof: PlayerProfile) -> void:
 		st_lbl.add_theme_font_size_override("font_size", 11)
 		st_lbl.add_theme_color_override("font_color", Color("#CBD5E1") if owned else Color("#475569"))
 		info_vb.add_child(st_lbl)
-		card.tooltip_text = "%s\n%s" % [t_lbl.text, st_lbl.text]
+
+		var fsk_raw: Variant = fl.get("flame_skill", {})
+		var fsk_tooltip_extra: String = ""
+		if fsk_raw is Dictionary and not (fsk_raw as Dictionary).is_empty():
+			var fsk: Dictionary = fsk_raw as Dictionary
+			var fsk_id: String = str(fsk.get("id", "fskill_%s" % fid))
+			var fsk_lv: int = prof.get_skill_level(fsk_id)
+			var fsk_eff: Dictionary = SkillProgression.get_effective_skill_stats(fsk, fsk_lv)
+			var fsk_lbl := Label.new()
+			fsk_lbl.text = "🔥 Bí Kỹ [X]: %s (Lv.%d/20) · QI %d · CD %.1fs · %d%% ATK + %d%% SOUL · %dpx" % [
+				str(fsk.get("name", "")),
+				fsk_lv,
+				int(fsk_eff.get("qi_cost", 0)),
+				float(fsk_eff.get("cooldown", 8.0)),
+				int(round(float(fsk_eff.get("atk_ratio", 1.8)) * 100.0)),
+				int(round(float(fsk_eff.get("soul_ratio", 0.2)) * 100.0)),
+				int(round(float(fsk_eff.get("radius_px", 125.0))))
+			]
+			fsk_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			fsk_lbl.custom_minimum_size = Vector2(120, 0)
+			fsk_lbl.add_theme_font_size_override("font_size", 10)
+			fsk_lbl.add_theme_color_override("font_color", Color("#FFD166") if owned else Color("#64748B"))
+			info_vb.add_child(fsk_lbl)
+			fsk_tooltip_extra = "\n%s\n%s" % [fsk_lbl.text, str(fsk.get("description", ""))]
+
+		card.tooltip_text = "%s\n%s%s" % [t_lbl.text, st_lbl.text, fsk_tooltip_extra]
 
 		if owned:
 			var eq_btn := Button.new()

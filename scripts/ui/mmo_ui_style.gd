@@ -390,6 +390,11 @@ static func get_skill_icon_tex(skill_id: String) -> Texture2D:
 	var tx: Texture2D = get_tex(p)
 	if tx != null:
 		return tx
+	if skill_id.begins_with("fskill_"):
+		var fid: String = skill_id.substr(7)
+		var f_tex: Texture2D = get_sprite_frame0_tex("res://assets/sprites/vfx/flame_%s.png" % fid)
+		if f_tex != null:
+			return f_tex
 	return get_tex("res://assets/sprites/icons/skill_toai_thach.png")
 
 

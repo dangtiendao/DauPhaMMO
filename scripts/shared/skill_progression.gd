@@ -196,22 +196,23 @@ static func is_support_skill(sdef: Dictionary) -> bool:
 		"flame_buff", "flame_buff_tier2", "flame_buff_tier3",
 		"flame_shield", "ice_shield", "thunder_overdrive",
 		"wind_haste_buff", "xiao_clan_crest", "ten_golden_puppets",
-		"emperor_soul_avatar", "wood_party_heal", "wood_bark_shield"
+		"emperor_soul_avatar", "wood_party_heal", "wood_bark_shield",
+		"flame_earth_shield", "flame_guard_aura", "flame_life_bloom"
 	]
 
 
 static func get_target_profile(sdef: Dictionary) -> Dictionary:
 	var behav: String = str(sdef.get("behavior", "melee_burst"))
 	var base_ovr: int = int(sdef.get("base_max_targets", 0))
-	if behav == "wood_party_heal":
+	if behav == "wood_party_heal" or behav == "flame_life_bloom":
 		var b_ally: int = base_ovr if base_ovr > 0 else 4
 		return { "mode": "ally", "base": b_ally, "steps": [1, 1, 1, 1] }
-	if behav == "chain_lightning":
-		var b_jump: int = int(sdef.get("max_jumps", 4))
+	if behav == "chain_lightning" or behav == "flame_beast_chain":
+		var b_jump: int = int(sdef.get("max_jumps", 3 if behav == "flame_beast_chain" else 4))
 		return { "mode": "jump", "base": b_jump, "steps": [1, 1, 1, 1] }
 	if behav in [
 		"melee_burst", "flame_wave", "ice_dragon_lance", "wind_blade_wave",
-		"tyrant_claw", "eternal_ruler_cleave", "poison_needles"
+		"tyrant_claw", "eternal_ruler_cleave", "poison_needles", "flame_mortal_spark"
 	]:
 		var b_narrow: int = base_ovr if base_ovr > 0 else 4
 		return { "mode": "enemy", "base": b_narrow, "steps": [1, 1, 1, 2] }
@@ -221,7 +222,8 @@ static func get_target_profile(sdef: Dictionary) -> Dictionary:
 		"glacier_domain", "wind_sword_storm", "poison_fog_zone",
 		"woeful_poison_body", "wood_thorn_domain", "wood_genesis_bloom",
 		"creation_heaven_palm", "yellow_springs_wrath", "ten_golden_puppets",
-		"emperor_soul_avatar"
+		"emperor_soul_avatar", "flame_pack_rush", "flame_purify_boss",
+		"flame_blackhole_drain", "flame_emperor_domain"
 	]:
 		var b_ult: int = base_ovr if base_ovr > 0 else 8
 		return { "mode": "enemy", "base": b_ult, "steps": [2, 2, 2, 2] }
@@ -327,12 +329,39 @@ static func get_effective_skill_stats(sdef: Dictionary, level: int) -> Dictionar
 	out["apply_m15_burst"] = (m_tier >= 3)
 	out["apply_m15_haste"] = (m_tier >= 3)
 	out["apply_m20_resonance"] = (m_tier >= 4)
+	out["vfx_duration"] = get_vfx_duration(sdef, m_tier)
 	return out
+
+
+## Trả về thời gian tồn tại hiệu ứng (1.0s–5.0s) theo cấu hình chiêu & mốc cấp độ.
+static func get_vfx_duration(sdef: Dictionary, milestone_tier: int = 0) -> float:
+	if sdef.is_empty():
+		return 1.2
+	var base_dur: float = float(sdef.get("vfx_duration", 0.0))
+	if base_dur <= 0.0:
+		var buff_d: float = float(sdef.get("buff_duration", 0.0))
+		var rad: float = float(sdef.get("radius_px", 120.0))
+		if buff_d >= 3.5 or rad >= 340.0:
+			base_dur = 4.2
+		elif rad >= 220.0:
+			base_dur = 2.3
+		else:
+			base_dur = 1.2
+	return clampf(base_dur + 0.06 * float(clampi(milestone_tier, 0, 4)), 0.95, 5.2)
 
 
 ## Trả về đường dẫn Sprite Sheet VFX tiến hóa theo mốc Lv (lùi về cấp thấp hơn nếu file chưa vẽ).
 static func resolve_vfx_asset_path(skill_id: String, skill_level: int = 1) -> String:
 	if skill_id == "":
+		return ""
+	if skill_id.begins_with("fskill_"):
+		var f_vfx: String = "res://assets/sprites/vfx/vfx_%s.png" % skill_id
+		if ResourceLoader.exists(f_vfx):
+			return f_vfx
+		var fid: String = skill_id.substr(7)
+		var f_halo: String = "res://assets/sprites/vfx/flame_%s.png" % fid
+		if ResourceLoader.exists(f_halo):
+			return f_halo
 		return ""
 	var tiers: Array[int] = []
 	if skill_level >= 20:
