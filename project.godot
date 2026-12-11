@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; DauPhaMMO — Independent Open-World MMORPG Project (Godot 4.7 Dedicated Server + Client)
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -26,7 +31,6 @@ window/handheld/orientation=4
 
 [gui]
 
-common/snap_controls_to_pixels=true
 theme/custom="res://assets/ui/dptk_pixel_theme.tres"
 theme/custom_font="res://assets/fonts/dptk_pixel_font.tres"
 
@@ -41,8 +45,6 @@ common/physics_interpolation=true
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-2d/snap/snap_2d_transforms_to_pixel=false
-2d/snap/snap_2d_vertices_to_pixel=false
+textures/vram_compression/import_etc2_astc=true

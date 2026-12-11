@@ -16,13 +16,21 @@ import hashlib
 import json
 import math
 import pathlib
+import sys
 from collections import deque
 from typing import Any
 
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
+TOOLS_DIR = pathlib.Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import map_archetypes as ma  # noqa: E402
+
+PROJECT_ROOT = TOOLS_DIR.parent
 DATA_DIR = PROJECT_ROOT / "data"
 MMO_ZONES_PATH = DATA_DIR / "mmo_zones.json"
 CANON_MAPS_DIR = DATA_DIR / "canon_expansion" / "maps"
+WORLD_MAPS_DIR = DATA_DIR / "world_maps"
 
 GRID_N = 40
 ACTOR_RADIUS = 18.0
@@ -77,27 +85,93 @@ def _bridge_walk_rect(w_rc: list[float], b_rc: list[float], pad: float) -> list[
     return [b_rc[0] - pad, b_rc[1], b_rc[2] + pad * 2.0, b_rc[3]]
 
 
+def _point_in_poly(px: float, py: float, poly: list[list[float]]) -> bool:
+    n = len(poly)
+    if n < 3:
+        return False
+    inside = False
+    j = n - 1
+    for i in range(n):
+        xi, yi = float(poly[i][0]), float(poly[i][1])
+        xj, yj = float(poly[j][0]), float(poly[j][1])
+        if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / ((yj - yi) if abs(yj - yi) > 1e-9 else 1e-9) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def _dist_point_to_seg(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    if l2 <= 1e-9:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def _poly_hits_circle(poly: list[list[float]], cx: float, cy: float, r: float) -> bool:
+    if len(poly) < 3:
+        return False
+    if _point_in_poly(cx, cy, poly):
+        return True
+    r2 = r * r
+    n = len(poly)
+    for i in range(n):
+        ax, ay = float(poly[i][0]), float(poly[i][1])
+        bx, by = float(poly[(i + 1) % n][0]), float(poly[(i + 1) % n][1])
+        d = _dist_point_to_seg(cx, cy, ax, ay, bx, by)
+        if d * d < r2:
+            return True
+    return False
+
+
+def _poly_has_point(poly: list[list[float]], px: float, py: float, expand: float = 0.0) -> bool:
+    if len(poly) < 3:
+        return False
+    if _point_in_poly(px, py, poly):
+        return True
+    if expand <= 0.0:
+        return False
+    return _poly_hits_circle(poly, px, py, expand)
+
+
 def is_point_blocked_py(zd: dict[str, Any], x: float, y: float, actor_radius: float = ACTOR_RADIUS) -> bool:
     sz = zd.get("size", [2560, 1600])
     w, h = float(sz[0]), float(sz[1])
     if x < 96.0 or y < 96.0 or x > w - 96.0 or y > h - 96.0:
         return True
-    for br in zd.get("blocked_rects", []):
-        rc = br.get("rect", [])
-        if len(rc) >= 4 and _rect_has_point(rc, x, y, actor_radius):
-            return True
-    bridges = [bg.get("rect", []) for bg in zd.get("bridges", []) if len(bg.get("rect", [])) >= 4]
-    for wz in zd.get("water_zones", []):
-        wrc = wz.get("rect", [])
-        if len(wrc) >= 4 and _rect_has_point(wrc, x, y, actor_radius):
-            on_b = False
-            for brc in bridges:
-                bwalk = _bridge_walk_rect(wrc, brc, actor_radius + 4.0)
-                if _rect_has_point(bwalk, x, y, 0.0):
-                    on_b = True
-                    break
-            if not on_b:
+    b_polys = zd.get("blocked_polys", [])
+    if b_polys:
+        for bp in b_polys:
+            pts = bp.get("pts", []) if isinstance(bp, dict) else []
+            if len(pts) >= 3 and _poly_has_point(pts, x, y, actor_radius):
                 return True
+    else:
+        for br in zd.get("blocked_rects", []):
+            rc = br.get("rect", [])
+            if len(rc) >= 4 and _rect_has_point(rc, x, y, actor_radius):
+                return True
+    bridges = [bg.get("rect", []) for bg in zd.get("bridges", []) if len(bg.get("rect", [])) >= 4]
+    w_polys = zd.get("water_polys", [])
+    if w_polys:
+        for wp in w_polys:
+            pts = wp.get("pts", []) if isinstance(wp, dict) else []
+            if len(pts) >= 3 and _poly_has_point(pts, x, y, actor_radius):
+                on_b = any(_rect_has_point(brc, x, y, actor_radius + 4.0) for brc in bridges)
+                if not on_b:
+                    return True
+    else:
+        for wz in zd.get("water_zones", []):
+            wrc = wz.get("rect", [])
+            if len(wrc) >= 4 and _rect_has_point(wrc, x, y, actor_radius):
+                on_b = False
+                for brc in bridges:
+                    bwalk = _bridge_walk_rect(wrc, brc, actor_radius + 4.0)
+                    if _rect_has_point(bwalk, x, y, 0.0):
+                        on_b = True
+                        break
+                if not on_b:
+                    return True
     return False
 
 
@@ -217,7 +291,8 @@ def audit_zone_bfs(zid: str, zd: dict[str, Any]) -> dict[str, Any]:
     for i, pt in enumerate(zd.get("portals", [])):
         p = pt.get("pos", [])
         if len(p) >= 2:
-            checks.append((f"portal:{pt.get('target_zone', i)}", float(p[0]), float(p[1])))
+            t_key = pt.get("target_zone", pt.get("target_map", i))
+            checks.append((f"portal:{t_key}", float(p[0]), float(p[1])))
     for i, np_d in enumerate(zd.get("npcs", [])):
         p = np_d.get("pos", [])
         if len(p) >= 2:
@@ -287,10 +362,12 @@ def _detect_biome_kind(zid: str, zd: dict[str, Any]) -> str:
         return "frost"
     if any(k in lid or k in bt for k in ("sa_mac", "desert", "sand", "thach_mac", "hoang_mac")):
         return "desert"
-    if any(k in lid or k in bt for k in ("bamboo", "truc", "thiet_moc", "ma_thu", "mang_hoang", "bo_de", "duoc_gioi", "rung")):
+    if any(k in lid or k in bt for k in ("bamboo", "truc", "thiet_moc", "ma_thu", "mang_hoang", "bo_de", "duoc_gioi", "rung", "hau_son")):
         return "bamboo_forest"
     if any(k in lid or k in bt for k in ("hoa_tong", "blossom", "o_than_wedding", "yeu_hoa")):
         return "blossom"
+    if any(k in lid or k in bt for k in ("tinh_vuc", "tinh_van", "wormhole", "dai_thien", "co_long", "dong_long", "hu_khong", "thien_nhai", "cuu_tieu")):
+        return "cosmic"
     if any(k in lid or k in bt for k in ("vong_hon", "huyet_dam", "nhan_dien", "hac_giac", "hac_phong", "hac_an", "thien_mo")):
         return "abyss"
     if role == "village" or str(zd.get("zone_type", "")) == "safe":
@@ -657,12 +734,14 @@ def _sprinkle_natural_props(
     def can_place_decor(px: float, py: float, r: float = 38.0) -> bool:
         if px < 110.0 or py < 110.0 or px > w - 110.0 or py > h - 110.0:
             return False
+        if is_point_blocked_py(zd, px, py, max(16.0, r * 0.6)):
+            return False
         if _rect_overlaps_any_protected([px - r, py - r, r * 2.0, r * 2.0], protected, extra=12.0):
             return False
-        for bk in blocked_rects:
+        for bk in ([] if zd.get("blocked_polys") else blocked_rects):
             if _rect_has_point(bk["rect"], px, py, r * 0.5):
                 return False
-        for wz in water_zones:
+        for wz in ([] if zd.get("water_polys") else water_zones):
             if _rect_has_point(wz["rect"], px, py, r * 0.7):
                 return False
         for bg in bridges:
@@ -742,6 +821,12 @@ def _sprinkle_natural_props(
         (w * 0.84, h * 0.50),
         (w * 0.34, h * 0.86),
         (w * 0.66, h * 0.15),
+        (w * 0.18, h * 0.20),
+        (w * 0.82, h * 0.80),
+        (w * 0.18, h * 0.80),
+        (w * 0.82, h * 0.20),
+        (w * 0.52, h * 0.14),
+        (w * 0.48, h * 0.86),
     ]
     sat_type = (
         "volcanic_rock_outcrop"
@@ -783,7 +868,8 @@ def _repair_connectivity_with_bfs(zid: str, zd: dict[str, Any]) -> None:
             elif key_prefix.startswith("portal:"):
                 tz = key_prefix.split(":", 1)[1]
                 for pt in zd.get("portals", []):
-                    if str(pt.get("target_zone", "")) == tz:
+                    t_key = str(pt.get("target_zone", pt.get("target_map", "")))
+                    if t_key == tz:
                         p = pt.get("pos", [])
                         if len(p) >= 2:
                             bad_pts.append((float(p[0]), float(p[1])))
@@ -805,7 +891,20 @@ def _repair_connectivity_with_bfs(zid: str, zd: dict[str, Any]) -> None:
                 st = zd["stele_pos"]
                 bad_pts.append((float(st[0]), float(st[1])))
 
-        # Step 1: Drop any blocked_rect or water_zone literally touching a trapped point ("inside_obstacle")
+        # Step 1: Drop any blocked_poly/blocked_rect or water_poly/water_zone literally touching a trapped point
+        if zd.get("blocked_polys"):
+            new_bpolys = []
+            removed_bp = False
+            for bp in zd.get("blocked_polys", []):
+                pts = bp.get("pts", []) if isinstance(bp, dict) else []
+                if any(_poly_hits_circle(pts, px, py, 28.0) for px, py in bad_pts):
+                    removed_bp = True
+                    continue
+                new_bpolys.append(bp)
+            if removed_bp:
+                zd["blocked_polys"] = new_bpolys
+                continue
+
         new_blocks = []
         removed = False
         for bk in zd.get("blocked_rects", []):
@@ -816,6 +915,19 @@ def _repair_connectivity_with_bfs(zid: str, zd: dict[str, Any]) -> None:
         if removed:
             zd["blocked_rects"] = new_blocks
             continue
+
+        if zd.get("water_polys"):
+            new_wpolys = []
+            removed_wp = False
+            for wp in zd.get("water_polys", []):
+                pts = wp.get("pts", []) if isinstance(wp, dict) else []
+                if any(_poly_hits_circle(pts, px, py, 26.0) for px, py in bad_pts):
+                    removed_wp = True
+                    continue
+                new_wpolys.append(wp)
+            if removed_wp:
+                zd["water_polys"] = new_wpolys
+                continue
 
         new_waters = []
         removed_w = False
@@ -867,7 +979,7 @@ def _repair_connectivity_with_bfs(zid: str, zd: dict[str, Any]) -> None:
                 break
 
 
-def iter_all_map_files_and_entries() -> list[tuple[pathlib.Path, dict[str, Any], str, dict[str, dict[str, Any]]]]:
+def iter_all_map_files_and_entries(include_world_maps: bool = True) -> list[tuple[pathlib.Path, dict[str, Any], str, dict[str, dict[str, Any]]]]:
     out: list[tuple[pathlib.Path, dict[str, Any], str, dict[str, dict[str, Any]]]] = []
     if MMO_ZONES_PATH.exists():
         d = json.loads(MMO_ZONES_PATH.read_text("utf-8"))
@@ -875,6 +987,10 @@ def iter_all_map_files_and_entries() -> list[tuple[pathlib.Path, dict[str, Any],
     for p in sorted(CANON_MAPS_DIR.glob("vol*_maps.json")):
         d = json.loads(p.read_text("utf-8"))
         out.append((p, d, "maps", d.get("maps", {})))
+    if include_world_maps and WORLD_MAPS_DIR.exists():
+        for p in sorted(WORLD_MAPS_DIR.glob("maps*.json")):
+            d = json.loads(p.read_text("utf-8"))
+            out.append((p, d, "maps", d.get("maps", {})))
     return out
 
 
@@ -1249,12 +1365,22 @@ def _normalize_legacy_props(
             continue
         pt = str(pr.get("type", ""))
         pos = pr.get("pos", [])
-        if pt not in natural_kinds or not isinstance(pos, list) or len(pos) < 2:
+        if not isinstance(pos, list) or len(pos) < 2:
             cleaned.append(pr)
             continue
-
         px, py = float(pos[0]), float(pos[1])
-        if any(_rect_has_point(wrc, px, py, 36.0) for wrc in waters):
+        if pt not in natural_kinds:
+            # Guard structural legacy props (gates, altars, cauldrons) from blocking spawn/portals/mobs or sitting in cliffs
+            if pt != "stele" and (
+                is_point_blocked_py(zd, px, py, 24.0)
+                or any(math.hypot(cx - px, cy - py) < 115.0 for cx, cy, _cr, _k in hazard_circles)
+            ):
+                continue
+            cleaned.append(pr)
+            continue
+        if is_point_blocked_py(zd, px, py, 24.0):
+            continue
+        if (not zd.get("water_polys")) and any(_rect_has_point(wrc, px, py, 36.0) for wrc in waters):
             continue
         if any(_rect_has_point(brc, px, py, 42.0) for brc in bridges):
             continue
@@ -1306,11 +1432,552 @@ def _normalize_legacy_props(
     zd["props"] = cleaned
 
 
-def enrich_all_64_maps(audit_only: bool = False) -> int:
-    entries = iter_all_map_files_and_entries()
+def _build_organic_water_polys(
+    zid: str,
+    zd: dict[str, Any],
+    water_zones: list[dict[str, Any]],
+    bridges: list[dict[str, Any]],
+    protected: list[tuple[float, float, float, str]],
+) -> list[dict[str, Any]]:
+    """Sculpt curved organic river/lava polygons aligned to water_zones and anchored cleanly under bridges."""
+    sz = zd.get("size", [2560, 1600])
+    w, h = float(sz[0]), float(sz[1])
+    h_seed = int(hashlib.md5(zid.encode("utf-8")).hexdigest()[:8], 16)
+    phase = (h_seed % 628) / 100.0
+    bridge_rects = [bg.get("rect", []) for bg in bridges if len(bg.get("rect", [])) >= 4]
+    out: list[dict[str, Any]] = []
+
+    for wi, wz in enumerate(water_zones):
+        rc = wz.get("rect", [])
+        if len(rc) < 4:
+            continue
+        rx, ry, rw, rh = float(rc[0]), float(rc[1]), float(rc[2]), float(rc[3])
+        is_horiz = rw >= rh
+        span = rw if is_horiz else rh
+        thick = rh if is_horiz else rw
+        half_t = thick * 0.5
+        steps = max(7, min(15, int(span / 110.0) + 3))
+        amp = min(28.0, thick * 0.30)
+
+        top_pts: list[list[float]] = []
+        bot_pts: list[list[float]] = []
+        for i in range(steps + 1):
+            t = i / float(steps)
+            if is_horiz:
+                cx = rx + rw * t
+                cy = ry + half_t
+                # Anchor smoothly at ends and under any bridge crossing this x
+                d_end = min(t, 1.0 - t)
+                end_damp = min(1.0, d_end * 4.0)
+                bridge_damp = 1.0
+                for brc in bridge_rects:
+                    bcx = float(brc[0]) + float(brc[2]) * 0.5
+                    dist_b = abs(cx - bcx)
+                    if dist_b < 110.0:
+                        bridge_damp = min(bridge_damp, dist_b / 110.0)
+                wave = math.sin(t * math.pi * 2.2 + phase + wi * 1.1) * amp * end_damp * bridge_damp
+                w_var = 1.0 + 0.10 * math.cos(t * math.pi * 3.0 + phase) * bridge_damp
+                ht = half_t * w_var
+                # Prevent curve from touching protected entities
+                ny = cy + wave
+                for px_p, py_p, pr_p, _ in protected:
+                    if abs(px_p - cx) < pr_p * 0.72 and abs(py_p - ny) < (ht + pr_p * 0.68):
+                        ny = cy
+                        ht = min(ht, half_t * 0.85)
+                        break
+                p_top = [round(cx, 1), round(max(72.0, ny - ht), 1)]
+                p_bot = [round(cx, 1), round(min(h - 72.0, ny + ht), 1)]
+            else:
+                cx = rx + half_t
+                cy = ry + rh * t
+                d_end = min(t, 1.0 - t)
+                end_damp = min(1.0, d_end * 4.0)
+                bridge_damp = 1.0
+                for brc in bridge_rects:
+                    bcy = float(brc[1]) + float(brc[3]) * 0.5
+                    dist_b = abs(cy - bcy)
+                    if dist_b < 110.0:
+                        bridge_damp = min(bridge_damp, dist_b / 110.0)
+                wave = math.sin(t * math.pi * 2.2 + phase + wi * 1.1) * amp * end_damp * bridge_damp
+                w_var = 1.0 + 0.10 * math.cos(t * math.pi * 3.0 + phase) * bridge_damp
+                ht = half_t * w_var
+                nx = cx + wave
+                for px_p, py_p, pr_p, _ in protected:
+                    if abs(py_p - cy) < pr_p * 0.72 and abs(px_p - nx) < (ht + pr_p * 0.68):
+                        nx = cx
+                        ht = min(ht, half_t * 0.85)
+                        break
+                p_top = [round(max(72.0, nx - ht), 1), round(cy, 1)]
+                p_bot = [round(min(w - 72.0, nx + ht), 1), round(cy, 1)]
+            top_pts.append(p_top)
+            bot_pts.append(p_bot)
+
+        poly_pts = top_pts + list(reversed(bot_pts))
+        out.append({
+            "pts": poly_pts,
+            "water_type": wz.get("water_type", "river"),
+            "flow_dir": wz.get("flow_dir", [0.06, 0.0]),
+        })
+    return out
+
+
+def _carve_poly_around_protected(
+    pts: list[list[float]],
+    protected: list[tuple[float, float, float, str]],
+    w: float,
+    h: float,
+) -> list[list[float]]:
+    """Push any polygon vertices colliding with core entity circles outward to preserve obstacle without trapping entities."""
+    carved: list[list[float]] = [list(p) for p in pts]
+    core_prot = [p for p in protected if p[3] in ("spawn", "portal", "npc", "mob", "stele")]
+    for px_p, py_p, pr_p, pkind in core_prot:
+        clear_r = max(36.0, pr_p * (0.58 if pkind in ("spawn", "portal", "npc", "stele") else 0.50))
+        for p in carved:
+            dx = p[0] - px_p
+            dy = p[1] - py_p
+            d = math.hypot(dx, dy)
+            if d < clear_r:
+                if d < 1e-3:
+                    cx = sum(q[0] for q in carved) / max(1, len(carved))
+                    cy = sum(q[1] for q in carved) / max(1, len(carved))
+                    dx, dy = cx - px_p, cy - py_p
+                    d = math.hypot(dx, dy) or 1.0
+                scale = (clear_r + 2.0) / d
+                p[0] = round(max(72.0, min(w - 72.0, px_p + dx * scale)), 1)
+                p[1] = round(max(72.0, min(h - 72.0, py_p + dy * scale)), 1)
+    return carved
+
+
+def _build_organic_blocked_polys(
+    zid: str,
+    zd: dict[str, Any],
+    blocked_rects: list[dict[str, Any]],
+    protected: list[tuple[float, float, float, str]],
+) -> list[dict[str, Any]]:
+    """Convert rigid box blocked_rects into chamfered citadels or organic mountain/forest silhouettes without dropping structures."""
+    sz = zd.get("size", [2560, 1600])
+    w, h = float(sz[0]), float(sz[1])
+    h_seed = int(hashlib.md5(zid.encode("utf-8")).hexdigest()[:8], 16)
+    core_prot = [p for p in protected if p[3] in ("spawn", "portal", "npc", "mob", "stele")]
+    out: list[dict[str, Any]] = []
+
+    for bi, bk in enumerate(blocked_rects):
+        rc = bk.get("rect", [])
+        if len(rc) < 4:
+            continue
+        rx, ry, rw, rh = float(rc[0]), float(rc[1]), float(rc[2]), float(rc[3])
+        kind = str(bk.get("kind", "cliff"))
+        if kind in ("wall", "shrine"):
+            ch = min(16.0, min(rw, rh) * 0.14)
+            pts = [
+                [round(rx + ch, 1), round(ry, 1)],
+                [round(rx + rw - ch, 1), round(ry, 1)],
+                [round(rx + rw, 1), round(ry + ch, 1)],
+                [round(rx + rw, 1), round(ry + rh - ch, 1)],
+                [round(rx + rw - ch, 1), round(ry + rh, 1)],
+                [round(rx + ch, 1), round(ry + rh, 1)],
+                [round(rx, 1), round(ry + rh - ch, 1)],
+                [round(rx, 1), round(ry + ch, 1)],
+            ]
+        else:
+            cx = rx + rw * 0.5
+            cy = ry + rh * 0.5
+            pts = []
+            n_verts = 12
+            for vi in range(n_verts):
+                ang = (vi / float(n_verts)) * math.tau
+                ca, sa = math.cos(ang), math.sin(ang)
+                sx_e = math.copysign(abs(ca) ** 0.66, ca)
+                sy_e = math.copysign(abs(sa) ** 0.66, sa)
+                inset = 0.965 + 0.035 * math.sin(vi * 2.1 + (h_seed % 31) + bi)
+                vx = max(72.0, min(w - 72.0, cx + sx_e * (rw * 0.5) * inset))
+                vy = max(72.0, min(h - 72.0, cy + sy_e * (rh * 0.5) * inset))
+                pts.append([round(vx, 1), round(vy, 1)])
+        pts = _carve_poly_around_protected(pts, core_prot, w, h)
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        if (max(xs) - min(xs)) >= 32.0 and (max(ys) - min(ys)) >= 32.0:
+            if not any(_point_in_poly(px_p, py_p, pts) for px_p, py_p, _pr_p, _pk in core_prot):
+                out.append({
+                    "kind": kind,
+                    "grove_theme": bk.get("grove_theme", "ancient_grove"),
+                    "pts": pts,
+                    "label": bk.get("label", ""),
+                })
+    return out
+
+
+def _compute_organic_path_anchors(zd: dict[str, Any]) -> list[list[list[float]]]:
+    """Compute smooth curved organic trails connecting spawn, central hub, bridges, and portals (including edge portal approaches)."""
+    sz = zd.get("size", [2560, 1600])
+    w, h = float(sz[0]), float(sz[1])
+    spawn_pt = zd.get("default_spawn", [w * 0.5, h * 0.5])
+    sx, sy = float(spawn_pt[0]), float(spawn_pt[1])
+    bridges = [bg.get("rect", []) for bg in zd.get("bridges", []) if len(bg.get("rect", [])) >= 4]
+
+    def pt_clear(px: float, py: float) -> bool:
+        return not is_point_blocked_py(zd, px, py, 10.0)
+
+    def seg_clear(x1: float, y1: float, x2: float, y2: float) -> bool:
+        steps = max(6, int(math.hypot(x2 - x1, y2 - y1) / 44.0))
+        for i in range(1, steps):
+            t = i / float(steps)
+            if not pt_clear(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t):
+                return False
+        return True
+
+    def curve_between(x1: float, y1: float, x2: float, y2: float, bend: float = 0.14) -> list[list[float]]:
+        dist = math.hypot(x2 - x1, y2 - y1)
+        if dist < 60.0:
+            return []
+        if seg_clear(x1, y1, x2, y2):
+            mx, my = (x1 + x2) * 0.5, (y1 + y2) * 0.5
+            dx, dy = x2 - x1, y2 - y1
+            nx, ny = -dy / dist, dx / dist
+            for sign in (1.0, -1.0, 0.0):
+                cx = mx + nx * dist * bend * sign
+                cy = my + ny * dist * bend * sign
+                if pt_clear(cx, cy) and seg_clear(x1, y1, cx, cy) and seg_clear(cx, cy, x2, y2):
+                    pts = []
+                    for k in range(5):
+                        t = k / 4.0
+                        omt = 1.0 - t
+                        px = omt * omt * x1 + 2.0 * omt * t * cx + t * t * x2
+                        py = omt * omt * y1 + 2.0 * omt * t * cy + t * t * y2
+                        pts.append([round(px, 1), round(py, 1)])
+                    return pts
+        return []
+
+    # Choose central plaza hub
+    hub_x, hub_y = w * 0.5, h * 0.5
+    if not pt_clear(hub_x, hub_y):
+        for s in zd.get("sub_zones", zd.get("zones", [])):
+            sr = s.get("rect", []) if isinstance(s, dict) else []
+            if len(sr) >= 4:
+                scx, scy = float(sr[0]) + float(sr[2]) * 0.5, float(sr[1]) + float(sr[3]) * 0.5
+                if pt_clear(scx, scy):
+                    hub_x, hub_y = scx, scy
+                    break
+        else:
+            hub_x, hub_y = sx, sy
+
+    paths: list[list[list[float]]] = []
+    sp_c = curve_between(sx, sy, hub_x, hub_y, 0.12)
+    if sp_c:
+        paths.append(sp_c)
+
+    for brc in bridges[:3]:
+        bx, by, bw, bh = float(brc[0]), float(brc[1]), float(brc[2]), float(brc[3])
+        cx, cy = bx + bw * 0.5, by + bh * 0.5
+        if bh >= bw:
+            p_a = [round(cx, 1), round(max(115.0, by - 135.0), 1)]
+            p_b = [round(cx, 1), round(min(h - 115.0, by + bh + 135.0), 1)]
+        else:
+            p_a = [round(max(115.0, bx - 135.0), 1), round(cy, 1)]
+            p_b = [round(min(w - 115.0, bx + bw + 135.0), 1), round(cy, 1)]
+        paths.append([p_a, [round(cx, 1), round(cy, 1)], p_b])
+
+    for pi, pt in enumerate(zd.get("portals", [])[:5]):
+        pa = pt.get("pos", []) if isinstance(pt, dict) else []
+        if len(pa) < 2:
+            continue
+        px, py = float(pa[0]), float(pa[1])
+        # Connect hub (or nearest bridge mouth) to portal
+        anchor_x, anchor_y = hub_x, hub_y
+        if not seg_clear(hub_x, hub_y, px, py) and bridges:
+            best_b = min(bridges, key=lambda b: math.hypot((b[0] + b[2] * 0.5) - px, (b[1] + b[3] * 0.5) - py))
+            anchor_x, anchor_y = best_b[0] + best_b[2] * 0.5, best_b[1] + best_b[3] * 0.5
+        p_c = curve_between(anchor_x, anchor_y, px, py, 0.14 if (pi % 2 == 0) else -0.14)
+        if p_c:
+            # Portal-edge continuity: extend smoothly toward nearest map edge if portal is near border
+            if px < w * 0.22:
+                p_c.append([round(max(36.0, px - 95.0), 1), round(py, 1)])
+            elif px > w * 0.78:
+                p_c.append([round(min(w - 36.0, px + 95.0), 1), round(py, 1)])
+            elif py < h * 0.22:
+                p_c.append([round(px, 1), round(max(36.0, py - 85.0), 1)])
+            elif py > h * 0.78:
+                p_c.append([round(px, 1), round(min(h - 36.0, py + 85.0), 1)])
+            paths.append(p_c)
+
+    if not paths:
+        return _compute_path_anchors(zd)
+    return paths
+
+
+def _compute_bfs_reachable_cells(zd: dict[str, Any], seed_x: float, seed_y: float) -> tuple[set[tuple[int, int]], float, float]:
+    sz = zd.get("size", [2560, 1600])
+    w, h = float(sz[0]), float(sz[1])
+    cell_w = (w - 192.0) / float(GRID_N)
+    cell_h = (h - 192.0) / float(GRID_N)
+
+    def to_cell(px: float, py: float) -> tuple[int, int]:
+        return (
+            max(0, min(GRID_N - 1, int((px - 96.0) / cell_w))),
+            max(0, min(GRID_N - 1, int((py - 96.0) / cell_h))),
+        )
+
+    def cell_center(gx: int, gy: int) -> tuple[float, float]:
+        return (96.0 + (gx + 0.5) * cell_w, 96.0 + (gy + 0.5) * cell_h)
+
+    blocked_grid = [[is_point_blocked_py(zd, *cell_center(gx, gy), 14.0) for gx in range(GRID_N)] for gy in range(GRID_N)]
+    sx, sy = to_cell(seed_x, seed_y)
+    start_cell = (sx, sy) if not blocked_grid[sy][sx] else None
+    if start_cell is None:
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                nx, ny = sx + dx, sy + dy
+                if 0 <= nx < GRID_N and 0 <= ny < GRID_N and not blocked_grid[ny][nx]:
+                    start_cell = (nx, ny)
+                    break
+            if start_cell:
+                break
+    visited: set[tuple[int, int]] = set()
+    if start_cell is not None:
+        dq: deque[tuple[int, int]] = deque([start_cell])
+        visited.add(start_cell)
+        while dq:
+            cx, cy = dq.popleft()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = cx + dx, cy + dy
+                if 0 <= nx < GRID_N and 0 <= ny < GRID_N and (nx, ny) not in visited and not blocked_grid[ny][nx]:
+                    visited.add((nx, ny))
+                    dq.append((nx, ny))
+    return visited, cell_w, cell_h
+
+
+def _find_safe_walkable_pos(
+    zd: dict[str, Any],
+    desired_x: float,
+    desired_y: float,
+    occupied: list[tuple[float, float]] | None = None,
+    min_sep: float = 72.0,
+    clearance: float = 28.0,
+    reachable_info: tuple[set[tuple[int, int]], float, float] | None = None,
+) -> tuple[float, float]:
+    """Return nearest walkable, reachable, non-overlapping coordinate within bounds."""
+    sz = zd.get("size", [2560, 1600])
+    w, h = float(sz[0]), float(sz[1])
+    occ = occupied or []
+
+    def is_valid(px: float, py: float, sep: float) -> bool:
+        if px < 112.0 or px > (w - 112.0) or py < 112.0 or py > (h - 112.0):
+            return False
+        if is_point_blocked_py(zd, px, py, clearance):
+            return False
+        if reachable_info is not None:
+            vis, cw, ch = reachable_info
+            gx = max(0, min(GRID_N - 1, int((px - 96.0) / cw)))
+            gy = max(0, min(GRID_N - 1, int((py - 96.0) / ch)))
+            if (gx, gy) not in vis:
+                return False
+        if sep > 0.0 and any(math.hypot(ox - px, oy - py) < sep for ox, oy in occ):
+            return False
+        return True
+
+    cx0 = max(116.0, min(w - 116.0, desired_x))
+    cy0 = max(116.0, min(h - 116.0, desired_y))
+    if is_valid(cx0, cy0, min_sep):
+        return (round(cx0, 1), round(cy0, 1))
+
+    for sep_try in (min_sep, min_sep * 0.5, 0.0):
+        for rad in range(28, 720, 32):
+            for ai in range(16):
+                ang = (ai / 16.0) * math.tau
+                tx = cx0 + math.cos(ang) * rad
+                ty = cy0 + math.sin(ang) * rad
+                if is_valid(tx, ty, sep_try):
+                    return (round(tx, 1), round(ty, 1))
+
+    for gy in range(140, int(h - 130), 64):
+        for gx in range(140, int(w - 130), 64):
+            if is_valid(float(gx), float(gy), 0.0):
+                return (float(gx), float(gy))
+    return (round(w * 0.5, 1), round(h * 0.5, 1))
+
+
+def _relocate_entities_to_silhouette(
+    zid: str,
+    zd: dict[str, Any],
+    arch_data: dict[str, Any],
+) -> None:
+    """Place spawn, portals, npcs, spawns, chests, stele, and signs cleanly onto silhouette walkable anchors."""
+    anchors = arch_data["anchors"]
+    occupied: list[tuple[float, float]] = []
+
+    sp_x, sp_y = _find_safe_walkable_pos(zd, anchors["spawn"][0], anchors["spawn"][1], occupied, min_sep=0.0, clearance=30.0)
+    zd["default_spawn"] = [sp_x, sp_y]
+    occupied.append((sp_x, sp_y))
+    reach_info = _compute_bfs_reachable_cells(zd, sp_x, sp_y)
+
+    p_slots: list[tuple[float, float]] = list(anchors["portals"])
+    used_slots: set[int] = set()
+    for pi, pt in enumerate(zd.get("portals", [])):
+        if not isinstance(pt, dict):
+            continue
+        cur_p = pt.get("pos", [anchors["hub"][0], anchors["hub"][1]])
+        cx_old = float(cur_p[0]) if len(cur_p) >= 2 else anchors["hub"][0]
+        cy_old = float(cur_p[1]) if len(cur_p) >= 2 else anchors["hub"][1]
+        avail = [i for i in range(len(p_slots)) if i not in used_slots]
+        if avail:
+            best_i = min(avail, key=lambda idx_s: math.hypot(p_slots[idx_s][0] - cx_old, p_slots[idx_s][1] - cy_old))
+            used_slots.add(best_i)
+            tx, ty = p_slots[best_i]
+        else:
+            base = p_slots[pi % len(p_slots)]
+            tx, ty = base[0] + 130.0 * math.cos(pi * 1.4), base[1] + 130.0 * math.sin(pi * 1.4)
+        px, py = _find_safe_walkable_pos(zd, tx, ty, occupied, min_sep=135.0, clearance=32.0, reachable_info=reach_info)
+        pt["pos"] = [px, py]
+        occupied.append((px, py))
+
+    n_slots = list(anchors["npcs"])
+    for ni, np_d in enumerate(zd.get("npcs", [])):
+        if not isinstance(np_d, dict):
+            continue
+        base = n_slots[ni % len(n_slots)]
+        ring = (ni // max(1, len(n_slots)))
+        ang = (ni * 2.1) % math.tau
+        tx = base[0] + ring * 95.0 * math.cos(ang)
+        ty = base[1] + ring * 78.0 * math.sin(ang)
+        nx, ny = _find_safe_walkable_pos(zd, tx, ty, occupied, min_sep=92.0, clearance=28.0, reachable_info=reach_info)
+        np_d["pos"] = [nx, ny]
+        occupied.append((nx, ny))
+
+    if zd.get("has_stele") and isinstance(zd.get("stele_pos"), list):
+        hx, hy = anchors["hub"]
+        stx, sty = _find_safe_walkable_pos(zd, hx, hy - 40.0, occupied, min_sep=96.0, clearance=28.0, reachable_info=reach_info)
+        zd["stele_pos"] = [stx, sty]
+        occupied.append((stx, sty))
+
+    m_slots = list(anchors["mobs"])
+    mob_occupied: list[tuple[float, float]] = list(occupied)
+    for si, sp in enumerate(zd.get("spawns", [])):
+        if not isinstance(sp, dict):
+            continue
+        if sp.get("is_boss"):
+            tx, ty = anchors["boss"]
+        else:
+            base = m_slots[si % len(m_slots)]
+            ring = (si // max(1, len(m_slots)))
+            ang = (si * 1.9) % math.tau
+            tx = base[0] + (55.0 + ring * 70.0) * math.cos(ang)
+            ty = base[1] + (45.0 + ring * 58.0) * math.sin(ang)
+        mx, my = _find_safe_walkable_pos(zd, tx, ty, mob_occupied, min_sep=82.0, clearance=28.0, reachable_info=reach_info)
+        sp["pos"] = [mx, my]
+        mob_occupied.append((mx, my))
+
+    for ci, ch in enumerate(zd.get("chests", [])):
+        if isinstance(ch, dict) and isinstance(ch.get("pos"), list):
+            base = m_slots[(ci + 1) % len(m_slots)]
+            cx_c, cy_c = _find_safe_walkable_pos(zd, base[0], base[1], mob_occupied, min_sep=72.0, clearance=26.0, reachable_info=reach_info)
+            ch["pos"] = [cx_c, cy_c]
+            mob_occupied.append((cx_c, cy_c))
+
+    for sgi, sg in enumerate(zd.get("signs", [])):
+        if isinstance(sg, dict) and isinstance(sg.get("pos"), list):
+            if sgi == 0:
+                tx, ty = anchors["hub"][0], anchors["hub"][1] - 48.0
+            elif sgi - 1 < len(zd.get("portals", [])):
+                pp = zd["portals"][sgi - 1].get("pos", [anchors["hub"][0], anchors["hub"][1]])
+                tx, ty = float(pp[0]), float(pp[1]) - 54.0
+            else:
+                tx, ty = anchors["hub"]
+            sgx, sgy = _find_safe_walkable_pos(zd, tx, ty, [], min_sep=0.0, clearance=22.0, reachable_info=reach_info)
+            sg["pos"] = [sgx, sgy]
+
+
+def _build_silhouette_path_anchors(zd: dict[str, Any], path_spines: list[list[tuple[float, float]]]) -> list[list[list[float]]]:
+    """Build smooth walkable trail splines combining archetype spine and portal approaches."""
+    paths: list[list[list[float]]] = []
+    for seg in path_spines:
+        pts_ok: list[list[float]] = []
+        for px, py in seg:
+            sx, sy = _find_safe_walkable_pos(zd, px, py, [], min_sep=0.0, clearance=10.0)
+            pts_ok.append([sx, sy])
+        if len(pts_ok) >= 2:
+            paths.append(pts_ok)
+    extra = _compute_organic_path_anchors(zd)
+    for e_seg in extra:
+        if e_seg and len(paths) < 7:
+            paths.append(e_seg)
+    return paths
+
+
+def _sync_cross_map_portal_targets(all_maps_by_id: dict[str, dict[str, Any]]) -> int:
+    """Update incoming portal target_spawn coordinates so teleports never land inside new silhouette cliffs/water."""
+    fixed = 0
+    for src_id, zd in all_maps_by_id.items():
+        for pt in zd.get("portals", []):
+            if not isinstance(pt, dict):
+                continue
+            dst_id = str(pt.get("target_zone", pt.get("target_map", "")) or "")
+            if not dst_id or dst_id not in all_maps_by_id:
+                continue
+            ts = pt.get("target_spawn")
+            if not isinstance(ts, list) or len(ts) < 2:
+                continue
+            tx, ty = float(ts[0]), float(ts[1])
+            if abs(tx) < 1.0 and abs(ty) < 1.0:
+                continue
+            dst_zd = all_maps_by_id[dst_id]
+            dst_dsp = dst_zd.get("default_spawn", [1280.0, 800.0])
+            dx_h, dy_h = float(dst_dsp[0]), float(dst_dsp[1])
+            anchor_x, anchor_y = dx_h, dy_h
+            for d_pt in dst_zd.get("portals", []):
+                if str(d_pt.get("target_zone", d_pt.get("target_map", "")) or "") == src_id:
+                    dp = d_pt.get("pos", [])
+                    if len(dp) >= 2:
+                        vx, vy = dx_h - float(dp[0]), dy_h - float(dp[1])
+                        vl = math.hypot(vx, vy) or 1.0
+                        anchor_x = float(dp[0]) + (vx / vl) * 115.0
+                        anchor_y = float(dp[1]) + (vy / vl) * 115.0
+                        break
+            lx, ly = _find_safe_walkable_pos(dst_zd, anchor_x, anchor_y, [], min_sep=0.0, clearance=24.0)
+            pt["target_spawn"] = [lx, ly]
+            fixed += 1
+    return fixed
+
+
+def _apply_silhouette_v4(zid: str, zd: dict[str, Any], idx: int, prev_topo: str) -> str:
+    biome = _detect_biome_kind(zid, zd)
+    water_style = _detect_water_style(zid, zd, "")
+    arch_id, flip_x, flip_y = ma.pick_archetype_and_flip(zid, zd, biome, idx, prev_topo)
+    arch = ma.build_archetype_terrain(zid, zd, arch_id, flip_x, flip_y, biome, water_style)
+    zd["topology_id"] = arch_id
+    zd["blocked_polys"] = arch["blocked_polys"]
+    zd["water_polys"] = arch["water_polys"]
+    zd["bridges"] = arch["bridges"]
+    zd["blocked_rects"] = arch["blocked_rects"]
+    zd["water_zones"] = arch["water_zones"]
+    zd["sub_zones"] = arch["sub_zones"]
+    if "zones" in zd:
+        zd["zones"] = list(arch["sub_zones"])
+    zd["structures"] = []
+    zd["ambient_hex"] = _resolve_bright_ambient_hex(zid, zd, biome)
+    zd["props"] = [pr for pr in zd.get("props", []) if not pr.get("gen_v")]
+
+    _relocate_entities_to_silhouette(zid, zd, arch)
+    _repair_connectivity_with_bfs(zid, zd)
+    zd["path_anchors"] = _build_silhouette_path_anchors(zd, arch["path_spines"])
+    if "path_rects" in zd:
+        zd["path_rects"] = []
+
+    protected = _collect_protected_circles(zd)
+    _normalize_legacy_props(zid, zd, biome, water_style, [], protected)
+    sprinkled = _sprinkle_natural_props(
+        zid, zd, arch_id, zd.get("water_zones", []), zd.get("bridges", []), zd.get("blocked_rects", []), protected
+    )
+    zd["props"].extend(arch["extra_props"])
+    zd["props"].extend(sprinkled)
+    return arch_id
+
+
+def enrich_all_maps(audit_only: bool = False, organic_v3: bool = False, silhouette_v4: bool = False) -> int:
+    entries = iter_all_map_files_and_entries(include_world_maps=True)
     prev_topo = ""
     idx = 0
     results: list[dict[str, Any]] = []
+    all_maps_by_id: dict[str, dict[str, Any]] = {}
 
     for fpath, root_dict, key_name, maps_dict in entries:
         order = root_dict.get("zone_order" if key_name == "zones" else "map_order", list(maps_dict.keys()))
@@ -1318,12 +1985,28 @@ def enrich_all_64_maps(audit_only: bool = False) -> int:
             if zid not in maps_dict:
                 continue
             zd = maps_dict[zid]
-            if not audit_only:
-                # Strip previously generated gen_v>=4 props (keep handcrafted ones untouched)
+            all_maps_by_id[zid] = zd
+            if not audit_only and silhouette_v4:
+                prev_topo = _apply_silhouette_v4(zid, zd, idx, prev_topo)
+                idx += 1
+            elif not audit_only:
+                if "sub_zones" not in zd and isinstance(zd.get("zones"), list):
+                    zd["sub_zones"] = list(zd["zones"])
+                # Ensure all entities (especially legacy world_maps portals) sit inside walkable 96px bounds
+                msz = zd.get("size", [2560, 1600])
+                mw_b, mh_b = float(msz[0]), float(msz[1])
+                pad_b = 116.0
+                for arr_k in ("portals", "npcs", "spawns"):
+                    for ent in zd.get(arr_k, []):
+                        if isinstance(ent, dict) and isinstance(ent.get("pos"), list) and len(ent["pos"]) >= 2:
+                            ent["pos"][0] = round(max(pad_b, min(mw_b - pad_b, float(ent["pos"][0]))), 1)
+                            ent["pos"][1] = round(max(pad_b, min(mh_b - pad_b, float(ent["pos"][1]))), 1)
+                if isinstance(zd.get("default_spawn"), list) and len(zd["default_spawn"]) >= 2:
+                    zd["default_spawn"][0] = round(max(pad_b, min(mw_b - pad_b, float(zd["default_spawn"][0]))), 1)
+                    zd["default_spawn"][1] = round(max(pad_b, min(mh_b - pad_b, float(zd["default_spawn"][1]))), 1)
                 zd["props"] = [pr for pr in zd.get("props", []) if not pr.get("gen_v")]
                 biome = _detect_biome_kind(zid, zd)
                 water_style = _detect_water_style(zid, zd, "")
-                # Dọn bỏ dải sub_zones stepping_path cắt chữ thập & đồng bộ các sub_zones lạc tông giữa rừng
                 cleaned_subs = []
                 bt_lower = str(zd.get("base_tile", "")).lower()
                 is_forest_ground = ("grass" in bt_lower or "jungle" in bt_lower or "bamboo" in bt_lower or "herb" in bt_lower)
@@ -1354,8 +2037,15 @@ def enrich_all_64_maps(audit_only: bool = False) -> int:
                 zd["blocked_rects"] = compiled_blocks
                 zd["ambient_hex"] = _resolve_bright_ambient_hex(zid, zd, biome)
 
+                if organic_v3:
+                    zd["water_polys"] = _build_organic_water_polys(zid, zd, water_zones, bridges, protected)
+                    zd["blocked_polys"] = _build_organic_blocked_polys(zid, zd, compiled_blocks, protected)
+                else:
+                    zd.pop("water_polys", None)
+                    zd.pop("blocked_polys", None)
+
                 _repair_connectivity_with_bfs(zid, zd)
-                zd["path_anchors"] = _compute_path_anchors(zd)
+                zd["path_anchors"] = _compute_organic_path_anchors(zd) if organic_v3 else _compute_path_anchors(zd)
                 _normalize_legacy_props(zid, zd, biome, water_style, structures, protected)
 
                 sprinkled = _sprinkle_natural_props(
@@ -1369,7 +2059,6 @@ def enrich_all_64_maps(audit_only: bool = False) -> int:
                 )
                 zd["props"].extend(topo_props)
                 zd["props"].extend(sprinkled)
-                # Xóa bỏ các prop rìa nhỏ rơi lọt bên trong lòng structures đa ô
                 if structures:
                     zd["props"] = [
                         pr for pr in zd["props"]
@@ -1383,7 +2072,12 @@ def enrich_all_64_maps(audit_only: bool = False) -> int:
             res = audit_zone_bfs(zid, zd)
             results.append(res)
 
-        if not audit_only:
+    if not audit_only and silhouette_v4:
+        synced = _sync_cross_map_portal_targets(all_maps_by_id)
+        print(f"[EnrichMaps] Synced {synced} cross-map portal target_spawn coordinates.")
+
+    if not audit_only:
+        for fpath, root_dict, _key_name, _maps_dict in entries:
             fpath.write_text(json.dumps(root_dict, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     passed = sum(1 for r in results if r["ok"])
@@ -1400,8 +2094,10 @@ def enrich_all_64_maps(audit_only: bool = False) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--audit-only", action="store_true")
+    ap.add_argument("--organic-v3", action="store_true")
+    ap.add_argument("--silhouette-v4", action="store_true")
     args = ap.parse_args()
-    return enrich_all_64_maps(audit_only=args.audit_only)
+    return enrich_all_maps(audit_only=args.audit_only, organic_v3=args.organic_v3, silhouette_v4=args.silhouette_v4)
 
 
 if __name__ == "__main__":

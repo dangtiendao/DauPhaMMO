@@ -459,6 +459,7 @@ def load_all_zones_merged() -> list[dict[str, Any]]:
                 })
 
         bt_res = str(zd.get("base_tile", "res://assets/sprites/tiles/courtyard_stone.png"))
+        fbg_res = str(zd.get("full_map_bg", ""))
         zones_out.append({
             "id": zid,
             "name": zd.get("name", zid),
@@ -472,6 +473,8 @@ def load_all_zones_merged() -> list[dict[str, Any]]:
             "ambient_hex": zd.get("ambient_hex", "#142030"),
             "base_tile": bt_res,
             "base_tile_url": res_to_rel_url(bt_res) if bt_res else "",
+            "full_map_bg": fbg_res,
+            "full_map_bg_url": res_to_rel_url(fbg_res) if fbg_res else "",
             "size": sz,
             "default_spawn": zd.get("default_spawn", [sz[0] * 0.5, sz[1] * 0.5]),
             "portals": portals,
@@ -482,8 +485,10 @@ def load_all_zones_merged() -> list[dict[str, Any]]:
             "path_anchors": zd.get("path_anchors", []),
             "structures": zd.get("structures", []),
             "water_zones": zd.get("water_zones", []),
+            "water_polys": zd.get("water_polys", []),
             "bridges": zd.get("bridges", []),
             "blocked_rects": zd.get("blocked_rects", []),
+            "blocked_polys": zd.get("blocked_polys", []),
             "topology_id": zd.get("topology_id", ""),
             "source": source_tag,
         })
@@ -500,6 +505,13 @@ def load_all_zones_merged() -> list[dict[str, Any]]:
         for zid in vd.get("map_order", list(maps_dict.keys())):
             if zid in maps_dict:
                 _add_zone(zid, maps_dict[zid], f"vol{vd.get('volume', 1)}")
+
+    for wp in sorted((data_dir / "world_maps").glob("maps*.json")):
+        wd = load_json_safe(wp)
+        maps_dict = wd.get("maps", {})
+        for zid in wd.get("map_order", list(maps_dict.keys())):
+            if zid in maps_dict:
+                _add_zone(zid, maps_dict[zid], "memory")
 
     return zones_out
 
@@ -1513,82 +1525,89 @@ function drawInspectorCanvas() {
       ctx.fillRect(0, 0, W, oy + 18);
       ctx.restore();
     }
-    const btIm = loadImg(item.base_tile_url || "");
-    if (btIm && btIm.complete && btIm.naturalWidth > 0) {
-      ctx.save();
-      const pat = ctx.createPattern(btIm, "repeat");
-      if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
-      ctx.fillStyle = pat || "#7a9e7e";
-      ctx.fillRect(ox, oy, mapW, mapH);
-      ctx.restore();
+    const fullBgIm = item.full_map_bg_url ? loadImg(item.full_map_bg_url) : null;
+    const hasFullBg = Boolean(fullBgIm && fullBgIm.complete && fullBgIm.naturalWidth > 0);
+    if (hasFullBg) {
+      ctx.drawImage(fullBgIm, ox, oy, mapW, mapH);
     } else {
-      ctx.fillStyle = item.ambient_hex || "#eef6f2";
-      ctx.fillRect(ox, oy, mapW, mapH);
-    }
-
-    // 2. Sub-zones hòa dịu + Lối mòn nối điểm hồi sinh <-> NPC <-> cầu <-> cổng
-    for (const sz of (item.sub_zones || [])) {
-      const r = sz.rect || [0,0,100,100];
-      const rx = ox + r[0]*sc, ry = oy + r[1]*sc, rw = r[2]*sc, rh = r[3]*sc;
-      const stim = sz.tile_url ? loadImg(sz.tile_url) : null;
-      if (stim && stim.complete && stim.naturalWidth > 0) {
+      const btIm = loadImg(item.base_tile_url || "");
+      if (btIm && btIm.complete && btIm.naturalWidth > 0) {
         ctx.save();
-        ctx.beginPath();
-        const radC = Math.min(rw, rh) * (sz.arena_circle ? 0.34 : 0.22);
-        if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, radC);
-        else ctx.rect(rx, ry, rw, rh);
-        ctx.clip();
-        const spat = ctx.createPattern(stim, "repeat");
-        if (spat && spat.setTransform) spat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
-        ctx.globalAlpha = sz.arena_circle ? 0.78 : 0.62;
-        ctx.fillStyle = spat;
-        ctx.fillRect(rx, ry, rw, rh);
+        const pat = ctx.createPattern(btIm, "repeat");
+        if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
+        ctx.fillStyle = pat || "#7a9e7e";
+        ctx.fillRect(ox, oy, mapW, mapH);
         ctx.restore();
       } else {
-        ctx.fillStyle = (sz.color_hex || "#cbd5e1") + "44";
-        ctx.fillRect(rx, ry, rw, rh);
+        ctx.fillStyle = item.ambient_hex || "#eef6f2";
+        ctx.fillRect(ox, oy, mapW, mapH);
       }
-      if (sz.arena_circle) {
-        ctx.strokeStyle = "rgba(245, 200, 82, 0.56)"; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(rx + rw*0.5, ry + rh*0.5, Math.min(rw, rh)*0.42, 0, Math.PI*2); ctx.stroke();
+
+      // 2. Sub-zones hòa dịu + Lối mòn nối điểm hồi sinh <-> NPC <-> cầu <-> cổng
+      for (const sz of (item.sub_zones || [])) {
+        const r = sz.rect || [0,0,100,100];
+        const rx = ox + r[0]*sc, ry = oy + r[1]*sc, rw = r[2]*sc, rh = r[3]*sc;
+        const stim = sz.tile_url ? loadImg(sz.tile_url) : null;
+        if (stim && stim.complete && stim.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath();
+          const radC = Math.min(rw, rh) * (sz.arena_circle ? 0.34 : 0.22);
+          if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, radC);
+          else ctx.rect(rx, ry, rw, rh);
+          ctx.clip();
+          const spat = ctx.createPattern(stim, "repeat");
+          if (spat && spat.setTransform) spat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
+          ctx.globalAlpha = sz.arena_circle ? 0.78 : 0.62;
+          ctx.fillStyle = spat;
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = (sz.color_hex || "#cbd5e1") + "44";
+          ctx.fillRect(rx, ry, rw, rh);
+        }
+        if (sz.arena_circle) {
+          ctx.strokeStyle = "rgba(245, 200, 82, 0.56)"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(rx + rw*0.5, ry + rh*0.5, Math.min(rw, rh)*0.42, 0, Math.PI*2); ctx.stroke();
+        }
       }
-    }
-    if ((item.path_anchors || []).length > 0) {
-      const pIm = loadImg("../assets/sprites/tiles/stepping_path.png");
-      ctx.save();
-      const pw = Math.max(8, 108 * sc);
-      const hw = pw * 0.5;
-      if (pIm && pIm.complete && pIm.naturalWidth > 0) {
-        const ppat = ctx.createPattern(pIm, "repeat");
-        if (ppat && ppat.setTransform) ppat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
-        ctx.fillStyle = ppat || "rgba(218,196,154,0.85)";
-      } else {
-        ctx.fillStyle = "rgba(218,196,154,0.85)";
-      }
-      ctx.globalAlpha = 0.88;
-      for (const seg of (item.path_anchors || [])) {
-        if (!seg || seg.length < 2) continue;
-        for (let k = 0; k < seg.length - 1; k++) {
-          const x1 = ox + seg[k][0]*sc, y1 = oy + seg[k][1]*sc;
-          const x2 = ox + seg[k+1][0]*sc, y2 = oy + seg[k+1][1]*sc;
-          const pairs = (Math.abs(x2 - x1) > 0.8 && Math.abs(y2 - y1) > 0.8) ? [[[x1,y1],[x2,y1]], [[x2,y1],[x2,y2]]] : [[[x1,y1],[x2,y2]]];
-          for (const [a, b] of pairs) {
-            if (Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1])) {
-              const lx = Math.min(a[0], b[0]) - hw, rxW = Math.abs(b[0] - a[0]) + pw;
-              const cy = (a[1] + b[1]) * 0.5 - hw;
-              ctx.fillRect(lx, cy, rxW, pw);
-            } else {
-              const cx = (a[0] + b[0]) * 0.5 - hw;
-              const ty = Math.min(a[1], b[1]) - hw, ryH = Math.abs(b[1] - a[1]) + pw;
-              ctx.fillRect(cx, ty, pw, ryH);
+      if ((item.path_anchors || []).length > 0) {
+        const pIm = loadImg("../assets/sprites/tiles/stepping_path.png");
+        ctx.save();
+        const pw = Math.max(8, 108 * sc);
+        const hw = pw * 0.5;
+        if (pIm && pIm.complete && pIm.naturalWidth > 0) {
+          const ppat = ctx.createPattern(pIm, "repeat");
+          if (ppat && ppat.setTransform) ppat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
+          ctx.fillStyle = ppat || "rgba(218,196,154,0.85)";
+        } else {
+          ctx.fillStyle = "rgba(218,196,154,0.85)";
+        }
+        ctx.globalAlpha = 0.88;
+        for (const seg of (item.path_anchors || [])) {
+          if (!seg || seg.length < 2) continue;
+          for (let k = 0; k < seg.length - 1; k++) {
+            const x1 = ox + seg[k][0]*sc, y1 = oy + seg[k][1]*sc;
+            const x2 = ox + seg[k+1][0]*sc, y2 = oy + seg[k+1][1]*sc;
+            const pairs = (Math.abs(x2 - x1) > 0.8 && Math.abs(y2 - y1) > 0.8) ? [[[x1,y1],[x2,y1]], [[x2,y1],[x2,y2]]] : [[[x1,y1],[x2,y2]]];
+            for (const [a, b] of pairs) {
+              if (Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1])) {
+                const lx = Math.min(a[0], b[0]) - hw, rxW = Math.abs(b[0] - a[0]) + pw;
+                const cy = (a[1] + b[1]) * 0.5 - hw;
+                ctx.fillRect(lx, cy, rxW, pw);
+              } else {
+                const cx = (a[0] + b[0]) * 0.5 - hw;
+                const ty = Math.min(a[1], b[1]) - hw, ryH = Math.abs(b[1] - a[1]) + pw;
+                ctx.fillRect(cx, ty, pw, ryH);
+              }
             }
           }
         }
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     // 2b. Sông ngòi hữu cơ (dùng kè đá êm ở đô thị, bờ cỏ ngoài hoang dã) + Cầu & bóng nước
+    if (!hasFullBg) {
     const isPavedCity = (item.biome === "city") || /marble|palace|courtyard|plaza|citadel|tomb/i.test(item.base_tile_url || "");
     const nbIm = loadImg(isPavedCity ? "../assets/sprites/props/calm_stone_canal_border.png" : "../assets/sprites/tiles/river_bank_north.png");
     for (const wz of (item.water_zones || [])) {
@@ -1648,6 +1667,7 @@ function drawInspectorCanvas() {
       }
       ctx.restore();
     }
+    }
     for (const st of (item.structures || [])) {
       const r = st.rect || [0,0,128,128];
       const rx = ox + r[0]*sc, ry = oy + r[1]*sc, rw = r[2]*sc, rh = r[3]*sc;
@@ -1655,22 +1675,23 @@ function drawInspectorCanvas() {
       const cols = Math.max(1, st.cols || Math.round(r[2] / 128));
       ctx.save();
       if (sk === "citadel" || sk === "compound" || sk === "shrine") {
-        // Sân nền đá lát hài hòa (KHÔNG vẽ khung viền chữ nhật xám thô)
-        const floorIm = loadImg("../assets/sprites/tiles/courtyard_stone.png");
-        if (floorIm && floorIm.complete && floorIm.naturalWidth > 0) {
-          const fpat = ctx.createPattern(floorIm, "repeat");
-          if (fpat && fpat.setTransform) fpat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
-          ctx.fillStyle = fpat;
-          ctx.globalAlpha = 0.92;
-          ctx.fillRect(rx, ry, rw, rh);
-        }
-        const plinthIm = loadImg("../assets/sprites/props/stone_plinth_edge.png");
-        if (plinthIm && plinthIm.complete && plinthIm.naturalWidth > 0) {
-          const ppat = ctx.createPattern(plinthIm, "repeat-x");
-          const phN = Math.max(4, 24 * sc);
-          if (ppat && ppat.setTransform) ppat.setTransform(new DOMMatrix().translate(rx, ry + rh - phN * 0.55).scale(sc, phN / plinthIm.naturalHeight));
-          ctx.fillStyle = ppat;
-          ctx.fillRect(rx, ry + rh - phN * 0.55, rw, phN);
+        if (!hasFullBg) {
+          const floorIm = loadImg("../assets/sprites/tiles/courtyard_stone.png");
+          if (floorIm && floorIm.complete && floorIm.naturalWidth > 0) {
+            const fpat = ctx.createPattern(floorIm, "repeat");
+            if (fpat && fpat.setTransform) fpat.setTransform(new DOMMatrix().translate(ox, oy).scale(sc, sc));
+            ctx.fillStyle = fpat;
+            ctx.globalAlpha = 0.92;
+            ctx.fillRect(rx, ry, rw, rh);
+          }
+          const plinthIm = loadImg("../assets/sprites/props/stone_plinth_edge.png");
+          if (plinthIm && plinthIm.complete && plinthIm.naturalWidth > 0) {
+            const ppat = ctx.createPattern(plinthIm, "repeat-x");
+            const phN = Math.max(4, 24 * sc);
+            if (ppat && ppat.setTransform) ppat.setTransform(new DOMMatrix().translate(rx, ry + rh - phN * 0.55).scale(sc, phN / plinthIm.naturalHeight));
+            ctx.fillStyle = ppat;
+            ctx.fillRect(rx, ry + rh - phN * 0.55, rw, phN);
+          }
         }
         if (sk === "citadel") {
           const wallH = loadImg("../assets/sprites/props/city_wall_h.png");

@@ -19,48 +19,26 @@
         2048,
         1152
       ],
-      "ambient_hex": "#8d92ab",
+      "ambient_hex": "#EADBF2",
       "base_tile": "res://assets/sprites/tiles/hac_giac_obsidian.png",
       "default_spawn": [
-        180,
-        560
+        1720.3,
+        506.9
       ],
-      "zones": [
-        {
-          "rect": [
-            256,
-            224,
-            512,
-            672
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": "#70D6FF"
-        },
-        {
-          "rect": [
-            1056,
-            192,
-            768,
-            768
-          ],
-          "tile": "res://assets/sprites/tiles/arena_violet.png",
-          "border_hex": "#FF4D6D",
-          "arena_circle": true
-        }
-      ],
+      "zones": [],
       "signs": [
         {
           "pos": [
-            335,
-            175
+            1146.9,
+            620.2
           ],
           "text": "CỬA NGÕ HẮC GIÁC VỰC — HẺM NÚI HẮC PHONG\n(Đột Phá Đấu Linh [B] -> Đấu Khí Ngưng Vật!)",
           "color": "#70D6FF"
         },
         {
           "pos": [
-            1185,
-            145
+            327.7,
+            798.5
           ],
           "text": "TRẬN ĐỊA PHỤC KÍCH VÂN LAM TÔNG\n(BOSS: Trưởng Lão Vân Phàn — Đấu Linh 7 Tinh!)",
           "color": "#FF4D6D"
@@ -68,69 +46,6 @@
       ],
       "props": [
         {
-          "type": "gate",
-          "pos": [
-            270,
-            560
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            845,
-            260
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            845,
-            880
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            380,
-            195
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            380,
-            945
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            310,
-            300
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            310,
-            820
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1115,
-            250
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1760,
-            250
-          ]
-        },
-        {
           "type": "lantern",
           "pos": [
             1115,
@@ -138,11 +53,53 @@
           ]
         },
         {
-          "type": "lantern",
+          "type": "river_reeds",
           "pos": [
-            1760,
-            900
-          ]
+            259.0,
+            644.1
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            934.8,
+            644.1
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1272.7,
+            644.1
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lotus_pad",
+          "pos": [
+            378.5,
+            311.1
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "shore_foam_pebbles",
+          "pos": [
+            297.4,
+            636.1
+          ],
+          "gen_v": 5
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            696.3,
+            990.7
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "chests": [
@@ -150,8 +107,8 @@
           "id": "chest_hac_phong_supply",
           "name": "Hộp Tiếp Tế Ám Vệ Hắc Phong",
           "pos": [
-            595,
-            830
+            983.0,
+            870.6
           ],
           "gold": 2200,
           "stones": 18,
@@ -171,8 +128,8 @@
           "title": "Hắc Giác Vực Dẫn Lộ · Cảnh Báo Vân Phàn",
           "sprite": "res://assets/sprites/npcs/npc_lang_anh.png",
           "pos": [
-            430,
-            455
+            1597.4,
+            576.0
           ],
           "role": "ch05_hem_nui_guide",
           "glow_hex": "#C77DFF",
@@ -184,32 +141,32 @@
         {
           "enemy_id": "chap_su_van_lam_ch05",
           "pos": [
-            940,
-            340
+            1529.6,
+            852.5
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "chap_su_van_lam_ch05",
           "pos": [
-            940,
-            780
+            965.2,
+            941.2
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "chap_su_van_lam_ch05",
           "pos": [
-            1220,
-            560
+            693.8,
+            617.6
           ],
           "respawn": 13.0
         },
         {
           "enemy_id": "van_phan_boss",
           "pos": [
-            1490,
-            560
+            1356.6,
+            389.9
           ],
           "respawn": 30.0
         }
@@ -219,13 +176,13 @@
           "id": "back_tran_quy_quan_from_ch05",
           "label": "Cổng Tây -> Trấn Quỷ Quan (Gia Mã Biên Cảnh)",
           "pos": [
-            112,
-            560
+            327.7,
+            852.5
           ],
           "target_map": "ch04_rung_phong_toa",
           "target_spawn": [
-            1810,
-            560
+            1706.3,
+            553.0
           ],
           "require_flag": ""
         },
@@ -233,20 +190,291 @@
           "id": "to_ch05_rung_dem_huyet_vu",
           "label": "Cổng Đông -> Rừng Đêm Huyết Vụ (Doanh Trại Huyết Tông)",
           "pos": [
-            1940,
-            560
+            1826.4,
+            418.7
           ],
           "target_map": "ch05_rung_dem_huyet_vu",
           "target_spawn": [
-            180,
-            560
+            442.6,
+            372.4
           ],
           "require_flag": "ch05_killed_van_phan",
           "locked_hint": "Hãy trảm [BOSS] Trưởng Lão Vân Phàn (Đấu Linh 7 Tinh) để phá vòng vây Hẻm Núi Hắc Phong trước khi vào Rừng Đêm Huyết Vụ!"
         }
       ],
       "zone_type": "free_pk",
-      "max_players_per_channel": 40
+      "max_players_per_channel": 40,
+      "sub_zones": [],
+      "topology_id": "L03_coastal_bay_sweep",
+      "water_zones": [
+        {
+          "rect": [
+            0.0,
+            0.0,
+            1351.7,
+            622.1
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "bridges": [],
+      "structures": [],
+      "blocked_rects": [
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            1752.7,
+            950.9,
+            189.3,
+            125.8
+          ],
+          "label": "Triền Đồi Tây Bắc",
+          "poly_backed": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            523.6,
+            866.6,
+            99.6,
+            64.0
+          ],
+          "label": "Mỏm Đá Biển",
+          "poly_backed": true
+        }
+      ],
+      "water_polys": [
+        {
+          "pts": [
+            [
+              1351.7,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              622.1
+            ],
+            [
+              245.8,
+              599.0
+            ],
+            [
+              407.8,
+              503.7
+            ],
+            [
+              573.4,
+              414.7
+            ],
+            [
+              773.0,
+              345.4
+            ],
+            [
+              983.0,
+              322.6
+            ],
+            [
+              1142.4,
+              222.4
+            ],
+            [
+              1310.7,
+              138.2
+            ]
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "blocked_polys": [
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "pts": [
+            [
+              2048.0,
+              1152.0
+            ],
+            [
+              1597.4,
+              1152.0
+            ],
+            [
+              1679.4,
+              990.7
+            ],
+            [
+              1863.7,
+              921.6
+            ],
+            [
+              2048.0,
+              852.5
+            ]
+          ],
+          "label": "Triền Đồi Tây Bắc"
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "pts": [
+            [
+              450.5,
+              898.6
+            ],
+            [
+              458.0,
+              852.9
+            ],
+            [
+              514.6,
+              828.7
+            ],
+            [
+              573.4,
+              844.2
+            ],
+            [
+              611.9,
+              852.9
+            ],
+            [
+              675.7,
+              858.1
+            ],
+            [
+              687.6,
+              898.6
+            ],
+            [
+              675.7,
+              939.0
+            ],
+            [
+              626.7,
+              961.9
+            ],
+            [
+              573.4,
+              969.7
+            ],
+            [
+              527.5,
+              953.1
+            ],
+            [
+              506.2,
+              925.2
+            ]
+          ],
+          "label": "Mỏm Đá Biển"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1761.3,
+            483.8
+          ],
+          [
+            1187.8,
+            645.1
+          ],
+          [
+            327.7,
+            852.5
+          ]
+        ],
+        [
+          [
+            1720.3,
+            506.9
+          ],
+          [
+            1543.1,
+            492.8
+          ],
+          [
+            1368.0,
+            499.7
+          ],
+          [
+            1195.0,
+            527.4
+          ],
+          [
+            1024.0,
+            576.0
+          ]
+        ],
+        [
+          [
+            1024.0,
+            576.0
+          ],
+          [
+            835.4,
+            608.6
+          ],
+          [
+            656.5,
+            665.5
+          ],
+          [
+            487.3,
+            746.8
+          ],
+          [
+            327.7,
+            852.5
+          ],
+          [
+            232.7,
+            852.5
+          ]
+        ],
+        [
+          [
+            1024.0,
+            576.0
+          ],
+          [
+            1216.3,
+            494.5
+          ],
+          [
+            1414.2,
+            441.2
+          ],
+          [
+            1617.5,
+            415.9
+          ],
+          [
+            1826.4,
+            418.7
+          ],
+          [
+            1921.4,
+            418.7
+          ]
+        ]
+      ],
+      "full_map_bg": "res://assets/sprites/maps/ch05_hem_nui_hac_phong.png"
     },
     "ch05_rung_dem_huyet_vu": {
       "id": "ch05_rung_dem_huyet_vu",
@@ -257,48 +485,26 @@
         2048,
         1152
       ],
-      "ambient_hex": "#8f7b8e",
+      "ambient_hex": "#EADBF2",
       "base_tile": "res://assets/sprites/tiles/bamboo_grass.png",
       "default_spawn": [
-        180,
-        560
+        1720.3,
+        414.7
       ],
-      "zones": [
-        {
-          "rect": [
-            288,
-            256,
-            640,
-            640
-          ],
-          "tile": "res://assets/sprites/tiles/hac_giac_obsidian.png",
-          "border_hex": "#EF476F"
-        },
-        {
-          "rect": [
-            1088,
-            192,
-            768,
-            768
-          ],
-          "tile": "res://assets/sprites/tiles/arena_violet.png",
-          "border_hex": "#E0AAFF",
-          "arena_circle": true
-        }
-      ],
+      "zones": [],
       "signs": [
         {
           "pos": [
-            360,
-            210
+            1065.0,
+            689.3
           ],
           "text": "RỪNG ĐÊM HUYẾT VỤ — PHỤC KÍCH ĐỘN THỔ\n(Cẩn Thận Thích Khách Huyết Tông Dưới Lòng Đất!)",
           "color": "#EF476F"
         },
         {
           "pos": [
-            1205,
-            145
+            327.7,
+            314.6
           ],
           "text": "DOANH TRẠI THIẾU TÔNG CHỦ PHẠM LĂNG\n(Trảm Phạm Lăng -> Đoạt Bí Tịch [TAM THIÊN LÔI ĐỘNG]!)",
           "color": "#E0AAFF"
@@ -306,67 +512,12 @@
       ],
       "props": [
         {
-          "type": "pine",
+          "type": "bamboo_grove_cluster",
           "pos": [
-            220,
-            220
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            220,
-            920
-          ]
-        },
-        {
-          "type": "bamboo",
-          "pos": [
-            610,
-            180
-          ]
-        },
-        {
-          "type": "bamboo",
-          "pos": [
-            610,
-            960
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            990,
-            290
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            990,
-            850
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            340,
-            305
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1140,
-            245
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1790,
-            245
-          ]
+            610.0,
+            960.0
+          ],
+          "flip_h": false
         },
         {
           "type": "lantern",
@@ -376,11 +527,13 @@
           ]
         },
         {
-          "type": "lantern",
+          "type": "bamboo_grove_cluster",
           "pos": [
-            1790,
-            905
-          ]
+            1351.7,
+            172.8
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "chests": [
@@ -388,8 +541,8 @@
           "id": "chest_huyet_tong_vault",
           "name": "Huyết Tinh Bảo Rương (Cướp Từ Huyết Tông)",
           "pos": [
-            1720,
-            290
+            1474.6,
+            732.3
           ],
           "gold": 2600,
           "stones": 20,
@@ -409,8 +562,8 @@
           "title": "Thất Thải Thôn Thiên Mãng · Hộ Pháp Hắc Giác Vực",
           "sprite": "res://assets/sprites/enemies/pet_thai_lan.png",
           "pos": [
-            385,
-            490
+            1597.4,
+            483.8
           ],
           "role": "ch05_thai_lan_huyet_vu",
           "float_anim": true,
@@ -423,40 +576,40 @@
         {
           "enemy_id": "huyet_y_dao_khach",
           "pos": [
-            580,
-            380
+            1652.4,
+            276.5
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "huyet_y_dao_khach",
           "pos": [
-            600,
-            760
+            1456.8,
+            802.9
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "huyet_anh_chap_su",
           "pos": [
-            845,
-            450
+            898.6,
+            755.9
           ],
           "respawn": 13.0
         },
         {
           "enemy_id": "huyet_anh_chap_su",
           "pos": [
-            845,
-            680
+            537.4,
+            274.7
           ],
           "respawn": 13.0
         },
         {
           "enemy_id": "pham_lang_boss",
           "pos": [
-            1510,
-            560
+            587.2,
+            665.7
           ],
           "respawn": 30.0
         }
@@ -466,13 +619,13 @@
           "id": "back_hem_nui_from_huyet_vu",
           "label": "Cổng Tây -> Hẻm Núi Hắc Phong",
           "pos": [
-            112,
-            560
+            327.7,
+            368.6
           ],
           "target_map": "ch05_hem_nui_hac_phong",
           "target_spawn": [
-            1810,
-            560
+            1738.0,
+            492.2
           ],
           "require_flag": ""
         },
@@ -480,20 +633,242 @@
           "id": "to_ch05_hac_an_thanh",
           "label": "Cổng Đông -> Hắc Ấn Thành (Đấu Giá Bát Phiến Môn)",
           "pos": [
-            1940,
-            560
+            1826.4,
+            326.6
           ],
           "target_map": "ch05_hac_an_thanh",
           "target_spawn": [
-            180,
-            560
+            401.3,
+            635.0
           ],
           "require_flag": "ch05_killed_pham_lang",
           "locked_hint": "Hãy trảm [BOSS] Thiếu Tông Chủ Huyết Tông Phạm Lăng đoạt [Tam Thiên Lôi Động] trước khi tiến vào Hắc Ấn Thành!"
         }
       ],
       "zone_type": "free_pk",
-      "max_players_per_channel": 40
+      "max_players_per_channel": 40,
+      "sub_zones": [],
+      "topology_id": "L02_asymmetric_rock_spur",
+      "water_zones": [],
+      "bridges": [],
+      "structures": [],
+      "blocked_rects": [
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            1020.3,
+            142.4,
+            154.9,
+            212.9
+          ],
+          "label": "Mũi Núi Chắn Bắc",
+          "poly_backed": true
+        },
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            1756.8,
+            890.0,
+            189.3,
+            164.5
+          ],
+          "label": "Vách Đá Tây Nam",
+          "poly_backed": true
+        },
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            118.0,
+            871.4,
+            206.4,
+            174.2
+          ],
+          "label": "Gò Đá Đông Nam",
+          "poly_backed": true
+        }
+      ],
+      "water_polys": [],
+      "blocked_polys": [
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "pts": [
+            [
+              1269.8,
+              0.0
+            ],
+            [
+              901.1,
+              0.0
+            ],
+            [
+              942.1,
+              368.6
+            ],
+            [
+              1105.9,
+              506.9
+            ],
+            [
+              1269.8,
+              368.6
+            ]
+          ],
+          "label": "Mũi Núi Chắn Bắc"
+        },
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "pts": [
+            [
+              2048.0,
+              1152.0
+            ],
+            [
+              1597.4,
+              1152.0
+            ],
+            [
+              1679.4,
+              967.7
+            ],
+            [
+              1884.2,
+              829.4
+            ],
+            [
+              2048.0,
+              760.3
+            ]
+          ],
+          "label": "Vách Đá Tây Nam"
+        },
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "pts": [
+            [
+              0.0,
+              1152.0
+            ],
+            [
+              0.0,
+              737.3
+            ],
+            [
+              245.8,
+              783.4
+            ],
+            [
+              368.6,
+              967.7
+            ],
+            [
+              491.5,
+              1152.0
+            ]
+          ],
+          "label": "Gò Đá Đông Nam"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1761.3,
+            391.7
+          ],
+          [
+            1351.7,
+            714.2
+          ],
+          [
+            778.2,
+            714.2
+          ],
+          [
+            327.7,
+            368.6
+          ]
+        ],
+        [
+          [
+            1720.3,
+            414.7
+          ],
+          [
+            1539.0,
+            423.7
+          ],
+          [
+            1362.5,
+            453.6
+          ],
+          [
+            1190.8,
+            504.3
+          ],
+          [
+            1024.0,
+            576.0
+          ]
+        ],
+        [
+          [
+            1024.0,
+            576.0
+          ],
+          [
+            860.8,
+            487.6
+          ],
+          [
+            690.4,
+            423.6
+          ],
+          [
+            512.7,
+            383.9
+          ],
+          [
+            327.7,
+            368.6
+          ],
+          [
+            232.7,
+            368.6
+          ]
+        ],
+        [
+          [
+            1024.0,
+            576.0
+          ],
+          [
+            1211.5,
+            471.5
+          ],
+          [
+            1407.7,
+            395.1
+          ],
+          [
+            1612.7,
+            346.8
+          ],
+          [
+            1826.4,
+            326.6
+          ],
+          [
+            1921.4,
+            326.6
+          ]
+        ]
+      ],
+      "full_map_bg": "res://assets/sprites/maps/ch05_rung_dem_huyet_vu.png"
     },
     "ch05_hac_an_thanh": {
       "id": "ch05_hac_an_thanh",
@@ -504,66 +879,34 @@
         2048,
         1152
       ],
-      "ambient_hex": "#a898b0",
+      "ambient_hex": "#EADBF2",
       "base_tile": "res://assets/sprites/tiles/hac_giac_obsidian.png",
       "default_spawn": [
-        180,
-        560
+        1597.4,
+        529.9
       ],
-      "zones": [
-        {
-          "rect": [
-            320,
-            192,
-            736,
-            448
-          ],
-          "tile": "res://assets/sprites/tiles/sandstone_plaza.png",
-          "border_hex": "#FFD166",
-          "arena_circle": true
-        },
-        {
-          "rect": [
-            320,
-            704,
-            640,
-            256
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": "#70D6FF"
-        },
-        {
-          "rect": [
-            1152,
-            224,
-            672,
-            736
-          ],
-          "tile": "res://assets/sprites/tiles/volcanic_basalt.png",
-          "border_hex": "#EF476F"
-        }
-      ],
+      "zones": [],
       "signs": [
         {
           "pos": [
-            445,
-            148
+            1433.6,
+            574.1
           ],
           "text": "ĐẠI ĐẤU GIÁ TRƯỜNG BÁT PHIẾN MÔN\n(Đấu Trí Đoạt Mảnh Tàn Đồ #3 & Âm Dương Huyền Long Đan!)",
           "color": "#FFD166"
         },
         {
           "pos": [
-            395,
-            664
+            286.7,
+            591.1
           ],
           "text": "PHÒNG TĨNH TU KHÁCH ĐIẾM HẮC ẤN\n(Dược Lão Tái Tỉnh Sau Giấc Ngủ Say!)",
           "color": "#70D6FF"
         },
         {
           "pos": [
-            1265,
-            180
+            1392.6,
+            867.6
           ],
           "text": "HẺM CHỢ ĐEN HẮC ẤN THÀNH\n(Ác Đồ Hỏa Bạo Cuồng Nhân — Đừng Để Chúng Áp Sát!)",
           "color": "#EF476F"
@@ -580,36 +923,8 @@
         {
           "type": "lantern",
           "pos": [
-            365,
-            245
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1005,
-            245
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            365,
-            605
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1005,
-            605
-          ]
-        },
-        {
-          "type": "boulder",
-          "pos": [
-            1115,
-            560
+            872,
+            264
           ]
         },
         {
@@ -622,23 +937,91 @@
         {
           "type": "lantern",
           "pos": [
-            1770,
-            280
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
             1210,
             900
           ]
         },
         {
+          "type": "river_reeds",
+          "pos": [
+            763.6,
+            432.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            1218.6,
+            480.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            763.6,
+            720.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "river_reeds",
+          "pos": [
+            763.6,
+            1008.0
+          ],
+          "gen_v": 4
+        },
+        {
           "type": "lantern",
           "pos": [
-            1770,
-            900
-          ]
+            787.5,
+            774.9
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1079.5,
+            883.9
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            910.3,
+            354.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "shore_foam_pebbles",
+          "pos": [
+            773.6,
+            288.0
+          ],
+          "gen_v": 5
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            696.3,
+            990.7
+          ],
+          "flip_h": false,
+          "gen_v": 7
+        },
+        {
+          "type": "volcanic_rock_outcrop",
+          "pos": [
+            368.6,
+            230.4
+          ],
+          "flip_h": true,
+          "gen_v": 7
         }
       ],
       "chests": [
@@ -646,8 +1029,8 @@
           "id": "chest_hac_an_blackmarket",
           "name": "Hộp Kho Báu Chợ Đen Hắc Ấn Thành",
           "pos": [
-            1710,
-            835
+            1556.5,
+            248.5
           ],
           "gold": 3200,
           "stones": 22,
@@ -666,8 +1049,8 @@
           "title": "Đại Đấu Giá Chiến Thuật Hắc Ấn Thành",
           "sprite": "res://assets/sprites/npcs/npc_bat_phien_auctioneer.png",
           "pos": [
-            690,
-            405
+            1556.5,
+            645.1
           ],
           "role": "ch05_bat_phien_auctioneer",
           "glow_hex": "#FFD166",
@@ -680,8 +1063,8 @@
           "title": "Đệ Nhất Luyện Đan Tông Sư · Nhẫn Đen Rực Sáng",
           "sprite": "res://assets/sprites/npcs/npc_duoc_lao.png",
           "pos": [
-            540,
-            825
+            1392.6,
+            414.7
           ],
           "role": "ch05_duoc_lao_hac_an",
           "float_anim": true,
@@ -694,24 +1077,24 @@
         {
           "enemy_id": "ac_do_hac_an",
           "pos": [
-            1320,
-            370
+            1528,
+            872
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "ac_do_hac_an",
           "pos": [
-            1580,
-            550
+            1538.7,
+            319.1
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "ac_do_hac_an",
           "pos": [
-            1380,
-            790
+            407.1,
+            825.0
           ],
           "respawn": 12.0
         }
@@ -721,13 +1104,13 @@
           "id": "back_huyet_vu_from_hac_an",
           "label": "Cổng Tây -> Rừng Đêm Huyết Vụ",
           "pos": [
-            112,
-            560
+            286.7,
+            645.1
           ],
           "target_map": "ch05_rung_dem_huyet_vu",
           "target_spawn": [
-            1810,
-            560
+            1737.9,
+            400.1
           ],
           "require_flag": ""
         },
@@ -735,20 +1118,314 @@
           "id": "to_ch05_hoa_binh_tran",
           "label": "Cổng Đông -> Hòa Bình Trấn (Ranh Giới Già Nam)",
           "pos": [
-            1940,
-            560
+            1392.6,
+            921.6
           ],
           "target_map": "ch05_hoa_binh_tran",
           "target_spawn": [
-            180,
-            512
+            362.5,
+            539.9
           ],
           "require_flag": "ch05_auction_done",
           "locked_hint": "Hãy tham dự Đại Đấu Giá Bát Phiến Môn (hoặc Đêm Mưa Đoạt Bảo) đoạt Mảnh Tàn Đồ #3 & Âm Dương Huyền Long Đan trước khi rời Hắc Ấn Thành!"
         }
       ],
       "zone_type": "free_pk",
-      "max_players_per_channel": 40
+      "max_players_per_channel": 40,
+      "sub_zones": [],
+      "topology_id": "L09_twin_mega_plateaus",
+      "water_zones": [
+        {
+          "rect": [
+            787.6,
+            0.0,
+            407.0,
+            1152.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            803.5,
+            756.9,
+            260.0,
+            145.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            926.3,
+            227.0,
+            260.0,
+            145.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "structures": [],
+      "blocked_rects": [
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            1835.8,
+            1011.5,
+            137.6,
+            96.8
+          ],
+          "label": "Thiên Nhai Tây Bắc",
+          "poly_backed": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "rect": [
+            74.6,
+            50.5,
+            137.6,
+            106.4
+          ],
+          "label": "Thiên Nhai Đông Nam",
+          "poly_backed": true
+        }
+      ],
+      "water_polys": [
+        {
+          "pts": [
+            [
+              940.8,
+              1152.0
+            ],
+            [
+              969.2,
+              1030.0
+            ],
+            [
+              997.8,
+              890.8
+            ],
+            [
+              1039.4,
+              754.6
+            ],
+            [
+              1084.1,
+              617.2
+            ],
+            [
+              1105.4,
+              464.1
+            ],
+            [
+              1116.1,
+              310.9
+            ],
+            [
+              1146.3,
+              161.5
+            ],
+            [
+              1194.6,
+              15.5
+            ],
+            [
+              1040.0,
+              0.0
+            ],
+            [
+              1011.6,
+              135.7
+            ],
+            [
+              980.0,
+              284.9
+            ],
+            [
+              949.4,
+              434.3
+            ],
+            [
+              930.1,
+              584.3
+            ],
+            [
+              906.0,
+              723.0
+            ],
+            [
+              863.0,
+              858.8
+            ],
+            [
+              814.6,
+              993.3
+            ],
+            [
+              787.6,
+              1133.0
+            ]
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "blocked_polys": [
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "pts": [
+            [
+              2048.0,
+              1152.0
+            ],
+            [
+              1720.3,
+              1152.0
+            ],
+            [
+              1802.2,
+              1013.8
+            ],
+            [
+              2048.0,
+              921.6
+            ]
+          ],
+          "label": "Thiên Nhai Tây Bắc"
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "volcanic_rock",
+          "pts": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              327.7,
+              0.0
+            ],
+            [
+              245.8,
+              161.3
+            ],
+            [
+              0.0,
+              253.4
+            ]
+          ],
+          "label": "Thiên Nhai Đông Nam"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            1761.3,
+            529.9
+          ],
+          [
+            962.6,
+            829.4
+          ],
+          [
+            450.6,
+            760.3
+          ]
+        ],
+        [
+          [
+            668.5,
+            829.4
+          ],
+          [
+            933.5,
+            829.4
+          ],
+          [
+            1198.5,
+            829.4
+          ]
+        ],
+        [
+          [
+            791.3,
+            299.5
+          ],
+          [
+            1056.3,
+            299.5
+          ],
+          [
+            1321.3,
+            299.5
+          ]
+        ],
+        [
+          [
+            933.5,
+            829.4
+          ],
+          [
+            781.5,
+            749.4
+          ],
+          [
+            623.0,
+            692.0
+          ],
+          [
+            458.1,
+            657.2
+          ],
+          [
+            286.7,
+            645.1
+          ],
+          [
+            191.7,
+            645.1
+          ]
+        ],
+        [
+          [
+            1597.4,
+            529.9
+          ],
+          [
+            1566.8,
+            638.6
+          ],
+          [
+            1522.4,
+            740.1
+          ],
+          [
+            1464.4,
+            834.4
+          ],
+          [
+            1392.6,
+            921.6
+          ],
+          [
+            1392.6,
+            1006.6
+          ]
+        ]
+      ],
+      "full_map_bg": "res://assets/sprites/maps/ch05_hac_an_thanh.png"
     },
     "ch05_hoa_binh_tran": {
       "id": "ch05_hoa_binh_tran",
@@ -759,99 +1436,43 @@
         1792,
         1024
       ],
-      "ambient_hex": "#d4e2d4",
+      "ambient_hex": "#F4F7FA",
       "base_tile": "res://assets/sprites/tiles/gia_nam_courtyard.png",
       "default_spawn": [
-        180,
-        512
+        824.3,
+        655.4
       ],
       "zones": [
         {
           "rect": [
-            320,
-            192,
-            608,
-            448
+            358.4,
+            225.3,
+            537.6,
+            327.7
           ],
-          "tile": "res://assets/sprites/tiles/sandstone_plaza.png",
-          "border_hex": "#FFD166"
-        },
-        {
-          "rect": [
-            1024,
-            192,
-            512,
-            448
-          ],
-          "tile": "res://assets/sprites/tiles/oasis_turquoise.png",
-          "border_hex": "#80ED99",
+          "tile": "res://assets/sprites/tiles/courtyard_stone.png",
           "arena_circle": true
-        },
-        {
-          "rect": [
-            320,
-            704,
-            1216,
-            192
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": "#70D6FF"
         }
       ],
       "signs": [
         {
           "pos": [
-            415,
-            148
+            627.2,
+            341.1
           ],
           "text": "HÒA BÌNH TRẤN — VÙNG AN TOÀN HỌC VIỆN GIÀ NAM\n(Đội Chấp Pháp Trấn Thủ · Thương Đội Gia Mã Dừng Chân)",
           "color": "#FFD166"
         },
         {
           "pos": [
-            1085,
-            148
+            250.9,
+            458.0
           ],
           "text": "BIA CỔ VIỆN TRƯỞNG MANG THIÊN XÍCH\n(Bí Sử Lôi Hệ Đấu Tôn & Học Viện Già Nam!)",
           "color": "#80ED99"
         }
       ],
       "props": [
-        {
-          "type": "gate",
-          "pos": [
-            1540,
-            512
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            235,
-            210
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            1585,
-            210
-          ]
-        },
-        {
-          "type": "bamboo",
-          "pos": [
-            235,
-            820
-          ]
-        },
-        {
-          "type": "bamboo",
-          "pos": [
-            1585,
-            820
-          ]
-        },
         {
           "type": "lantern",
           "pos": [
@@ -869,16 +1490,59 @@
         {
           "type": "lantern",
           "pos": [
-            1075,
-            240
-          ]
+            1000,
+            424
+          ],
+          "gen_v": 4
         },
         {
           "type": "lantern",
           "pos": [
-            1485,
-            240
-          ]
+            1304.9,
+            523.0
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1457.3,
+            730.2
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1220.3,
+            826.2
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "shore_foam_pebbles",
+          "pos": [
+            1027.9,
+            256.0
+          ],
+          "gen_v": 5
+        },
+        {
+          "type": "shore_foam_pebbles",
+          "pos": [
+            1604.7,
+            256.0
+          ],
+          "gen_v": 5
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            1469.4,
+            204.8
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "chests": [
@@ -886,8 +1550,8 @@
           "id": "chest_hoa_binh_relic",
           "name": "Hộp Rèn Vũ Khí Hòa Bình Trấn",
           "pos": [
-            1395,
-            555
+            860.2,
+            757.8
           ],
           "gold": 2800,
           "stones": 24,
@@ -906,8 +1570,8 @@
           "title": "Tin Tức Tiêu Gia · Tiếp Tế Đan Dược & Nguyên Liệu",
           "sprite": "res://assets/sprites/npcs/npc_thuong_nhan_gia_ma.png",
           "pos": [
-            615,
-            420
+            465.9,
+            327.7
           ],
           "role": "ch05_thuong_nhan_gia_ma",
           "glow_hex": "#FFD166",
@@ -920,8 +1584,8 @@
           "title": "Kỳ Ngộ Bí Sử — Lôi Tôn & Nội Viện Già Nam",
           "sprite": "res://assets/sprites/props/testing_stele.png",
           "pos": [
-            1270,
-            390
+            681.0,
+            307.2
           ],
           "role": "ch05_bia_mang_thien_xich",
           "glow_hex": "#E0AAFF",
@@ -933,8 +1597,8 @@
         {
           "enemy_id": "ac_do_hac_an",
           "pos": [
-            440,
-            800
+            485.1,
+            737.3
           ],
           "respawn": 18.0
         }
@@ -944,13 +1608,13 @@
           "id": "back_hac_an_from_hoa_binh",
           "label": "Cổng Tây -> Hắc Ấn Thành",
           "pos": [
-            112,
-            512
+            250.9,
+            512.0
           ],
           "target_map": "ch05_hac_an_thanh",
           "target_spawn": [
-            1810,
-            560
+            1445.9,
+            819.7
           ],
           "require_flag": ""
         },
@@ -958,19 +1622,307 @@
           "id": "to_ch05_ngoai_vien_gia_nam",
           "label": "Cổng Đông -> Ngoại Viện Học Viện Già Nam",
           "pos": [
-            1680,
-            512
+            1541.1,
+            471.0
           ],
           "target_map": "ch05_ngoai_vien_gia_nam",
           "target_spawn": [
-            180,
-            560
+            306.1,
+            496.9
           ],
           "require_flag": ""
         }
       ],
       "zone_type": "safe",
-      "max_players_per_channel": 60
+      "max_players_per_channel": 60,
+      "sub_zones": [
+        {
+          "rect": [
+            358.4,
+            225.3,
+            537.6,
+            327.7
+          ],
+          "tile": "res://assets/sprites/tiles/courtyard_stone.png",
+          "arena_circle": true
+        }
+      ],
+      "topology_id": "L08_asymmetric_town_hub",
+      "water_zones": [
+        {
+          "rect": [
+            1041.9,
+            0.0,
+            548.8,
+            1024.0
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1078.9,
+            401.0,
+            210.0,
+            140.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            1236.3,
+            712.2,
+            205.0,
+            132.0
+          ],
+          "style": "stone",
+          "has_lanterns": true
+        }
+      ],
+      "structures": [],
+      "blocked_rects": [
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "rect": [
+            75.6,
+            39.7,
+            135.5,
+            94.6
+          ],
+          "label": "Tường Thành Tây Bắc",
+          "poly_backed": true
+        }
+      ],
+      "water_polys": [
+        {
+          "pts": [
+            [
+              1041.9,
+              10.0
+            ],
+            [
+              1081.3,
+              171.8
+            ],
+            [
+              1103.9,
+              336.5
+            ],
+            [
+              1128.6,
+              513.3
+            ],
+            [
+              1225.3,
+              656.8
+            ],
+            [
+              1314.5,
+              790.0
+            ],
+            [
+              1405.4,
+              922.0
+            ],
+            [
+              1500.3,
+              1024.0
+            ],
+            [
+              1590.7,
+              990.8
+            ],
+            [
+              1507.7,
+              853.4
+            ],
+            [
+              1406.0,
+              728.6
+            ],
+            [
+              1309.7,
+              600.2
+            ],
+            [
+              1238.7,
+              469.9
+            ],
+            [
+              1221.8,
+              316.6
+            ],
+            [
+              1182.1,
+              154.8
+            ],
+            [
+              1149.1,
+              0.0
+            ]
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "blocked_polys": [
+        {
+          "kind": "wall",
+          "grove_theme": "imperial_arch",
+          "pts": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              322.6,
+              0.0
+            ],
+            [
+              250.9,
+              122.9
+            ],
+            [
+              0.0,
+              225.3
+            ]
+          ],
+          "label": "Tường Thành Tây Bắc"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            250.9,
+            512.0
+          ],
+          [
+            627.2,
+            389.1
+          ],
+          [
+            1218.6,
+            471.0
+          ],
+          [
+            1541.1,
+            471.0
+          ]
+        ],
+        [
+          [
+            824.3,
+            655.4
+          ],
+          [
+            848.7,
+            622.8
+          ],
+          [
+            868.8,
+            588.0
+          ],
+          [
+            884.5,
+            551.1
+          ],
+          [
+            896.0,
+            512.0
+          ]
+        ],
+        [
+          [
+            943.9,
+            471.0
+          ],
+          [
+            1183.9,
+            471.0
+          ],
+          [
+            1423.9,
+            471.0
+          ]
+        ],
+        [
+          [
+            1101.3,
+            778.2
+          ],
+          [
+            1338.8,
+            778.2
+          ],
+          [
+            1576.3,
+            778.2
+          ]
+        ],
+        [
+          [
+            896.0,
+            512.0
+          ],
+          [
+            734.7,
+            478.1
+          ],
+          [
+            573.5,
+            466.8
+          ],
+          [
+            412.2,
+            478.1
+          ],
+          [
+            250.9,
+            512.0
+          ],
+          [
+            155.9,
+            512.0
+          ]
+        ],
+        [
+          [
+            896.0,
+            512.0
+          ],
+          [
+            1055.1,
+            467.9
+          ],
+          [
+            1215.7,
+            446.3
+          ],
+          [
+            1377.7,
+            447.4
+          ],
+          [
+            1541.1,
+            471.0
+          ],
+          [
+            1636.1,
+            471.0
+          ]
+        ]
+      ],
+      "full_map_bg": "res://assets/sprites/maps/ch05_hoa_binh_tran.png"
     },
     "ch05_ngoai_vien_gia_nam": {
       "id": "ch05_ngoai_vien_gia_nam",
@@ -981,93 +1933,40 @@
         2048,
         1152
       ],
-      "ambient_hex": "#dce4cf",
+      "ambient_hex": "#F4F7FA",
       "base_tile": "res://assets/sprites/tiles/gia_nam_courtyard.png",
       "default_spawn": [
-        180,
-        560
+        327.7,
+        506.9
       ],
-      "zones": [
-        {
-          "rect": [
-            256,
-            192,
-            544,
-            384
-          ],
-          "tile": "res://assets/sprites/tiles/oasis_turquoise.png",
-          "border_hex": "#FFD166"
-        },
-        {
-          "rect": [
-            1152,
-            128,
-            640,
-            288
-          ],
-          "tile": "res://assets/sprites/tiles/sandstone_plaza.png",
-          "border_hex": "#70D6FF"
-        },
-        {
-          "rect": [
-            1088,
-            480,
-            736,
-            512
-          ],
-          "tile": "res://assets/sprites/tiles/arena_violet.png",
-          "border_hex": "#FF9F1C",
-          "arena_circle": true
-        }
-      ],
+      "zones": [],
       "signs": [
         {
           "pos": [
-            345,
-            150
+            901.1,
+            505.0
           ],
           "text": "TRÚC LÂM NGOẠI VIỆN — HỘI NGỘ TIÊU HUÂN NHI\n(Mở Đồng Hành #4 [G] Huân Nhi & [ĐẾ ẤN QUYẾT]!)",
           "color": "#FFD166"
         },
         {
           "pos": [
-            1235,
-            92
+            201.7,
+            394.6
           ],
           "text": "TÀNG THƯ CÁC NGOẠI VIỆN GIÀ NAM\n(Phó Viện Trưởng Hổ Càn — Trao [SƯ HỔ TOÁI KIM NGÂM]!)",
           "color": "#70D6FF"
         },
         {
           "pos": [
-            1205,
-            440
+            1474.6,
+            821.5
           ],
           "text": "LÔI ĐÀI TUYỂN CHỌN NỘI VIỆN TOP 5\n(TỶ THÍ: Tu La Huyết Kiếm Ngô Hạo!)",
           "color": "#FF9F1C"
         }
       ],
       "props": [
-        {
-          "type": "gate",
-          "pos": [
-            285,
-            560
-          ]
-        },
-        {
-          "type": "bamboo",
-          "pos": [
-            305,
-            240
-          ]
-        },
-        {
-          "type": "bamboo",
-          "pos": [
-            745,
-            240
-          ]
-        },
         {
           "type": "stele",
           "pos": [
@@ -1076,41 +1975,6 @@
           ]
         },
         {
-          "type": "pine",
-          "pos": [
-            280,
-            900
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1205,
-            180
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1735,
-            180
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1140,
-            530
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1770,
-            530
-          ]
-        },
-        {
           "type": "lantern",
           "pos": [
             1140,
@@ -1118,11 +1982,37 @@
           ]
         },
         {
-          "type": "lantern",
+          "type": "river_reeds",
           "pos": [
-            1770,
-            940
-          ]
+            1216.4,
+            759.3
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lotus_pad",
+          "pos": [
+            1251.8,
+            368.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "shore_foam_pebbles",
+          "pos": [
+            1185.4,
+            751.3
+          ],
+          "gen_v": 5
+        },
+        {
+          "type": "forest_undergrowth_clump",
+          "pos": [
+            368.6,
+            230.4
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "chests": [
@@ -1130,8 +2020,8 @@
           "id": "chest_tang_thu_cac",
           "name": "Bảo Hạp Tàng Thư Các Già Nam",
           "pos": [
-            1705,
-            290
+            1351.7,
+            847.5
           ],
           "gold": 3600,
           "stones": 26,
@@ -1151,8 +2041,8 @@
           "title": "Hội Ngộ Sau 2 Năm · Truyền Thụ Đế Ấn Quyết & Đồng Hành #4",
           "sprite": "res://assets/sprites/npcs/npc_huan_nhi.png",
           "pos": [
-            525,
-            375
+            376,
+            520
           ],
           "role": "ch05_huan_nhi_reunion",
           "glow_hex": "#FFD166",
@@ -1165,8 +2055,8 @@
           "title": "Trấn Thủ Tàng Thư Các · Trao Thưởng Top 5",
           "sprite": "res://assets/sprites/npcs/npc_ho_can.png",
           "pos": [
-            1465,
-            265
+            983.0,
+            645.1
           ],
           "role": "ch05_ho_can_tang_thu",
           "glow_hex": "#70D6FF",
@@ -1178,24 +2068,24 @@
         {
           "enemy_id": "tinh_nhue_ngoai_vien",
           "pos": [
-            940,
-            450
+            628.4,
+            875.5
           ],
           "respawn": 13.0
         },
         {
           "enemy_id": "tinh_nhue_ngoai_vien",
           "pos": [
-            940,
-            780
+            1333.9,
+            918.1
           ],
           "respawn": 13.0
         },
         {
           "enemy_id": "ngo_hao_boss",
           "pos": [
-            1455,
-            735
+            1185.3,
+            525.5
           ],
           "respawn": 30.0,
           "require_flag": "ch05_huan_nhi_reunited"
@@ -1206,13 +2096,13 @@
           "id": "back_hoa_binh_from_ngoai_vien",
           "label": "Cổng Tây -> Hòa Bình Trấn",
           "pos": [
-            112,
-            560
+            201.7,
+            448.6
           ],
           "target_map": "ch05_hoa_binh_tran",
           "target_spawn": [
-            1560,
-            512
+            1429.7,
+            499.7
           ],
           "require_flag": ""
         },
@@ -1220,20 +2110,301 @@
           "id": "to_ch05_rung_san_hoa_nang",
           "label": "Cổng Đông -> Rừng Săn Hỏa Năng (Nhập Nội Viện!)",
           "pos": [
-            1940,
-            560
+            1474.6,
+            875.5
           ],
           "target_map": "ch05_rung_san_hoa_nang",
           "target_spawn": [
-            180,
-            560
+            344.7,
+            603.0
           ],
           "require_flag": "ch05_got_su_ho",
           "locked_hint": "Hãy hội ngộ Huân Nhi, đánh bại [TỶ THÍ TOP 5] Ngô Hạo rồi nhận [Sư Hổ Toái Kim Ngâm] từ Phó Viện Trưởng Hổ Càn trước khi vào Rừng Săn Hỏa Năng!"
         }
       ],
       "zone_type": "contest",
-      "max_players_per_channel": 40
+      "max_players_per_channel": 40,
+      "sub_zones": [],
+      "topology_id": "L01_cliff_vista_flank",
+      "water_zones": [
+        {
+          "rect": [
+            942.1,
+            0.0,
+            1105.9,
+            737.3
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "bridges": [],
+      "structures": [],
+      "blocked_rects": [
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "rect": [
+            94.5,
+            957.2,
+            172.0,
+            125.8
+          ],
+          "label": "Vách Đá Tây Bắc",
+          "poly_backed": true
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "rect": [
+            824.6,
+            818.3,
+            71.1,
+            68.3
+          ],
+          "label": "Tảng Đá Cổ",
+          "poly_backed": true
+        }
+      ],
+      "water_polys": [
+        {
+          "pts": [
+            [
+              2048.0,
+              737.3
+            ],
+            [
+              2048.0,
+              0.0
+            ],
+            [
+              942.1,
+              0.0
+            ],
+            [
+              1024.0,
+              115.2
+            ],
+            [
+              1176.5,
+              177.8
+            ],
+            [
+              1342.1,
+              189.1
+            ],
+            [
+              1504.3,
+              213.9
+            ],
+            [
+              1656.8,
+              276.5
+            ],
+            [
+              1732.0,
+              437.0
+            ],
+            [
+              1761.3,
+              611.7
+            ],
+            [
+              1884.2,
+              737.3
+            ]
+          ],
+          "water_type": "river",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "blocked_polys": [
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "pts": [
+            [
+              0.0,
+              1152.0
+            ],
+            [
+              409.6,
+              1152.0
+            ],
+            [
+              327.7,
+              1013.8
+            ],
+            [
+              165.2,
+              930.4
+            ],
+            [
+              0.0,
+              852.5
+            ]
+          ],
+          "label": "Vách Đá Tây Bắc"
+        },
+        {
+          "kind": "cliff",
+          "grove_theme": "mountain_rock",
+          "pts": [
+            [
+              921.2,
+              852.5
+            ],
+            [
+              935.2,
+              821.5
+            ],
+            [
+              921.8,
+              776.1
+            ],
+            [
+              860.2,
+              774.1
+            ],
+            [
+              812.3,
+              793.2
+            ],
+            [
+              795.0,
+              825.5
+            ],
+            [
+              768.6,
+              852.5
+            ],
+            [
+              781.5,
+              885.0
+            ],
+            [
+              814.4,
+              909.2
+            ],
+            [
+              860.2,
+              936.8
+            ],
+            [
+              913.6,
+              918.7
+            ],
+            [
+              938.0,
+              884.7
+            ]
+          ],
+          "label": "Tảng Đá Cổ"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            286.7,
+            483.8
+          ],
+          [
+            860.2,
+            553.0
+          ],
+          [
+            1474.6,
+            875.5
+          ]
+        ],
+        [
+          [
+            860.2,
+            553.0
+          ],
+          [
+            696.3,
+            207.4
+          ]
+        ],
+        [
+          [
+            327.7,
+            506.9
+          ],
+          [
+            498.7,
+            555.5
+          ],
+          [
+            671.7,
+            583.2
+          ],
+          [
+            846.8,
+            590.1
+          ],
+          [
+            1024.0,
+            576.0
+          ]
+        ],
+        [
+          [
+            1024.0,
+            576.0
+          ],
+          [
+            825.1,
+            501.0
+          ],
+          [
+            621.8,
+            454.7
+          ],
+          [
+            414.0,
+            437.3
+          ],
+          [
+            201.7,
+            448.6
+          ],
+          [
+            106.7,
+            448.6
+          ]
+        ],
+        [
+          [
+            1024.0,
+            576.0
+          ],
+          [
+            1152.4,
+            627.2
+          ],
+          [
+            1270.3,
+            694.2
+          ],
+          [
+            1377.7,
+            777.0
+          ],
+          [
+            1474.6,
+            875.5
+          ]
+        ]
+      ],
+      "full_map_bg": "res://assets/sprites/maps/ch05_ngoai_vien_gia_nam.png"
     },
     "ch05_rung_san_hoa_nang": {
       "id": "ch05_rung_san_hoa_nang",
@@ -1244,66 +2415,34 @@
         2048,
         1152
       ],
-      "ambient_hex": "#96a89c",
+      "ambient_hex": "#EEF7EF",
       "base_tile": "res://assets/sprites/tiles/bamboo_grass.png",
       "default_spawn": [
-        180,
-        560
+        368.6,
+        599.0
       ],
-      "zones": [
-        {
-          "rect": [
-            256,
-            256,
-            480,
-            640
-          ],
-          "tile": "res://assets/sprites/tiles/stepping_path.png",
-          "border_hex": "#80ED99"
-        },
-        {
-          "rect": [
-            832,
-            192,
-            672,
-            768
-          ],
-          "tile": "res://assets/sprites/tiles/arena_violet.png",
-          "border_hex": "#FF4D6D",
-          "arena_circle": true
-        },
-        {
-          "rect": [
-            1568,
-            224,
-            352,
-            704
-          ],
-          "tile": "res://assets/sprites/tiles/gia_nam_courtyard.png",
-          "border_hex": "#FFD166"
-        }
-      ],
+      "zones": [],
       "signs": [
         {
           "pos": [
-            305,
-            210
+            901.1,
+            458.9
           ],
           "text": "KHU RỪNG SĂN HỎA NĂNG — TÂN SINH PHẢN CÔNG\n(Gặp Biểu Tỷ Tiêu Ngọc [V] Nắm Quy Tắc Hắc Tinh Thẻ!)",
           "color": "#80ED99"
         },
         {
           "pos": [
-            935,
-            145
+            231.3,
+            568.0
           ],
           "text": "ĐẠI BẢN DOANH HẮC BẠCH QUAN SÁT\n(BOSS: Thủ Lĩnh La Hầu — Cửu Tinh Đấu Linh!)",
           "color": "#FF4D6D"
         },
         {
           "pos": [
-            1590,
-            180
+            1720.3,
+            867.6
           ],
           "text": "SƠN MÔN NỘI VIỆN HỌC VIỆN GIÀ NAM\n(Đại Trưởng Lão Tô Thiên — Phong Vương Tân Sinh!)",
           "color": "#FFD166"
@@ -1311,28 +2450,7 @@
       ],
       "props": [
         {
-          "type": "pine",
-          "pos": [
-            220,
-            210
-          ]
-        },
-        {
-          "type": "pine",
-          "pos": [
-            220,
-            920
-          ]
-        },
-        {
-          "type": "bamboo",
-          "pos": [
-            775,
-            220
-          ]
-        },
-        {
-          "type": "bamboo",
+          "type": "ancient_dead_tree",
           "pos": [
             775,
             920
@@ -1348,30 +2466,74 @@
         {
           "type": "lantern",
           "pos": [
-            1645,
-            275
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            1645,
-            865
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
-            890,
-            250
-          ]
-        },
-        {
-          "type": "lantern",
-          "pos": [
             890,
             900
           ]
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1061.0,
+            559.2
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1444.1,
+            559.2
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lava_crystal",
+          "pos": [
+            1827.2,
+            559.2
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1079.3,
+            851.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1296.3,
+            945.6
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1719.4,
+            639.7
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "lantern",
+          "pos": [
+            1557.4,
+            788.7
+          ],
+          "gen_v": 4
+        },
+        {
+          "type": "bamboo_grove_cluster",
+          "pos": [
+            368.6,
+            921.6
+          ],
+          "flip_h": false,
+          "gen_v": 7
         }
       ],
       "chests": [
@@ -1379,8 +2541,8 @@
           "id": "chest_hoa_nang_hoard",
           "name": "Kho Chiến Lợi Phẩm Lão Sinh Săn Hỏa Năng",
           "pos": [
-            1735,
-            820
+            1624.0,
+            921.6
           ],
           "gold": 4500,
           "stones": 30,
@@ -1400,8 +2562,8 @@
           "title": "Đội Hình Tân Sinh · Phản Sát Lão Sinh Nội Viện",
           "sprite": "res://assets/sprites/enemies/tieu_ngoc_boss.png",
           "pos": [
-            435,
-            430
+            491.5,
+            553.0
           ],
           "role": "ch05_tieu_ngoc_scout",
           "glow_hex": "#FF9F1C",
@@ -1414,8 +2576,8 @@
           "title": "Thủ Hộ Giả Nội Viện · Khen Thưởng Đệ Nhất Tân Sinh Vương",
           "sprite": "res://assets/sprites/npcs/npc_to_thien.png",
           "pos": [
-            1720,
-            485
+            901.1,
+            506.9
           ],
           "role": "ch05_to_thien_gate",
           "float_anim": true,
@@ -1428,32 +2590,32 @@
         {
           "enemy_id": "lao_sinh_san_the",
           "pos": [
-            680,
-            350
+            628.4,
+            898.6
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "lao_sinh_san_the",
           "pos": [
-            680,
-            790
+            1661.6,
+            987.2
           ],
           "respawn": 12.0
         },
         {
           "enemy_id": "lao_sinh_san_the",
           "pos": [
-            980,
-            560
+            1513.0,
+            364.2
           ],
           "respawn": 13.0
         },
         {
           "enemy_id": "la_hau_boss",
           "pos": [
-            1320,
-            560
+            947.0,
+            228.6
           ],
           "respawn": 32.0
         }
@@ -1463,13 +2625,13 @@
           "id": "back_ngoai_vien_from_hoa_nang",
           "label": "Cổng Tây -> Ngoại Viện Học Viện Già Nam",
           "pos": [
-            112,
-            560
+            231.3,
+            622.0
           ],
           "target_map": "ch05_ngoai_vien_gia_nam",
           "target_spawn": [
-            1810,
-            560
+            1365.1,
+            840.3
           ],
           "require_flag": ""
         },
@@ -1477,20 +2639,319 @@
           "id": "to_ch06_noi_vien_ban_mon",
           "label": "Cổng Đông -> [CH.06] Nội Viện Già Nam — Trang Viên Bàn Môn",
           "pos": [
-            1940,
-            560
+            1720.3,
+            921.6
           ],
           "target_map": "ch06_noi_vien_ban_mon",
           "target_spawn": [
-            180,
-            560
+            401.7,
+            622.1
           ],
           "require_flag": "ch05_completed",
           "locked_hint": "Hãy phản sát Thủ Lĩnh La Hầu và trình Hắc Tinh Thẻ cho Đại Trưởng Lão Tô Thiên để mở Sơn Môn Nội Viện Già Nam (Chương 06)!"
         }
       ],
       "zone_type": "contest",
-      "max_players_per_channel": 40
+      "max_players_per_channel": 40,
+      "sub_zones": [],
+      "topology_id": "L06_offset_stream_meadow",
+      "water_zones": [
+        {
+          "rect": [
+            869.5,
+            581.2,
+            1149.2,
+            570.8
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "bridges": [
+        {
+          "rect": [
+            1095.3,
+            833.6,
+            185.0,
+            130.0
+          ],
+          "style": "wood",
+          "has_lanterns": true
+        },
+        {
+          "rect": [
+            1573.4,
+            621.7,
+            130.0,
+            185.0
+          ],
+          "style": "wood",
+          "has_lanterns": true
+        }
+      ],
+      "structures": [],
+      "blocked_rects": [
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "rect": [
+            102.0,
+            93.1,
+            189.3,
+            154.8
+          ],
+          "label": "Rừng Trúc / Đá Tây Nam",
+          "poly_backed": true
+        }
+      ],
+      "water_polys": [
+        {
+          "pts": [
+            [
+              869.5,
+              1115.8
+            ],
+            [
+              995.8,
+              1012.2
+            ],
+            [
+              1109.7,
+              894.5
+            ],
+            [
+              1237.1,
+              768.3
+            ],
+            [
+              1403.1,
+              736.1
+            ],
+            [
+              1555.0,
+              717.2
+            ],
+            [
+              1701.5,
+              676.3
+            ],
+            [
+              1844.4,
+              621.1
+            ],
+            [
+              1991.1,
+              581.2
+            ],
+            [
+              2018.7,
+              691.7
+            ],
+            [
+              1873.7,
+              738.6
+            ],
+            [
+              1726.3,
+              775.3
+            ],
+            [
+              1578.1,
+              809.2
+            ],
+            [
+              1430.7,
+              846.6
+            ],
+            [
+              1294.2,
+              875.2
+            ],
+            [
+              1176.9,
+              971.3
+            ],
+            [
+              1058.3,
+              1083.6
+            ],
+            [
+              944.5,
+              1152.0
+            ]
+          ],
+          "water_type": "lava",
+          "flow_dir": [
+            0.05,
+            0.02
+          ]
+        }
+      ],
+      "blocked_polys": [
+        {
+          "kind": "bamboo_wall",
+          "grove_theme": "bamboo_grove",
+          "pts": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              450.6,
+              0.0
+            ],
+            [
+              368.6,
+              184.3
+            ],
+            [
+              163.8,
+              299.5
+            ],
+            [
+              0.0,
+              368.6
+            ]
+          ],
+          "label": "Rừng Trúc / Đá Tây Nam"
+        }
+      ],
+      "path_anchors": [
+        [
+          [
+            286.7,
+            599.0
+          ],
+          [
+            901.1,
+            506.9
+          ],
+          [
+            1187.8,
+            898.6
+          ],
+          [
+            1720.3,
+            921.6
+          ]
+        ],
+        [
+          [
+            901.1,
+            506.9
+          ],
+          [
+            1556.5,
+            230.4
+          ]
+        ],
+        [
+          [
+            368.6,
+            599.0
+          ],
+          [
+            533.5,
+            622.7
+          ],
+          [
+            697.7,
+            626.8
+          ],
+          [
+            861.2,
+            611.2
+          ],
+          [
+            1024.0,
+            576.0
+          ]
+        ],
+        [
+          [
+            960.3,
+            898.6
+          ],
+          [
+            1187.8,
+            898.6
+          ],
+          [
+            1415.3,
+            898.6
+          ]
+        ],
+        [
+          [
+            1638.4,
+            486.7
+          ],
+          [
+            1638.4,
+            714.2
+          ],
+          [
+            1638.4,
+            941.7
+          ]
+        ],
+        [
+          [
+            1024.0,
+            576.0
+          ],
+          [
+            823.4,
+            545.9
+          ],
+          [
+            624.4,
+            543.5
+          ],
+          [
+            427.1,
+            568.9
+          ],
+          [
+            231.3,
+            622.0
+          ],
+          [
+            136.3,
+            622.0
+          ]
+        ],
+        [
+          [
+            1638.4,
+            714.2
+          ],
+          [
+            1669.8,
+            761.8
+          ],
+          [
+            1693.9,
+            812.2
+          ],
+          [
+            1710.7,
+            865.5
+          ],
+          [
+            1720.3,
+            921.6
+          ],
+          [
+            1815.3,
+            921.6
+          ]
+        ]
+      ],
+      "full_map_bg": "res://assets/sprites/maps/ch05_rung_san_hoa_nang.png"
     }
   }
 }

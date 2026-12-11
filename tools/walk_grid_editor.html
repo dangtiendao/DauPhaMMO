@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<title>DauPhaMMO — Walk-Grid 16×16 Alignment Studio (Standalone)</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #0d1117; color: #e6edf3; height: 100vh; display: flex; overflow: hidden; }
+  #sidebar { width: 305px; background: #161b22; border-right: 1px solid #30363d; display: flex; flex-direction: column; flex-shrink: 0; }
+  #sidebar-head { padding: 10px; border-bottom: 1px solid #30363d; }
+  #search { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; color: #e6edf3; margin-bottom: 7px; font-size: 12px; user-select: text; }
+  .cats { display: flex; gap: 4px; flex-wrap: wrap; }
+  .cat-btn { flex: 1 1 auto; padding: 4px 6px; border: 1px solid #30363d; background: #21262d; color: #c9d1d9; border-radius: 5px; cursor: pointer; font-size: 11px; white-space: nowrap; }
+  .cat-btn.active { background: #1f6feb; color: #fff; border-color: #388bfd; font-weight: 600; }
+  #map-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .map-item { padding: 7px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; border: 1px solid transparent; margin-bottom: 3px; }
+  .map-item:hover { background: #21262d; }
+  .map-item.active { background: #1f6feb33; border-color: #388bfd; }
+  .map-item .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .map-item small { display: block; color: #8b949e; font-size: 10.5px; margin-top: 2px; }
+  .draft-pill { background: #9e6a03; color: #fff4cc; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 99px; }
+  #sidebar-foot { padding: 8px 10px; border-top: 1px solid #30363d; background: #0f141b; display: flex; flex-direction: column; gap: 6px; }
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .toolbar-row { padding: 6px 10px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .sep { width: 1px; height: 22px; background: #30363d; margin: 0 2px; }
+  .tool-btn { padding: 4px 8px; border: 1px solid #30363d; background: #21262d; color: #e6edf3; border-radius: 5px; cursor: pointer; font-size: 11.5px; white-space: nowrap; }
+  .tool-btn:hover { background: #2c323b; }
+  .tool-btn.active { outline: 2px solid #f0883e; background: #2d261a; color: #ffd188; }
+  .tool-btn.mode-active { outline: 2px solid #58a6ff; background: #16263d; color: #a5d6ff; }
+  .tool-btn.primary { background: #238636; border-color: #2ea043; font-weight: 600; color: #fff; }
+  .tool-btn.warn { background: #9e6a03; border-color: #d29922; font-weight: 600; color: #fff; }
+  .tool-btn.danger { background: #8e2220; border-color: #da3633; font-weight: 600; color: #fff; }
+  select, input[type=number] { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; padding: 3px 5px; border-radius: 4px; font-size: 11.5px; }
+  #canvas-wrap { flex: 1; position: relative; overflow: hidden; background: #080a0e; cursor: crosshair; }
+  #cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  #hud-hint { position: absolute; right: 12px; bottom: 12px; background: rgba(13,17,23,0.88); border: 1px solid #30363d; border-radius: 7px; padding: 6px 10px; font-size: 11px; color: #9ba3b4; pointer-events: none; max-width: 440px; }
+  #status { padding: 6px 12px; background: #161b22; border-top: 1px solid #30363d; font-size: 12px; display: flex; justify-content: space-between; gap: 12px; color: #9ba3b4; flex-wrap: wrap; }
+  .ok { color: #3fb950; font-weight: 600; }
+  .bad { color: #f85149; font-weight: 600; }
+  .draft-txt { color: #f0b429; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div id="sidebar-head">
+    <input id="search" placeholder="Tìm map (vd: v1_lang_tieu_gia, ch03...)"/>
+    <div class="cats">
+      <button class="cat-btn active" onclick="setCat('ALL', this)">Tất cả</button>
+      <button class="cat-btn" onclick="setCat('MMO', this)">MMO</button>
+      <button class="cat-btn" onclick="setCat('WorldMap', this)">Hồi Ức</button>
+      <button class="cat-btn" onclick="setCat('Arena', this)">Lôi Đài</button>
+      <button class="cat-btn" id="draftCatBtn" onclick="setCat('DRAFT', this)">Nháp (0)</button>
+    </div>
+  </div>
+  <div id="map-list"></div>
+  <div id="sidebar-foot">
+    <div style="font-size:11px; color:#9ba3b4;" id="draftSummary">0 bản nháp chưa xuất</div>
+    <button class="tool-btn primary" onclick="promoteAllDrafts()" style="width:100%;padding:7px;">Xuất Tất Cả Bản Nháp Ra Game</button>
+  </div>
+</div>
+
+<div id="main">
+  <div class="toolbar-row" id="toolbar1">
+    <button class="tool-btn active" data-ch="." onclick="setBrush('.', this)">[1] Đi (.)</button>
+    <button class="tool-btn" data-ch="#" onclick="setBrush('#', this)">[2] Đá (#)</button>
+    <button class="tool-btn" data-ch="~" onclick="setBrush('~', this)">[3] Nước (~)</button>
+    <button class="tool-btn" data-ch="B" onclick="setBrush('B', this)">[4] Cầu (B)</button>
+    <button class="tool-btn" data-ch="q" onclick="setBrush('q', this)" title="Đá Trên-Trái (q)">◤ Đá q</button>
+    <button class="tool-btn" data-ch="e" onclick="setBrush('e', this)" title="Đá Trên-Phải (e)">◥ Đá e</button>
+    <button class="tool-btn" data-ch="z" onclick="setBrush('z', this)" title="Đá Dưới-Trái (z)">◣ Đá z</button>
+    <button class="tool-btn" data-ch="c" onclick="setBrush('c', this)" title="Đá Dưới-Phải (c)">◢ Đá c</button>
+    <button class="tool-btn" data-ch="Q" onclick="setBrush('Q', this)" title="Nước Trên-Trái (Shift+Q)">◤ Nước Q</button>
+    <button class="tool-btn" data-ch="E" onclick="setBrush('E', this)" title="Nước Trên-Phải (Shift+E)">◥ Nước E</button>
+    <button class="tool-btn" data-ch="Z" onclick="setBrush('Z', this)" title="Nước Dưới-Trái (Shift+Z)">◣ Nước Z</button>
+    <button class="tool-btn" data-ch="C" onclick="setBrush('C', this)" title="Nước Dưới-Phải (Shift+C)">◢ Nước C</button>
+    <div class="sep"></div>
+    <label style="font-size:11px;">Cỡ:
+      <select id="brushSize">
+        <option value="1">1×1</option>
+        <option value="2">2×2</option>
+        <option value="3">3×3</option>
+        <option value="5">5×5</option>
+      </select>
+    </label>
+    <label style="font-size:11px;">Xem:
+      <select id="viewMode" onchange="draw()">
+        <option value="contour">Viền mảnh [F1]</option>
+        <option value="both" selected>Vừa viền vừa màu [F3]</option>
+        <option value="fill">Tô màu [F2]</option>
+      </select>
+    </label>
+    <label style="font-size:11px;">Mờ <input id="alphaRange" type="range" min="10" max="85" value="38" oninput="draw()" style="width:62px;vertical-align:middle;"></label>
+    <label style="font-size:11px;"><input id="showGridChk" type="checkbox" checked onchange="draw()" style="vertical-align:middle;"> Lưới</label>
+    <button class="tool-btn" onclick="resetCamera()">Fit 100%</button>
+  </div>
+
+  <div class="toolbar-row" id="toolbar2">
+    <button class="tool-btn mode-active" data-mode="brush" onclick="setMode('brush', this)">Cọ vẽ</button>
+    <button class="tool-btn" data-mode="rect" onclick="setMode('rect', this)">Hình CN [R]</button>
+    <button class="tool-btn" data-mode="poly" onclick="setMode('poly', this)">Đa giác [P]</button>
+    <button class="tool-btn" data-mode="ellipse" onclick="setMode('ellipse', this)">Elip [O]</button>
+    <button class="tool-btn" data-mode="flood" onclick="setMode('flood', this)">Đổ xô [G]</button>
+    <button class="tool-btn" data-mode="select" onclick="setMode('select', this)">Chọn vùng [S]</button>
+    <button class="tool-btn" data-mode="entity" onclick="setMode('entity', this)">Kéo Thực Thể [M]</button>
+    <button class="tool-btn" data-mode="walktest" onclick="setMode('walktest', this)">Chạy thử 14px [T]</button>
+    <button class="tool-btn" data-mode="bfstest" onclick="setMode('bfstest', this)">Test BFS A→B [A]</button>
+    <div class="sep"></div>
+    <span style="font-size:11px;color:#8b949e;">Căn lề:</span>
+    <button class="tool-btn" onclick="shiftGrid(-1,0)" title="Dịch trái 1 ô (16px)">←</button>
+    <button class="tool-btn" onclick="shiftGrid(0,-1)" title="Dịch lên 1 ô (16px)">↑</button>
+    <button class="tool-btn" onclick="shiftGrid(0,1)" title="Dịch xuống 1 ô (16px)">↓</button>
+    <button class="tool-btn" onclick="shiftGrid(1,0)" title="Dịch phải 1 ô (16px)">→</button>
+    <button class="tool-btn" onclick="morphGrid(1)" title="Nở viền #/~ +1 ô">Nở +1</button>
+    <button class="tool-btn" onclick="morphGrid(-1)" title="Thu viền #/~ -1 ô">Thu -1</button>
+    <button class="tool-btn" onclick="runAutoBevel()" title="Vát góc lồi 45° [V]">Vát 45° [V]</button>
+    <button class="tool-btn" onclick="clearSelection()" id="clearSelBtn" style="display:none;">Bỏ chọn</button>
+    <div class="sep"></div>
+    <button class="tool-btn" onclick="nudgeTrapped()">Dời thực thể kẹt</button>
+    <button class="tool-btn" onclick="undo()">Undo</button>
+    <button class="tool-btn" onclick="redo()">Redo</button>
+    <button class="tool-btn warn" onclick="saveDraft()">Lưu Nháp [Ctrl+S]</button>
+    <button class="tool-btn danger" onclick="revertDraft()">Hủy Nháp</button>
+    <button class="tool-btn primary" onclick="promoteOfficial()">Xuất Chính Thức</button>
+  </div>
+
+  <div id="canvas-wrap">
+    <canvas id="cv"></canvas>
+    <div id="map-banner" style="position:absolute;left:12px;top:10px;background:rgba(13,17,23,0.88);border:1px solid #30363d;border-radius:7px;padding:5px 10px;font-size:12px;color:#e6edf3;pointer-events:none;">Chưa chọn map</div>
+    <div id="hud-hint">Cuộn chuột: Zoom | Space+Kéo / Chuột giữa: Pan | Chuột phải: Tẩy về '.'</div>
+  </div>
+
+  <div id="status">
+    <span id="hoverInfo">Chưa chọn map</span>
+    <span id="draftBadge"></span>
+    <span id="bfsInfo"></span>
+  </div>
+</div>
+
+<script>
+const TRI_CHARS = 'qezcQEZC';
+const WRAP = document.getElementById('canvas-wrap');
+const CV = document.getElementById('cv');
+const CTX = CV.getContext('2d');
+
+let maps = [], curCat = 'ALL', curMap = null, curGrid = null, curEnts = null, bgImg = null;
+let brushCh = '.', toolMode = 'brush';
+let zoom = 1.0, panX = 20, panY = 20, spaceDown = false, panning = false, panStart = null;
+let drawing = false, shapeStart = null, shapeCur = null, polyPts = [], selBox = null;
+let draggingEnt = null, bfsPts = [];
+let walkSim = { active: false, x: 0, y: 0, keys: {}, sliding: false };
+let undoStack = [], redoStack = [], trappedList = [];
+
+function cloneState() {
+  return {
+    rows: curGrid.grid.map(r => r.join('')),
+    ents: JSON.parse(JSON.stringify(curEnts))
+  };
+}
+function pushUndo() {
+  if (!curGrid || !curEnts) return;
+  undoStack.push(cloneState());
+  if (undoStack.length > 50) undoStack.shift();
+  redoStack = [];
+}
+function undo() {
+  if (!undoStack.length || !curGrid) return;
+  redoStack.push(cloneState());
+  const s = undoStack.pop();
+  curGrid.grid = s.rows.map(r => r.split(''));
+  curEnts = s.ents;
+  recomputeStatus(); draw();
+}
+function redo() {
+  if (!redoStack.length || !curGrid) return;
+  undoStack.push(cloneState());
+  const s = redoStack.pop();
+  curGrid.grid = s.rows.map(r => r.split(''));
+  curEnts = s.ents;
+  recomputeStatus(); draw();
+}
+
+async function boot() {
+  const res = await fetch('/api/maps');
+  const data = await res.json();
+  maps = data.maps || [];
+  updateDraftCounters();
+  renderList();
+  const starter = maps.find(m => m.id === 'v1_lang_tieu_gia') || maps[0];
+  if (starter) selectMap(starter.id);
+  resizeCanvasElement();
+  window.addEventListener('resize', resizeCanvasElement);
+  requestAnimationFrame(tickLoop);
+}
+
+function resizeCanvasElement() {
+  CV.width = WRAP.clientWidth;
+  CV.height = WRAP.clientHeight;
+  draw();
+}
+
+function updateDraftCounters() {
+  const cnt = maps.filter(m => m.has_draft).length;
+  document.getElementById('draftCatBtn').textContent = `Nháp (${cnt})`;
+  document.getElementById('draftSummary').textContent = cnt ? `${cnt} bản nháp chưa xuất chính thức` : 'Tất cả map đang khớp bản chính';
+}
+
+function setCat(c, btn) {
+  curCat = c;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+document.getElementById('search').addEventListener('input', renderList);
+
+function renderList() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const list = document.getElementById('map-list');
+  list.innerHTML = '';
+  for (const m of maps) {
+    if (curCat === 'DRAFT' && !m.has_draft) continue;
+    else if (curCat !== 'ALL' && curCat !== 'DRAFT' && m.category !== curCat) continue;
+    if (q && !m.id.toLowerCase().includes(q) && !m.name.toLowerCase().includes(q)) continue;
+    const div = document.createElement('div');
+    div.className = 'map-item' + (curMap && curMap.id === m.id ? ' active' : '');
+    const badge = m.has_draft ? '<span class="draft-pill">NHÁP</span>' : '';
+    div.innerHTML = `<div class="top-row"><b>${m.id}</b>${badge}</div><small>[${m.category}] ${m.name} (${m.size[0]}×${m.size[1]})</small>`;
+    div.onclick = () => selectMap(m.id);
+    list.appendChild(div);
+  }
+}
+
+async function selectMap(id) {
+  curMap = maps.find(m => m.id === id);
+  renderList();
+  const banner = document.getElementById('map-banner');
+  if (banner && curMap) {
+    banner.innerHTML = `<b style="color:#58a6ff;">${curMap.id}</b> · ${curMap.name}`;
+  }
+  const [gRes, img] = await Promise.all([
+    fetch('/api/grid/' + encodeURIComponent(id)).then(r => r.json()),
+    new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = '/api/png/' + encodeURIComponent(id); })
+  ]);
+  curGrid = { ...gRes, grid: gRes.rows_data.map(r => r.split('')) };
+  curEnts = gRes.entities;
+  curMap.has_draft = !!gRes.has_draft;
+  bgImg = img;
+  undoStack = []; redoStack = []; polyPts = []; selBox = null; bfsPts = [];
+  document.getElementById('clearSelBtn').style.display = 'none';
+  walkSim.x = curEnts.default_spawn[0]; walkSim.y = curEnts.default_spawn[1];
+  updateDraftCounters();
+  renderList();
+  resetCamera();
+  recomputeStatus();
+  draw();
+}
+
+function resetCamera() {
+  if (!bgImg) return;
+  const sx = (WRAP.clientWidth - 24) / bgImg.width;
+  const sy = (WRAP.clientHeight - 24) / bgImg.height;
+  zoom = Math.max(0.25, Math.min(1.0, Math.min(sx, sy)));
+  panX = Math.round((WRAP.clientWidth - bgImg.width * zoom) * 0.5);
+  panY = Math.round((WRAP.clientHeight - bgImg.height * zoom) * 0.5);
+  draw();
+}
+
+function setBrush(ch, btn) {
+  brushCh = ch;
+  document.querySelectorAll('#toolbar1 .tool-btn[data-ch]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function setMode(m, btn) {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  toolMode = m;
+  polyPts = []; shapeStart = null; shapeCur = null; draggingEnt = null;
+  document.querySelectorAll('#toolbar2 .tool-btn[data-mode]').forEach(b => b.classList.remove('mode-active'));
+  if (btn) btn.classList.add('mode-active');
+  walkSim.active = (m === 'walktest');
+  if (walkSim.active && curEnts && (walkSim.x === 0 && walkSim.y === 0)) {
+    walkSim.x = curEnts.default_spawn[0]; walkSim.y = curEnts.default_spawn[1];
+  }
+  const hints = {
+    brush: 'Chuột trái: vẽ | Chuột phải: tẩy | Space+Kéo / Chuột giữa: Pan | Cuộn: Zoom',
+    rect: 'Kéo chuột tạo hình chữ nhật (chuột phải kéo để tẩy)',
+    poly: 'Click thêm đỉnh dọc mép đá/nước → Enter hoặc Double-click để tô kín | Esc hủy',
+    ellipse: 'Kéo chuột từ tâm ra ngoài tạo hình Elip/Tròn',
+    flood: 'Click vào vùng kín để đổ xô (chuột phải đổ về ".")',
+    select: 'Kéo tạo vùng chọn để dịch lề ←↑↓→ hoặc Nở/Thu chỉ trong vùng đó',
+    entity: 'Kéo thả vòng tròn Spawn (Xanh lá) / Portal / NPC (Xanh dương) / Mob (Đỏ)',
+    walktest: 'Dùng phím WASD / Mũi tên đi thử bán kính 14 px (hoặc click đặt nhân vật)',
+    bfstest: 'Click chọn điểm A và điểm B để xem đường đi 8 hướng né vật cản'
+  };
+  document.getElementById('hud-hint').textContent = hints[m] || '';
+  draw();
+}
+
+function screenToWorld(clientX, clientY) {
+  const rc = CV.getBoundingClientRect();
+  return { x: (clientX - rc.left - panX) / zoom, y: (clientY - rc.top - panY) / zoom };
+}
+
+function isBlockLike(ch) { return ch === '#' || 'qezc'.includes(ch); }
+function isWaterLike(ch) { return ch === '~' || 'QEZC'.includes(ch); }
+function isOpenChar(ch) { return ch === '.' || ch === 'B'; }
+
+// --- Godot-parity 16x16 + 45-deg triangle math (matches mmo_database.gd) ---
+function triClosestAndInside(ch, rx0, ry0, ts, px, py) {
+  const low = ch.toLowerCase();
+  const u = px - rx0, v = py - ry0;
+  const inBox = (u >= 0 && u <= ts && v >= 0 && v <= ts);
+  let inside = false, v0, v1, v2;
+  if (low === 'q') {
+    inside = inBox && (u + v <= ts);
+    v0 = [rx0, ry0]; v1 = [rx0 + ts, ry0]; v2 = [rx0, ry0 + ts];
+  } else if (low === 'e') {
+    inside = inBox && (u >= v);
+    v0 = [rx0, ry0]; v1 = [rx0 + ts, ry0]; v2 = [rx0 + ts, ry0 + ts];
+  } else if (low === 'z') {
+    inside = inBox && (v >= u);
+    v0 = [rx0, ry0]; v1 = [rx0 + ts, ry0 + ts]; v2 = [rx0, ry0 + ts];
+  } else {
+    inside = inBox && (u + v >= ts);
+    v0 = [rx0 + ts, ry0]; v1 = [rx0 + ts, ry0 + ts]; v2 = [rx0, ry0 + ts];
+  }
+  const segCp = (ax, ay, bx, by) => {
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 < 1e-6 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+    return [ax + t * dx, ay + t * dy];
+  };
+  const c0 = segCp(v0[0], v0[1], v1[0], v1[1]);
+  const c1 = segCp(v1[0], v1[1], v2[0], v2[1]);
+  const c2 = segCp(v2[0], v2[1], v0[0], v0[1]);
+  let best = c0, bd2 = (px - c0[0]) ** 2 + (py - c0[1]) ** 2;
+  for (const c of [c1, c2]) {
+    const d2 = (px - c[0]) ** 2 + (py - c[1]) ** 2;
+    if (d2 < bd2) { bd2 = d2; best = c; }
+  }
+  return { cpx: best[0], cpy: best[1], inside };
+}
+
+function isPointBlocked(px, py, radius) {
+  if (!curGrid || !bgImg) return false;
+  if (px < 96 || px >= bgImg.width - 96 || py < 96 || py >= bgImg.height - 96) return true;
+  const ts = curGrid.tile_size || 16;
+  const cols = curGrid.cols, rows = curGrid.rows, g = curGrid.grid;
+  const r2 = radius * radius;
+  const ix0 = Math.max(0, Math.floor((px - radius) / ts));
+  const ix1 = Math.min(cols - 1, Math.floor((px + radius) / ts));
+  const iy0 = Math.max(0, Math.floor((py - radius) / ts));
+  const iy1 = Math.min(rows - 1, Math.floor((py + radius) / ts));
+  for (let iy = iy0; iy <= iy1; iy++) {
+    const ry0 = iy * ts, ry1 = ry0 + ts;
+    for (let ix = ix0; ix <= ix1; ix++) {
+      const ch = g[iy][ix];
+      if (isOpenChar(ch)) continue;
+      const rx0 = ix * ts;
+      if (TRI_CHARS.includes(ch)) {
+        const q = triClosestAndInside(ch, rx0, ry0, ts, px, py);
+        if (q.inside || ((px - q.cpx) ** 2 + (py - q.cpy) ** 2 < r2)) return true;
+      } else {
+        const rx1 = rx0 + ts;
+        const cpx = Math.max(rx0, Math.min(rx1, px));
+        const cpy = Math.max(ry0, Math.min(ry1, py));
+        if ((px - cpx) ** 2 + (py - cpy) ** 2 < r2) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function pushOutOfWalkGrid(pos, radius) {
+  const ts = curGrid.tile_size || 16, cols = curGrid.cols, rows = curGrid.rows, g = curGrid.grid;
+  let cx = pos.x, cy = pos.y;
+  const r2 = radius * radius;
+  const ix0 = Math.max(0, Math.floor((cx - radius - ts * 0.5) / ts));
+  const ix1 = Math.min(cols - 1, Math.floor((cx + radius + ts * 0.5) / ts));
+  const iy0 = Math.max(0, Math.floor((cy - radius - ts * 0.5) / ts));
+  const iy1 = Math.min(rows - 1, Math.floor((cy + radius + ts * 0.5) / ts));
+  let hit = false;
+  for (let iy = iy0; iy <= iy1; iy++) {
+    const ry0 = iy * ts, ry1 = ry0 + ts;
+    for (let ix = ix0; ix <= ix1; ix++) {
+      const ch = g[iy][ix];
+      if (isOpenChar(ch)) continue;
+      const rx0 = ix * ts;
+      if (TRI_CHARS.includes(ch)) {
+        const q = triClosestAndInside(ch, rx0, ry0, ts, cx, cy);
+        const dx = cx - q.cpx, dy = cy - q.cpy, d2 = dx * dx + dy * dy;
+        if (q.inside || d2 < r2) {
+          hit = true;
+          if (!q.inside && d2 > 0.0001) {
+            const d = Math.sqrt(d2);
+            cx = q.cpx + (dx / d) * (radius + 0.5);
+            cy = q.cpy + (dy / d) * (radius + 0.5);
+          } else {
+            const low = ch.toLowerCase();
+            const n = low === 'q' ? [0.7071, 0.7071] : low === 'e' ? [-0.7071, 0.7071] : low === 'z' ? [0.7071, -0.7071] : [-0.7071, -0.7071];
+            cx += n[0] * (radius * 0.4); cy += n[1] * (radius * 0.4);
+          }
+        }
+      } else {
+        const rx1 = rx0 + ts;
+        const cpx = Math.max(rx0, Math.min(rx1, cx));
+        const cpy = Math.max(ry0, Math.min(ry1, cy));
+        const dx = cx - cpx, dy = cy - cpy, d2 = dx * dx + dy * dy;
+        if (d2 < r2) {
+          hit = true;
+          if (d2 > 0.0001) {
+            const d = Math.sqrt(d2);
+            cx = cpx + (dx / d) * (radius + 0.5);
+            cy = cpy + (dy / d) * (radius + 0.5);
+          } else {
+            const dl = cx - rx0, dr = rx1 - cx, dt = cy - ry0, db = ry1 - cy;
+            const m = Math.min(dl, dr, dt, db);
+            if (m === dl) cx = rx0 - radius - 0.5;
+            else if (m === dr) cx = rx1 + radius + 0.5;
+            else if (m === dt) cy = ry0 - radius - 0.5;
+            else cy = ry1 + radius + 0.5;
+          }
+        }
+      }
+    }
+  }
+  cx = Math.max(96, Math.min(bgImg.width - 96, cx));
+  cy = Math.max(96, Math.min(bgImg.height - 96, cy));
+  return { x: cx, y: cy, hit };
+}
+
+function resolveMoveSegment(fromPos, toPos, radius) {
+  const dx = toPos.x - fromPos.x, dy = toPos.y - fromPos.y;
+  const dist = Math.hypot(dx, dy);
+  const steps = Math.max(1, Math.min(32, Math.ceil(dist / 10)));
+  let cur = { x: fromPos.x, y: fromPos.y }, anyHit = false;
+  for (let i = 0; i < steps; i++) {
+    let p = { x: cur.x + dx / steps, y: cur.y + dy / steps };
+    for (let k = 0; k < 4; k++) {
+      const r = pushOutOfWalkGrid(p, radius);
+      if (r.hit) anyHit = true;
+      p = r;
+    }
+    cur = p;
+  }
+  return { x: cur.x, y: cur.y, hit: anyHit };
+}
+
+function computeBFSFrom(startPx) {
+  const ts = curGrid.tile_size || 16, cols = curGrid.cols, rows = curGrid.rows, g = curGrid.grid;
+  const oob = Math.max(1, Math.ceil(96 / ts));
+  const toT = p => [Math.max(oob, Math.min(cols - oob - 1, Math.floor(p[0] / ts))), Math.max(oob, Math.min(rows - oob - 1, Math.floor(p[1] / ts)))];
+  let [sx, sy] = toT(startPx);
+  if (!isOpenChar(g[sy][sx])) {
+    outer: for (let r = 1; r < 12; r++) {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const nx = sx + dx, ny = sy + dy;
+        if (nx >= oob && nx < cols - oob && ny >= oob && ny < rows - oob && isOpenChar(g[ny][nx])) { sx = nx; sy = ny; break outer; }
+      }
+    }
+  }
+  const vis = new Int32Array(cols * rows).fill(-1);
+  if (!isOpenChar(g[sy][sx])) return { vis, sx, sy, cols, rows, count: 0 };
+  const q = [sy * cols + sx];
+  vis[sy * cols + sx] = sy * cols + sx;
+  let head = 0;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  while (head < q.length) {
+    const ci = q[head++], cx = ci % cols, cy = Math.floor(ci / cols);
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < oob || nx >= cols - oob || ny < oob || ny >= rows - oob) continue;
+      const ni = ny * cols + nx;
+      if (vis[ni] !== -1 || !isOpenChar(g[ny][nx])) continue;
+      if (dx !== 0 && dy !== 0 && (!isOpenChar(g[cy][nx]) || !isOpenChar(g[ny][cx]))) continue;
+      vis[ni] = ci;
+      q.push(ni);
+    }
+  }
+  return { vis, sx, sy, cols, rows, count: q.length };
+}
+
+function recomputeStatus() {
+  if (!curGrid || !curEnts || !bgImg) return;
+  const ts = curGrid.tile_size || 16;
+  const bfs = computeBFSFrom(curEnts.default_spawn);
+  trappedList = [];
+  const chk = (kind, id, pos, rad) => {
+    if (!pos || pos.length < 2) return;
+    const tx = Math.max(0, Math.min(curGrid.cols - 1, Math.floor(pos[0] / ts)));
+    const ty = Math.max(0, Math.min(curGrid.rows - 1, Math.floor(pos[1] / ts)));
+    const blk = isPointBlocked(pos[0], pos[1], rad);
+    const unreach = bfs.vis[ty * bfs.cols + tx] === -1;
+    if (blk || unreach) trappedList.push({ kind, id, pos, reason: blk ? 'blocked' : 'unreachable' });
+  };
+  chk('spawn', 'default_spawn', curEnts.default_spawn, 16);
+  (curEnts.portals || []).forEach(p => chk('portal', p.id, p.pos, 12));
+  (curEnts.npcs || []).forEach(n => chk('npc', n.id, n.pos, 10));
+  (curEnts.spawns || []).forEach(s => chk('mob', s.id, s.pos, 10));
+
+  const badge = document.getElementById('draftBadge');
+  badge.innerHTML = curMap.has_draft
+    ? '<span class="draft-txt">● Đang dùng NHÁP (chưa xuất bản chính)</span>'
+    : '<span style="color:#8b949e;">○ Đang khớp bản chính</span>';
+  const el = document.getElementById('bfsInfo');
+  if (trappedList.length === 0) {
+    el.className = 'ok';
+    el.textContent = `BFS PASS (${bfs.count} ô) · 0 thực thể kẹt`;
+  } else {
+    el.className = 'bad';
+    el.textContent = `CẢNH BÁO ${trappedList.length} THỰC THỂ KẸT: ${trappedList.slice(0, 3).map(t => t.id).join(', ')}`;
+  }
+}
+
+function tileBoundsForLoop() {
+  if (selBox) {
+    return { x0: Math.max(0, selBox.x0), y0: Math.max(0, selBox.y0), x1: Math.min(curGrid.cols - 1, selBox.x1), y1: Math.min(curGrid.rows - 1, selBox.y1) };
+  }
+  return { x0: 0, y0: 0, x1: curGrid.cols - 1, y1: curGrid.rows - 1 };
+}
+
+function shiftGrid(dx, dy) {
+  if (!curGrid) return;
+  pushUndo();
+  const cols = curGrid.cols, rows = curGrid.rows, g = curGrid.grid;
+  const b = tileBoundsForLoop();
+  const next = g.map(r => [...r]);
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) next[y][x] = '.';
+  for (let y = b.y0; y <= b.y1; y++) {
+    for (let x = b.x0; x <= b.x1; x++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= b.x0 && nx <= b.x1 && ny >= b.y0 && ny <= b.y1 && nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
+        next[ny][nx] = g[y][x];
+      }
+    }
+  }
+  curGrid.grid = next;
+  recomputeStatus(); draw();
+}
+
+function morphGrid(delta) {
+  if (!curGrid) return;
+  pushUndo();
+  const cols = curGrid.cols, rows = curGrid.rows, g = curGrid.grid;
+  const b = tileBoundsForLoop();
+  const next = g.map(r => [...r]);
+  for (let y = Math.max(1, b.y0); y <= Math.min(rows - 2, b.y1); y++) {
+    for (let x = Math.max(1, b.x0); x <= Math.min(cols - 2, b.x1); x++) {
+      const c = g[y][x];
+      if (delta > 0 && isOpenChar(c)) {
+        const nbs = [g[y-1][x], g[y+1][x], g[y][x-1], g[y][x+1]];
+        const blkNb = nbs.find(ch => isBlockLike(ch));
+        const watNb = nbs.find(ch => isWaterLike(ch));
+        if (watNb) next[y][x] = '~';
+        else if (blkNb) next[y][x] = '#';
+      } else if (delta < 0 && !isOpenChar(c)) {
+        const nbs = [g[y-1][x], g[y+1][x], g[y][x-1], g[y][x+1]];
+        if (nbs.some(ch => isOpenChar(ch))) next[y][x] = '.';
+      }
+    }
+  }
+  curGrid.grid = next;
+  recomputeStatus(); draw();
+}
+
+function clearSelection() {
+  selBox = null;
+  document.getElementById('clearSelBtn').style.display = 'none';
+  draw();
+}
+
+async function runAutoBevel() {
+  if (!curGrid || !curMap) return;
+  pushUndo();
+  const payload = { tile_size: curGrid.tile_size, cols: curGrid.cols, rows: curGrid.rows, rows_data: curGrid.grid.map(r => r.join('')) };
+  const res = await fetch('/api/grid/' + encodeURIComponent(curMap.id) + '/auto_bevel', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  }).then(r => r.json());
+  if (res.ok) {
+    curGrid.grid = res.rows_data.map(r => r.split(''));
+    recomputeStatus(); draw();
+    document.getElementById('hoverInfo').textContent = `Đã vát 45° cho ${res.changed} ô góc lồi`;
+  }
+}
+
+async function nudgeTrapped() {
+  if (!curGrid || !curMap) return;
+  pushUndo();
+  const payload = {
+    tile_size: curGrid.tile_size, cols: curGrid.cols, rows: curGrid.rows,
+    rows_data: curGrid.grid.map(r => r.join('')), entities: curEnts
+  };
+  const res = await fetch('/api/grid/' + encodeURIComponent(curMap.id) + '/nudge_trapped', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  }).then(r => r.json());
+  if (res.ok) {
+    curEnts = res.entities;
+    recomputeStatus(); draw();
+    document.getElementById('hoverInfo').textContent = `Đã dời ${res.nudged_count} thực thể kẹt ra bờ gần nhất (bấm Ctrl+S để lưu nháp)`;
+  }
+}
+
+function paintBrushAtWorld(wx, wy, chOverride) {
+  const ts = curGrid.tile_size || 16, tx = Math.floor(wx / ts), ty = Math.floor(wy / ts);
+  const sz = parseInt(document.getElementById('brushSize').value, 10);
+  const ch = chOverride || brushCh;
+  const r0 = Math.floor((sz - 1) / 2);
+  let changed = false;
+  for (let dy = -r0; dy < sz - r0; dy++) {
+    for (let dx = -r0; dx < sz - r0; dx++) {
+      const gx = tx + dx, gy = ty + dy;
+      if (gx >= 0 && gx < curGrid.cols && gy >= 0 && gy < curGrid.rows && curGrid.grid[gy][gx] !== ch) {
+        if (selBox && (gx < selBox.x0 || gx > selBox.x1 || gy < selBox.y0 || gy > selBox.y1)) continue;
+        curGrid.grid[gy][gx] = ch;
+        changed = true;
+      }
+    }
+  }
+  if (changed) draw();
+}
+
+function floodFillAt(wx, wy, ch) {
+  const ts = curGrid.tile_size || 16;
+  const sx = Math.floor(wx / ts), sy = Math.floor(wy / ts);
+  if (sx < 0 || sx >= curGrid.cols || sy < 0 || sy >= curGrid.rows) return;
+  const target = curGrid.grid[sy][sx];
+  if (target === ch) return;
+  pushUndo();
+  const q = [[sx, sy]];
+  const vis = new Set([sx + ',' + sy]);
+  while (q.length) {
+    const [cx, cy] = q.shift();
+    curGrid.grid[cy][cx] = ch;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || nx >= curGrid.cols || ny < 0 || ny >= curGrid.rows) continue;
+      if (selBox && (nx < selBox.x0 || nx > selBox.x1 || ny < selBox.y0 || ny > selBox.y1)) continue;
+      const k = nx + ',' + ny;
+      if (!vis.has(k) && curGrid.grid[ny][nx] === target) {
+        vis.add(k); q.push([nx, ny]);
+      }
+    }
+  }
+  recomputeStatus(); draw();
+}
+
+function ptInPoly(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+    if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+function commitPolygon(ch) {
+  if (polyPts.length < 3) { polyPts = []; draw(); return; }
+  pushUndo();
+  const ts = curGrid.tile_size || 16;
+  const xs = polyPts.map(p => p.x), ys = polyPts.map(p => p.y);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs) / ts)), x1 = Math.min(curGrid.cols - 1, Math.floor(Math.max(...xs) / ts));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys) / ts)), y1 = Math.min(curGrid.rows - 1, Math.floor(Math.max(...ys) / ts));
+  for (let ty = y0; ty <= y1; ty++) {
+    for (let tx = x0; tx <= x1; tx++) {
+      if (ptInPoly((tx + 0.5) * ts, (ty + 0.5) * ts, polyPts)) curGrid.grid[ty][tx] = ch;
+    }
+  }
+  polyPts = [];
+  recomputeStatus(); draw();
+}
+
+function commitRectOrEllipse(p0, p1, ch, isEllipse) {
+  pushUndo();
+  const ts = curGrid.tile_size || 16;
+  if (isEllipse) {
+    const rx = Math.max(8, Math.abs(p1.x - p0.x)), ry = Math.max(8, Math.abs(p1.y - p0.y));
+    const x0 = Math.max(0, Math.floor((p0.x - rx) / ts)), x1 = Math.min(curGrid.cols - 1, Math.floor((p0.x + rx) / ts));
+    const y0 = Math.max(0, Math.floor((p0.y - ry) / ts)), y1 = Math.min(curGrid.rows - 1, Math.floor((p0.y + ry) / ts));
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      const cx = (tx + 0.5) * ts, cy = (ty + 0.5) * ts;
+      if (((cx - p0.x) / rx) ** 2 + ((cy - p0.y) / ry) ** 2 <= 1.0) curGrid.grid[ty][tx] = ch;
+    }
+  } else {
+    const x0 = Math.max(0, Math.floor(Math.min(p0.x, p1.x) / ts)), x1 = Math.min(curGrid.cols - 1, Math.floor(Math.max(p0.x, p1.x) / ts));
+    const y0 = Math.max(0, Math.floor(Math.min(p0.y, p1.y) / ts)), y1 = Math.min(curGrid.rows - 1, Math.floor(Math.max(p0.y, p1.y) / ts));
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) curGrid.grid[ty][tx] = ch;
+  }
+  recomputeStatus(); draw();
+}
+
+function findEntityNear(wx, wy) {
+  if (!curEnts) return null;
+  const hitR = 18 / Math.max(0.5, zoom);
+  const d = p => Math.hypot(p[0] - wx, p[1] - wy);
+  if (d(curEnts.default_spawn) <= hitR) return { kind: 'spawn', ref: curEnts, key: 'default_spawn' };
+  for (const p of curEnts.portals) if (d(p.pos) <= hitR) return { kind: 'portal', ref: p, key: 'pos' };
+  for (const n of curEnts.npcs) if (d(n.pos) <= hitR) return { kind: 'npc', ref: n, key: 'pos' };
+  for (const s of curEnts.spawns) if (d(s.pos) <= hitR) return { kind: 'mob', ref: s, key: 'pos' };
+  return null;
+}
+
+function computeBFSPath(pA, pB) {
+  const res = computeBFSFrom(pA);
+  const ts = curGrid.tile_size || 16;
+  const oob = Math.max(1, Math.ceil(96 / ts));
+  const gx = Math.max(oob, Math.min(res.cols - oob - 1, Math.floor(pB[0] / ts)));
+  const gy = Math.max(oob, Math.min(res.rows - oob - 1, Math.floor(pB[1] / ts)));
+  let gi = gy * res.cols + gx;
+  if (res.vis[gi] === -1) return null;
+  const pts = [];
+  const startI = res.sy * res.cols + res.sx;
+  let guard = 0;
+  while (gi !== startI && gi >= 0 && guard++ < res.cols * res.rows) {
+    pts.push([(gi % res.cols + 0.5) * ts, (Math.floor(gi / res.cols) + 0.5) * ts]);
+    gi = res.vis[gi];
+  }
+  pts.push([(res.sx + 0.5) * ts, (res.sy + 0.5) * ts]);
+  return pts.reverse();
+}
+
+// --- Mouse & Wheel Events ---
+CV.addEventListener('contextmenu', e => e.preventDefault());
+CV.addEventListener('wheel', e => {
+  if (!bgImg) return;
+  e.preventDefault();
+  const rc = CV.getBoundingClientRect();
+  const mx = e.clientX - rc.left, my = e.clientY - rc.top;
+  const wx = (mx - panX) / zoom, wy = (my - panY) / zoom;
+  const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+  zoom = Math.max(0.22, Math.min(4.0, zoom * factor));
+  panX = mx - wx * zoom;
+  panY = my - wy * zoom;
+  draw();
+}, { passive: false });
+
+CV.addEventListener('mousedown', e => {
+  if (!curGrid) return;
+  if (spaceDown || e.button === 1) {
+    panning = true; panStart = { mx: e.clientX, my: e.clientY, px: panX, py: panY }; return;
+  }
+  const wp = screenToWorld(e.clientX, e.clientY);
+  const chUse = (e.button === 2) ? '.' : brushCh;
+
+  if (toolMode === 'brush') {
+    pushUndo(); drawing = true; paintBrushAtWorld(wp.x, wp.y, chUse);
+  } else if (toolMode === 'flood') {
+    floodFillAt(wp.x, wp.y, chUse);
+  } else if (toolMode === 'rect' || toolMode === 'ellipse' || toolMode === 'select') {
+    drawing = true; shapeStart = wp; shapeCur = wp; shapeStart.ch = chUse;
+  } else if (toolMode === 'poly') {
+    if (e.button === 2) { polyPts.pop(); draw(); }
+    else { polyPts.push(wp); draw(); }
+  } else if (toolMode === 'entity') {
+    const hit = findEntityNear(wp.x, wp.y);
+    if (hit) { pushUndo(); draggingEnt = hit; }
+  } else if (toolMode === 'walktest') {
+    walkSim.x = wp.x; walkSim.y = wp.y; draw();
+  } else if (toolMode === 'bfstest') {
+    if (bfsPts.length >= 2) bfsPts = [];
+    bfsPts.push([wp.x, wp.y]);
+    draw();
+  }
+});
+
+CV.addEventListener('dblclick', e => {
+  if (toolMode === 'poly') commitPolygon(brushCh);
+});
+
+window.addEventListener('mousemove', e => {
+  if (panning && panStart) {
+    panX = panStart.px + (e.clientX - panStart.mx);
+    panY = panStart.py + (e.clientY - panStart.my);
+    draw(); return;
+  }
+  if (!curGrid) return;
+  const wp = screenToWorld(e.clientX, e.clientY);
+  const ts = curGrid.tile_size || 16;
+  const tx = Math.floor(wp.x / ts), ty = Math.floor(wp.y / ts);
+  const chAt = (ty >= 0 && ty < curGrid.rows && tx >= 0 && tx < curGrid.cols) ? curGrid.grid[ty][tx] : '?';
+  document.getElementById('hoverInfo').textContent = `Map: ${curMap.id} | Tile (${tx}, ${ty}) [${chAt}] | Px (${Math.round(wp.x)}, ${Math.round(wp.y)}) | Zoom ${Math.round(zoom * 100)}%`;
+
+  if (toolMode === 'brush' && drawing) {
+    paintBrushAtWorld(wp.x, wp.y, (e.buttons & 2) ? '.' : null);
+  } else if ((toolMode === 'rect' || toolMode === 'ellipse' || toolMode === 'select') && drawing) {
+    shapeCur = wp; draw();
+  } else if (toolMode === 'poly' && polyPts.length) {
+    shapeCur = wp; draw();
+  } else if (toolMode === 'entity' && draggingEnt) {
+    draggingEnt.ref[draggingEnt.key] = [Math.round(wp.x), Math.round(wp.y)];
+    recomputeStatus(); draw();
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  if (panning) { panning = false; panStart = null; return; }
+  if (toolMode === 'brush' && drawing) { drawing = false; recomputeStatus(); draw(); }
+  if ((toolMode === 'rect' || toolMode === 'ellipse') && drawing) {
+    drawing = false;
+    commitRectOrEllipse(shapeStart, shapeCur, shapeStart.ch || brushCh, toolMode === 'ellipse');
+    shapeStart = null; shapeCur = null;
+  }
+  if (toolMode === 'select' && drawing) {
+    drawing = false;
+    const ts = curGrid.tile_size || 16;
+    selBox = {
+      x0: Math.max(0, Math.floor(Math.min(shapeStart.x, shapeCur.x) / ts)),
+      x1: Math.min(curGrid.cols - 1, Math.floor(Math.max(shapeStart.x, shapeCur.x) / ts)),
+      y0: Math.max(0, Math.floor(Math.min(shapeStart.y, shapeCur.y) / ts)),
+      y1: Math.min(curGrid.rows - 1, Math.floor(Math.max(shapeStart.y, shapeCur.y) / ts)),
+    };
+    document.getElementById('clearSelBtn').style.display = '';
+    shapeStart = null; shapeCur = null; draw();
+  }
+  if (draggingEnt) { draggingEnt = null; recomputeStatus(); draw(); }
+});
+
+// --- Drawing ---
+function draw() {
+  CTX.setTransform(1, 0, 0, 1, 0, 0);
+  CTX.fillStyle = '#080a0e';
+  CTX.fillRect(0, 0, CV.width, CV.height);
+  if (!bgImg || !curGrid) return;
+
+  CTX.setTransform(zoom, 0, 0, zoom, panX, panY);
+  CTX.drawImage(bgImg, 0, 0);
+
+  const ts = curGrid.tile_size || 16, cols = curGrid.cols, rows = curGrid.rows, g = curGrid.grid;
+  const viewMode = document.getElementById('viewMode').value;
+  const alpha = parseInt(document.getElementById('alphaRange').value, 10) / 100.0;
+  const showFill = (viewMode === 'fill' || viewMode === 'both');
+  const showContour = (viewMode === 'contour' || viewMode === 'both');
+  const effAlpha = viewMode === 'contour' ? 0.08 : alpha;
+
+  const sameKind = (a, b) => {
+    if (isBlockLike(a) && isBlockLike(b)) return true;
+    if (isWaterLike(a) && isWaterLike(b)) return true;
+    return a === 'B' && b === 'B';
+  };
+
+  for (let y = 0; y < rows; y++) {
+    const y0 = y * ts;
+    for (let x = 0; x < cols; x++) {
+      const ch = g[y][x];
+      if (ch === '.') continue;
+      const x0 = x * ts;
+      const isW = isWaterLike(ch), isBr = (ch === 'B');
+      const fillCol = isBr ? `rgba(255,215,35,${effAlpha})` : isW ? `rgba(25,165,255,${effAlpha})` : `rgba(245,48,54,${effAlpha})`;
+      const edgeCol = isBr ? 'rgba(255,235,80,0.92)' : isW ? 'rgba(45,210,255,0.95)' : 'rgba(255,68,72,0.95)';
+
+      if (ch === '#' || ch === '~' || ch === 'B') {
+        if (showFill || viewMode === 'contour') {
+          CTX.fillStyle = fillCol; CTX.fillRect(x0, y0, ts, ts);
+        }
+        if (showContour) {
+          CTX.strokeStyle = edgeCol; CTX.lineWidth = 1.8 / Math.max(1, zoom * 0.6);
+          CTX.beginPath();
+          if (y === 0 || !sameKind(g[y-1][x], ch)) { CTX.moveTo(x0, y0); CTX.lineTo(x0 + ts, y0); }
+          if (y + 1 >= rows || !sameKind(g[y+1][x], ch)) { CTX.moveTo(x0, y0 + ts); CTX.lineTo(x0 + ts, y0 + ts); }
+          if (x === 0 || !sameKind(g[y][x-1], ch)) { CTX.moveTo(x0, y0); CTX.lineTo(x0, y0 + ts); }
+          if (x + 1 >= cols || !sameKind(g[y][x+1], ch)) { CTX.moveTo(x0 + ts, y0); CTX.lineTo(x0 + ts, y0 + ts); }
+          CTX.stroke();
+        }
+      } else if (TRI_CHARS.includes(ch)) {
+        const low = ch.toLowerCase();
+        CTX.beginPath();
+        if (low === 'q') { CTX.moveTo(x0, y0); CTX.lineTo(x0 + ts, y0); CTX.lineTo(x0, y0 + ts); }
+        else if (low === 'e') { CTX.moveTo(x0, y0); CTX.lineTo(x0 + ts, y0); CTX.lineTo(x0 + ts, y0 + ts); }
+        else if (low === 'z') { CTX.moveTo(x0, y0); CTX.lineTo(x0 + ts, y0 + ts); CTX.lineTo(x0, y0 + ts); }
+        else { CTX.moveTo(x0 + ts, y0); CTX.lineTo(x0 + ts, y0 + ts); CTX.lineTo(x0, y0 + ts); }
+        CTX.closePath();
+        CTX.fillStyle = fillCol; CTX.fill();
+        if (showContour) {
+          CTX.strokeStyle = edgeCol; CTX.lineWidth = 2.0 / Math.max(1, zoom * 0.6);
+          CTX.beginPath();
+          if (low === 'q' || low === 'c') { CTX.moveTo(x0 + ts, y0); CTX.lineTo(x0, y0 + ts); }
+          else { CTX.moveTo(x0, y0); CTX.lineTo(x0 + ts, y0 + ts); }
+          CTX.stroke();
+        }
+      }
+    }
+  }
+
+  if (document.getElementById('showGridChk').checked) {
+    const major = ts <= 18 ? 4 : 5;
+    CTX.lineWidth = 1 / zoom;
+    for (let x = 0; x <= cols; x++) {
+      CTX.strokeStyle = (x % major === 0) ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.06)';
+      CTX.beginPath(); CTX.moveTo(x * ts, 0); CTX.lineTo(x * ts, rows * ts); CTX.stroke();
+    }
+    for (let y = 0; y <= rows; y++) {
+      CTX.strokeStyle = (y % major === 0) ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.06)';
+      CTX.beginPath(); CTX.moveTo(0, y * ts); CTX.lineTo(cols * ts, y * ts); CTX.stroke();
+    }
+  }
+
+  CTX.strokeStyle = 'rgba(0, 245, 255, 0.85)'; CTX.lineWidth = 2.5 / zoom;
+  CTX.strokeRect(96, 96, bgImg.width - 192, bgImg.height - 192);
+
+  if (selBox) {
+    CTX.strokeStyle = '#ffd166'; CTX.lineWidth = 2.5 / zoom;
+    CTX.setLineDash([6 / zoom, 4 / zoom]);
+    CTX.strokeRect(selBox.x0 * ts, selBox.y0 * ts, (selBox.x1 - selBox.x0 + 1) * ts, (selBox.y1 - selBox.y0 + 1) * ts);
+    CTX.setLineDash([]);
+  }
+
+  if (drawing && shapeStart && shapeCur) {
+    CTX.strokeStyle = '#ff9f1c'; CTX.lineWidth = 2 / zoom;
+    if (toolMode === 'ellipse') {
+      CTX.beginPath();
+      CTX.ellipse(shapeStart.x, shapeStart.y, Math.max(8, Math.abs(shapeCur.x - shapeStart.x)), Math.max(8, Math.abs(shapeCur.y - shapeStart.y)), 0, 0, Math.PI * 2);
+      CTX.stroke();
+    } else {
+      CTX.strokeRect(Math.min(shapeStart.x, shapeCur.x), Math.min(shapeStart.y, shapeCur.y), Math.abs(shapeCur.x - shapeStart.x), Math.abs(shapeCur.y - shapeStart.y));
+    }
+  }
+
+  if (toolMode === 'poly' && polyPts.length) {
+    CTX.strokeStyle = '#ffd166'; CTX.lineWidth = 2.2 / zoom;
+    CTX.beginPath(); CTX.moveTo(polyPts[0].x, polyPts[0].y);
+    for (let i = 1; i < polyPts.length; i++) CTX.lineTo(polyPts[i].x, polyPts[i].y);
+    if (shapeCur) CTX.lineTo(shapeCur.x, shapeCur.y);
+    CTX.stroke();
+    for (const p of polyPts) { CTX.beginPath(); CTX.arc(p.x, p.y, 4 / zoom, 0, Math.PI * 2); CTX.fillStyle = '#ffd166'; CTX.fill(); }
+  }
+
+  // Entities
+  if (curEnts) {
+    const trappedSet = new Set(trappedList.map(t => t.kind + ':' + t.id));
+    const drawDot = (p, col, r, keyId) => {
+      if (!p || p.length < 2) return;
+      CTX.beginPath(); CTX.arc(p[0], p[1], r, 0, Math.PI * 2);
+      CTX.fillStyle = col; CTX.fill();
+      CTX.strokeStyle = trappedSet.has(keyId) ? '#ff2a2a' : '#fff';
+      CTX.lineWidth = trappedSet.has(keyId) ? 4 / zoom : 2 / zoom;
+      CTX.stroke();
+      if (trappedSet.has(keyId)) {
+        CTX.beginPath(); CTX.arc(p[0], p[1], r + 7, 0, Math.PI * 2);
+        CTX.strokeStyle = '#ff3b30'; CTX.lineWidth = 2.5 / zoom; CTX.stroke();
+      }
+    };
+    drawDot(curEnts.default_spawn, '#50ff70', 11, 'spawn:default_spawn');
+    (curEnts.portals || []).forEach(p => drawDot(p.pos, '#70ffb0', 14, 'portal:' + p.id));
+    (curEnts.npcs || []).forEach(n => drawDot(n.pos, '#46b4ff', 9, 'npc:' + n.id));
+    (curEnts.spawns || []).forEach(s => drawDot(s.pos, '#ff6b6b', 7, 'mob:' + s.id));
+  }
+
+  // BFS A->B preview
+  if (bfsPts.length >= 1) {
+    CTX.fillStyle = '#00f5d4';
+    for (const p of bfsPts) { CTX.beginPath(); CTX.arc(p[0], p[1], 7, 0, Math.PI * 2); CTX.fill(); }
+    if (bfsPts.length === 2) {
+      const path = computeBFSPath(bfsPts[0], bfsPts[1]);
+      if (path) {
+        CTX.strokeStyle = '#00f5d4'; CTX.lineWidth = 3.5 / zoom;
+        CTX.beginPath(); CTX.moveTo(path[0][0], path[0][1]);
+        for (let i = 1; i < path.length; i++) CTX.lineTo(path[i][0], path[i][1]);
+        CTX.stroke();
+      }
+    }
+  }
+
+  // 14px WASD Walk Test Character
+  if (walkSim.active) {
+    CTX.beginPath(); CTX.arc(walkSim.x, walkSim.y, 14, 0, Math.PI * 2);
+    CTX.fillStyle = walkSim.sliding ? 'rgba(255, 165, 0, 0.42)' : 'rgba(80, 255, 180, 0.35)';
+    CTX.fill();
+    CTX.strokeStyle = walkSim.sliding ? '#ff9f1c' : '#50ffb4';
+    CTX.lineWidth = 2.5 / zoom; CTX.stroke();
+    CTX.beginPath(); CTX.arc(walkSim.x, walkSim.y, 3, 0, Math.PI * 2); CTX.fillStyle = '#fff'; CTX.fill();
+  }
+}
+
+let lastTick = performance.now();
+function tickLoop(now) {
+  const dt = Math.min(0.05, (now - lastTick) / 1000);
+  lastTick = now;
+  if (walkSim.active && curGrid) {
+    let vx = (walkSim.keys['d'] || walkSim.keys['arrowright'] ? 1 : 0) - (walkSim.keys['a'] || walkSim.keys['arrowleft'] ? 1 : 0);
+    let vy = (walkSim.keys['s'] || walkSim.keys['arrowdown'] ? 1 : 0) - (walkSim.keys['w'] || walkSim.keys['arrowup'] ? 1 : 0);
+    if (vx !== 0 || vy !== 0) {
+      const len = Math.hypot(vx, vy); vx /= len; vy /= len;
+      const spd = 310;
+      const res = resolveMoveSegment({ x: walkSim.x, y: walkSim.y }, { x: walkSim.x + vx * spd * dt, y: walkSim.y + vy * spd * dt }, 14);
+      walkSim.x = res.x; walkSim.y = res.y; walkSim.sliding = res.hit;
+      draw();
+    } else if (walkSim.sliding) {
+      walkSim.sliding = false; draw();
+    }
+  }
+  requestAnimationFrame(tickLoop);
+}
+
+// --- API Save / Revert / Promote ---
+async function saveDraft() {
+  if (!curGrid || !curMap) return;
+  const payload = {
+    tile_size: curGrid.tile_size, cols: curGrid.cols, rows: curGrid.rows,
+    rows_data: curGrid.grid.map(r => r.join('')), entities: curEnts
+  };
+  const res = await fetch('/api/grid/' + encodeURIComponent(curMap.id) + '/draft', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  }).then(r => r.json());
+  if (res.ok) {
+    curMap.has_draft = true;
+    updateDraftCounters(); renderList(); recomputeStatus();
+    document.getElementById('hoverInfo').textContent = `Đã lưu NHÁP cho ${curMap.id} (chưa ghi đè bản chính)`;
+  } else {
+    alert('Lỗi lưu nháp: ' + res.error);
+  }
+}
+
+async function revertDraft() {
+  if (!curMap || !confirm(`Hủy toàn bộ nháp của ${curMap.id} và khôi phục về bản chính?`)) return;
+  await fetch('/api/grid/' + encodeURIComponent(curMap.id) + '/draft', { method: 'DELETE' });
+  curMap.has_draft = false;
+  await selectMap(curMap.id);
+}
+
+async function promoteOfficial() {
+  if (!curMap || !curGrid) return;
+  await saveDraft();
+  let res = await fetch('/api/grid/' + encodeURIComponent(curMap.id) + '/promote', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: false })
+  }).then(r => r.json());
+  if (res.needs_confirm) {
+    const okForce = confirm(`${res.error}\nBạn vẫn muốn Xuất chính thức chứ? (Khuyến nghị bấm "Dời thực thể kẹt" trước!)`);
+    if (!okForce) return;
+    res = await fetch('/api/grid/' + encodeURIComponent(curMap.id) + '/promote', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: true })
+    }).then(r => r.json());
+  }
+  if (res.ok) {
+    curMap.has_draft = false;
+    updateDraftCounters(); renderList(); recomputeStatus();
+    document.getElementById('hoverInfo').textContent = `ĐÃ XUẤT CHÍNH THỨC ${curMap.id} vào data/walk_grids/!`;
+  }
+}
+
+async function promoteAllDrafts() {
+  const cnt = maps.filter(m => m.has_draft).length;
+  if (!cnt) { alert('Hiện không có bản nháp nào cần xuất.'); return; }
+  if (!confirm(`Xuất chính thức toàn bộ ${cnt} bản nháp vào data/walk_grids/ và JSON map nguồn?`)) return;
+  let res = await fetch('/api/promote_all', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: false })
+  }).then(r => r.json());
+  if (res.blocked && res.blocked.length) {
+    const names = res.blocked.map(b => b.id).join(', ');
+    if (confirm(`Có ${res.blocked.length} map còn thực thể kẹt (${names}). Vẫn ép xuất cả các map này?`)) {
+      res = await fetch('/api/promote_all', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: true })
+      }).then(r => r.json());
+    }
+  }
+  for (const pid of (res.promoted || [])) { const m = maps.find(x => x.id === pid); if (m) m.has_draft = false; }
+  updateDraftCounters(); renderList(); if (curMap) recomputeStatus();
+  alert(`Đã xuất chính thức ${res.promoted ? res.promoted.length : 0} map!`);
+}
+
+// --- Keyboard Shortcuts ---
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (e.code === 'Space') { spaceDown = true; CV.style.cursor = 'grab'; e.preventDefault(); return; }
+  const navCodes = { KeyW:'w', KeyS:'s', KeyA:'a', KeyD:'d', ArrowUp:'arrowup', ArrowDown:'arrowdown', ArrowLeft:'arrowleft', ArrowRight:'arrowright' };
+  const navKey = navCodes[e.code] || (walkSim.active && ('wasd'.includes(k) || k.startsWith('arrow')) ? k : '');
+  if (walkSim.active && navKey) { walkSim.keys[navKey] = true; e.preventDefault(); return; }
+  if (e.ctrlKey && k === 's') { e.preventDefault(); saveDraft(); return; }
+  if (e.ctrlKey && k === 'z') { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey && k === 'y') { e.preventDefault(); redo(); return; }
+  if (e.key === 'F1') { e.preventDefault(); document.getElementById('viewMode').value = 'contour'; draw(); return; }
+  if (e.key === 'F2') { e.preventDefault(); document.getElementById('viewMode').value = 'fill'; draw(); return; }
+  if (e.key === 'F3') { e.preventDefault(); document.getElementById('viewMode').value = 'both'; draw(); return; }
+  if (k === 'enter' && toolMode === 'poly') { commitPolygon(brushCh); return; }
+  if (k === 'escape') { polyPts = []; drawing = false; shapeStart = null; clearSelection(); return; }
+  if (k === '1') setBrush('.', document.querySelector('[data-ch="."]') );
+  else if (k === '2') setBrush('#', document.querySelector('[data-ch="#"]') );
+  else if (k === '3') setBrush('~', document.querySelector('[data-ch="~"]') );
+  else if (k === '4') setBrush('B', document.querySelector('[data-ch="B"]') );
+  else if ('qezc'.includes(k)) { const chK = e.shiftKey ? k.toUpperCase() : k; setBrush(chK, document.querySelector(`[data-ch="${chK}"]`)); }
+  else if (k === 'r') setMode('rect', document.querySelector('[data-mode="rect"]') );
+  else if (k === 'p') setMode('poly', document.querySelector('[data-mode="poly"]') );
+  else if (k === 'o') setMode('ellipse', document.querySelector('[data-mode="ellipse"]') );
+  else if (k === 'g') setMode('flood', document.querySelector('[data-mode="flood"]') );
+  else if (k === 's') setMode('select', document.querySelector('[data-mode="select"]') );
+  else if (k === 'm') setMode('entity', document.querySelector('[data-mode="entity"]') );
+  else if (k === 't') setMode('walktest', document.querySelector('[data-mode="walktest"]') );
+  else if (k === 'a') setMode('bfstest', document.querySelector('[data-mode="bfstest"]') );
+  else if (k === 'v') runAutoBevel();
+});
+
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space') { spaceDown = false; CV.style.cursor = 'crosshair'; }
+  const k = e.key.toLowerCase();
+  const navCodes = { KeyW:'w', KeyS:'s', KeyA:'a', KeyD:'d', ArrowUp:'arrowup', ArrowDown:'arrowdown', ArrowLeft:'arrowleft', ArrowRight:'arrowright' };
+  if (navCodes[e.code]) delete walkSim.keys[navCodes[e.code]];
+  if (walkSim.keys[k]) delete walkSim.keys[k];
+});
+
+boot();
+</script>
+</body>
+</html>

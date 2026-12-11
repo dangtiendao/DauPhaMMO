@@ -609,30 +609,35 @@ func on_player_died_in_dungeon(prof: PlayerProfile) -> bool:
 func handle_enter_memory_party_instance(peer_id: int, chapter_id: String) -> Dictionary:
 	var prof: PlayerProfile = net.server_players.get(peer_id) as PlayerProfile
 	var ch: Dictionary = MmoDatabase.get_memory_chapter_def(chapter_id)
-	if prof == null or ch.is_empty():
+	var entry_map_id: String = MmoDatabase.resolve_memory_entry_map_id(chapter_id)
+	if prof == null or (ch.is_empty() and entry_map_id == ""):
 		return { "ok": false, "msg": "Chương Hồi Ức không hợp lệ." }
 	var group_key: String = prof.party_id if prof.party_id != "" else ("p%d" % peer_id)
-	var zid: String = "mem_inst_%s__%s" % [group_key, chapter_id]
+	var suffix_id: String = entry_map_id if entry_map_id != "" else chapter_id
+	var zid: String = "mem_inst_%s__%s" % [group_key, suffix_id]
+	var zdef_inst: Dictionary = MmoDatabase.get_zone_def(zid)
+	var base_spawn: Vector2 = MmoDatabase.get_zone_spawn(zid)
 	var members: Array = _collect_group_members_for_dungeon(peer_id)
 	if net.combat_sim != null:
 		net.combat_sim.zone_enemies.erase(zid)
 		net.combat_sim.zone_hazards.erase(zid)
 	for i in range(members.size()):
 		var m_pid: int = int(members[i])
-		var sp := Vector2(310.0 + float(i % 2) * 65.0, 420.0 + float(int(i / 2)) * 85.0)
+		var sp := MmoDatabase.resolve_prop_collisions(zid, base_spawn + Vector2(float(i % 2) * 52.0 - 26.0, float(int(i / 2)) * 52.0), 20.0)
 		net._server_move_player_to_zone(m_pid, zid, sp)
 		# Gửi chuỗi đối thoại nguyên tác đầu chương vào Hộp Thoại MmoDialogueOverlay!
 		var lines: Array = MmoDatabase.get_memory_preview_lines(chapter_id)
+		var title_txt: String = str(ch.get("title", zdef_inst.get("name", chapter_id)))
 		if not lines.is_empty():
 			net._send_npc_dialogue(m_pid, {
 				"npc_id": "npc_duoc_lao",
-				"npc_name": "Kính Hồi Ức · %s" % str(ch["title"]),
-				"npc_title": "Phó Bản Riêng Tổ Đội (%d người)" % members.size(),
+				"npc_name": "Kính Hồi Ức · %s" % title_txt,
+				"npc_title": "Chuỗi Phó Bản Tổ Đội (%d người)" % members.size(),
 				"portrait": "res://assets/sprites/npcs/npc_duoc_lao.png",
-				"chapter_tag": "KÍNH HỒI ỨC VIÊM ĐẾ · PHÒNG RIÊNG",
+				"chapter_tag": "KÍNH HỒI ỨC VIÊM ĐẾ · HÀNH TRÌNH ĐẶC BIỆT",
 				"lines": lines,
 				"choices": [
-					{ "id": "close", "label": "⚔ Bắt Đầu Chiến Đấu Boss Hồi Ức!", "style": "primary" }
+					{ "id": "close", "label": "⚔ Khám Phá Bí Cảnh Hồi Ức!", "style": "primary" }
 				]
 			})
 	return { "ok": true, "zone_id": zid, "members": members.size() }

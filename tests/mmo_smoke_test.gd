@@ -655,8 +655,6 @@ func _run_offline_and_unit_suites() -> void:
 	mate_prof.zone_id = "mmo_o_than_thanh"
 	mate_prof.is_dead = false
 	mate_prof.hp = mate_prof.max_hp
-	mate_prof.pos = Vector2(1170.0, 325.0)
-	host.pos = Vector2(1180.0, 330.0)
 	var city_enemies: Array = NetworkManager.combat_sim.zone_enemies.get("mmo_o_than_thanh", [])
 	var guard_en: Dictionary = {}
 	for ce in city_enemies:
@@ -664,6 +662,9 @@ func _run_offline_and_unit_suites() -> void:
 			guard_en = ce as Dictionary
 			break
 	_assert(not guard_en.is_empty(), "Ô Thản Thành phải có Thành Vệ canh cổng")
+	var gpos: Vector2 = guard_en.get("pos", Vector2(1180.0, 330.0)) as Vector2
+	mate_prof.pos = gpos + Vector2(-10.0, 0.0)
+	host.pos = gpos + Vector2(10.0, 0.0)
 	var guard_tgt_red: PlayerProfile = NetworkManager.combat_sim._pick_aggro_target(guard_en, [mate_prof, host])
 	var guard_tgt_clean: PlayerProfile = NetworkManager.combat_sim._pick_aggro_target(guard_en, [mate_prof])
 	_assert(guard_tgt_red == host and guard_tgt_clean == null, "Thành Vệ Ô Thản Thành phải CHỈ truy sát người Tên Đỏ (pk_karma>0) và bỏ qua dân thường")
@@ -1243,6 +1244,7 @@ func _run_offline_and_unit_suites() -> void:
 	await _suite_22_hybrid_paper_doll_and_overhaul_sync(host, world_inst, hud_inst)
 	await _suite_23_map_blocking_rivers_and_weather(world_inst)
 	await _suite_24_crisp_vfx_and_flame_skills(host, world_inst, hud_inst, tmp_db)
+	await _suite_25_all_map_walkability_and_colliders(world_inst)
 
 	NetworkManager.stop_network()
 	world_inst.queue_free()
@@ -3357,20 +3359,24 @@ func _suite_23_map_blocking_rivers_and_weather(world_inst: Node2D) -> void:
 		if not all_ids.has(zid2):
 			all_ids.append(zid2)
 	var enriched_cnt: int = 0
-	var struct_cnt: int = 0
+	var unique_topos: Dictionary = {}
 	var trapped_spawns: int = 0
 	var bright_amb_cnt: int = 0
 	var path_anchor_cnt: int = 0
 	var diag_path_cnt: int = 0
 	var bad_grove_cnt: int = 0
 	var volc_moss_boulder_cnt: int = 0
+	var poly_terrain_cnt: int = 0
 	for z_v in all_ids:
 		var zid: String = str(z_v)
 		var zd: Dictionary = MmoDatabase.get_zone_def(zid)
 		if not (zd.get("water_zones", []) as Array).is_empty() or not (zd.get("blocked_rects", []) as Array).is_empty():
 			enriched_cnt += 1
-		if not (zd.get("structures", []) as Array).is_empty():
-			struct_cnt += 1
+		if not (zd.get("blocked_polys", []) as Array).is_empty() or not (zd.get("water_polys", []) as Array).is_empty():
+			poly_terrain_cnt += 1
+		var topo_id: String = str(zd.get("topology_id", ""))
+		if topo_id != "":
+			unique_topos[topo_id] = true
 		for st_v in zd.get("structures", []):
 			if st_v is Dictionary and str((st_v as Dictionary).get("kind", "")) == "deep_forest":
 				if not (str((st_v as Dictionary).get("grove_theme", "")) in ["bamboo_grove", "ancient_grove", "deadwood_grove"]):
@@ -3388,32 +3394,25 @@ func _suite_23_map_blocking_rivers_and_weather(world_inst: Node2D) -> void:
 		if not pa_list.is_empty():
 			path_anchor_cnt += 1
 			for poly_v in pa_list:
-				if poly_v is Array:
-					var poly: Array = poly_v as Array
-					for pi in range(poly.size() - 1):
-						var a_v: Variant = poly[pi]
-						var b_v: Variant = poly[pi + 1]
-						if a_v is Array and b_v is Array and (a_v as Array).size() >= 2 and (b_v as Array).size() >= 2:
-							var dx_p: float = absf(float((b_v as Array)[0]) - float((a_v as Array)[0]))
-							var dy_p: float = absf(float((b_v as Array)[1]) - float((a_v as Array)[1]))
-							if dx_p > 1.0 and dy_p > 1.0:
-								diag_path_cnt += 1
+				if not (poly_v is Array) or (poly_v as Array).size() < 2:
+					diag_path_cnt += 1
 		var sp: Vector2 = MmoDatabase.get_zone_spawn(zid)
 		if MmoDatabase.is_point_blocked(zid, sp, 16.0):
 			trapped_spawns += 1
 	_assert(enriched_cnt >= 64, "Toàn bộ 64 map phải có water_zones hoặc blocked_rects chi tiết (%d/%d)" % [enriched_cnt, all_ids.size()])
-	_assert(struct_cnt >= 60, "Đa số 64 map phải có hệ structures 1x1..5x6 (%d/%d)" % [struct_cnt, all_ids.size()])
+	_assert(poly_terrain_cnt >= 64, "Toàn bộ 64 map phải có địa hình đa giác hữu cơ blocked_polys/water_polys (%d/%d)" % [poly_terrain_cnt, all_ids.size()])
+	_assert(unique_topos.size() >= 6, "64 map phải dùng đa dạng >= 6 Archetype địa hình phi chữ nhật (%d)" % unique_topos.size())
 	_assert(bad_grove_cnt == 0, "Mọi khóm deep_forest phải có grove_theme thuần loài hợp lệ (bad=%d)" % bad_grove_cnt)
 	_assert(volc_moss_boulder_cnt == 0, "Map dung nham không được sót boulder rêu xanh lạc tông (bad=%d)" % volc_moss_boulder_cnt)
 	_assert(bright_amb_cnt >= 64, "Toàn bộ 64 map phải dùng ambient_hex sáng trong (%d/%d)" % [bright_amb_cnt, all_ids.size()])
 	_assert(path_anchor_cnt >= 48, "Đa số map phải có path_anchors nối đường đi tự nhiên (%d/%d)" % [path_anchor_cnt, all_ids.size()])
-	_assert(diag_path_cnt == 0, "Mọi đường path_anchors phải vuông góc 0°/90°, zero đoạn chéo (diag=%d)" % diag_path_cnt)
+	_assert(diag_path_cnt == 0, "Mọi đường path_anchors hữu cơ phải có >= 2 điểm hợp lệ (invalid=%d)" % diag_path_cnt)
 	_assert(trapped_spawns == 0, "Zero default_spawn bị kẹt trong chướng ngại vật (trapped=%d)" % trapped_spawns)
 	for cluster_tex in ["bamboo_grove_cluster.png", "rock_outcrop_cluster.png", "volcanic_rock_outcrop.png", "forest_undergrowth_clump.png"]:
 		var full_tp: String = "res://assets/sprites/props/" + cluster_tex
 		_assert(ResourceLoader.exists(full_tp) or FileAccess.file_exists(full_tp), "Tồn tại cụm asset đa ô mới %s" % full_tp)
 
-	# 2. Kiểm tra va chạm Sông vs Cầu vs Tường/Rừng và Dash không xuyên sông trên zone thử nghiệm tổng hợp
+	# 2. Kiểm tra va chạm Sông vs Cầu vs Tường/Rừng và Dash không xuyên sông trên zone thử nghiệm tổng hợp (gồm cả Đa Giác Hữu Cơ)
 	var prev_zdef: Variant = MmoDatabase.mmo_zones_by_id.get("__test_terrain_zone", null)
 	MmoDatabase.mmo_zones_by_id["__test_terrain_zone"] = {
 		"size": [2560, 1600],
@@ -3421,19 +3420,25 @@ func _suite_23_map_blocking_rivers_and_weather(world_inst: Node2D) -> void:
 		"water_zones": [
 			{ "rect": [120, 740, 2320, 120], "water_type": "river", "flow_dir": [0.06, 0.0] }
 		],
+		"water_polys": [
+			{ "pts": [[120, 740], [2440, 740], [2440, 860], [120, 860]], "water_type": "river", "flow_dir": [0.06, 0.0] }
+		],
 		"bridges": [
 			{ "rect": [1180, 710, 200, 180], "style": "wood", "has_lanterns": true }
 		],
 		"blocked_rects": [
 			{ "kind": "bamboo_wall", "rect": [200, 200, 260, 160] }
 		],
+		"blocked_polys": [
+			{ "kind": "bamboo_wall", "pts": [[200, 200], [460, 200], [440, 360], [220, 360]] }
+		],
 		"props": []
 	}
 	MmoDatabase.clear_zone_collider_cache("__test_terrain_zone")
 
-	_assert(MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(500, 800), 18.0), "Điểm giữa sông không có cầu phải bị chặn")
+	_assert(MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(500, 800), 18.0), "Điểm giữa sông đa giác không có cầu phải bị chặn")
 	_assert(not MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(1280, 800), 18.0), "Điểm trên cầu gỗ bắc qua sông phải đi qua được")
-	_assert(MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(300, 280), 18.0), "Điểm bên trong khối rừng tre bamboo_wall phải bị chặn")
+	_assert(MmoDatabase.is_point_blocked("__test_terrain_zone", Vector2(300, 280), 18.0), "Điểm bên trong khối rừng tre đa giác bamboo_wall phải bị chặn")
 
 	var dash_end: Vector2 = MmoDatabase.resolve_movement_segment("__test_terrain_zone", Vector2(500, 700), Vector2(500, 940), 20.0)
 	_assert(dash_end.y < 740.0, "Dash thẳng qua sông không có cầu phải dừng tại bờ bắc (y=%.1f)" % dash_end.y)
@@ -3450,6 +3455,17 @@ func _suite_23_map_blocking_rivers_and_weather(world_inst: Node2D) -> void:
 		MmoDatabase.mmo_zones_by_id["__test_terrain_zone"] = prev_zdef
 	MmoDatabase.clear_zone_collider_cache("__test_terrain_zone")
 
+	# 2b. Kiểm tra Chuỗi Phó Bản Kính Hồi Ức nối 67 world_maps
+	_assert(MmoDatabase.has_zone("mem_inst_p1__ch05_hem_nui_hac_phong"), "Kính Hồi Ức phải nhận diện map trong world_maps")
+	var mem_zdef: Dictionary = MmoDatabase.get_zone_def("mem_inst_p1__arc06")
+	_assert(bool(mem_zdef.get("is_memory_instance", false)) and str(mem_zdef.get("memory_source_map_id", "")) == "ch05_hem_nui_hac_phong", "Arc06 Hồi Ức phải ánh xạ tới ch05_hem_nui_hac_phong")
+	var has_chain_portal: bool = false
+	for mpt in mem_zdef.get("portals", []):
+		if mpt is Dictionary and str((mpt as Dictionary).get("target_zone", "")).begins_with("mem_inst_p1__"):
+			has_chain_portal = true
+			break
+	_assert(has_chain_portal, "Kính Hồi Ức ch05_hem_nui_hac_phong phải nối cổng sang map kế tiếp trong chuỗi mem_inst_p1__")
+
 	# 3. Kiểm tra World Stage load_zone + Minimap snapshot + Wind Vector
 	if world_inst != null and world_inst.has_method("load_zone"):
 		world_inst.call("load_zone", "v1_grind_hau_son_truc", [], [])
@@ -3457,6 +3473,7 @@ func _suite_23_map_blocking_rivers_and_weather(world_inst: Node2D) -> void:
 		var snap: Dictionary = world_inst.call("get_minimap_snapshot") as Dictionary
 		_assert((snap.get("water_zones", []) as Array).size() >= 1, "Minimap snapshot của v1_grind_hau_son_truc phải chứa water_zones")
 		_assert((snap.get("blocked_rects", []) as Array).size() >= 1, "Minimap snapshot của v1_grind_hau_son_truc phải chứa blocked_rects")
+		_assert(snap.has("has_full_map_bg") and snap.has("full_map_bg"), "Minimap snapshot phải chứa full_map_bg metadata")
 	var wv: Vector2 = MmoRegionalWeather.get_wind_vector_for_preset("forest_fireflies")
 	_assert(wv.length() > 0.1, "Vector gió vùng forest_fireflies phải > 0")
 
@@ -3725,6 +3742,211 @@ func _suite_24_crisp_vfx_and_flame_skills(host: PlayerProfile, world_inst: Node2
 
 	if host != null and is_instance_valid(world_inst):
 		pass
+
+
+func _suite_25_all_map_walkability_and_colliders(world_inst: Node2D) -> void:
+	print("[Suite 25] Kiểm thử Va Chạm & Walkability Toàn Bộ 137 Bản Đồ (64 MMO + 67 Hồi Ức + 6 Lôi Đài)...")
+
+	# 25.1 Toàn bộ solid props mới đều có collider radius > 0
+	for pkey in ["volcanic_rock_outcrop", "rock_outcrop_cluster", "bamboo_grove_cluster"]:
+		_assert(float(MmoDatabase.PROP_COLLIDER_RADII.get(pkey, 0.0)) >= 30.0, "PROP_COLLIDER_RADII phải có bán kính chặn cho %s" % pkey)
+
+	# 25.2 Kiểm tra tất cả zone trong mmo_zones_by_id & world_maps_by_id: 0 unmatched_blocked_rects & 0 trapped spawn/portal/npc
+	var tested_zones: Dictionary = {}
+	for zid_v in MmoDatabase.mmo_zones_by_id.keys():
+		tested_zones[str(zid_v)] = true
+	for wid_v in MmoDatabase.world_maps_by_id.keys():
+		tested_zones[str(wid_v)] = true
+
+	var unmatched_total: int = 0
+	var trapped_total: int = 0
+	for tz_v in tested_zones.keys():
+		var tzid: String = str(tz_v)
+		var terrain: Dictionary = MmoDatabase.get_zone_terrain_obstacles(tzid)
+		var unmatched: Array = terrain.get("unmatched_blocked_rects", []) as Array
+		if not unmatched.is_empty():
+			unmatched_total += 1
+		var zdef: Dictionary = MmoDatabase.get_zone_def(tzid)
+		var sp: Vector2 = MmoDatabase.get_zone_spawn(tzid)
+		if MmoDatabase.is_point_blocked(tzid, sp, 16.0):
+			print("  [TRAPPED_DEBUG] %s spawn %s" % [tzid, str(sp)])
+			trapped_total += 1
+		for pt_v in zdef.get("portals", []):
+			if pt_v is Dictionary:
+				var pa: Array = (pt_v as Dictionary).get("pos", [])
+				if pa.size() >= 2 and MmoDatabase.is_point_blocked(tzid, Vector2(float(pa[0]), float(pa[1])), 12.0):
+					print("  [TRAPPED_DEBUG] %s portal %s %s" % [tzid, str((pt_v as Dictionary).get("id", "")), str(pa)])
+					trapped_total += 1
+		for np_v in zdef.get("npcs", []):
+			if np_v is Dictionary:
+				var na: Array = (np_v as Dictionary).get("pos", [])
+				if na.size() >= 2 and MmoDatabase.is_point_blocked(tzid, Vector2(float(na[0]), float(na[1])), 10.0):
+					print("  [TRAPPED_DEBUG] %s npc %s %s" % [tzid, str((np_v as Dictionary).get("id", "")), str(na)])
+					trapped_total += 1
+	_assert(tested_zones.size() >= 131, "Phải quét đủ >= 131 bản đồ trong MmoDatabase (got=%d)" % tested_zones.size())
+	_assert(unmatched_total == 0, "Zero map được phép còn blocked_rect bị rớt khỏi blocked_polys (unmatched_maps=%d)" % unmatched_total)
+	_assert(trapped_total == 0, "Zero spawn/portal/npc được phép nằm trong vùng chặn trên toàn bộ %d map (trapped=%d)" % [tested_zones.size(), trapped_total])
+
+	# 25.3 Khẳng định các khối đa giác vách/thành/địa hình mới trên các map trọng điểm đều chặn thật sự
+	for chk_zid in ["ch04_gia_ma_de_do", "v3_lang_thanh_dan_thanh", "ch08_thanh_dan_thanh", "v1_lang_tieu_gia", "mmo_o_than_thanh", "ch01_hau_son", "ch03_thach_mac_thanh", "ch09_hoa_tong_thanh_dia"]:
+		var ct: Dictionary = MmoDatabase.get_zone_terrain_obstacles(chk_zid)
+		var c_bps: Array = ct.get("blocked_polys", []) as Array
+		var c_wps: Array = ct.get("water_polys", []) as Array
+		var probe_pts: Array[Vector2] = []
+		var ct_wg: Dictionary = ct.get("walk_grid", {}) as Dictionary
+		if not ct_wg.is_empty():
+			var c_cols: int = int(ct_wg.get("cols", 0))
+			var c_rows: int = int(ct_wg.get("rows", 0))
+			var c_ts: float = float(ct_wg.get("tile_size", 16))
+			var c_bytes: PackedByteArray = ct_wg.get("bytes", PackedByteArray()) as PackedByteArray
+			for gy in range(6, c_rows - 6):
+				if not probe_pts.is_empty():
+					break
+				for gx in range(6, c_cols - 6):
+					var tv_b: int = c_bytes[gy * c_cols + gx]
+					if tv_b == 1 or tv_b == 2:
+						probe_pts.append(Vector2((float(gx) + 0.5) * c_ts, (float(gy) + 0.5) * c_ts))
+						break
+		if probe_pts.is_empty():
+			for bp_v in c_bps:
+				var pts_b: PackedVector2Array = (bp_v as Dictionary).get("pts", PackedVector2Array()) as PackedVector2Array
+				if pts_b.size() >= 3:
+					var sum_b := Vector2.ZERO
+					for p_b in pts_b:
+						sum_b += p_b
+					probe_pts.append(sum_b / float(pts_b.size()))
+					break
+		if probe_pts.is_empty():
+			for wp_v in c_wps:
+				var pts_w: PackedVector2Array = (wp_v as Dictionary).get("pts", PackedVector2Array()) as PackedVector2Array
+				if pts_w.size() >= 3:
+					var sum_w := Vector2.ZERO
+					for p_w in pts_w:
+						sum_w += p_w
+					probe_pts.append(sum_w / float(pts_w.size()))
+					break
+		_assert(not probe_pts.is_empty() and MmoDatabase.is_point_blocked(chk_zid, probe_pts[0], 14.0), "%s đa giác chướng ngại/nước phải chặn người chơi" % chk_zid)
+
+	# 25.4 Cổng Vol 1 ch02_huyen_nhai_dong phải đã tự né khỏi vật cản
+	var hnd_zdef: Dictionary = MmoDatabase.get_zone_def("ch02_huyen_nhai_dong")
+	var hnd_portals_ok: bool = not (hnd_zdef.get("portals", []) as Array).is_empty()
+	for hpt_v in hnd_zdef.get("portals", []):
+		if hpt_v is Dictionary:
+			var hpa: Array = (hpt_v as Dictionary).get("pos", [])
+			if hpa.size() >= 2 and MmoDatabase.is_point_blocked("ch02_huyen_nhai_dong", Vector2(float(hpa[0]), float(hpa[1])), 16.0):
+				hnd_portals_ok = false
+	_assert(hnd_portals_ok, "Toàn bộ cổng ch02_huyen_nhai_dong sau override Quyển 1 phải nằm ngoài vùng chặn")
+
+	# 25.5 Toàn bộ 6 mẫu Lôi Đài / Phó Bản đều có blocked_polys & chặn góc núi / vực
+	for inst_id in ["mem_ch01", "tower_inst_s25", "bossrush_inst_s25", "arena_inst_s25", "guild_boss_s25", "territory_war_terr_gia_ma_thanh", "story_q01_01"]:
+		var inst_t: Dictionary = MmoDatabase.get_zone_terrain_obstacles(inst_id)
+		var inst_bps: Array = inst_t.get("blocked_polys", []) as Array
+		_assert(inst_bps.size() >= 4, "Phó bản/Lôi đài %s phải có >= 4 blocked_polys quanh vách rìa" % inst_id)
+		_assert(MmoDatabase.is_point_blocked(inst_id, Vector2(115, 115), 16.0), "%s phải chặn vách núi góc Tây Bắc (115, 115)" % inst_id)
+		var inst_bg: String = str(MmoDatabase.get_zone_def(inst_id).get("full_map_bg", ""))
+		if inst_id == "bossrush_inst_s25":
+			_assert(not MmoDatabase.is_point_blocked(inst_id, Vector2(480, 480), 18.0), "%s khu chiến đấu Tây (480, 480) phải đi được" % inst_id)
+			_assert(not MmoDatabase.is_point_blocked(inst_id, Vector2(1040, 480), 18.0), "%s khu chiến đấu Đông (1040, 480) phải đi được" % inst_id)
+		elif inst_bg.find("arena_imperial_palace") != -1:
+			_assert(not MmoDatabase.is_point_blocked(inst_id, Vector2(500, 480), 18.0), "%s sân bát giác (500, 480) phải đi được" % inst_id)
+			_assert(not MmoDatabase.is_point_blocked(inst_id, Vector2(810, 480), 18.0), "%s quảng trường Đông (810, 480) phải đi được" % inst_id)
+		else:
+			_assert(not MmoDatabase.is_point_blocked(inst_id, Vector2(720, 480), 18.0), "%s tâm đấu trường (720, 480) phải đi được" % inst_id)
+	_assert(MmoDatabase.is_point_blocked("story_v3_q28_hoi_quan_tinh_van_thiet_kiem", Vector2(1290, 480), 16.0), "story_v3_q28_hoi_quan_tinh_van_thiet_kiem (arena_ancient_sanctum) phải chặn vực không gian bên phải")
+
+	# 25.6 is_point_blocked phải tính cả prop colliders (bamboo_grove_cluster / volcanic_rock_outcrop)
+	var found_prop_blk: bool = false
+	for p_item_v in MmoDatabase.get_zone_colliders("ch01_hau_son"):
+		var p_item: Dictionary = p_item_v as Dictionary
+		if str(p_item.get("type", "")) == "bamboo_grove_cluster":
+			found_prop_blk = MmoDatabase.is_point_blocked("ch01_hau_son", p_item["pos"] as Vector2, 16.0)
+			break
+	_assert(found_prop_blk, "is_point_blocked phải chặn ngay tại tâm bamboo_grove_cluster trong ch01_hau_son")
+
+	# 25.7 Kiểm tra World Stage toggle F8 & không sinh duplicate structures khi dùng full_map_bg
+	if world_inst != null:
+		world_inst.call("load_zone", "ch04_gia_ma_de_do", [], [])
+		await get_tree().process_frame
+		_assert(bool(world_inst.get("_has_full_map_bg")), "ch04_gia_ma_de_do phải kích hoạt _has_full_map_bg")
+		var ev_f8 := InputEventKey.new()
+		ev_f8.keycode = KEY_F8
+		ev_f8.pressed = true
+		world_inst.call("_unhandled_input", ev_f8)
+		_assert(bool(world_inst.get("_debug_collision_overlay")), "Bấm F8 trên MmoZoneWorld phải bật _debug_collision_overlay")
+		world_inst.call("_unhandled_input", ev_f8)
+		_assert(not bool(world_inst.get("_debug_collision_overlay")), "Bấm F8 lần 2 phải tắt _debug_collision_overlay")
+
+	# 25.8 Toàn bộ 131+ open-world/world maps và 6 template Lôi Đài đều phải nạp được walk_grid 16x16
+	var wg_missing: int = 0
+	for tz_v2 in tested_zones.keys():
+		var t_wg: Dictionary = MmoDatabase.get_zone_terrain_obstacles(str(tz_v2)).get("walk_grid", {}) as Dictionary
+		if t_wg.is_empty() or int(t_wg.get("cols", 0)) <= 0 or int(t_wg.get("rows", 0)) <= 0 or int(t_wg.get("tile_size", 0)) != 16:
+			wg_missing += 1
+	for inst_id2 in ["mem_ch01", "tower_inst_s25", "bossrush_inst_s25", "arena_inst_s25", "guild_boss_s25", "territory_war_terr_gia_ma_thanh", "story_q01_01"]:
+		var inst_wg: Dictionary = MmoDatabase.get_zone_terrain_obstacles(inst_id2).get("walk_grid", {}) as Dictionary
+		if inst_wg.is_empty() or int(inst_wg.get("cols", 0)) <= 0 or int(inst_wg.get("tile_size", 0)) != 16:
+			wg_missing += 1
+	_assert(wg_missing == 0, "100%% bản đồ & lôi đài phải nạp thành công walk_grid 16x16 (missing=%d)" % wg_missing)
+
+	# 25.9 v1_lang_tieu_gia: chặn nước đa giác & vách đá mới; mở quảng trường, cầu bắc qua suối & spawn
+	var v1_t: Dictionary = MmoDatabase.get_zone_terrain_obstacles("v1_lang_tieu_gia")
+	var v1_wps: Array = v1_t.get("water_polys", []) as Array
+	var v1_brs: Array = v1_t.get("bridge_rects", []) as Array
+	if not v1_wps.is_empty():
+		var wp0: PackedVector2Array = (v1_wps[0] as Dictionary).get("pts", PackedVector2Array()) as PackedVector2Array
+		var wp_mid: Vector2 = wp0[int(wp0.size() / 4)]
+		for off_v in [Vector2.ZERO, Vector2(0, 16), Vector2(0, -16)]:
+			var cand_w: Vector2 = wp_mid + (off_v as Vector2)
+			var on_br: bool = false
+			for b_rc in v1_brs:
+				if (b_rc as Rect2).grow(16.0).has_point(cand_w):
+					on_br = true
+					break
+			if not on_br:
+				_assert(MmoDatabase.is_point_blocked("v1_lang_tieu_gia", cand_w, 14.0), "v1_lang_tieu_gia dòng suối đa giác phải chặn (%s)" % str(cand_w))
+				break
+	for b_rc2 in v1_brs:
+		var br_c: Vector2 = (b_rc2 as Rect2).get_center()
+		_assert(not MmoDatabase.is_point_blocked("v1_lang_tieu_gia", br_c, 12.0), "v1_lang_tieu_gia cầu bắc qua suối phải đi qua được (%s)" % str(br_c))
+		break
+	var v1_sp: Vector2 = MmoDatabase.get_zone_spawn("v1_lang_tieu_gia")
+	_assert(not MmoDatabase.is_point_blocked("v1_lang_tieu_gia", v1_sp, 14.0), "v1_lang_tieu_gia default_spawn phải thông thoáng")
+
+	# 25.10 Lôi Thuấn (resolve_teleport_landing) & Grid BFS điều hướng trên v1_lang_tieu_gia
+	var v1_pts: Array = MmoDatabase.get_zone_def("v1_lang_tieu_gia").get("portals", []) as Array
+	var nav_tgt: Vector2 = v1_sp + Vector2(220.0, 0.0)
+	if not v1_pts.is_empty():
+		var p0a: Array = (v1_pts[0] as Dictionary).get("pos", []) as Array
+		if p0a.size() >= 2:
+			nav_tgt = Vector2(float(p0a[0]), float(p0a[1]))
+	var blink_land: Vector2 = MmoDatabase.resolve_teleport_landing("v1_lang_tieu_gia", v1_sp, nav_tgt, 14.0)
+	_assert(not MmoDatabase.is_point_blocked("v1_lang_tieu_gia", blink_land, 14.0), "Lôi Thuấn trên v1_lang_tieu_gia phải đáp an toàn (land=%s)" % str(blink_land))
+	var nav_wp: Vector2 = MmoDatabase.get_navigation_waypoint("v1_lang_tieu_gia", v1_sp, nav_tgt)
+	_assert(not MmoDatabase.is_point_blocked("v1_lang_tieu_gia", nav_wp, 12.0), "Grid BFS waypoint trên v1_lang_tieu_gia không được rơi vào ô chặn (wp=%s)" % str(nav_wp))
+
+	# 25.11 Hình học tam giác chéo 45 độ bất kỳ trên v1_lang_tieu_gia walk_grid 16px (q/e/z/c/Q/E/Z/C)
+	var v1_wg: Dictionary = v1_t.get("walk_grid", {}) as Dictionary
+	var wg_cols: int = int(v1_wg.get("cols", 0))
+	var wg_rows: int = int(v1_wg.get("rows", 0))
+	var wg_ts: float = float(v1_wg.get("tile_size", 16))
+	var wg_bytes: PackedByteArray = v1_wg.get("bytes", PackedByteArray()) as PackedByteArray
+	var found_tri_z: bool = false
+	for gy in range(wg_rows):
+		if found_tri_z:
+			break
+		for gx in range(wg_cols):
+			var tv: int = wg_bytes[gy * wg_cols + gx]
+			if tv == 7 or tv == 11:  # 'z' or 'Z' (BL blocked, TR open)
+				var bx0: float = float(gx) * wg_ts
+				var by0: float = float(gy) * wg_ts
+				_assert(MmoDatabase.is_point_blocked("v1_lang_tieu_gia", Vector2(bx0 + 4.0, by0 + wg_ts - 4.0), 2.0), "Nửa tam giác Z (BL) tại (%d,%d) phải chặn" % [gx, gy])
+				if gx + 1 < wg_cols and gy > 0 and wg_bytes[(gy - 1) * wg_cols + (gx + 1)] == 0 and wg_bytes[gy * wg_cols + (gx + 1)] == 0 and wg_bytes[(gy - 1) * wg_cols + gx] == 0:
+					_assert(not MmoDatabase.is_point_blocked("v1_lang_tieu_gia", Vector2(bx0 + wg_ts - 2.0, by0 + 2.0), 4.0), "Nửa tam giác trống TR đối diện tại (%d,%d) phải đi được" % [gx, gy])
+					var tri_push: Vector2 = MmoDatabase.resolve_prop_collisions("v1_lang_tieu_gia", Vector2(bx0 + wg_ts * 0.5, by0 + wg_ts * 0.5), 14.0)
+					_assert(not MmoDatabase.is_point_blocked("v1_lang_tieu_gia", tri_push, 14.0), "Đẩy ra khỏi cạnh huyền tam giác Z phải hướng tới vị trí an toàn (push=%s)" % str(tri_push))
+				found_tri_z = true
+				break
+	_assert(found_tri_z, "v1_lang_tieu_gia walk_grid 16px phải chứa ô tam giác chéo 45 độ Z")
 
 
 func _run_live_client_mode(port: int, cname: String, say_msg: String, expect_other_chat: String, role: String, auth_mode: String, username: String, password: String) -> void:

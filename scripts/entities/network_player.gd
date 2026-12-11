@@ -598,7 +598,13 @@ func set_click_move_target(world_pos: Vector2, target_npc_id: String = "", targe
 	if auto_farm_enabled:
 		set_auto_farm_enabled(false)
 	var clamped_pos: Vector2 = world_pos
-	if is_inside_tree():
+	var z_id: String = NetworkManager.local_zone_id if NetworkManager != null else ""
+	if z_id != "":
+		var b_rc: Rect2 = MmoDatabase.get_zone_bounds(z_id)
+		clamped_pos.x = clampf(clamped_pos.x, b_rc.position.x, b_rc.end.x)
+		clamped_pos.y = clampf(clamped_pos.y, b_rc.position.y, b_rc.end.y)
+		clamped_pos = MmoDatabase.resolve_prop_collisions(z_id, clamped_pos, 14.0)
+	elif is_inside_tree():
 		var stage: Node = get_tree().get_first_node_in_group("mmo_world_stage")
 		if stage != null:
 			var mr_raw: Variant = stage.get("map_rect")
@@ -607,9 +613,6 @@ func set_click_move_target(world_pos: Vector2, target_npc_id: String = "", targe
 				if mr.size.x > 16.0 and mr.size.y > 16.0:
 					clamped_pos.x = clampf(clamped_pos.x, mr.position.x + 8.0, mr.end.x - 8.0)
 					clamped_pos.y = clampf(clamped_pos.y, mr.position.y + 8.0, mr.end.y - 8.0)
-	var z_id: String = NetworkManager.local_zone_id if NetworkManager != null else ""
-	if z_id != "":
-		clamped_pos = MmoDatabase.resolve_prop_collisions(z_id, clamped_pos, 20.0)
 	_click_move_active = true
 	_click_move_target = clamped_pos
 	_click_target_npc_id = target_npc_id
@@ -1232,8 +1235,8 @@ func _trigger_local_dash_fx(move_input: Vector2) -> void:
 	var dest_pos: Vector2 = start_pos + dash_dir * 125.0
 
 	if NetworkManager != null and NetworkManager.local_zone_id != "":
-		dest_pos = MmoDatabase.resolve_movement_segment(NetworkManager.local_zone_id, start_pos, dest_pos, 20.0)
-	if is_inside_tree():
+		dest_pos = MmoDatabase.resolve_movement_segment(NetworkManager.local_zone_id, start_pos, dest_pos, 14.0)
+	elif is_inside_tree():
 		var stage: Node = get_tree().get_first_node_in_group("mmo_world_stage")
 		if stage != null:
 			var mr_raw: Variant = stage.get("map_rect")
@@ -1242,6 +1245,7 @@ func _trigger_local_dash_fx(move_input: Vector2) -> void:
 				if mr.size.x > 16.0 and mr.size.y > 16.0:
 					dest_pos.x = clampf(dest_pos.x, mr.position.x + 12.0, mr.end.x - 12.0)
 					dest_pos.y = clampf(dest_pos.y, mr.position.y + 12.0, mr.end.y - 12.0)
+	if is_inside_tree():
 		var hud: Node = get_tree().get_first_node_in_group("mmo_hud")
 		if hud != null:
 			var cds_raw: Variant = hud.get("skill_cds")
@@ -1432,7 +1436,7 @@ func _process_local_input_and_prediction(delta: float) -> void:
 	if move_input.length() > 0.01 and not is_dead:
 		var pred_pos: Vector2 = global_position + move_input * NetworkManager.PLAYER_MOVE_SPEED * delta
 		if NetworkManager != null and NetworkManager.local_zone_id != "":
-			pred_pos = MmoDatabase.resolve_prop_collisions(NetworkManager.local_zone_id, pred_pos, 20.0)
+			pred_pos = MmoDatabase.resolve_movement_segment(NetworkManager.local_zone_id, global_position, pred_pos, 14.0)
 		global_position = pred_pos
 		if absf(move_input.x) > 0.05 and attack_pose_timer <= 0.0:
 			body_sprite.flip_h = move_input.x < 0.0

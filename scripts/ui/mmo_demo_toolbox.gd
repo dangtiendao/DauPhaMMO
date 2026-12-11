@@ -585,7 +585,8 @@ func _rebuild_maps_list() -> void:
 		{ "v": 2, "lbl": "Q2" },
 		{ "v": 3, "lbl": "Q3" },
 		{ "v": 4, "lbl": "Q4" },
-		{ "v": 5, "lbl": "Q5" }
+		{ "v": 5, "lbl": "Q5" },
+		{ "v": -1, "lbl": "Hồi Ức (67)" }
 	]:
 		var b := Button.new()
 		var vv: int = int(v_opt["v"])
@@ -619,7 +620,13 @@ func _rebuild_maps_list() -> void:
 	var q: String = _map_search.text.strip_edges().to_lower() if _map_search != null else ""
 	var cur_zid: String = str(_profile.get("zone_id", ""))
 	var shown: int = 0
-	for zid_v in MmoDatabase.mmo_zone_order:
+	var iter_ids: Array = []
+	if _map_vol_filter == -1:
+		iter_ids = MmoDatabase.world_maps_by_id.keys()
+		iter_ids.sort()
+	else:
+		iter_ids = MmoDatabase.mmo_zone_order
+	for zid_v in iter_ids:
 		var zid: String = str(zid_v)
 		var zdef: Dictionary = MmoDatabase.get_zone_def(zid)
 		if zdef.is_empty():
@@ -660,10 +667,11 @@ func _rebuild_maps_list() -> void:
 		nm_lbl.add_theme_color_override("font_color", Color("#80ED99") if is_cur else Color("#F8FAFC"))
 		info.add_child(nm_lbl)
 
-		var mob_cnt: int = (zdef.get("enemies", []) as Array).size()
+		var mob_cnt: int = (zdef.get("spawns", zdef.get("enemies", [])) as Array).size()
 		var type_txt: String = "Làng An Toàn" if ztype == "safe" else ("Up Quái" if ztype == "contest" else "Boss/PK")
 		var sub_lbl := Label.new()
-		sub_lbl.text = "%s · Q%d · %s · %d quái" % [zid, vol, type_txt, mob_cnt]
+		var tag_vol: String = "Hồi Ức" if _map_vol_filter == -1 else ("Q%d" % vol)
+		sub_lbl.text = "%s · %s · %s · %d điểm" % [zid, tag_vol, type_txt, mob_cnt]
 		sub_lbl.clip_text = true
 		sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		sub_lbl.add_theme_font_size_override("font_size", 10)

@@ -155,12 +155,34 @@ static func apply_ground_detail_shader(
 	tr.material = mat
 
 
+static func apply_full_map_ground_shader(
+	tr: TextureRect,
+	map_size: Vector2,
+	cloud_shadow_strength: float = 0.055
+) -> void:
+	if tr == null or tr.material != null:
+		return
+	var tile_rep := Vector2(maxf(map_size.x / 256.0, 1.0), maxf(map_size.y / 256.0, 1.0))
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER_GROUND_DETAIL
+	mat.set_shader_parameter("full_map_mode", true)
+	mat.set_shader_parameter("macro_variation", 0.0)
+	mat.set_shader_parameter("edge_feather", 0.0)
+	var cloud_s: float = 0.0 if (MmoPlatform.is_mobile() or not MmoPlatform.should_enable_atmosphere_mist()) else clampf(cloud_shadow_strength, 0.0, 0.25)
+	mat.set_shader_parameter("cloud_shadow_strength", cloud_s)
+	mat.set_shader_parameter("tint_col", Color.WHITE)
+	mat.set_shader_parameter("tile_repeat", tile_rep)
+	tr.material = mat
+
+
 static func apply_water_shoreline_shader(
 	tr: TextureRect,
 	rect_size: Vector2,
 	tex_size: Vector2,
 	water_type: String,
-	flow_dir: Vector2
+	flow_dir: Vector2,
+	translucent_overlay: bool = false,
+	overlay_alpha: float = 0.48
 ) -> void:
 	if tr == null:
 		return
@@ -194,6 +216,8 @@ static func apply_water_shoreline_shader(
 	mat.set_shader_parameter("north_bank_shadow", 0.22 if w_kind != 1 else 0.14)
 	mat.set_shader_parameter("shallow_tint", s_col)
 	mat.set_shader_parameter("deep_tint", d_col)
+	mat.set_shader_parameter("translucent_overlay", translucent_overlay)
+	mat.set_shader_parameter("overlay_alpha", clampf(overlay_alpha, 0.0, 1.0))
 	tr.material = mat
 
 

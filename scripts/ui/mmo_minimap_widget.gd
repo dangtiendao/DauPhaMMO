@@ -126,98 +126,123 @@ func _draw() -> void:
 	if bool(snap.get("is_memory", false)):
 		base_c = Color(0.18, 0.13, 0.26, 0.90)
 	var inner_rc := Rect2(pad, pad, inner_w, inner_h)
-	if base_tile_tex != null:
+	var full_bg_p: String = str(snap.get("full_map_bg", ""))
+	var has_full_bg: bool = bool(snap.get("has_full_map_bg", false)) and full_bg_p != ""
+	var full_bg_tex: Texture2D = MmoUiStyle.get_tex(full_bg_p) if has_full_bg else null
+	if full_bg_tex != null:
+		draw_texture_rect(full_bg_tex, inner_rc, false, Color(0.95, 0.97, 1.0, 0.98))
+	elif base_tile_tex != null:
 		draw_rect(inner_rc, Color(0.08, 0.12, 0.16, 1.0), true)
 		draw_texture_rect(base_tile_tex, inner_rc, true, Color(0.86, 0.90, 0.95, 0.96))
 		draw_rect(inner_rc, Color(base_c.r, base_c.g, base_c.b, 0.12), true)
 	else:
 		draw_rect(inner_rc, base_c.lightened(0.28), true)
 
-	# Khu vực phụ / Lôi đài / Lối đi đá (vẽ tile thật nếu có)
-	for s in snap.get("sub_zones", []):
-		var rc: Rect2 = s.get("rect", Rect2())
-		var s_rc := Rect2(pad + rc.position.x * sx, pad + rc.position.y * sy, rc.size.x * sx, rc.size.y * sy)
-		var is_arena: bool = bool(s.get("arena_circle", false))
-		var st_p: String = str(s.get("tile", ""))
-		var st_tex: Texture2D = MmoUiStyle.get_tex(st_p) if st_p != "" else null
-		if st_tex != null:
-			draw_texture_rect(st_tex, s_rc, true, Color(0.90, 0.92, 0.96, 0.84))
-		else:
-			var zc: Color = Color(0.46, 0.30, 0.52, 0.58) if is_arena else Color(0.34, 0.39, 0.46, 0.50)
-			draw_rect(s_rc, zc, true)
-		if is_arena:
-			var ar_c: Vector2 = s_rc.get_center()
-			var ar_r: float = minf(s_rc.size.x, s_rc.size.y) * 0.40
-			draw_arc(ar_c, ar_r, 0.0, TAU, 24, Color(0.98, 0.84, 0.42, 0.62), 1.4)
+	if full_bg_tex == null:
+		# Khu vực phụ / Lôi đài / Lối đi đá (vẽ tile thật nếu có)
+		for s in snap.get("sub_zones", []):
+			var rc: Rect2 = s.get("rect", Rect2())
+			var s_rc := Rect2(pad + rc.position.x * sx, pad + rc.position.y * sy, rc.size.x * sx, rc.size.y * sy)
+			var is_arena: bool = bool(s.get("arena_circle", false))
+			var st_p: String = str(s.get("tile", ""))
+			var st_tex: Texture2D = MmoUiStyle.get_tex(st_p) if st_p != "" else null
+			if st_tex != null:
+				draw_texture_rect(st_tex, s_rc, true, Color(0.90, 0.92, 0.96, 0.84))
+			else:
+				var zc: Color = Color(0.46, 0.30, 0.52, 0.58) if is_arena else Color(0.34, 0.39, 0.46, 0.50)
+				draw_rect(s_rc, zc, true)
+			if is_arena:
+				var ar_c: Vector2 = s_rc.get_center()
+				var ar_r: float = minf(s_rc.size.x, s_rc.size.y) * 0.40
+				draw_arc(ar_c, ar_r, 0.0, TAU, 24, Color(0.98, 0.84, 0.42, 0.62), 1.4)
 
-	# Lối mòn nối điểm hồi sinh <-> NPC <-> cầu <-> cổng
-	for seg_v in snap.get("path_anchors", []):
-		if not (seg_v is Array):
-			continue
-		var seg_arr: Array = seg_v as Array
-		if seg_arr.size() < 2:
-			continue
-		var pts := PackedVector2Array()
-		for pt_v in seg_arr:
-			if pt_v is Vector2:
-				var pv: Vector2 = pt_v as Vector2
-				pts.append(Vector2(pad + pv.x * sx, pad + pv.y * sy))
-		if pts.size() >= 2:
-			draw_polyline(pts, Color(0.88, 0.78, 0.58, 0.58), 2.4, true)
+		# Lối mòn nối điểm hồi sinh <-> NPC <-> cầu <-> cổng
+		for seg_v in snap.get("path_anchors", []):
+			if not (seg_v is Array):
+				continue
+			var seg_arr: Array = seg_v as Array
+			if seg_arr.size() < 2:
+				continue
+			var pts := PackedVector2Array()
+			for pt_v in seg_arr:
+				if pt_v is Vector2:
+					var pv: Vector2 = pt_v as Vector2
+					pts.append(Vector2(pad + pv.x * sx, pad + pv.y * sy))
+			if pts.size() >= 2:
+				draw_polyline(pts, Color(0.88, 0.78, 0.58, 0.58), 2.4, true)
 
-	# Sông ngòi / Dung nham / Đầm độc (không thể đi qua trừ qua cầu)
-	for wz in snap.get("water_zones", []):
-		if not (wz is Dictionary):
-			continue
-		var wrc: Rect2 = wz.get("rect", Rect2())
-		var mw_rc := Rect2(pad + wrc.position.x * sx, pad + wrc.position.y * sy, maxf(2.0, wrc.size.x * sx), maxf(2.0, wrc.size.y * sy))
-		var w_type: String = str(wz.get("water_type", "river"))
-		var wc := Color(0.10, 0.44, 0.56, 0.88)
-		if w_type == "lava":
-			wc = Color(0.78, 0.24, 0.08, 0.90)
-		elif w_type == "poison":
-			wc = Color(0.24, 0.58, 0.26, 0.86)
-		elif w_type == "void":
-			wc = Color(0.32, 0.20, 0.58, 0.88)
-		draw_rect(mw_rc, wc, true)
-		draw_rect(mw_rc, Color(0.03, 0.06, 0.10, 0.65), false, 1.0)
+		# Sông ngòi / Dung nham / Đầm độc (không thể đi qua trừ qua cầu)
+		for wz in snap.get("water_zones", []):
+			if not (wz is Dictionary):
+				continue
+			var wrc: Rect2 = wz.get("rect", Rect2())
+			var mw_rc := Rect2(pad + wrc.position.x * sx, pad + wrc.position.y * sy, maxf(2.0, wrc.size.x * sx), maxf(2.0, wrc.size.y * sy))
+			var w_type: String = str(wz.get("water_type", "river"))
+			var wc := Color(0.10, 0.44, 0.56, 0.88)
+			if w_type == "lava":
+				wc = Color(0.78, 0.24, 0.08, 0.90)
+			elif w_type == "poison":
+				wc = Color(0.24, 0.58, 0.26, 0.86)
+			elif w_type == "void":
+				wc = Color(0.32, 0.20, 0.58, 0.88)
+			draw_rect(mw_rc, wc, true)
+			draw_rect(mw_rc, Color(0.03, 0.06, 0.10, 0.65), false, 1.0)
 
-	# Cầu bắc qua sông
-	for bg in snap.get("bridges", []):
-		if not (bg is Dictionary):
-			continue
-		var brc: Rect2 = bg.get("rect", Rect2())
-		var mb_rc := Rect2(pad + brc.position.x * sx, pad + brc.position.y * sy, maxf(3.0, brc.size.x * sx), maxf(3.0, brc.size.y * sy))
-		var b_style: String = str(bg.get("style", "wood"))
-		var bc := Color(0.64, 0.48, 0.28, 0.96) if b_style == "wood" else Color(0.66, 0.70, 0.76, 0.96)
-		draw_rect(mb_rc, bc, true)
-		draw_rect(mb_rc, Color(0.18, 0.14, 0.08, 0.92), false, 1.0)
+		# Cầu bắc qua sông
+		for bg in snap.get("bridges", []):
+			if not (bg is Dictionary):
+				continue
+			var brc: Rect2 = bg.get("rect", Rect2())
+			var mb_rc := Rect2(pad + brc.position.x * sx, pad + brc.position.y * sy, maxf(3.0, brc.size.x * sx), maxf(3.0, brc.size.y * sy))
+			var b_style: String = str(bg.get("style", "wood"))
+			var bc := Color(0.64, 0.48, 0.28, 0.96) if b_style == "wood" else Color(0.66, 0.70, 0.76, 0.96)
+			draw_rect(mb_rc, bc, true)
+			draw_rect(mb_rc, Color(0.18, 0.14, 0.08, 0.92), false, 1.0)
 
-	# Chướng ngại vật địa hình: Thành trì / Núi / Rừng đa ô (1x1..5x6) & blocked_rects
-	for st_v in snap.get("structures", []):
-		if not (st_v is Dictionary):
-			continue
-		var st_d: Dictionary = st_v as Dictionary
-		var r_a: Array = st_d.get("rect", [])
-		if r_a.size() < 4:
-			continue
-		var st_rc := Rect2(pad + float(r_a[0]) * sx, pad + float(r_a[1]) * sy, maxf(4.0, float(r_a[2]) * sx), maxf(4.0, float(r_a[3]) * sy))
-		var sk: String = str(st_d.get("kind", "compound"))
-		var scol := Color(0.22, 0.40, 0.26, 0.88) if sk == "deep_forest" else (Color(0.38, 0.34, 0.30, 0.88) if sk == "mountain_massif" else Color(0.54, 0.50, 0.46, 0.92))
-		draw_rect(st_rc, scol, true)
-		draw_rect(st_rc, Color(0.18, 0.16, 0.14, 0.90), false, 1.2)
+		# Chướng ngại vật địa hình: Thành trì / Núi / Rừng đa ô (1x1..5x6) & blocked_rects
+		for st_v in snap.get("structures", []):
+			if not (st_v is Dictionary):
+				continue
+			var st_d: Dictionary = st_v as Dictionary
+			var r_a: Array = st_d.get("rect", [])
+			if r_a.size() < 4:
+				continue
+			var st_rc := Rect2(pad + float(r_a[0]) * sx, pad + float(r_a[1]) * sy, maxf(4.0, float(r_a[2]) * sx), maxf(4.0, float(r_a[3]) * sy))
+			var sk: String = str(st_d.get("kind", "compound"))
+			var scol := Color(0.22, 0.40, 0.26, 0.88) if sk == "deep_forest" else (Color(0.38, 0.34, 0.30, 0.88) if sk == "mountain_massif" else Color(0.54, 0.50, 0.46, 0.92))
+			draw_rect(st_rc, scol, true)
+			draw_rect(st_rc, Color(0.18, 0.16, 0.14, 0.90), false, 1.2)
 
-	for br in snap.get("blocked_rects", []):
-		if not (br is Dictionary):
-			continue
-		if bool((br as Dictionary).get("structure_owned", false)):
-			continue
-		var rrc: Rect2 = br.get("rect", Rect2())
-		var mr_rc := Rect2(pad + rrc.position.x * sx, pad + rrc.position.y * sy, maxf(2.0, rrc.size.x * sx), maxf(2.0, rrc.size.y * sy))
-		var bk_kind: String = str(br.get("kind", "cliff"))
-		var r_col := Color(0.10, 0.28, 0.16, 0.88) if bk_kind == "bamboo_wall" else (Color(0.34, 0.38, 0.44, 0.90) if bk_kind == "wall" else Color(0.26, 0.22, 0.20, 0.88))
-		draw_rect(mr_rc, r_col, true)
-		draw_rect(mr_rc, Color(0.06, 0.08, 0.10, 0.85), false, 1.0)
+		for br in snap.get("blocked_rects", []):
+			if not (br is Dictionary):
+				continue
+			if bool((br as Dictionary).get("structure_owned", false)):
+				continue
+			var rrc: Rect2 = br.get("rect", Rect2())
+			var mr_rc := Rect2(pad + rrc.position.x * sx, pad + rrc.position.y * sy, maxf(2.0, rrc.size.x * sx), maxf(2.0, rrc.size.y * sy))
+			var bk_kind: String = str(br.get("kind", "cliff"))
+			var r_col := Color(0.10, 0.28, 0.16, 0.88) if bk_kind == "bamboo_wall" else (Color(0.34, 0.38, 0.44, 0.90) if bk_kind == "wall" else Color(0.26, 0.22, 0.20, 0.88))
+			draw_rect(mr_rc, r_col, true)
+			draw_rect(mr_rc, Color(0.06, 0.08, 0.10, 0.85), false, 1.0)
+
+		var wg_raw: Variant = snap.get("walk_grid", {})
+		if wg_raw is Dictionary and not (wg_raw as Dictionary).is_empty():
+			var wg_d: Dictionary = wg_raw as Dictionary
+			var cols_m: int = int(wg_d.get("cols", 0))
+			var rows_m: int = int(wg_d.get("rows", 0))
+			var ts_m: float = float(wg_d.get("tile_size", 32.0))
+			var bytes_m: PackedByteArray = wg_d.get("bytes", PackedByteArray()) as PackedByteArray
+			if cols_m > 0 and rows_m > 0 and bytes_m.size() == cols_m * rows_m:
+				var cw_px: float = maxf(1.5, ts_m * sx)
+				var ch_px: float = maxf(1.5, ts_m * sy)
+				for gy in range(rows_m):
+					var row_off: int = gy * cols_m
+					for gx in range(cols_m):
+						var gv: int = bytes_m[row_off + gx]
+						if gv == 1 or (gv >= 4 and gv <= 7):
+							draw_rect(Rect2(pad + float(gx) * ts_m * sx, pad + float(gy) * ts_m * sy, cw_px, ch_px), Color(0.28, 0.24, 0.22, 0.72), true)
+						elif gv == 2 or gv >= 8:
+							draw_rect(Rect2(pad + float(gx) * ts_m * sx, pad + float(gy) * ts_m * sy, cw_px, ch_px), Color(0.12, 0.48, 0.66, 0.78), true)
 
 	# Vignette 4 cạnh nhẹ giúp marker nổi bật mà vẫn sáng rõ
 	for vi in range(4):

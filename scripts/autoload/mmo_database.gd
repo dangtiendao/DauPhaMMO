@@ -530,10 +530,11 @@ func _register_volume1_open_world_zones() -> void:
 
 		# Đảm bảo mỗi bản đồ Quyển I có Cổng về Ô Thản Thành + Cổng sang vùng kế tiếp
 		var portals_out: Array = []
+		var p_home: Vector2 = _find_clear_portal_pos(zdef, Vector2(150.0, mh * 0.5), mw, mh)
 		portals_out.append({
 			"id": "portal_home_" + mid,
 			"label": "Về Ô Thản Thành",
-			"pos": [150.0, mh * 0.5],
+			"pos": [snappedf(p_home.x, 0.5), snappedf(p_home.y, 0.5)],
 			"radius": 72.0,
 			"target_zone": "mmo_o_than_thanh",
 			"target_spawn": [1280.0, 860.0],
@@ -541,10 +542,11 @@ func _register_volume1_open_world_zones() -> void:
 		})
 		var next_z: String = str(sp.get("next", ""))
 		if next_z != "":
+			var p_next: Vector2 = _find_clear_portal_pos(zdef, Vector2(mw - 150.0, mh * 0.5), mw, mh)
 			portals_out.append({
 				"id": "portal_next_" + mid,
 				"label": "Tiến Tới Vùng Tiếp Theo",
-				"pos": [mw - 150.0, mh * 0.5],
+				"pos": [snappedf(p_next.x, 0.5), snappedf(p_next.y, 0.5)],
 				"radius": 72.0,
 				"target_zone": next_z,
 				"target_spawn": [0.0, 0.0],
@@ -600,7 +602,6 @@ func _register_volume1_open_world_zones() -> void:
 
 
 const PROP_COLLIDER_RADII: Dictionary = {
-	"gate": 42.0,
 	"stele": 28.0,
 	"forge_cauldron": 30.0,
 	"ancient_altar": 36.0,
@@ -610,6 +611,7 @@ const PROP_COLLIDER_RADII: Dictionary = {
 	"bamboo": 20.0,
 	"boulder": 34.0,
 	"lantern": 14.0,
+	"stone_lantern": 18.0,
 	"pillar": 26.0,
 	"statue": 34.0,
 	"blood_pool_altar": 36.0,
@@ -620,22 +622,222 @@ const PROP_COLLIDER_RADII: Dictionary = {
 	"chest_closed": 22.0,
 	"chest_open": 22.0,
 	"bamboo_thicket": 38.0,
+	"bamboo_grove_cluster": 36.0,
+	"rock_outcrop_cluster": 34.0,
+	"volcanic_rock_outcrop": 34.0,
 	"city_wall_h": 42.0,
 	"city_wall_v": 34.0,
 	"cliff_rock_face": 44.0,
 	"cliff_corner": 44.0,
+	"cliff_forest": 44.0,
+	"cliff_desert": 44.0,
+	"cliff_volcanic": 44.0,
+	"cliff_glacial": 44.0,
+	"cliff_abyss": 44.0,
 	"waterfall_cliff": 46.0,
-	"ancient_dead_tree": 28.0
+	"ancient_dead_tree": 28.0,
+	"pavilion": 46.0,
+	"alchemy_house": 48.0,
+	"market_stall": 38.0,
+	"stone_fence": 30.0,
+	"citadel_main_keep": 64.0,
+	"fortress_watchtower": 38.0,
+	"mountain_peak_tall": 60.0,
+	"mountain_ridge_wide": 68.0,
+	"forest_canopy_cluster": 48.0
 }
+
+
+func _is_raw_point_blocked_in_zdef(zdef: Dictionary, pos: Vector2, mw: float, mh: float, radius: float = 20.0) -> bool:
+	if pos.x < 96.0 or pos.x > (mw - 96.0) or pos.y < 96.0 or pos.y > (mh - 96.0):
+		return true
+	var wg: Dictionary = _load_walk_grid_for_zone(str(zdef.get("id", "")), zdef)
+	if not wg.is_empty():
+		return _is_point_blocked_in_walk_grid(pos, wg, radius)
+	for bp_v in zdef.get("blocked_polys", []):
+		if bp_v is Dictionary:
+			var pts: PackedVector2Array = _parse_poly_pts((bp_v as Dictionary).get("pts", []))
+			if pts.size() >= 3 and _is_point_in_poly_expanded(pos, pts, _compute_poly_aabb(pts), radius):
+				return true
+	if (zdef.get("blocked_polys", []) as Array).is_empty():
+		for br in zdef.get("blocked_rects", []):
+			var rc: Rect2 = _parse_zone_rect((br as Dictionary).get("rect", [])) if br is Dictionary else _parse_zone_rect(br)
+			if rc.size.x > 1.0 and rc.grow(radius).has_point(pos):
+				return true
+	var bridge_rects: Array[Rect2] = []
+	for bg in zdef.get("bridges", []):
+		if bg is Dictionary:
+			var brc: Rect2 = _parse_zone_rect((bg as Dictionary).get("rect", []))
+			if brc.size.x > 1.0:
+				bridge_rects.append(brc)
+	for wp_v in zdef.get("water_polys", []):
+		if wp_v is Dictionary:
+			var pts_w: PackedVector2Array = _parse_poly_pts((wp_v as Dictionary).get("pts", []))
+			if pts_w.size() >= 3:
+				var aabb_w: Rect2 = _compute_poly_aabb(pts_w)
+				if _is_point_in_poly_expanded(pos, pts_w, aabb_w, radius):
+					var on_b: bool = false
+					for b_rc in bridge_rects:
+						if _bridge_walk_rect_for_water(aabb_w, b_rc, radius).has_point(pos):
+							on_b = true
+							break
+					if not on_b:
+						return true
+	return false
+
+
+func _is_pos_reachable_in_wg(zdef: Dictionary, pos: Vector2, mw: float, mh: float) -> bool:
+	var wg: Dictionary = _load_walk_grid_for_zone(str(zdef.get("id", "")), zdef)
+	if wg.is_empty():
+		return true
+	var cols: int = int(wg.get("cols", 0))
+	var rows: int = int(wg.get("rows", 0))
+	var ts: float = float(wg.get("tile_size", 16.0))
+	var bytes: PackedByteArray = wg["bytes"] as PackedByteArray
+	if cols <= 0 or rows <= 0 or bytes.size() < cols * rows:
+		return true
+	var dsp_arr: Array = zdef.get("default_spawn", [mw * 0.5, mh * 0.5])
+	var sx: int = clampi(int(float(dsp_arr[0]) / ts), 0, cols - 1)
+	var sy: int = clampi(int(float(dsp_arr[1]) / ts), 0, rows - 1)
+	var tx: int = clampi(int(pos.x / ts), 0, cols - 1)
+	var ty: int = clampi(int(pos.y / ts), 0, rows - 1)
+	if sx == tx and sy == ty:
+		return true
+	var visited := PackedByteArray()
+	visited.resize(cols * rows)
+	visited.fill(0)
+	var queue: Array[int] = [sy * cols + sx]
+	visited[sy * cols + sx] = 1
+	var head: int = 0
+	var tgt_idx: int = ty * cols + tx
+	while head < queue.size():
+		var cur: int = queue[head]
+		head += 1
+		if cur == tgt_idx:
+			return true
+		var cx: int = cur % cols
+		var cy: int = cur / cols
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx: int = cx + d.x
+			var ny: int = cy + d.y
+			if nx < 0 or nx >= cols or ny < 0 or ny >= rows:
+				continue
+			var nidx: int = ny * cols + nx
+			if visited[nidx] != 0:
+				continue
+			var tv: int = bytes[nidx]
+			if tv == 0 or tv == 3:
+				visited[nidx] = 1
+				queue.append(nidx)
+	return false
+
+
+func _find_clear_portal_pos(zdef: Dictionary, desired: Vector2, mw: float, mh: float) -> Vector2:
+	if not _is_raw_point_blocked_in_zdef(zdef, desired, mw, mh, 22.0) and _is_pos_reachable_in_wg(zdef, desired, mw, mh):
+		return desired
+	for raw_pt in zdef.get("portals", []):
+		if raw_pt is Dictionary:
+			var pa: Array = (raw_pt as Dictionary).get("pos", [])
+			if pa.size() >= 2:
+				var cand_p := Vector2(float(pa[0]), float(pa[1]))
+				if cand_p.distance_to(desired) < 420.0 and not _is_raw_point_blocked_in_zdef(zdef, cand_p, mw, mh, 20.0) and _is_pos_reachable_in_wg(zdef, cand_p, mw, mh):
+					return cand_p
+	for r_step in [64.0, 128.0, 192.0, 260.0]:
+		for ang_i in range(12):
+			var ang: float = float(ang_i) * (TAU / 12.0)
+			var cand := Vector2(
+				clampf(desired.x + cos(ang) * r_step, 116.0, mw - 116.0),
+				clampf(desired.y + sin(ang) * r_step, 116.0, mh - 116.0)
+			)
+			if not _is_raw_point_blocked_in_zdef(zdef, cand, mw, mh, 20.0) and _is_pos_reachable_in_wg(zdef, cand, mw, mh):
+				return cand
+	var dsp_arr: Array = zdef.get("default_spawn", [mw * 0.5, mh * 0.5])
+	return Vector2(float(dsp_arr[0]), float(dsp_arr[1]))
 
 
 func clear_zone_collider_cache(zone_id: String = "") -> void:
 	if zone_id == "":
 		_zone_colliders_cache.clear()
 		_zone_terrain_cache.clear()
+		_walk_grid_cache.clear()
 	else:
 		_zone_colliders_cache.erase(zone_id)
 		_zone_terrain_cache.erase(zone_id)
+		_walk_grid_cache.erase(zone_id)
+
+
+var _walk_grid_cache: Dictionary = {}
+
+
+func _resolve_walk_grid_id(zone_id: String, zdef: Dictionary) -> String:
+	var mem_src: String = str(zdef.get("memory_source_map_id", ""))
+	if mem_src != "":
+		return mem_src
+	if zone_id.begins_with("mem_") or zone_id.begins_with("story_") or zone_id.begins_with("tower_inst_") or zone_id.begins_with("bossrush_inst_") or zone_id.begins_with("arena_inst_") or zone_id.begins_with("guild_boss_") or zone_id.begins_with("territory_war_") or bool(zdef.get("is_instanced_dungeon", false)):
+		var bg_p: String = str(zdef.get("full_map_bg", ""))
+		if bg_p != "":
+			return bg_p.get_file().get_basename()
+	return zone_id
+
+
+func _compile_walk_grid_dict(raw_wg: Dictionary) -> Dictionary:
+	if raw_wg.is_empty():
+		return {}
+	var cols: int = int(raw_wg.get("cols", 0))
+	var rows: int = int(raw_wg.get("rows", 0))
+	var ts: float = float(raw_wg.get("tile_size", 32.0))
+	var rows_data: Array = raw_wg.get("rows_data", []) as Array
+	if cols <= 0 or rows <= 0 or ts <= 1.0 or rows_data.size() < rows:
+		return {}
+	var bytes := PackedByteArray()
+	bytes.resize(cols * rows)
+	for ry in range(rows):
+		var line_s: String = str(rows_data[ry])
+		var row_off: int = ry * cols
+		var limit_x: int = mini(cols, line_s.length())
+		for rx in range(limit_x):
+			var c_code: int = line_s.unicode_at(rx)
+			if c_code == 35: # '#'
+				bytes[row_off + rx] = 1
+			elif c_code == 126: # '~'
+				bytes[row_off + rx] = 2
+			elif c_code == 66: # 'B'
+				bytes[row_off + rx] = 3
+			elif c_code == 113: # 'q' solid TL
+				bytes[row_off + rx] = 4
+			elif c_code == 101: # 'e' solid TR
+				bytes[row_off + rx] = 5
+			elif c_code == 122: # 'z' solid BL
+				bytes[row_off + rx] = 6
+			elif c_code == 99: # 'c' solid BR
+				bytes[row_off + rx] = 7
+			elif c_code == 81: # 'Q' water TL
+				bytes[row_off + rx] = 8
+			elif c_code == 69: # 'E' water TR
+				bytes[row_off + rx] = 9
+			elif c_code == 90: # 'Z' water BL
+				bytes[row_off + rx] = 10
+			elif c_code == 67: # 'C' water BR
+				bytes[row_off + rx] = 11
+			else:
+				bytes[row_off + rx] = 0
+	return { "tile_size": ts, "cols": cols, "rows": rows, "bytes": bytes, "rows_data": rows_data }
+
+
+func _load_walk_grid_for_zone(zone_id: String, zdef: Dictionary) -> Dictionary:
+	if zdef.has("walk_grid") and zdef["walk_grid"] is Dictionary:
+		return _compile_walk_grid_dict(zdef["walk_grid"] as Dictionary)
+	var wg_id: String = _resolve_walk_grid_id(zone_id, zdef)
+	if wg_id == "":
+		return {}
+	if _walk_grid_cache.has(wg_id):
+		return _walk_grid_cache[wg_id] as Dictionary
+	var wg_path: String = "res://data/walk_grids/%s.json" % wg_id
+	var compiled: Dictionary = {}
+	if FileAccess.file_exists(wg_path):
+		compiled = _compile_walk_grid_dict(_load_json_dict(wg_path))
+	_walk_grid_cache[wg_id] = compiled
+	return compiled
 
 
 func _parse_zone_rect(raw: Variant) -> Rect2:
@@ -646,6 +848,83 @@ func _parse_zone_rect(raw: Variant) -> Rect2:
 		if arr.size() >= 4:
 			return Rect2(float(arr[0]), float(arr[1]), float(arr[2]), float(arr[3]))
 	return Rect2()
+
+
+func _parse_poly_pts(raw: Variant) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if not (raw is Array):
+		return out
+	for pt_v in (raw as Array):
+		if pt_v is Array and (pt_v as Array).size() >= 2:
+			out.append(Vector2(float((pt_v as Array)[0]), float((pt_v as Array)[1])))
+		elif pt_v is Vector2:
+			out.append(pt_v as Vector2)
+	return out
+
+
+func _compute_poly_aabb(pts: PackedVector2Array) -> Rect2:
+	if pts.is_empty():
+		return Rect2()
+	var min_v: Vector2 = pts[0]
+	var max_v: Vector2 = pts[0]
+	for i in range(1, pts.size()):
+		var p: Vector2 = pts[i]
+		min_v.x = minf(min_v.x, p.x)
+		min_v.y = minf(min_v.y, p.y)
+		max_v.x = maxf(max_v.x, p.x)
+		max_v.y = maxf(max_v.y, p.y)
+	return Rect2(min_v, max_v - min_v)
+
+
+func _is_point_in_poly_expanded(pos: Vector2, pts: PackedVector2Array, aabb: Rect2, margin: float) -> bool:
+	if pts.size() < 3:
+		return false
+	var exp_box := aabb.grow(margin)
+	if not exp_box.has_point(pos):
+		return false
+	if Geometry2D.is_point_in_polygon(pos, pts):
+		return true
+	if margin <= 0.0:
+		return false
+	var m2: float = margin * margin
+	var n: int = pts.size()
+	for i in range(n):
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[(i + 1) % n]
+		var cp: Vector2 = Geometry2D.get_closest_point_to_segment(pos, a, b)
+		if pos.distance_squared_to(cp) < m2:
+			return true
+	return false
+
+
+func _push_out_of_poly(pos: Vector2, pts: PackedVector2Array, aabb: Rect2, margin: float) -> Vector2:
+	if pts.size() < 3:
+		return pos
+	var exp_box := aabb.grow(margin)
+	if not exp_box.has_point(pos):
+		return pos
+	var inside: bool = Geometry2D.is_point_in_polygon(pos, pts)
+	var best_cp: Vector2 = pos
+	var best_d2: float = INF
+	var n: int = pts.size()
+	for i in range(n):
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[(i + 1) % n]
+		var cp: Vector2 = Geometry2D.get_closest_point_to_segment(pos, a, b)
+		var d2: float = pos.distance_squared_to(cp)
+		if d2 < best_d2:
+			best_d2 = d2
+			best_cp = cp
+	if not inside and best_d2 >= margin * margin:
+		return pos
+	var dir: Vector2 = (best_cp - pos) if inside else (pos - best_cp)
+	var d_len: float = dir.length()
+	if d_len < 0.001:
+		var center_v: Vector2 = aabb.get_center()
+		dir = (pos - center_v).normalized() if pos.distance_to(center_v) > 0.001 else Vector2(0.0, 1.0)
+	else:
+		dir /= d_len
+	return best_cp + dir * (margin + 0.5)
 
 
 func get_zone_terrain_obstacles(zone_id: String) -> Dictionary:
@@ -674,13 +953,230 @@ func get_zone_terrain_obstacles(zone_id: String) -> Dictionary:
 			var brc: Rect2 = _parse_zone_rect((bg as Dictionary).get("rect", []))
 			if brc.size.x > 1.0 and brc.size.y > 1.0:
 				bridges.append(brc)
+	var blocked_polys: Array = []
+	for bp_v in zdef.get("blocked_polys", []):
+		if bp_v is Dictionary:
+			var pts_b: PackedVector2Array = _parse_poly_pts((bp_v as Dictionary).get("pts", []))
+			if pts_b.size() >= 3:
+				blocked_polys.append({ "pts": pts_b, "aabb": _compute_poly_aabb(pts_b) })
+	var water_polys: Array = []
+	for wp_v in zdef.get("water_polys", []):
+		if wp_v is Dictionary:
+			var pts_w: PackedVector2Array = _parse_poly_pts((wp_v as Dictionary).get("pts", []))
+			if pts_w.size() >= 3:
+				water_polys.append({ "pts": pts_w, "aabb": _compute_poly_aabb(pts_w) })
+	var unmatched_blocked: Array[Rect2] = []
+	for b_rc in blocked:
+		var b_cent: Vector2 = b_rc.get_center()
+		var covered: bool = false
+		for bp_d in blocked_polys:
+			var bp_dict: Dictionary = bp_d as Dictionary
+			var pts_chk: PackedVector2Array = bp_dict["pts"] as PackedVector2Array
+			var aabb_chk: Rect2 = bp_dict["aabb"] as Rect2
+			if aabb_chk.intersects(b_rc) or _is_point_in_poly_expanded(b_cent, pts_chk, aabb_chk, 8.0):
+				covered = true
+				break
+		if not covered:
+			unmatched_blocked.append(b_rc)
 	var parsed: Dictionary = {
 		"blocked_rects": blocked,
+		"unmatched_blocked_rects": unmatched_blocked,
 		"water_rects": water,
-		"bridge_rects": bridges
+		"bridge_rects": bridges,
+		"blocked_polys": blocked_polys,
+		"water_polys": water_polys,
+		"walk_grid": _load_walk_grid_for_zone(zone_id, zdef)
 	}
 	_zone_terrain_cache[zone_id] = parsed
 	return parsed
+
+
+func _push_deep_cell_toward_walkable(pos: Vector2, start_x: int, start_y: int, bytes: PackedByteArray, cols: int, rows: int, ts: float, actor_radius: float) -> Vector2:
+	var visited: Dictionary = { start_y * cols + start_x: true }
+	var queue: Array[Vector2i] = [Vector2i(start_x, start_y)]
+	var head: int = 0
+	while head < queue.size() and head < 480:
+		var c: Vector2i = queue[head]
+		head += 1
+		var cval: int = bytes[c.y * cols + c.x]
+		if cval == 0 or cval == 3:
+			var target_c := Vector2((float(c.x) + 0.5) * ts, (float(c.y) + 0.5) * ts)
+			var push_extra: float = maxf(0.0, actor_radius + 0.5 - ts * 0.5)
+			var out_p := target_c
+			var blk_l: bool = c.x > 0 and bytes[c.y * cols + c.x - 1] != 0 and bytes[c.y * cols + c.x - 1] != 3
+			var blk_r: bool = c.x + 1 < cols and bytes[c.y * cols + c.x + 1] != 0 and bytes[c.y * cols + c.x + 1] != 3
+			var blk_u: bool = c.y > 0 and bytes[(c.y - 1) * cols + c.x] != 0 and bytes[(c.y - 1) * cols + c.x] != 3
+			var blk_d: bool = c.y + 1 < rows and bytes[(c.y + 1) * cols + c.x] != 0 and bytes[(c.y + 1) * cols + c.x] != 3
+			if blk_l and not blk_r:
+				out_p.x += push_extra
+			elif blk_r and not blk_l:
+				out_p.x -= push_extra
+			if blk_u and not blk_d:
+				out_p.y += push_extra
+			elif blk_d and not blk_u:
+				out_p.y -= push_extra
+			return out_p
+		for dir_v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx: int = c.x + dir_v.x
+			var ny: int = c.y + dir_v.y
+			if nx >= 0 and nx < cols and ny >= 0 and ny < rows:
+				var key: int = ny * cols + nx
+				if not visited.has(key):
+					visited[key] = true
+					queue.append(Vector2i(nx, ny))
+	return pos
+
+
+func _walk_grid_tri_closest_and_inside(val: int, rx0: float, ry0: float, ts: float, pos: Vector2) -> Vector3:
+	var tri_dir: int = (val - 4) % 4
+	var u: float = pos.x - rx0
+	var v: float = pos.y - ry0
+	var in_box: bool = u >= 0.0 and u <= ts and v >= 0.0 and v <= ts
+	var inside: bool = false
+	var v0: Vector2
+	var v1: Vector2
+	var v2: Vector2
+	if tri_dir == 0: # TL ◤
+		inside = in_box and (u + v <= ts)
+		v0 = Vector2(rx0, ry0)
+		v1 = Vector2(rx0 + ts, ry0)
+		v2 = Vector2(rx0, ry0 + ts)
+	elif tri_dir == 1: # TR ◥
+		inside = in_box and (u >= v)
+		v0 = Vector2(rx0, ry0)
+		v1 = Vector2(rx0 + ts, ry0)
+		v2 = Vector2(rx0 + ts, ry0 + ts)
+	elif tri_dir == 2: # BL ◣
+		inside = in_box and (v >= u)
+		v0 = Vector2(rx0, ry0)
+		v1 = Vector2(rx0 + ts, ry0 + ts)
+		v2 = Vector2(rx0, ry0 + ts)
+	else: # BR ◢
+		inside = in_box and (u + v >= ts)
+		v0 = Vector2(rx0 + ts, ry0)
+		v1 = Vector2(rx0 + ts, ry0 + ts)
+		v2 = Vector2(rx0, ry0 + ts)
+	var cp0: Vector2 = Geometry2D.get_closest_point_to_segment(pos, v0, v1)
+	var cp1: Vector2 = Geometry2D.get_closest_point_to_segment(pos, v1, v2)
+	var cp2: Vector2 = Geometry2D.get_closest_point_to_segment(pos, v2, v0)
+	var best_cp: Vector2 = cp0
+	var best_d2: float = pos.distance_squared_to(cp0)
+	var d1: float = pos.distance_squared_to(cp1)
+	if d1 < best_d2:
+		best_d2 = d1
+		best_cp = cp1
+	var d2: float = pos.distance_squared_to(cp2)
+	if d2 < best_d2:
+		best_cp = cp2
+	return Vector3(best_cp.x, best_cp.y, 1.0 if inside else 0.0)
+
+
+func _walk_grid_tri_hyp_push(val: int, rx0: float, ry0: float, ts: float, pos: Vector2, actor_radius: float) -> Vector2:
+	var tri_dir: int = (val - 4) % 4
+	var ha: Vector2
+	var hb: Vector2
+	var n_out: Vector2
+	const INV_SQRT2: float = 0.70710678
+	if tri_dir == 0: # TL -> push SE
+		ha = Vector2(rx0 + ts, ry0)
+		hb = Vector2(rx0, ry0 + ts)
+		n_out = Vector2(INV_SQRT2, INV_SQRT2)
+	elif tri_dir == 1: # TR -> push SW
+		ha = Vector2(rx0, ry0)
+		hb = Vector2(rx0 + ts, ry0 + ts)
+		n_out = Vector2(-INV_SQRT2, INV_SQRT2)
+	elif tri_dir == 2: # BL -> push NE
+		ha = Vector2(rx0, ry0)
+		hb = Vector2(rx0 + ts, ry0 + ts)
+		n_out = Vector2(INV_SQRT2, -INV_SQRT2)
+	else: # BR -> push NW
+		ha = Vector2(rx0 + ts, ry0)
+		hb = Vector2(rx0, ry0 + ts)
+		n_out = Vector2(-INV_SQRT2, -INV_SQRT2)
+	var hyp_cp: Vector2 = Geometry2D.get_closest_point_to_segment(pos, ha, hb)
+	return hyp_cp + n_out * (actor_radius + 0.5)
+
+
+func _push_out_of_walk_grid(pos: Vector2, wg: Dictionary, actor_radius: float) -> Vector2:
+	var cols: int = int(wg.get("cols", 0))
+	var rows: int = int(wg.get("rows", 0))
+	var ts: float = float(wg.get("tile_size", 32.0))
+	if cols <= 0 or rows <= 0:
+		return pos
+	var bytes: PackedByteArray = wg["bytes"] as PackedByteArray
+	var cur: Vector2 = pos
+	var r2: float = actor_radius * actor_radius
+	var ix0: int = maxi(0, int(floor((cur.x - actor_radius - ts * 0.5) / ts)))
+	var ix1: int = mini(cols - 1, int(floor((cur.x + actor_radius + ts * 0.5) / ts)))
+	var iy0: int = maxi(0, int(floor((cur.y - actor_radius - ts * 0.5) / ts)))
+	var iy1: int = mini(rows - 1, int(floor((cur.y + actor_radius + ts * 0.5) / ts)))
+	for iy in range(iy0, iy1 + 1):
+		var row_off: int = iy * cols
+		var ry0: float = float(iy) * ts
+		var ry1: float = ry0 + ts
+		for ix in range(ix0, ix1 + 1):
+			var val: int = bytes[row_off + ix]
+			if val == 0 or val == 3:
+				continue
+			var rx0: float = float(ix) * ts
+			if val >= 4:
+				var tri_q: Vector3 = _walk_grid_tri_closest_and_inside(val, rx0, ry0, ts, cur)
+				var cp_t := Vector2(tri_q.x, tri_q.y)
+				if tri_q.z > 0.5:
+					cur = _walk_grid_tri_hyp_push(val, rx0, ry0, ts, cur, actor_radius)
+				else:
+					var diff_t: Vector2 = cur - cp_t
+					var d2_t: float = diff_t.length_squared()
+					if d2_t < r2:
+						if d2_t > 0.0001:
+							cur = cp_t + (diff_t / sqrt(d2_t)) * (actor_radius + 0.5)
+						else:
+							cur = _walk_grid_tri_hyp_push(val, rx0, ry0, ts, cur, actor_radius)
+				continue
+			var rx1: float = rx0 + ts
+			var cp := Vector2(clampf(cur.x, rx0, rx1), clampf(cur.y, ry0, ry1))
+			var diff: Vector2 = cur - cp
+			var d2: float = diff.length_squared()
+			if d2 >= r2:
+				continue
+			if d2 > 0.0001:
+				cur = cp + (diff / sqrt(d2)) * (actor_radius + 0.5)
+			else:
+				cur = _push_deep_cell_toward_walkable(cur, ix, iy, bytes, cols, rows, ts, actor_radius)
+	return cur
+
+
+func _is_point_blocked_in_walk_grid(pos: Vector2, wg: Dictionary, actor_radius: float) -> bool:
+	var cols: int = int(wg.get("cols", 0))
+	var rows: int = int(wg.get("rows", 0))
+	var ts: float = float(wg.get("tile_size", 32.0))
+	if cols <= 0 or rows <= 0:
+		return false
+	var bytes: PackedByteArray = wg["bytes"] as PackedByteArray
+	var r2: float = actor_radius * actor_radius
+	var ix0: int = maxi(0, int(floor((pos.x - actor_radius) / ts)))
+	var ix1: int = mini(cols - 1, int(floor((pos.x + actor_radius) / ts)))
+	var iy0: int = maxi(0, int(floor((pos.y - actor_radius) / ts)))
+	var iy1: int = mini(rows - 1, int(floor((pos.y + actor_radius) / ts)))
+	for iy in range(iy0, iy1 + 1):
+		var row_off: int = iy * cols
+		var ry0: float = float(iy) * ts
+		var ry1: float = ry0 + ts
+		for ix in range(ix0, ix1 + 1):
+			var val: int = bytes[row_off + ix]
+			if val == 0 or val == 3:
+				continue
+			var rx0: float = float(ix) * ts
+			if val >= 4:
+				var tri_q: Vector3 = _walk_grid_tri_closest_and_inside(val, rx0, ry0, ts, pos)
+				if tri_q.z > 0.5 or pos.distance_squared_to(Vector2(tri_q.x, tri_q.y)) < r2:
+					return true
+				continue
+			var rx1: float = rx0 + ts
+			var cp := Vector2(clampf(pos.x, rx0, rx1), clampf(pos.y, ry0, ry1))
+			if pos.distance_squared_to(cp) < r2:
+				return true
+	return false
 
 
 func get_zone_colliders(zone_id: String) -> Array:
@@ -692,13 +1188,19 @@ func get_zone_colliders(zone_id: String) -> Array:
 		if not (pr is Dictionary):
 			continue
 		var ptype: String = str(pr.get("type", ""))
-		var rad: float = float(PROP_COLLIDER_RADII.get(ptype, 0.0))
-		if rad <= 0.0:
-			continue
 		var parr: Array = pr.get("pos", [])
 		if parr.size() < 2:
 			continue
-		out.append({ "pos": Vector2(float(parr[0]), float(parr[1])), "radius": rad, "type": ptype })
+		var pvec := Vector2(float(parr[0]), float(parr[1]))
+		if ptype == "gate":
+			# Archway: open walk-through center, solid left & right gate pillars
+			out.append({ "pos": pvec + Vector2(-48.0, 0.0), "radius": 14.0, "type": "gate_pillar" })
+			out.append({ "pos": pvec + Vector2(48.0, 0.0), "radius": 14.0, "type": "gate_pillar" })
+			continue
+		var rad: float = float(PROP_COLLIDER_RADII.get(ptype, 0.0))
+		if rad <= 0.0:
+			continue
+		out.append({ "pos": pvec, "radius": rad, "type": ptype })
 	_zone_colliders_cache[zone_id] = out
 	return out
 
@@ -737,7 +1239,8 @@ func _clamp_point_into_rect(pos: Vector2, rc: Rect2, inset: float = 0.0) -> Vect
 
 func _bridge_walk_rect_for_water(w_rc: Rect2, b_rc: Rect2, actor_radius: float) -> Rect2:
 	var pad: float = actor_radius + 4.0
-	if w_rc.size.x >= w_rc.size.y:
+	var b_is_vert: bool = b_rc.size.y >= b_rc.size.x if absf(b_rc.size.x - b_rc.size.y) > 8.0 else (w_rc.size.x >= w_rc.size.y)
+	if b_is_vert:
 		return Rect2(b_rc.position.x, b_rc.position.y - pad, b_rc.size.x, b_rc.size.y + pad * 2.0)
 	return Rect2(b_rc.position.x - pad, b_rc.position.y, b_rc.size.x + pad * 2.0, b_rc.size.y)
 
@@ -776,15 +1279,50 @@ func _resolve_water_vs_bridges(pos: Vector2, water_rects: Array, bridge_rects: A
 	return cur
 
 
-func resolve_prop_collisions(zone_id: String, pos: Vector2, actor_radius: float = 20.0) -> Vector2:
+func _resolve_water_polys_vs_bridges(pos: Vector2, water_polys: Array, bridge_rects: Array, actor_radius: float) -> Vector2:
+	var cur: Vector2 = pos
+	for wp_v in water_polys:
+		var wp: Dictionary = wp_v as Dictionary
+		var pts: PackedVector2Array = wp["pts"] as PackedVector2Array
+		var aabb: Rect2 = wp["aabb"] as Rect2
+		if not _is_point_in_poly_expanded(cur, pts, aabb, actor_radius):
+			continue
+		var on_bridge: bool = false
+		for b_v in bridge_rects:
+			if _bridge_walk_rect_for_water(aabb, b_v as Rect2, actor_radius).has_point(cur):
+				on_bridge = true
+				break
+		if on_bridge:
+			continue
+		var bank_pt: Vector2 = _push_out_of_poly(cur, pts, aabb, actor_radius)
+		var best_pt: Vector2 = bank_pt
+		var best_dist: float = cur.distance_to(bank_pt)
+		var rail_inset: float = minf(8.0, actor_radius * 0.4)
+		for b_v in bridge_rects:
+			var b_rc: Rect2 = _bridge_walk_rect_for_water(aabb, b_v as Rect2, actor_radius)
+			var clamped_b: Vector2 = _clamp_point_into_rect(cur, b_rc, rail_inset)
+			var d_b: float = cur.distance_to(clamped_b)
+			if d_b < best_dist:
+				best_dist = d_b
+				best_pt = clamped_b
+		cur = best_pt
+	return cur
+
+
+func resolve_prop_collisions(zone_id: String, pos: Vector2, actor_radius: float = 14.0) -> Vector2:
 	var cols: Array = get_zone_colliders(zone_id)
 	var terrain: Dictionary = get_zone_terrain_obstacles(zone_id)
+	var wg: Dictionary = terrain.get("walk_grid", {}) as Dictionary
+	var has_wg: bool = not wg.is_empty()
 	var blocked_rects: Array = terrain.get("blocked_rects", [])
+	var unmatched_blocked_rects: Array = terrain.get("unmatched_blocked_rects", [])
 	var water_rects: Array = terrain.get("water_rects", [])
+	var blocked_polys: Array = terrain.get("blocked_polys", [])
+	var water_polys: Array = terrain.get("water_polys", [])
 	var bridge_rects: Array = terrain.get("bridge_rects", [])
 	var cur: Vector2 = pos
-	if not cols.is_empty() or not blocked_rects.is_empty() or not water_rects.is_empty():
-		for _pass in range(2):
+	if has_wg or not cols.is_empty() or not blocked_rects.is_empty() or not water_rects.is_empty() or not blocked_polys.is_empty() or not water_polys.is_empty():
+		for _pass in range(4):
 			for c_v in cols:
 				var c: Dictionary = c_v as Dictionary
 				var cpos: Vector2 = c["pos"] as Vector2
@@ -795,22 +1333,34 @@ func resolve_prop_collisions(zone_id: String, pos: Vector2, actor_radius: float 
 					var dist: float = sqrt(dist_sq)
 					var push_dir: Vector2 = (diff / dist) if dist > 0.001 else Vector2(0.0, 1.0)
 					cur = cpos + push_dir * min_d
-			for b_v in blocked_rects:
-				cur = _push_out_of_rect(cur, b_v as Rect2, actor_radius)
-			if not water_rects.is_empty():
-				cur = _resolve_water_vs_bridges(cur, water_rects, bridge_rects, actor_radius)
+			if has_wg:
+				cur = _push_out_of_walk_grid(cur, wg, actor_radius)
+			else:
+				if not blocked_polys.is_empty():
+					for bp_v in blocked_polys:
+						var bp: Dictionary = bp_v as Dictionary
+						cur = _push_out_of_poly(cur, bp["pts"] as PackedVector2Array, bp["aabb"] as Rect2, actor_radius)
+					for ub_v in unmatched_blocked_rects:
+						cur = _push_out_of_rect(cur, ub_v as Rect2, actor_radius)
+				else:
+					for b_v in blocked_rects:
+						cur = _push_out_of_rect(cur, b_v as Rect2, actor_radius)
+				if not water_polys.is_empty():
+					cur = _resolve_water_polys_vs_bridges(cur, water_polys, bridge_rects, actor_radius)
+				elif not water_rects.is_empty():
+					cur = _resolve_water_vs_bridges(cur, water_rects, bridge_rects, actor_radius)
 	var bounds: Rect2 = get_zone_bounds(zone_id)
 	cur.x = clampf(cur.x, bounds.position.x, bounds.end.x)
 	cur.y = clampf(cur.y, bounds.position.y, bounds.end.y)
 	return cur
 
 
-func resolve_movement_segment(zone_id: String, from_pos: Vector2, to_pos: Vector2, actor_radius: float = 20.0) -> Vector2:
+func resolve_movement_segment(zone_id: String, from_pos: Vector2, to_pos: Vector2, actor_radius: float = 14.0) -> Vector2:
 	var delta: Vector2 = to_pos - from_pos
 	var dist: float = delta.length()
-	if dist <= 16.0:
+	if dist <= 10.0:
 		return resolve_prop_collisions(zone_id, to_pos, actor_radius)
-	var steps: int = clampi(int(ceil(dist / 16.0)), 2, 28)
+	var steps: int = clampi(int(ceil(dist / 10.0)), 2, 48)
 	var step_v: Vector2 = delta / float(steps)
 	var cur: Vector2 = from_pos
 	for _i in range(steps):
@@ -818,44 +1368,87 @@ func resolve_movement_segment(zone_id: String, from_pos: Vector2, to_pos: Vector
 	return cur
 
 
+func resolve_teleport_landing(zone_id: String, from_pos: Vector2, target_pos: Vector2, actor_radius: float = 14.0) -> Vector2:
+	var bounds: Rect2 = get_zone_bounds(zone_id)
+	var tgt := Vector2(clampf(target_pos.x, bounds.position.x, bounds.end.x), clampf(target_pos.y, bounds.position.y, bounds.end.y))
+	if not is_point_blocked(zone_id, tgt, actor_radius * 0.85):
+		return resolve_prop_collisions(zone_id, tgt, actor_radius)
+	var delta: Vector2 = from_pos - tgt
+	var dist: float = delta.length()
+	var steps: int = clampi(int(ceil(dist / 16.0)), 2, 24)
+	var back_dir: Vector2 = (delta / dist) if dist > 0.01 else Vector2.LEFT
+	var side_dir := Vector2(-back_dir.y, back_dir.x)
+	for i in range(1, steps + 1):
+		var base_p: Vector2 = tgt.lerp(from_pos, float(i) / float(steps))
+		for lat in [0.0, 28.0, -28.0]:
+			var cand: Vector2 = base_p + side_dir * lat
+			if not is_point_blocked(zone_id, cand, actor_radius * 0.85):
+				return resolve_prop_collisions(zone_id, cand, actor_radius)
+	return resolve_prop_collisions(zone_id, from_pos, actor_radius)
+
+
 func is_point_blocked(zone_id: String, pos: Vector2, actor_radius: float = 16.0) -> bool:
 	var bounds: Rect2 = get_zone_bounds(zone_id)
 	if not bounds.has_point(pos):
 		return true
 	var terrain: Dictionary = get_zone_terrain_obstacles(zone_id)
-	for b_v in terrain.get("blocked_rects", []):
-		var b_rc: Rect2 = b_v as Rect2
-		var exp_rc := Rect2(
-			b_rc.position.x - actor_radius,
-			b_rc.position.y - actor_radius,
-			b_rc.size.x + actor_radius * 2.0,
-			b_rc.size.y + actor_radius * 2.0
-		)
-		if exp_rc.has_point(pos):
+	var wg: Dictionary = terrain.get("walk_grid", {}) as Dictionary
+	if not wg.is_empty():
+		if _is_point_blocked_in_walk_grid(pos, wg, actor_radius):
 			return true
-	var bridge_rects: Array = terrain.get("bridge_rects", [])
-	for w_v in terrain.get("water_rects", []):
-		var w_rc: Rect2 = w_v as Rect2
-		var w_exp := Rect2(
-			w_rc.position.x - actor_radius,
-			w_rc.position.y - actor_radius,
-			w_rc.size.x + actor_radius * 2.0,
-			w_rc.size.y + actor_radius * 2.0
-		)
-		if w_exp.has_point(pos):
-			var on_b: bool = false
-			for bg_v in bridge_rects:
-				if _bridge_walk_rect_for_water(w_rc, bg_v as Rect2, actor_radius).has_point(pos):
-					on_b = true
-					break
-			if not on_b:
-				return true
+	else:
+		var blocked_polys: Array = terrain.get("blocked_polys", [])
+		if not blocked_polys.is_empty():
+			for bp_v in blocked_polys:
+				var bp: Dictionary = bp_v as Dictionary
+				if _is_point_in_poly_expanded(pos, bp["pts"] as PackedVector2Array, bp["aabb"] as Rect2, actor_radius):
+					return true
+			for ub_v in terrain.get("unmatched_blocked_rects", []):
+				var ub_rc: Rect2 = ub_v as Rect2
+				if ub_rc.grow(actor_radius).has_point(pos):
+					return true
+		else:
+			for b_v in terrain.get("blocked_rects", []):
+				var b_rc: Rect2 = b_v as Rect2
+				if b_rc.grow(actor_radius).has_point(pos):
+					return true
+		var bridge_rects: Array = terrain.get("bridge_rects", [])
+		var water_polys: Array = terrain.get("water_polys", [])
+		if not water_polys.is_empty():
+			for wp_v in water_polys:
+				var wp: Dictionary = wp_v as Dictionary
+				var aabb_w: Rect2 = wp["aabb"] as Rect2
+				if _is_point_in_poly_expanded(pos, wp["pts"] as PackedVector2Array, aabb_w, actor_radius):
+					var on_b: bool = false
+					for bg_v in bridge_rects:
+						if _bridge_walk_rect_for_water(aabb_w, bg_v as Rect2, actor_radius).has_point(pos):
+							on_b = true
+							break
+					if not on_b:
+						return true
+		else:
+			for w_v in terrain.get("water_rects", []):
+				var w_rc: Rect2 = w_v as Rect2
+				if w_rc.grow(actor_radius).has_point(pos):
+					var on_b: bool = false
+					for bg_v in bridge_rects:
+						if _bridge_walk_rect_for_water(w_rc, bg_v as Rect2, actor_radius).has_point(pos):
+							on_b = true
+							break
+					if not on_b:
+						return true
+	for c_v in get_zone_colliders(zone_id):
+		var c: Dictionary = c_v as Dictionary
+		var cpos: Vector2 = c["pos"] as Vector2
+		var min_d: float = float(c["radius"]) + actor_radius * 0.7
+		if pos.distance_squared_to(cpos) < min_d * min_d:
+			return true
 	return false
 
 
-func is_segment_clear(zone_id: String, from_pos: Vector2, to_pos: Vector2, actor_radius: float = 14.0) -> bool:
+func is_segment_clear(zone_id: String, from_pos: Vector2, to_pos: Vector2, actor_radius: float = 12.0) -> bool:
 	var dist: float = from_pos.distance_to(to_pos)
-	var samples: int = clampi(int(ceil(dist / 40.0)), 2, 24)
+	var samples: int = clampi(int(ceil(dist / 12.0)), 2, 96)
 	for i in range(1, samples):
 		var pt: Vector2 = from_pos.lerp(to_pos, float(i) / float(samples))
 		if is_point_blocked(zone_id, pt, actor_radius):
@@ -863,10 +1456,124 @@ func is_segment_clear(zone_id: String, from_pos: Vector2, to_pos: Vector2, actor
 	return true
 
 
+func _grid_bfs_waypoint(zone_id: String, wg: Dictionary, from_pos: Vector2, to_pos: Vector2) -> Vector2:
+	var cols: int = int(wg.get("cols", 0))
+	var rows: int = int(wg.get("rows", 0))
+	var ts: float = float(wg.get("tile_size", 32.0))
+	if cols <= 0 or rows <= 0:
+		return to_pos
+	var bytes: PackedByteArray = wg["bytes"] as PackedByteArray
+	var total: int = cols * rows
+	var oob_margin: int = maxi(1, int(ceil(96.0 / ts)))
+	var sx: int = clampi(int(from_pos.x / ts), oob_margin, cols - oob_margin - 1)
+	var sy: int = clampi(int(from_pos.y / ts), oob_margin, rows - oob_margin - 1)
+	var gx: int = clampi(int(to_pos.x / ts), oob_margin, cols - oob_margin - 1)
+	var gy: int = clampi(int(to_pos.y / ts), oob_margin, rows - oob_margin - 1)
+	var start_idx: int = sy * cols + sx
+	var goal_idx: int = gy * cols + gx
+
+	# Nudge start if sitting on a blocked or sloped edge cell
+	if bytes[start_idx] != 0 and bytes[start_idx] != 3:
+		var alt_s: Vector2 = resolve_prop_collisions(zone_id, from_pos, 14.0)
+		sx = clampi(int(alt_s.x / ts), oob_margin, cols - oob_margin - 1)
+		sy = clampi(int(alt_s.y / ts), oob_margin, rows - oob_margin - 1)
+		start_idx = sy * cols + sx
+
+	var parent := PackedInt32Array()
+	parent.resize(total)
+	parent.fill(-1)
+	parent[start_idx] = start_idx
+
+	var queue := PackedInt32Array([start_idx])
+	var head: int = 0
+	var best_idx: int = start_idx
+	var best_h2: float = float((gx - sx) * (gx - sx) + (gy - sy) * (gy - sy))
+	var found: bool = false
+
+	const DIRS_8: Array[Vector2i] = [
+		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)
+	]
+
+	while head < queue.size():
+		var cur_idx: int = queue[head]
+		head += 1
+		if cur_idx == goal_idx:
+			best_idx = goal_idx
+			found = true
+			break
+		var cx: int = cur_idx % cols
+		var cy: int = int(cur_idx / cols)
+		var h2: float = float((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy))
+		if h2 < best_h2:
+			best_h2 = h2
+			best_idx = cur_idx
+		for d_v in DIRS_8:
+			var nx: int = cx + d_v.x
+			var ny: int = cy + d_v.y
+			if nx < oob_margin or nx >= cols - oob_margin or ny < oob_margin or ny >= rows - oob_margin:
+				continue
+			var n_idx: int = ny * cols + nx
+			if parent[n_idx] != -1:
+				continue
+			var cv: int = bytes[n_idx]
+			if cv != 0 and cv != 3:
+				continue
+			if d_v.x != 0 and d_v.y != 0:
+				var o1: int = bytes[cy * cols + nx]
+				var o2: int = bytes[ny * cols + cx]
+				if (o1 != 0 and o1 != 3) or (o2 != 0 and o2 != 3):
+					continue
+			parent[n_idx] = cur_idx
+			queue.append(n_idx)
+
+	var end_idx: int = goal_idx if found else best_idx
+	if end_idx == start_idx:
+		return to_pos
+	var path_pts: Array[Vector2] = []
+	var trace: int = end_idx
+	var guard: int = 0
+	var edge_nudge: float = ts * 0.45 if ts <= 20.0 else 0.0
+	while trace != start_idx and trace >= 0 and guard < total:
+		var tx: int = trace % cols
+		var ty: int = int(trace / cols)
+		var pt_v := Vector2((float(tx) + 0.5) * ts, (float(ty) + 0.5) * ts)
+		if edge_nudge > 0.0:
+			var blk_l: bool = tx > 0 and (bytes[ty * cols + tx - 1] != 0 and bytes[ty * cols + tx - 1] != 3)
+			var blk_r: bool = tx + 1 < cols and (bytes[ty * cols + tx + 1] != 0 and bytes[ty * cols + tx + 1] != 3)
+			var blk_u: bool = ty > 0 and (bytes[(ty - 1) * cols + tx] != 0 and bytes[(ty - 1) * cols + tx] != 3)
+			var blk_d: bool = ty + 1 < rows and (bytes[(ty + 1) * cols + tx] != 0 and bytes[(ty + 1) * cols + tx] != 3)
+			if blk_l and not blk_r:
+				pt_v.x += edge_nudge
+			elif blk_r and not blk_l:
+				pt_v.x -= edge_nudge
+			if blk_u and not blk_d:
+				pt_v.y += edge_nudge
+			elif blk_d and not blk_u:
+				pt_v.y -= edge_nudge
+		path_pts.append(pt_v)
+		trace = parent[trace]
+		guard += 1
+	path_pts.reverse()
+	if path_pts.is_empty():
+		return to_pos
+	for k in range(path_pts.size() - 1, -1, -1):
+		var cand: Vector2 = path_pts[k]
+		if not is_point_blocked(zone_id, cand, 12.0) and is_segment_clear(zone_id, from_pos, cand, 10.0):
+			return cand
+	var first_wp: Vector2 = path_pts[0]
+	if is_point_blocked(zone_id, first_wp, 12.0):
+		first_wp = resolve_prop_collisions(zone_id, first_wp, 14.0)
+	return first_wp
+
+
 func get_navigation_waypoint(zone_id: String, from_pos: Vector2, to_pos: Vector2) -> Vector2:
 	if is_segment_clear(zone_id, from_pos, to_pos, 12.0):
 		return to_pos
 	var terrain: Dictionary = get_zone_terrain_obstacles(zone_id)
+	var wg: Dictionary = terrain.get("walk_grid", {}) as Dictionary
+	if not wg.is_empty():
+		return _grid_bfs_waypoint(zone_id, wg, from_pos, to_pos)
 	var bridge_rects: Array = terrain.get("bridge_rects", [])
 	var blocked_rects: Array = terrain.get("blocked_rects", [])
 	var candidates: Array = []
@@ -993,6 +1700,237 @@ func get_memory_preview_lines(chapter_id: String) -> Array:
 	return ["Hồi Ức Đấu Đế — %s" % str(ch.get("title", chapter_id))]
 
 
+const MEMORY_CHAPTER_START_MAP: Dictionary = {
+	"ch01": "ch01_tieu_gia",
+	"ch02": "ch02_ma_thu_son_mach",
+	"ch03": "ch03_thach_mac_thanh",
+	"ch04": "ch04_mac_gia_trang",
+	"ch05": "ch05_hem_nui_hac_phong",
+	"ch06": "ch06_noi_vien_ban_mon",
+	"ch07": "ch07_dinh_nui_chia_ly",
+	"ch08": "ch08_hoang_mac_van_phong",
+	"ch09": "ch09_tinh_van_cac",
+	"ch10": "ch10_viem_minh_chien_truong",
+	"ch11": "ch11_duoc_gioi_van_duoc_son"
+}
+
+
+func _resolve_instance_arena_bg(zone_id: String, base_tile: String) -> String:
+	var probe: String = (zone_id + " " + base_tile).to_lower()
+	if zone_id.begins_with("tower_inst_") or probe.find("magma") != -1 or probe.find("lava") != -1 or probe.find("volcanic") != -1:
+		return "res://assets/sprites/maps/arena_tower_magma.png"
+	if zone_id.begins_with("bossrush_inst_") or probe.find("lotus") != -1 or probe.find("blood") != -1 or probe.find("void") != -1 or probe.find("hac_giac") != -1:
+		return "res://assets/sprites/maps/arena_lotus_void.png"
+	if zone_id.begins_with("arena_inst_") or probe.find("yunlan") != -1 or probe.find("bamboo") != -1 or probe.find("frost") != -1:
+		return "res://assets/sprites/maps/arena_yunlan_duel.png"
+	if zone_id.begins_with("guild_boss_") or zone_id.begins_with("territory_war_") or probe.find("de_do") != -1 or probe.find("courtyard") != -1 or probe.find("sand") != -1:
+		return "res://assets/sprites/maps/arena_imperial_palace.png"
+	if zone_id.begins_with("mem_"):
+		return "res://assets/sprites/maps/arena_memory_stele.png"
+	return "res://assets/sprites/maps/arena_ancient_sanctum.png"
+
+
+func _get_instance_arena_collision_spec(bg_path: String) -> Dictionary:
+	if bg_path.find("arena_tower_magma") != -1:
+		return {
+			"blocked_polys": [
+				{ "kind": "cliff", "label": "Núi Dung Nham Tây Bắc", "pts": [[72, 72], [320, 72], [250, 128], [152, 165], [135, 305], [72, 330]] },
+				{ "kind": "cliff", "label": "Vách Đá Bắc Tây", "pts": [[320, 72], [615, 72], [615, 130], [320, 130]] },
+				{ "kind": "cliff", "label": "Vách Đá Đông Bắc", "pts": [[825, 72], [1368, 72], [1368, 255], [1285, 220], [1195, 138], [825, 138]] },
+				{ "kind": "cliff", "label": "Vách Dung Nham Tây Nam", "pts": [[72, 605], [162, 632], [148, 755], [270, 815], [335, 888], [72, 888]] },
+				{ "kind": "cliff", "label": "Vách Đá Đông Nam", "pts": [[1280, 565], [1368, 565], [1368, 888], [840, 888], [840, 825], [1205, 812], [1285, 740]] }
+			],
+			"water_polys": []
+		}
+	if bg_path.find("arena_lotus_void") != -1:
+		return {
+			"blocked_polys": [
+				{ "kind": "cliff", "label": "Vách Đá Tây Bắc", "pts": [[72, 72], [350, 72], [290, 135], [150, 270], [72, 315]] },
+				{ "kind": "cliff", "label": "Vách Đá Đông Bắc", "pts": [[1065, 72], [1368, 72], [1368, 285], [1285, 255], [1190, 145], [1065, 122]] },
+				{ "kind": "cliff", "label": "Vách Đá Tây Nam", "pts": [[72, 635], [152, 655], [275, 795], [345, 888], [72, 888]] },
+				{ "kind": "cliff", "label": "Vách Đá Đông Nam", "pts": [[1125, 610], [1270, 595], [1368, 620], [1368, 888], [1035, 888], [1065, 770], [1105, 665]] }
+			],
+			"water_polys": []
+		}
+	if bg_path.find("arena_yunlan_duel") != -1:
+		return {
+			"blocked_polys": [
+				{ "kind": "cliff", "label": "Đá Băng Tây Bắc", "pts": [[72, 72], [315, 72], [278, 126], [168, 145], [115, 225], [72, 240]] },
+				{ "kind": "cliff", "label": "Vách Băng Đông Bắc", "pts": [[1055, 72], [1368, 72], [1368, 300], [1275, 250], [1220, 138], [1055, 122]] },
+				{ "kind": "cliff", "label": "Thạch Đài Tây Nam", "pts": [[72, 650], [162, 675], [175, 765], [260, 825], [275, 888], [72, 888]] },
+				{ "kind": "cliff", "label": "Vách Đá Đông Nam", "pts": [[1135, 680], [1295, 665], [1368, 690], [1368, 888], [1095, 888], [1120, 795]] }
+			],
+			"water_polys": []
+		}
+	if bg_path.find("arena_imperial_palace") != -1:
+		return {
+			"blocked_polys": [
+				{ "kind": "cliff", "label": "Sơn Thạch Tây Bắc", "pts": [[72, 72], [355, 72], [295, 128], [162, 152], [132, 285], [72, 315]] },
+				{ "kind": "cliff", "label": "Trúc Lâm Đông Bắc", "pts": [[925, 72], [1368, 72], [1368, 300], [1265, 285], [1235, 142], [925, 118]] },
+				{ "kind": "cliff", "label": "Sơn Lâm Tây Nam", "pts": [[72, 665], [155, 695], [168, 765], [210, 825], [330, 888], [72, 888]] },
+				{ "kind": "cliff", "label": "Sơn Lâm Đông Nam", "pts": [[1165, 680], [1368, 665], [1368, 888], [975, 888], [1060, 825]] }
+			],
+			"water_polys": []
+		}
+	if bg_path.find("arena_memory_stele") != -1:
+		return {
+			"blocked_polys": [
+				{ "kind": "cliff", "label": "Vách Cổ Tây Bắc", "pts": [[72, 72], [320, 72], [275, 128], [158, 152], [128, 302], [72, 325]] },
+				{ "kind": "cliff", "label": "Vách Cổ Đông Bắc", "pts": [[1095, 72], [1368, 72], [1368, 305], [1278, 305], [1145, 212], [1095, 130]] },
+				{ "kind": "cliff", "label": "Rừng Trúc Tây Nam", "pts": [[72, 610], [156, 645], [162, 755], [225, 825], [320, 888], [72, 888]] },
+				{ "kind": "cliff", "label": "Vách Cổ Đông Nam", "pts": [[1280, 560], [1368, 560], [1368, 888], [1070, 888], [1165, 818], [1282, 735]] }
+			],
+			"water_polys": []
+		}
+	if bg_path.find("arena_ancient_sanctum") != -1:
+		return {
+			"blocked_polys": [
+				{ "kind": "cliff", "label": "Vách Tinh Vân Tây Bắc", "pts": [[72, 72], [320, 72], [275, 136], [152, 245], [72, 295]] },
+				{ "kind": "cliff", "label": "Vách Tinh Vân Đông Bắc", "pts": [[1065, 72], [1368, 72], [1368, 285], [1242, 222], [1158, 130], [1065, 118]] },
+				{ "kind": "cliff", "label": "Vách Tinh Vân Tây Nam", "pts": [[72, 650], [150, 695], [260, 825], [330, 888], [72, 888]] },
+				{ "kind": "cliff", "label": "Vách Tinh Vân Đông Nam", "pts": [[1155, 720], [1368, 690], [1368, 888], [1045, 888], [1105, 818]] }
+			],
+			"water_polys": [
+				{ "water_type": "void", "pts": [[1240, 320], [1368, 320], [1368, 645], [1240, 645], [1220, 520], [1225, 420]] }
+			]
+		}
+	return {}
+
+
+func _apply_instance_arena_colliders(zdef: Dictionary) -> Dictionary:
+	var bg: String = str(zdef.get("full_map_bg", ""))
+	var col_spec: Dictionary = _get_instance_arena_collision_spec(bg)
+	if col_spec.has("blocked_polys"):
+		zdef["blocked_polys"] = (col_spec["blocked_polys"] as Array).duplicate(true)
+	if col_spec.has("water_polys"):
+		zdef["water_polys"] = (col_spec["water_polys"] as Array).duplicate(true)
+	if bg.find("arena_imperial_palace") != -1:
+		zdef["default_spawn"] = [440, 480]
+		for sp_v in zdef.get("spawns", []):
+			if sp_v is Dictionary:
+				var sp_d: Dictionary = sp_v as Dictionary
+				var sp_pos: Array = sp_d.get("pos", [])
+				if sp_pos.size() >= 2 and absf(float(sp_pos[0]) - 1040.0) < 32.0:
+					sp_d["pos"] = [1100, float(sp_pos[1])]
+	return zdef
+
+
+func resolve_memory_entry_map_id(chapter_or_arc_id: String) -> String:
+	if chapter_or_arc_id == "":
+		return ""
+	if world_maps_by_id.has(chapter_or_arc_id):
+		return chapter_or_arc_id
+	if MEMORY_CHAPTER_START_MAP.has(chapter_or_arc_id):
+		var m0: String = str(MEMORY_CHAPTER_START_MAP[chapter_or_arc_id])
+		if world_maps_by_id.has(m0):
+			return m0
+	if chapter_or_arc_id.begins_with("arc"):
+		var arc_num: int = int(chapter_or_arc_id.substr(3))
+		var ch_map: Array[String] = [
+			"", "ch01", "ch02", "ch03", "ch04", "ch04",
+			"ch05", "ch06", "ch06", "ch07",
+			"ch08", "ch08", "ch08",
+			"ch09", "ch09", "ch09",
+			"ch10", "ch10", "ch10",
+			"ch11", "ch11"
+		]
+		if arc_num >= 1 and arc_num < ch_map.size():
+			var mapped_ch: String = ch_map[arc_num]
+			var m1: String = str(MEMORY_CHAPTER_START_MAP.get(mapped_ch, ""))
+			if m1 != "" and world_maps_by_id.has(m1):
+				return m1
+	return ""
+
+
+func _infer_memory_chapter_for_world_map(map_id: String) -> String:
+	var ch_prefix: String = map_id.substr(0, 4) if map_id.length() >= 4 and map_id.begins_with("ch") else ""
+	var ch_to_arc: Dictionary = {
+		"ch01": "arc01", "ch02": "arc02", "ch03": "arc03", "ch04": "arc05",
+		"ch05": "arc06", "ch06": "arc08", "ch07": "arc09", "ch08": "arc12",
+		"ch09": "arc14", "ch10": "arc16", "ch11": "arc20"
+	}
+	var cand_arc: String = str(ch_to_arc.get(ch_prefix, ""))
+	if cand_arc != "" and not get_memory_chapter_def(cand_arc).is_empty():
+		return cand_arc
+	if ch_prefix != "" and not get_memory_chapter_def(ch_prefix).is_empty():
+		return ch_prefix
+	return ""
+
+
+func build_world_map_memory_instance_def(full_zone_id: String, group_key: String, map_id: String) -> Dictionary:
+	if not world_maps_by_id.has(map_id):
+		return {}
+	var zdef: Dictionary = (world_maps_by_id[map_id] as Dictionary).duplicate(true)
+	var mem_ch_id: String = _infer_memory_chapter_for_world_map(map_id)
+	zdef["id"] = full_zone_id
+	zdef["memory_source_map_id"] = map_id
+	zdef["memory_chapter_id"] = mem_ch_id
+	zdef["is_memory_instance"] = true
+	zdef["zone_type"] = "safe"
+	zdef["zone_badge"] = "Kính Hồi Ức · Chuỗi Phó Bản Tổ Đội (Cấm PK)"
+	zdef["max_players_per_channel"] = 4
+	if not zdef.has("sub_zones") and zdef.has("zones"):
+		zdef["sub_zones"] = zdef["zones"]
+
+	var sz: Array = zdef.get("size", [2048, 1152])
+	var mw: float = float(sz[0]) if sz.size() >= 2 else 2048.0
+	var mh: float = float(sz[1]) if sz.size() >= 2 else 1152.0
+
+	var rewritten_portals: Array = []
+	var has_home_exit: bool = false
+	for raw_pt in zdef.get("portals", []):
+		if not (raw_pt is Dictionary):
+			continue
+		var pt: Dictionary = (raw_pt as Dictionary).duplicate(true)
+		var target_m: String = str(pt.get("target_zone", pt.get("target_map", "")))
+		if target_m == "mmo_o_than_thanh":
+			has_home_exit = true
+			pt["target_zone"] = target_m
+		elif target_m != "" and world_maps_by_id.has(target_m):
+			pt["target_zone"] = "mem_inst_%s__%s" % [group_key, target_m]
+			var tgt_def: Dictionary = world_maps_by_id[target_m] as Dictionary
+			if not pt.has("target_spawn"):
+				pt["target_spawn"] = tgt_def.get("default_spawn", [340, 480])
+			if not pt.has("label") or str(pt.get("label", "")) == "":
+				pt["label"] = str(tgt_def.get("name", target_m)).split(" —")[0]
+		pt["radius"] = float(pt.get("radius", 72.0))
+		if str(pt.get("color_hex", "")) == "":
+			pt["color_hex"] = "#80ED99"
+		rewritten_portals.append(pt)
+
+	if not has_home_exit:
+		var dsp: Array = zdef.get("default_spawn", [mw * 0.5, mh * 0.5])
+		var ex_x: float = clampf(float(dsp[0]) - 135.0, 130.0, mw - 130.0)
+		var ex_y: float = clampf(float(dsp[1]), 130.0, mh - 130.0)
+		rewritten_portals.append({
+			"id": "portal_exit_memory_" + map_id,
+			"label": "Rời Kính Hồi Ức Về Ô Thản Thành",
+			"pos": [ex_x, ex_y],
+			"radius": 72.0,
+			"target_zone": "mmo_o_than_thanh",
+			"target_spawn": [940.0, 660.0],
+			"color_hex": "#70D6FF"
+		})
+	zdef["portals"] = rewritten_portals
+
+	var fixed_spawns: Array = []
+	for raw_sp in zdef.get("spawns", []):
+		if not (raw_sp is Dictionary):
+			continue
+		var sp_c: Dictionary = (raw_sp as Dictionary).duplicate(true)
+		var eid: String = str(sp_c.get("enemy_id", ""))
+		if eid == "" or not enemies_by_id.has(eid):
+			continue
+		var edef: Dictionary = enemies_by_id[eid] as Dictionary
+		if bool(sp_c.get("is_boss", false)) or bool(edef.get("is_boss", false)) or eid.ends_with("_boss"):
+			sp_c["is_world_boss"] = true
+			sp_c["is_memory_boss"] = true
+			sp_c["memory_chapter_id"] = mem_ch_id
+		fixed_spawns.append(sp_c)
+	zdef["spawns"] = fixed_spawns
+	return zdef
+
+
 func build_memory_instance_zone_def(chapter_id: String) -> Dictionary:
 	var ch: Dictionary = get_memory_chapter_def(chapter_id)
 	if ch.is_empty():
@@ -1000,7 +1938,7 @@ func build_memory_instance_zone_def(chapter_id: String) -> Dictionary:
 	var boss_id: String = str(ch.get("boss_id", "gia_liet_ao_boss"))
 	var bdef: Dictionary = get_enemy_def(boss_id)
 	var bname: String = str(bdef.get("name", boss_id))
-	return {
+	return _apply_instance_arena_colliders({
 		"id": "mem_" + str(ch["id"]),
 		"memory_chapter_id": str(ch["id"]),
 		"is_memory_instance": true,
@@ -1012,6 +1950,7 @@ func build_memory_instance_zone_def(chapter_id: String) -> Dictionary:
 		"size": [1440, 960],
 		"ambient_hex": "#c4cbe4",
 		"base_tile": str(ch.get("tile", "res://assets/sprites/tiles/arena_violet.png")),
+		"full_map_bg": _resolve_instance_arena_bg("mem_" + str(ch["id"]), str(ch.get("tile", ""))),
 		"default_spawn": [340, 480],
 		"sub_zones": [
 			{
@@ -1057,7 +1996,7 @@ func build_memory_instance_zone_def(chapter_id: String) -> Dictionary:
 				"color_hex": "#70D6FF"
 			}
 		]
-	}
+	})
 
 
 func get_enemy_def(enemy_id: String) -> Dictionary:
@@ -1357,8 +2296,16 @@ func get_boss_hazard_profile(enemy_id: String) -> Dictionary:
 func get_zone_def(zone_id: String) -> Dictionary:
 	if zone_id.begins_with("mem_inst_"):
 		var sep_i: int = zone_id.find("__")
-		var ch_id: String = zone_id.substr(sep_i + 2) if sep_i >= 0 else "ch01"
-		var zd: Dictionary = build_memory_instance_zone_def(ch_id)
+		var group_key: String = zone_id.substr(9, sep_i - 9) if sep_i > 9 else "p0"
+		var suffix_id: String = zone_id.substr(sep_i + 2) if sep_i >= 0 else "ch01"
+		if world_maps_by_id.has(suffix_id):
+			return build_world_map_memory_instance_def(zone_id, group_key, suffix_id)
+		var mapped_entry: String = resolve_memory_entry_map_id(suffix_id)
+		if mapped_entry != "" and world_maps_by_id.has(mapped_entry):
+			var zd_chain: Dictionary = build_world_map_memory_instance_def(zone_id, group_key, mapped_entry)
+			zd_chain["memory_chapter_id"] = suffix_id
+			return zd_chain
+		var zd: Dictionary = build_memory_instance_zone_def(suffix_id)
 		zd["id"] = zone_id
 		zd["zone_badge"] = "Phó Bản Hồi Ức Riêng Tổ Đội (Cấm PK)"
 		return zd
@@ -1384,7 +2331,7 @@ func get_zone_def(zone_id: String) -> Dictionary:
 
 
 func build_tower_instance_zone_def(zone_id: String) -> Dictionary:
-	return {
+	return _apply_instance_arena_colliders({
 		"id": zone_id,
 		"is_instanced_dungeon": true,
 		"is_tower_instance": true,
@@ -1396,6 +2343,7 @@ func build_tower_instance_zone_def(zone_id: String) -> Dictionary:
 		"size": [1440, 960],
 		"ambient_hex": "#e8b9a0",
 		"base_tile": "res://assets/sprites/tiles/thien_phan_magma.png",
+		"full_map_bg": _resolve_instance_arena_bg(zone_id, "thien_phan_magma"),
 		"default_spawn": [340, 480],
 		"sub_zones": [
 			{
@@ -1431,11 +2379,11 @@ func build_tower_instance_zone_def(zone_id: String) -> Dictionary:
 				"color_hex": "#FF9F1C"
 			}
 		]
-	}
+	})
 
 
 func build_boss_rush_instance_zone_def(zone_id: String) -> Dictionary:
-	return {
+	return _apply_instance_arena_colliders({
 		"id": zone_id,
 		"is_instanced_dungeon": true,
 		"is_boss_rush_instance": true,
@@ -1447,6 +2395,7 @@ func build_boss_rush_instance_zone_def(zone_id: String) -> Dictionary:
 		"size": [1440, 960],
 		"ambient_hex": "#cab8e8",
 		"base_tile": "res://assets/sprites/tiles/yeu_hoa_lotus_sea.png",
+		"full_map_bg": _resolve_instance_arena_bg(zone_id, "yeu_hoa_lotus_sea"),
 		"default_spawn": [340, 480],
 		"sub_zones": [
 			{
@@ -1481,11 +2430,11 @@ func build_boss_rush_instance_zone_def(zone_id: String) -> Dictionary:
 				"color_hex": "#C77DFF"
 			}
 		]
-	}
+	})
 
 
 func build_arena_instance_zone_def(zone_id: String) -> Dictionary:
-	return {
+	return _apply_instance_arena_colliders({
 		"id": zone_id,
 		"is_instanced_dungeon": true,
 		"is_arena_instance": true,
@@ -1497,6 +2446,7 @@ func build_arena_instance_zone_def(zone_id: String) -> Dictionary:
 		"size": [1440, 960],
 		"ambient_hex": "#d4e4f7",
 		"base_tile": "res://assets/sprites/tiles/yunlan_marble.png",
+		"full_map_bg": _resolve_instance_arena_bg(zone_id, "yunlan_marble"),
 		"default_spawn": [360, 480],
 		"sub_zones": [
 			{
@@ -1521,11 +2471,11 @@ func build_arena_instance_zone_def(zone_id: String) -> Dictionary:
 		],
 		"spawns": [],
 		"portals": []
-	}
+	})
 
 
 func build_guild_boss_zone_def(zone_id: String) -> Dictionary:
-	return {
+	return _apply_instance_arena_colliders({
 		"id": zone_id,
 		"is_instanced_dungeon": true,
 		"is_guild_boss_instance": true,
@@ -1538,7 +2488,8 @@ func build_guild_boss_zone_def(zone_id: String) -> Dictionary:
 		"size": [1440, 960],
 		"ambient_hex": "#d9c2e8",
 		"base_tile": "res://assets/sprites/tiles/de_do_palace.png",
-		"default_spawn": [320, 480],
+		"full_map_bg": _resolve_instance_arena_bg(zone_id, "de_do_palace"),
+		"default_spawn": [440, 480],
 		"sub_zones": [
 			{
 				"rect": [200, 140, 1040, 680],
@@ -1573,7 +2524,7 @@ func build_guild_boss_zone_def(zone_id: String) -> Dictionary:
 				"color_hex": "#C77DFF"
 			}
 		]
-	}
+	})
 
 
 func get_npc_def_in_zone(zone_id: String, npc_id: String) -> Dictionary:
@@ -1615,7 +2566,7 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 	var hp_val: float = float(bdef.get("max_hp", float(ch_def.get("hp_scale", 1200.0)) * 0.72))
 	var atk_val: float = float(bdef.get("atk", float(ch_def.get("atk_scale", 15.0)) * 0.85))
 	var clean_q_title: String = StoryQuestDirector.strip_quest_number_prefix(str(plan.get("title", quest_id)))
-	return {
+	return _apply_instance_arena_colliders({
 		"id": "story_" + quest_id,
 		"story_quest_id": quest_id,
 		"is_story_instance": true,
@@ -1629,6 +2580,7 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 		"size": [1440, 960],
 		"ambient_hex": "#c4cbe4",
 		"base_tile": str(ch_def.get("tile", "res://assets/sprites/tiles/arena_violet.png")),
+		"full_map_bg": _resolve_instance_arena_bg("story_" + quest_id, str(ch_def.get("tile", ""))),
 		"default_spawn": [340, 480],
 		"sub_zones": [
 			{
@@ -1674,13 +2626,16 @@ func build_story_boss_zone_def(quest_id: String) -> Dictionary:
 				"color_hex": "#70D6FF"
 			}
 		]
-	}
+	})
 
 
 func has_zone(zone_id: String) -> bool:
 	if zone_id.begins_with("mem_inst_"):
 		var sep_i: int = zone_id.find("__")
-		return sep_i >= 0 and not get_memory_chapter_def(zone_id.substr(sep_i + 2)).is_empty()
+		if sep_i < 0:
+			return false
+		var suffix_id: String = zone_id.substr(sep_i + 2)
+		return world_maps_by_id.has(suffix_id) or resolve_memory_entry_map_id(suffix_id) != "" or not get_memory_chapter_def(suffix_id).is_empty()
 	if zone_id.begins_with("mem_"):
 		return not get_memory_chapter_def(zone_id.substr(4)).is_empty()
 	if zone_id.begins_with("story_"):
@@ -2365,7 +3320,7 @@ func build_territory_war_zone_def(zone_id: String) -> Dictionary:
 		var cand_tile: String = str(lz.get("base_tile", ""))
 		if cand_tile != "":
 			tile_path = cand_tile
-	return {
+	return _apply_instance_arena_colliders({
 		"id": zone_id,
 		"territory_id": str(tdef.get("id", tid)),
 		"volume": vol_n,
@@ -2380,7 +3335,8 @@ func build_territory_war_zone_def(zone_id: String) -> Dictionary:
 		"size": [1440, 960],
 		"ambient_hex": "#d8c8e8",
 		"base_tile": tile_path,
-		"default_spawn": [320, 480],
+		"full_map_bg": _resolve_instance_arena_bg(zone_id, tile_path),
+		"default_spawn": [440, 480],
 		"sub_zones": [
 			{
 				"rect": [200, 140, 1040, 680],
@@ -2415,7 +3371,7 @@ func build_territory_war_zone_def(zone_id: String) -> Dictionary:
 				"color_hex": col_hex
 			}
 		]
-	}
+	})
 
 
 func get_avatar_frame_def(frame_id: String) -> Dictionary:

@@ -1252,7 +1252,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 		"melee_burst":
 			if skill_id == "bat_cuc_bang":
 				vfx_type = "bat_cuc_bang"
-				var step_p: Vector2 = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, prof.pos + dir * 92.0, 20.0)
+				var step_p: Vector2 = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, prof.pos + dir * 92.0, 14.0)
 				prof.pos = step_p
 				center = prof.pos + dir * 48.0
 				poise_val = 48.0
@@ -1264,7 +1264,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			vfx_type = "flame_dash"
 			has_trail = true
 			start_pos = prof.pos
-			end_pos = MmoDatabase.resolve_movement_segment(prof.zone_id, start_pos, prof.pos + dir * (225.0 * dash_mult), 20.0)
+			end_pos = MmoDatabase.resolve_movement_segment(prof.zone_id, start_pos, prof.pos + dir * (225.0 * dash_mult), 14.0)
 			prof.pos = end_pos
 			center = start_pos.lerp(end_pos, 0.5)
 			hit_centers = [start_pos.lerp(end_pos, 0.35), end_pos]
@@ -1298,7 +1298,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			poise_val = 54.0
 		"wing_cyclone":
 			vfx_type = "wing_cyclone"
-			var lunge_p: Vector2 = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, prof.pos + dir * 175.0, 20.0)
+			var lunge_p: Vector2 = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, prof.pos + dir * 175.0, 14.0)
 			prof.pos = lunge_p
 			center = prof.pos
 			el_col = "#C77DFF"
@@ -1329,7 +1329,7 @@ func _execute_skill_def(prof: PlayerProfile, sdef: Dictionary, aim_dir: Vector2)
 			vfx_type = "thunder_blink"
 			has_trail = true
 			start_pos = prof.pos
-			end_pos = MmoDatabase.resolve_movement_segment(prof.zone_id, start_pos, prof.pos + dir * 280.0, 20.0)
+			end_pos = MmoDatabase.resolve_teleport_landing(prof.zone_id, start_pos, prof.pos + dir * 280.0, 14.0)
 			prof.pos = end_pos
 			center = start_pos.lerp(end_pos, 0.5)
 			hit_centers = [start_pos.lerp(end_pos, 0.35), end_pos]

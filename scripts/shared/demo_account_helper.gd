@@ -189,7 +189,7 @@ static func apply_demo_kit(prof: PlayerProfile, zone_id_override: String = "") -
 	var target_zone: String = zone_id_override if (zone_id_override != "" and MmoDatabase.has_zone(zone_id_override)) else MmoDatabase.get_starter_zone_id()
 	prof.zone_id = target_zone
 	prof.channel_id = 0
-	prof.pos = MmoDatabase.resolve_prop_collisions(target_zone, MmoDatabase.get_zone_spawn(target_zone), 20.0)
+	prof.pos = MmoDatabase.resolve_prop_collisions(target_zone, MmoDatabase.get_zone_spawn(target_zone), 14.0)
 	prof.recalc_stats(true)
 
 

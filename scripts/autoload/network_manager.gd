@@ -487,7 +487,7 @@ func _server_simulate_step(delta: float) -> void:
 			prof.facing_left = vel.x < 0.0
 
 		var next_pos: Vector2 = prof.pos + vel * delta
-		prof.pos = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, next_pos, 20.0)
+		prof.pos = MmoDatabase.resolve_movement_segment(prof.zone_id, prof.pos, next_pos, 14.0)
 
 		if float(server_portal_cds.get(pid, 0.0)) <= 0.0:
 			_server_check_portals(prof)
@@ -518,7 +518,7 @@ func _server_check_portals(prof: PlayerProfile) -> void:
 					if push_dir.length() < 0.05:
 						push_dir = Vector2.RIGHT
 					var pushed: Vector2 = p_pos + push_dir * (rad + 14.0)
-					prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, pushed, 20.0)
+					prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, pushed, 14.0)
 					_broadcast_floating_text(prof.zone_id, prof.pos + Vector2(0, -82), "🔒 CỔNG CHƯA MỞ KHÓA!", "#FF6B6B")
 				return
 
@@ -1914,7 +1914,7 @@ func _create_fresh_profile(peer_id: int, raw_profile: Dictionary) -> PlayerProfi
 		clampf(base_spawn.x + scatter.x, bounds.position.x, bounds.end.x),
 		clampf(base_spawn.y + scatter.y, bounds.position.y, bounds.end.y)
 	)
-	prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, raw_spawn, 20.0)
+	prof.pos = MmoDatabase.resolve_prop_collisions(prof.zone_id, raw_spawn, 14.0)
 	prof.grant_starter_kit()
 	prof.visited_zones[prof.zone_id] = true
 	return prof

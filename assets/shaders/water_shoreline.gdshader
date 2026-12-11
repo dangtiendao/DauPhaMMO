@@ -13,6 +13,8 @@ uniform float north_bank_shadow : hint_range(0.0, 0.55) = 0.28;
 uniform vec4 shallow_tint : source_color = vec4(0.55, 0.96, 0.90, 1.0);
 uniform vec4 deep_tint : source_color = vec4(0.18, 0.52, 0.56, 1.0);
 uniform float time_speed = 1.0;
+uniform bool translucent_overlay = false;
+uniform float overlay_alpha : hint_range(0.0, 1.0) = 0.48;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -85,5 +87,9 @@ void fragment() {
 	float n_shadow = smoothstep(0.30, 0.03, norm_uv.y) * north_bank_shadow;
 	col *= (1.0 - n_shadow);
 
-	COLOR = vec4(col, tex.a * COLOR.a * shore_alpha);
+	float out_alpha = tex.a * COLOR.a * shore_alpha;
+	if (translucent_overlay) {
+		out_alpha *= overlay_alpha;
+	}
+	COLOR = vec4(col, out_alpha);
 }

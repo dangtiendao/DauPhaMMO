@@ -6,6 +6,7 @@ shader_type canvas_item;
 // - cloud_shadow_strength: Bóng mây & linh khí trôi chậm dịu nhẹ trên mặt sân (tắt trên Mobile).
 // - edge_feather: Làm mềm 4 biên hình chữ nhật cho sub_zones bằng nhiễu hữu cơ để hòa quyện tự nhiên vào nền chính.
 
+uniform bool full_map_mode = false;
 uniform float macro_variation : hint_range(0.0, 0.35) = 0.16;
 uniform float edge_feather : hint_range(0.0, 0.42) = 0.0;
 uniform float ground_gamma : hint_range(0.55, 1.35) = 0.78;
@@ -48,6 +49,18 @@ float fbm(vec2 p) {
 void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
 	vec3 col = tex.rgb * tint_col.rgb * COLOR.rgb;
+
+	if (full_map_mode) {
+		float n_grain = vnoise(UV * tile_repeat * 24.0 + vec2(2.7, 8.4)) - 0.5;
+		col *= (1.0 + n_grain * 0.028);
+		if (cloud_shadow_strength > 0.001) {
+			float c_band = fbm(UV * tile_repeat * 0.10 + vec2(TIME * 0.015, -TIME * 0.007));
+			float cloud_mask = smoothstep(0.48, 0.84, c_band);
+			col *= (1.0 - cloud_mask * cloud_shadow_strength * 0.72);
+		}
+		COLOR = vec4(col, tex.a * tint_col.a * COLOR.a);
+		return;
+	}
 
 	// 1. Nâng sáng bằng Adaptive Gamma + Gain trước khi nén contrast nhẹ (không làm tối bệt các vùng cỏ/đá)
 	vec3 lifted = pow(max(col, vec3(0.0001)), vec3(ground_gamma)) * ground_gain + vec3(ground_lift);

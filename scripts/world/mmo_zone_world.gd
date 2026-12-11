@@ -41,6 +41,8 @@ var _bfs_cache_portal_idx: int = -1
 var _selected_enemy_uid: int = -1
 var _float_stagger_idx: int = 0
 var _has_loaded_initial_zone: bool = false
+var _has_full_map_bg: bool = false
+var _debug_collision_overlay: bool = false
 var _stele_hint_label: Label = null
 var _flicker_lights: Array = []
 var _current_horizon_color: Color = Color("#2C4356")
@@ -150,13 +152,18 @@ func get_minimap_snapshot() -> Dictionary:
 		"map_size": map_size,
 		"zone_type": str(zdef.get("zone_type", "safe")),
 		"is_memory": bool(zdef.get("is_memory_instance", false)),
+		"has_full_map_bg": _has_full_map_bg,
+		"full_map_bg": str(zdef.get("full_map_bg", "")),
 		"base_tile": str(zdef.get("base_tile", "")),
 		"sub_zones": sub_zone_specs,
 		"path_anchors": path_anchor_specs,
 		"structures": zdef.get("structures", []),
 		"water_zones": water_zone_specs,
+		"water_polys": zdef.get("water_polys", []),
 		"bridges": bridge_specs,
 		"blocked_rects": blocked_rect_specs,
+		"blocked_polys": zdef.get("blocked_polys", []),
+		"walk_grid": MmoDatabase.get_zone_terrain_obstacles(current_zone_id).get("walk_grid", {}),
 		"portals": portal_specs,
 		"has_stele": has_stele,
 		"stele_pos": stele_pos,
@@ -641,6 +648,15 @@ func cycle_nearest_enemy_target() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ev_k: InputEventKey = event as InputEventKey
+		if ev_k.pressed and not ev_k.echo and ev_k.keycode == KEY_F8:
+			_debug_collision_overlay = not _debug_collision_overlay
+			queue_redraw()
+			var vp_k: Viewport = get_viewport()
+			if vp_k != null:
+				vp_k.set_input_as_handled()
+		return
 	if not (event is InputEventMouseButton):
 		return
 	var mb: InputEventMouseButton = event as InputEventMouseButton
@@ -685,9 +701,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		# Trên Android/Mobile: chạm khoảng trống trên bản đồ để tự động chạy tới (thay cho chuột phải trên PC)
 		if MmoPlatform.is_mobile() and local_pl != null and local_pl.has_method("set_click_move_target"):
+			var bounds_m: Rect2 = MmoDatabase.get_zone_bounds(current_zone_id) if current_zone_id != "" else map_rect
 			var clamped_m := Vector2(
-				clampf(mpos.x, map_rect.position.x, map_rect.end.x),
-				clampf(mpos.y, map_rect.position.y, map_rect.end.y)
+				clampf(mpos.x, bounds_m.position.x, bounds_m.end.x),
+				clampf(mpos.y, bounds_m.position.y, bounds_m.end.y)
 			)
 			local_pl.call("set_click_move_target", clamped_m, "", false)
 			vp.set_input_as_handled()
@@ -719,9 +736,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 		if local_pl != null and local_pl.has_method("set_click_move_target"):
+			var bounds_p: Rect2 = MmoDatabase.get_zone_bounds(current_zone_id) if current_zone_id != "" else map_rect
 			var clamped_pt := Vector2(
-				clampf(mpos.x, map_rect.position.x, map_rect.end.x),
-				clampf(mpos.y, map_rect.position.y, map_rect.end.y)
+				clampf(mpos.x, bounds_p.position.x, bounds_p.end.x),
+				clampf(mpos.y, bounds_p.position.y, bounds_p.end.y)
 			)
 			local_pl.call("set_click_move_target", clamped_pt, "", false)
 			vp.set_input_as_handled()
@@ -883,6 +901,7 @@ func _clear_scene_children() -> void:
 	_bfs_cache_from = ""
 	_bfs_cache_to = ""
 	_bfs_cache_portal_idx = -1
+	_has_full_map_bg = false
 	_stele_hint_label = null
 	var had_selection: bool = (_selected_enemy_uid >= 0)
 	_selected_enemy_uid = -1
@@ -1000,6 +1019,15 @@ func _resolve_biome_profile(zdef: Dictionary) -> Dictionary:
 	}
 
 
+func _resolve_full_map_bg_texture(zdef: Dictionary) -> Texture2D:
+	var p: String = str(zdef.get("full_map_bg", ""))
+	if p == "":
+		return null
+	if not ResourceLoader.exists(p) and not FileAccess.file_exists(p):
+		return null
+	return _load_texture_safe(p)
+
+
 func _build_ground(zdef: Dictionary) -> void:
 	var biome: Dictionary = _resolve_biome_profile(zdef)
 	_current_biome_key = str(biome.get("key", "imperial"))
@@ -1011,7 +1039,7 @@ func _build_ground(zdef: Dictionary) -> void:
 	_current_ground_gain = float(biome.get("gain", 1.03))
 	_current_ground_lift = float(biome.get("lift", 0.015))
 
-	# Layer -12: Nen chan troi sinh dong + nui xa toan canh phia Bac
+	# Layer -12: Nen chan troi bao quanh map (giu an toan khi camera lookahead ra mep)
 	var bg_void := ColorRect.new()
 	bg_void.color = _current_horizon_color
 	bg_void.position = Vector2(-720, -720)
@@ -1019,37 +1047,54 @@ func _build_ground(zdef: Dictionary) -> void:
 	bg_void.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	backdrop_root.add_child(bg_void)
 
-	var sky_band := ColorRect.new()
-	sky_band.color = _current_horizon_color.lightened(0.24)
-	sky_band.position = Vector2(-720, -720)
-	sky_band.size = Vector2(map_size.x + 1440, 740.0)
-	sky_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backdrop_root.add_child(sky_band)
+	var full_bg_tex: Texture2D = _resolve_full_map_bg_texture(zdef)
+	_has_full_map_bg = (full_bg_tex != null)
 
-	var vista_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/vista_mountains.png")
-	if vista_tex != null:
-		var vtr := TextureRect.new()
-		vtr.texture = vista_tex
-		vtr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		vtr.position = Vector2(map_rect.position.x - 420.0, map_rect.position.y - 240.0)
-		vtr.size = Vector2(map_rect.size.x + 840.0, 290.0)
-		vtr.stretch_mode = TextureRect.STRETCH_TILE
-		vtr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		vtr.modulate = _current_horizon_color.lightened(0.55)
-		vtr.modulate.a = 0.88
-		vtr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		backdrop_root.add_child(vtr)
+	if _has_full_map_bg:
+		var full_tr := TextureRect.new()
+		full_tr.name = "MapFullCanvas"
+		full_tr.texture = full_bg_tex
+		full_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		full_tr.stretch_mode = TextureRect.STRETCH_SCALE
+		full_tr.position = Vector2.ZERO
+		full_tr.size = map_size
+		full_tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		full_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var wvp_full: Script = WorldVisualPolish
+		if DisplayServer.get_name() != "headless" and wvp_full.has_method("apply_full_map_ground_shader"):
+			wvp_full.call("apply_full_map_ground_shader", full_tr, map_size, 0.055)
+		backdrop_root.add_child(full_tr)
+	else:
+		var sky_band := ColorRect.new()
+		sky_band.color = _current_horizon_color.lightened(0.24)
+		sky_band.position = Vector2(-720, -720)
+		sky_band.size = Vector2(map_size.x + 1440, 740.0)
+		sky_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		backdrop_root.add_child(sky_band)
 
-	# Bong chieu cao nhe duoi mep vung dat choi de tao cam giac mat dat noi len tren vuc suong
-	var south_drop := ColorRect.new()
-	south_drop.color = Color(_current_horizon_color.r * 0.55, _current_horizon_color.g * 0.58, _current_horizon_color.b * 0.62, 0.55)
-	south_drop.position = Vector2(map_rect.position.x + 8.0, map_rect.end.y)
-	south_drop.size = Vector2(map_rect.size.x - 16.0, 26.0)
-	south_drop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backdrop_root.add_child(south_drop)
+		var vista_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/vista_mountains.png")
+		if vista_tex != null:
+			var vtr := TextureRect.new()
+			vtr.texture = vista_tex
+			vtr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			vtr.position = Vector2(map_rect.position.x - 420.0, map_rect.position.y - 240.0)
+			vtr.size = Vector2(map_rect.size.x + 840.0, 290.0)
+			vtr.stretch_mode = TextureRect.STRETCH_TILE
+			vtr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			vtr.modulate = _current_horizon_color.lightened(0.55)
+			vtr.modulate.a = 0.88
+			vtr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			backdrop_root.add_child(vtr)
 
-	var base_tile: String = str(zdef.get("base_tile", "res://assets/sprites/tiles/courtyard_stone.png"))
-	_add_tiled_rect(map_rect, base_tile, false)
+		var south_drop := ColorRect.new()
+		south_drop.color = Color(_current_horizon_color.r * 0.55, _current_horizon_color.g * 0.58, _current_horizon_color.b * 0.62, 0.55)
+		south_drop.position = Vector2(map_rect.position.x + 8.0, map_rect.end.y)
+		south_drop.size = Vector2(map_rect.size.x - 16.0, 26.0)
+		south_drop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		backdrop_root.add_child(south_drop)
+
+		var base_tile: String = str(zdef.get("base_tile", "res://assets/sprites/tiles/courtyard_stone.png"))
+		_add_tiled_rect(map_rect, base_tile, false)
 
 	var subs: Array = zdef.get("sub_zones", zdef.get("zones", []))
 	for s in subs:
@@ -1060,7 +1105,7 @@ func _build_ground(zdef: Dictionary) -> void:
 			continue
 		var rc := Rect2(float(r_arr[0]), float(r_arr[1]), float(r_arr[2]), float(r_arr[3]))
 		var tp: String = str(s.get("tile", ""))
-		if tp != "":
+		if not _has_full_map_bg and tp != "":
 			_add_tiled_rect(rc, tp, true)
 		sub_zone_specs.append({
 			"rect": rc,
@@ -1068,7 +1113,7 @@ func _build_ground(zdef: Dictionary) -> void:
 			"border_hex": str(s.get("border_hex", "")),
 			"arena_circle": bool(s.get("arena_circle", false))
 		})
-		if bool(s.get("arena_circle", false)):
+		if not _has_full_map_bg and bool(s.get("arena_circle", false)):
 			var step_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/stone_terrace_step.png")
 			if step_tex != null:
 				var st_tr := TextureRect.new()
@@ -1089,7 +1134,7 @@ func _build_path_ribbons(zdef: Dictionary) -> void:
 	var raw_paths: Variant = zdef.get("path_anchors", [])
 	if not (raw_paths is Array):
 		return
-	var path_tex: Texture2D = _load_texture_safe("res://assets/sprites/tiles/stepping_path.png")
+	var path_tex: Texture2D = null if _has_full_map_bg else _load_texture_safe("res://assets/sprites/tiles/stepping_path.png")
 	var wvp_script: Script = WorldVisualPolish
 	for seg_v in (raw_paths as Array):
 		if not (seg_v is Array):
@@ -1183,8 +1228,10 @@ func _build_water_and_bridges(zdef: Dictionary) -> void:
 		var f_arr: Array = (wz as Dictionary).get("flow_dir", [0.06, 0.0])
 		var f_dir := Vector2(float(f_arr[0]), float(f_arr[1])) if f_arr.size() >= 2 else Vector2(0.06, 0.0)
 		water_zone_specs.append({ "rect": w_rc, "water_type": w_type, "flow_dir": f_dir })
+		if _has_full_map_bg:
+			continue
 
-		# Layer -8: Song ha thap 2.5D uon luon huu co qua water_shoreline.gdshader (EXPAND_IGNORE_SIZE giu dung kich thuoc that)
+		# Layer -8: Song ha thap 2.5D uon luon huu co qua water_shoreline.gdshader
 		var tex_p: String = "res://assets/sprites/tiles/river_lava.png" if w_type == "lava" else "res://assets/sprites/tiles/river_water.png"
 		var w_tex: Texture2D = _load_texture_safe(tex_p)
 		if w_tex != null:
@@ -1198,7 +1245,8 @@ func _build_water_and_bridges(zdef: Dictionary) -> void:
 			wtr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 			wtr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			if DisplayServer.get_name() != "headless" and wvp_script.has_method("apply_water_shoreline_shader"):
-				wvp_script.call("apply_water_shoreline_shader", wtr, w_organic.size, w_tex.get_size(), w_type, f_dir)
+				var ov_alpha: float = 0.54 if w_type == "lava" else 0.42
+				wvp_script.call("apply_water_shoreline_shader", wtr, w_organic.size, w_tex.get_size(), w_type, f_dir, false, ov_alpha)
 			backdrop_root.add_child(wtr)
 
 		# Bo dat co rui xanh 2.5D phia Bac cho map rung co; kenh da trong thanh dung vien da ha thap
@@ -1266,6 +1314,8 @@ func _build_water_and_bridges(zdef: Dictionary) -> void:
 		var b_rc := Rect2(float(b_arr[0]), float(b_arr[1]), float(b_arr[2]), float(b_arr[3]))
 		var b_style: String = str((bg as Dictionary).get("style", "wood"))
 		bridge_specs.append({ "rect": b_rc, "style": b_style })
+		if _has_full_map_bg:
+			continue
 
 		var b_shadow := ColorRect.new()
 		b_shadow.name = "BridgeWaterShadow"
@@ -1856,6 +1906,8 @@ func _build_props(zdef: Dictionary) -> void:
 
 
 func _build_structures(zdef: Dictionary, prop_defs: Dictionary, tex_cache: Dictionary) -> void:
+	if _has_full_map_bg:
+		return
 	var plinth_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/stone_plinth_edge.png")
 	var terrace_step_tex: Texture2D = _load_texture_safe("res://assets/sprites/props/stone_terrace_step.png")
 	var plaza_tile_tex: Texture2D = _load_texture_safe("res://assets/sprites/tiles/thien_phu_grand_citadel.png")
@@ -1878,44 +1930,45 @@ func _build_structures(zdef: Dictionary, prop_defs: Dictionary, tex_cache: Dicti
 		st_rng.seed = int(current_zone_id.hash()) ^ (int(s_rc.position.x) * 41) ^ (int(s_rc.position.y) * 103)
 
 		if kind == "citadel" or kind == "compound":
-			# Tang 1 (Backdrop): Do bong nen cao + Mat san da gach + Mat dung thanh da phia Nam
-			var drop_sh := ColorRect.new()
-			drop_sh.position = s_rc.position + Vector2(10.0, 14.0)
-			drop_sh.size = s_rc.size
-			drop_sh.color = Color(0.05, 0.06, 0.09, 0.32)
-			drop_sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			backdrop_root.add_child(drop_sh)
+			if not _has_full_map_bg:
+				# Tang 1 (Backdrop): Do bong nen cao + Mat san da gach + Mat dung thanh da phia Nam
+				var drop_sh := ColorRect.new()
+				drop_sh.position = s_rc.position + Vector2(10.0, 14.0)
+				drop_sh.size = s_rc.size
+				drop_sh.color = Color(0.05, 0.06, 0.09, 0.32)
+				drop_sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				backdrop_root.add_child(drop_sh)
 
-			if plaza_tile_tex != null:
-				var ptr := TextureRect.new()
-				ptr.texture = plaza_tile_tex
-				ptr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				ptr.stretch_mode = TextureRect.STRETCH_TILE
-				ptr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-				ptr.position = s_rc.position
-				ptr.size = s_rc.size
-				ptr.modulate = Color(0.92, 0.90, 0.88, 1.0)
-				ptr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				backdrop_root.add_child(ptr)
+				if plaza_tile_tex != null:
+					var ptr := TextureRect.new()
+					ptr.texture = plaza_tile_tex
+					ptr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					ptr.stretch_mode = TextureRect.STRETCH_TILE
+					ptr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+					ptr.position = s_rc.position
+					ptr.size = s_rc.size
+					ptr.modulate = Color(0.92, 0.90, 0.88, 1.0)
+					ptr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					backdrop_root.add_child(ptr)
 
-			if plinth_tex != null:
-				var pl_strip := TextureRect.new()
-				pl_strip.texture = plinth_tex
-				pl_strip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				pl_strip.stretch_mode = TextureRect.STRETCH_TILE
-				pl_strip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-				pl_strip.position = Vector2(s_rc.position.x, s_rc.end.y - 16.0)
-				pl_strip.size = Vector2(s_rc.size.x, 34.0)
-				pl_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				backdrop_root.add_child(pl_strip)
+				if plinth_tex != null:
+					var pl_strip := TextureRect.new()
+					pl_strip.texture = plinth_tex
+					pl_strip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					pl_strip.stretch_mode = TextureRect.STRETCH_TILE
+					pl_strip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+					pl_strip.position = Vector2(s_rc.position.x, s_rc.end.y - 16.0)
+					pl_strip.size = Vector2(s_rc.size.x, 34.0)
+					pl_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					backdrop_root.add_child(pl_strip)
 
-			if terrace_step_tex != null:
-				var step_sp := Sprite2D.new()
-				step_sp.texture = terrace_step_tex
-				step_sp.position = Vector2(s_rc.get_center().x, s_rc.end.y + 12.0)
-				step_sp.scale = Vector2(0.75 if kind == "citadel" else 0.56, 0.45)
-				step_sp.modulate = Color(0.92, 0.90, 0.86, 0.95)
-				backdrop_root.add_child(step_sp)
+				if terrace_step_tex != null:
+					var step_sp := Sprite2D.new()
+					step_sp.texture = terrace_step_tex
+					step_sp.position = Vector2(s_rc.get_center().x, s_rc.end.y + 12.0)
+					step_sp.scale = Vector2(0.75 if kind == "citadel" else 0.56, 0.45)
+					step_sp.modulate = Color(0.92, 0.90, 0.86, 0.95)
+					backdrop_root.add_child(step_sp)
 
 			if kind == "citadel":
 				# Hang Bac: Tuong hau & Chinh Dien dai quy mo
@@ -1966,7 +2019,7 @@ func _build_structures(zdef: Dictionary, prop_defs: Dictionary, tex_cache: Dicti
 					_spawn_world_prop("stone_fence", Vector2(fx, s_rc.end.y - 6.0), prop_defs, tex_cache, fx > s_rc.get_center().x)
 
 		elif kind == "mountain_massif":
-			if moss_tex != null:
+			if not _has_full_map_bg and moss_tex != null:
 				var mcols: int = maxi(1, cols - 1)
 				for mi in range(mcols):
 					var msp := Sprite2D.new()
@@ -2024,7 +2077,7 @@ func _build_structures(zdef: Dictionary, prop_defs: Dictionary, tex_cache: Dicti
 
 		elif kind == "deep_forest":
 			var grove_theme: String = str(st.get("grove_theme", "ancient_grove"))
-			if moss_tex != null and grove_theme != "deadwood_grove":
+			if not _has_full_map_bg and moss_tex != null and grove_theme != "deadwood_grove":
 				for mi in range(maxi(1, cols)):
 					var msp := Sprite2D.new()
 					msp.texture = moss_tex
@@ -2080,7 +2133,7 @@ func _build_structures(zdef: Dictionary, prop_defs: Dictionary, tex_cache: Dicti
 						fsp2.scale = Vector2(0.76, 0.76) if skirt_k in ["forest_undergrowth_clump", "volcanic_rock_outcrop", "rock_outcrop_cluster"] else Vector2(1.0, 1.0)
 
 		elif kind == "shrine":
-			if terrace_step_tex != null:
+			if not _has_full_map_bg and terrace_step_tex != null:
 				var stp := Sprite2D.new()
 				stp.texture = terrace_step_tex
 				stp.position = s_rc.get_center() + Vector2(0.0, 26.0)
@@ -2100,11 +2153,11 @@ func _build_terrain_barriers(zdef: Dictionary, prop_defs: Dictionary, tex_cache:
 		var b_rc := Rect2(float(r_arr[0]), float(r_arr[1]), float(r_arr[2]), float(r_arr[3]))
 		var b_kind: String = str((br as Dictionary).get("kind", "cliff"))
 		blocked_rect_specs.append({ "rect": b_rc, "kind": b_kind })
-		if bool((br as Dictionary).get("structure_owned", false)):
+		if _has_full_map_bg or bool((br as Dictionary).get("structure_owned", false)):
 			continue
 
 		# Dat decal reu/da mem min duoi chan cum rung/vach nui thay cho khoi ColorRect den cung
-		if moss_tex != null and b_kind != "wall":
+		if not _has_full_map_bg and moss_tex != null and b_kind != "wall":
 			var bed_cols: int = maxi(1, int(round(b_rc.size.x / 180.0)))
 			for bci in range(bed_cols):
 				var bsp := Sprite2D.new()
@@ -2242,6 +2295,19 @@ func _get_fallback_decal_texture(decal_kind: String) -> Texture2D:
 func _build_procedural_decor(zdef: Dictionary) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	if _has_full_map_bg:
+		if _current_biome_key in ["forest", "imperial"]:
+			var fg_tex_full: Texture2D = _load_texture_safe("res://assets/sprites/props/fg_bamboo_canopy.png")
+			if fg_tex_full != null:
+				for corner_i in [0, 1]:
+					var fg_sp_f := Sprite2D.new()
+					fg_sp_f.texture = fg_tex_full
+					fg_sp_f.position = Vector2(map_rect.position.x + 86.0 if corner_i == 0 else map_rect.end.x - 86.0, map_rect.position.y + 42.0)
+					fg_sp_f.flip_h = (corner_i == 1)
+					fg_sp_f.scale = Vector2(0.95, 0.95)
+					fg_sp_f.modulate = Color(0.96, 1.0, 0.96, 0.46)
+					overlay_root.add_child(fg_sp_f)
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = current_zone_id.hash()
 
@@ -2378,6 +2444,8 @@ func _build_procedural_decor(zdef: Dictionary) -> void:
 						continue
 					if _is_point_inside_rects(cand, arena_rects, 32.0):
 						continue
+					if MmoDatabase.is_point_blocked(current_zone_id, cand, clear_r * 0.4):
+						continue
 					if _is_point_clear_of_circles(cand, clear_r * 0.5, arch_keep_clear):
 						chosen_pos = cand
 						break
@@ -2450,6 +2518,8 @@ func _build_procedural_decor(zdef: Dictionary) -> void:
 		if not _is_point_clear_of_circles(cand_pos, 0.0, decal_blockers):
 			continue
 		if _is_point_inside_rects(cand_pos, arena_rects, 24.0):
+			continue
+		if MmoDatabase.is_point_blocked(current_zone_id, cand_pos, 26.0):
 			continue
 		var kind_idx: int = rng.randi_range(0, biome_pool.size() - 1)
 		var d_kind: String = biome_pool[kind_idx]
@@ -3205,6 +3275,18 @@ func _draw_corner_bracket(corner: Vector2, sx: float, sy: float, leg: float, ins
 
 
 func _draw_map_perimeter_frame() -> void:
+	if _has_full_map_bg:
+		var hc_f: Color = _current_horizon_color
+		for si_f in range(4):
+			var d0_f: float = float(si_f) * 26.0
+			var thick_f: float = 26.0
+			var a_f: float = lerpf(0.08, 0.55, float(si_f + 1) / 4.0)
+			var bc_f := Color(hc_f.r, hc_f.g, hc_f.b, a_f)
+			draw_rect(Rect2(-d0_f - thick_f, -d0_f - thick_f, map_size.x + (d0_f + thick_f) * 2.0, thick_f), bc_f, true)
+			draw_rect(Rect2(-d0_f - thick_f, map_size.y + d0_f, map_size.x + (d0_f + thick_f) * 2.0, thick_f), bc_f, true)
+			draw_rect(Rect2(-d0_f - thick_f, -d0_f, thick_f, map_size.y + d0_f * 2.0), bc_f, true)
+			draw_rect(Rect2(map_size.x + d0_f, -d0_f, thick_f, map_size.y + d0_f * 2.0), bc_f, true)
+		return
 	var hc: Color = _current_horizon_color
 	var bg_gold: Color = _current_border_gold
 
@@ -3375,6 +3457,96 @@ func _draw_runic_portal(pos: Vector2, rad: float, col: Color, is_locked: bool, i
 		draw_colored_polygon(chev_pts, Color(1.0, 0.88, 0.42, 0.88))
 
 
+func _draw_collision_debug_overlay() -> void:
+	if current_zone_id == "":
+		return
+	var bounds: Rect2 = MmoDatabase.get_zone_bounds(current_zone_id)
+	draw_rect(bounds, Color(0.0, 0.92, 1.0, 0.78), false, 3.0)
+	var terrain: Dictionary = MmoDatabase.get_zone_terrain_obstacles(current_zone_id)
+	var wg: Dictionary = terrain.get("walk_grid", {}) as Dictionary
+	if not wg.is_empty():
+		var cols_g: int = int(wg.get("cols", 0))
+		var rows_g: int = int(wg.get("rows", 0))
+		var ts_g: float = float(wg.get("tile_size", 32.0))
+		var bytes_g: PackedByteArray = wg.get("bytes", PackedByteArray()) as PackedByteArray
+		if bytes_g.size() == cols_g * rows_g and cols_g > 0 and rows_g > 0:
+			var col_block := Color(0.95, 0.16, 0.20, 0.34)
+			var col_water := Color(0.14, 0.62, 1.0, 0.36)
+			var col_bridge := Color(1.0, 0.88, 0.20, 0.30)
+			for iy in range(rows_g):
+				var row_off: int = iy * cols_g
+				var y0: float = float(iy) * ts_g
+				for ix in range(cols_g):
+					var v: int = bytes_g[row_off + ix]
+					if v == 0:
+						continue
+					var x0: float = float(ix) * ts_g
+					if v == 1:
+						draw_rect(Rect2(x0, y0, ts_g, ts_g), col_block, true)
+					elif v == 2:
+						draw_rect(Rect2(x0, y0, ts_g, ts_g), col_water, true)
+					elif v == 3:
+						draw_rect(Rect2(x0, y0, ts_g, ts_g), col_bridge, true)
+					elif v >= 4:
+						var t_dir: int = (v - 4) % 4
+						var t_col: Color = col_water if v >= 8 else col_block
+						var pts_tri: PackedVector2Array
+						var edge_a: Vector2
+						var edge_b: Vector2
+						if t_dir == 0: # TL ◤
+							pts_tri = PackedVector2Array([Vector2(x0, y0), Vector2(x0 + ts_g, y0), Vector2(x0, y0 + ts_g)])
+							edge_a = pts_tri[1]
+							edge_b = pts_tri[2]
+						elif t_dir == 1: # TR ◥
+							pts_tri = PackedVector2Array([Vector2(x0, y0), Vector2(x0 + ts_g, y0), Vector2(x0 + ts_g, y0 + ts_g)])
+							edge_a = pts_tri[0]
+							edge_b = pts_tri[2]
+						elif t_dir == 2: # BL ◣
+							pts_tri = PackedVector2Array([Vector2(x0, y0), Vector2(x0 + ts_g, y0 + ts_g), Vector2(x0, y0 + ts_g)])
+							edge_a = pts_tri[0]
+							edge_b = pts_tri[1]
+						else: # BR ◢
+							pts_tri = PackedVector2Array([Vector2(x0 + ts_g, y0), Vector2(x0 + ts_g, y0 + ts_g), Vector2(x0, y0 + ts_g)])
+							edge_a = pts_tri[0]
+							edge_b = pts_tri[2]
+						draw_colored_polygon(pts_tri, t_col)
+						draw_line(edge_a, edge_b, Color(1.0, 1.0, 1.0, 0.55), 1.4, true)
+			var major_step: int = 4 if ts_g <= 18.0 else 5
+			for gx in range(cols_g + 1):
+				var lx: float = float(gx) * ts_g
+				draw_line(Vector2(lx, 0.0), Vector2(lx, float(rows_g) * ts_g), Color(1.0, 1.0, 1.0, 0.07 if gx % major_step != 0 else 0.28), 1.0)
+			for gy in range(rows_g + 1):
+				var ly: float = float(gy) * ts_g
+				draw_line(Vector2(0.0, ly), Vector2(float(cols_g) * ts_g, ly), Color(1.0, 1.0, 1.0, 0.07 if gy % major_step != 0 else 0.28), 1.0)
+	else:
+		for bp_v in terrain.get("blocked_polys", []):
+			var pts: PackedVector2Array = (bp_v as Dictionary).get("pts", PackedVector2Array())
+			if pts.size() >= 3:
+				draw_colored_polygon(pts, Color(0.95, 0.16, 0.20, 0.34))
+				var closed := PackedVector2Array(pts)
+				closed.append(pts[0])
+				draw_polyline(closed, Color(1.0, 0.45, 0.45, 0.92), 2.5, true)
+		for ub_v in terrain.get("unmatched_blocked_rects", []):
+			draw_rect(ub_v as Rect2, Color(1.0, 0.55, 0.10, 0.32), true)
+			draw_rect(ub_v as Rect2, Color(1.0, 0.72, 0.22, 0.95), false, 2.5)
+		for wp_v in terrain.get("water_polys", []):
+			var wpts: PackedVector2Array = (wp_v as Dictionary).get("pts", PackedVector2Array())
+			if wpts.size() >= 3:
+				draw_colored_polygon(wpts, Color(0.14, 0.62, 1.0, 0.32))
+				var wclosed := PackedVector2Array(wpts)
+				wclosed.append(wpts[0])
+				draw_polyline(wclosed, Color(0.45, 0.85, 1.0, 0.92), 2.2, true)
+		for bg_v in terrain.get("bridge_rects", []):
+			draw_rect(bg_v as Rect2, Color(1.0, 0.88, 0.20, 0.26), true)
+			draw_rect(bg_v as Rect2, Color(1.0, 0.94, 0.42, 0.95), false, 2.5)
+	for col_v in MmoDatabase.get_zone_colliders(current_zone_id):
+		var col_d: Dictionary = col_v as Dictionary
+		var cpos: Vector2 = col_d["pos"] as Vector2
+		var rad: float = float(col_d["radius"])
+		draw_circle(cpos, rad, Color(1.0, 0.58, 0.12, 0.30))
+		draw_arc(cpos, rad, 0.0, TAU, 24, Color(1.0, 0.80, 0.32, 0.95), 2.0)
+
+
 func _draw() -> void:
 	_draw_map_perimeter_frame()
 	_draw_sub_zones()
@@ -3393,3 +3565,6 @@ func _draw() -> void:
 		var is_locked: bool = bool(pt.get("is_locked", false))
 		var is_q_target: bool = (q_portal_pos != Vector2.INF and pos.distance_squared_to(q_portal_pos) <= 16.0)
 		_draw_runic_portal(pos, rad, col, is_locked, is_q_target)
+
+	if _debug_collision_overlay:
+		_draw_collision_debug_overlay()
