@@ -516,6 +516,33 @@ def load_all_zones_merged() -> list[dict[str, Any]]:
     return zones_out
 
 
+PHASE2_RAW_NOTES: dict[str, str] = {
+    "di_hoa_quang_truong": "Raw Lv.1 p1..p4 sai tỷ lệ 1408×768; Lv.20 tràn trục giữa.",
+    "de_hon_phap_tuong": "Raw Lv.1 (p1,p2) & Lv.20 (p1..p4) nền trắng gốc, còn sót sao/góc trắng.",
+    "hoa_lien_phan_than": "Raw Lv.1 p4 có góc trắng & 1 ô gần trống.",
+    "tam_thien_loi_dong": "Raw Lv.20 p3 có 2 góc nền trắng.",
+    "luc_hop_du_than_xich": "Raw Lv.20 p3 có góc nền trắng & chạm mép.",
+    "loi_ho_bao_liet": "Raw Lv.20 p2 có góc nền trắng.",
+    "loi_dinh_cuong_kich": "Raw Lv.20 p2 có góc nền trắng.",
+    "dai_liet_phach_quan": "Raw Lv.20 p3,p4 góc xám sáng; Lv.1 p1..p4 tràn trục giữa.",
+    "thanh_phong_kiem_khi": "Raw Lv.20 p1..p4 mũi kiếm chạm mép trái ô.",
+    "kinh_hon_chuong": "Raw Lv.1 p2 chạm mép ô.",
+    "kinh_cuc_tran": "Raw Lv.1 p2 chạm mép ô.",
+    "hang_co_di_hoa_lien": "Raw Lv.1 p1..p4 tràn trục giữa.",
+    "huyen_bang_toai": "Raw Lv.1 p3,p4 tràn trục giữa.",
+    "bich_luc_doc_cham": "Raw Lv.1 p1..p4 tràn trục giữa.",
+    "man_thien_doc_vu": "Raw Lv.1 p1..p4 tràn trục giữa.",
+    "su_tu_ngam": "Raw Lv.1 p3 tràn trục giữa.",
+    "di_hoa_09_tam_thien": "Raw [X] p4 nền trắng gốc, còn sót sao ở Frame 15.",
+    "di_hoa_16_hoa_van": "Raw [X] p1..p4 có góc nền trắng.",
+    "di_hoa_20_u_minh_doc": "Raw [X] p1..p4 góc nền hơi xám (đã lọc sạch hậu kỳ).",
+    "di_hoa_23_huyen_hoang": "Raw [X] p1 tràn trục giữa.",
+    "di_hoa_18_phong_loi": "Raw [X] p1..p3 tràn trục giữa.",
+    "di_hoa_17_hoa_son": "Raw [X] p3,p4 tràn trục giữa.",
+    "di_hoa_10_cuu_u_phong": "Raw [X] p2 tràn trục giữa.",
+}
+
+
 def build_payload(focus_override: str = "") -> dict[str, Any]:
     if not STATE_PATH.exists():
         import process_skill_art as psa  # noqa: E402
@@ -578,6 +605,7 @@ def build_payload(focus_override: str = "") -> dict[str, Any]:
         item["vfx_tiers"] = tiers
         item["tier_dims"] = tier_dims
         item["ready_tiers"] = ready_tiers
+        item["phase2_note"] = PHASE2_RAW_NOTES.get(sid, "")
         skills.append(item)
 
     flames = []
@@ -606,6 +634,7 @@ def build_payload(focus_override: str = "") -> dict[str, Any]:
         item["phan_quyet_tier"] = fdef.get("phan_quyet_tier", "")
         item["lotus_effect"] = fdef.get("lotus_effect", "")
         item["chapter_source"] = fdef.get("chapter_source", "")
+        item["phase2_note"] = PHASE2_RAW_NOTES.get(fid, "")
         flames.append(item)
 
     archetypes_list = []
@@ -849,7 +878,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
     background: var(--panel2); border: 1px solid var(--border); white-space: nowrap;
   }
-  .main { max-width: 1480px; margin: 0 auto; padding: 14px 18px 40px; display: grid; gap: 14px; }
+  .main { max-width: 1640px; margin: 0 auto; padding: 12px 18px 28px; display: grid; gap: 12px; }
   .nav-bar {
     display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
@@ -863,14 +892,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   button.active { background: #1e3a5f; border-color: var(--gold); color: var(--gold); }
   .btn-primary { background: #b45309; border-color: var(--gold); color: #fff; }
   .btn-primary:hover { background: #d97706; }
+  .inspector-layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 14px;
+    height: calc(100vh - 122px); min-height: 520px; align-items: stretch;
+  }
+  .inspector-layout.pin-top {
+    grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100vh - 122px); min-height: 540px;
+  }
   .stage-card {
     background: var(--panel); border: 1px solid var(--gold); border-radius: 12px;
-    padding: 14px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px;
+    padding: 14px; display: grid; grid-template-columns: 1.08fr 1fr; gap: 14px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    min-height: 0; overflow-y: auto; align-content: start;
+  }
+  .inspector-layout.pin-top .stage-card { max-height: 455px; }
+  .inspector-list-pane {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    min-height: 0; overflow: hidden;
+  }
+  .inspector-list-pane .filter-bar {
+    flex-shrink: 0; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .inspector-list-pane .catalog-grid {
+    flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px;
+    align-content: start; grid-template-columns: 1fr;
+  }
+  .inspector-layout.pin-top .inspector-list-pane .catalog-grid {
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
   }
   .dressup-layout { display: grid; grid-template-columns: 440px 1fr; gap: 16px; }
-  @media (max-width: 1020px) {
-    .stage-card, .dressup-layout { grid-template-columns: 1fr; }
+  @media (max-width: 1120px) {
+    .inspector-layout, .inspector-layout.pin-top {
+      grid-template-columns: 1fr; grid-template-rows: auto minmax(320px, 1fr); height: auto;
+    }
+    .stage-card { position: sticky; top: 58px; z-index: 20; max-height: 62vh; grid-template-columns: 1fr; }
+    .inspector-list-pane { max-height: 56vh; }
+    .dressup-layout { grid-template-columns: 1fr; }
   }
   .card-panel {
     background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 12px;
@@ -883,12 +942,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .badge.pending { background: rgba(71, 85, 105, 0.35); color: #cbd5e1; border-color: #64748b; }
   .badge.boss { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--danger); }
+  .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: var(--warn); }
   .canvas-wrap {
     position: relative; background: radial-gradient(circle at center, #1b2a3e 0%, #0a1019 72%);
     border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
-  canvas { image-rendering: pixelated; display: block; }
+  canvas { image-rendering: pixelated; display: block; max-width: 100%; height: auto; }
   .controls {
     display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
     padding: 8px 10px; width: 100%; background: rgba(8, 13, 20, 0.88); border-top: 1px solid var(--border);
@@ -943,11 +1003,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <input id="globalSearch" type="search" placeholder="🔍 Tìm theo tên hoặc ID..." style="margin-left:auto; min-width:220px;">
   </div>
 
-  <!-- SECTION: INSPECTOR + CATALOG (Dùng chung cho Kỹ năng, Trang bị, Quái, NPC, Bản đồ) -->
-  <div id="secInspector" class="hidden" style="display:grid; gap:14px;">
+  <!-- SECTION: INSPECTOR + CATALOG (Ghim cố định sân khấu hoạt ảnh, scroll danh sách) -->
+  <div id="secInspector" class="hidden inspector-layout">
     <section class="stage-card" id="inspectorStage"></section>
-    <div class="filter-bar" id="inspectorFilters"></div>
-    <section class="catalog-grid" id="inspectorCatalog"></section>
+    <aside class="inspector-list-pane">
+      <div class="filter-bar" id="inspectorFilters"></div>
+      <section class="catalog-grid" id="inspectorCatalog"></section>
+    </aside>
   </div>
 
   <!-- SECTION: NHÂN VẬT & PHÒNG THỬ ĐỒ 10 Ô -->
@@ -1096,6 +1158,42 @@ let animFps = 22;
 let animFrame = 0;
 let lastTick = performance.now();
 let vfxPlayStartMs = performance.now();
+let pinMode = localStorage.getItem("dp_pin_mode") || "side";
+let vfxBgMode = "dark";
+let vfxBlendMode = "alpha";
+let vfxShowHero = true;
+let reviewMarks = {};
+try { reviewMarks = JSON.parse(localStorage.getItem("dp_review_marks_v1") || "{}") || {}; } catch (_) { reviewMarks = {}; }
+function saveReviewMarks() { try { localStorage.setItem("dp_review_marks_v1", JSON.stringify(reviewMarks)); } catch (_) {} }
+function applyPinModeUI() {
+  const sec = document.getElementById("secInspector");
+  if (sec) sec.classList.toggle("pin-top", pinMode === "top");
+}
+window.togglePinMode = () => {
+  pinMode = pinMode === "top" ? "side" : "top";
+  try { localStorage.setItem("dp_pin_mode", pinMode); } catch (_) {}
+  applyPinModeUI();
+  renderInspectorFilters();
+};
+window.setReviewMark = (id, status) => {
+  if (!id) return;
+  if (reviewMarks[id] === status) delete reviewMarks[id];
+  else reviewMarks[id] = status;
+  saveReviewMarks();
+  const list = getInspectorList();
+  const item = list.find(x => x.id === id) || null;
+  renderInspectorFilters();
+  renderInspectorStage(item);
+  renderInspectorCatalog(list, id);
+};
+window.copyReviewMarks = () => {
+  const redrawIds = Object.entries(reviewMarks).filter(([, v]) => v === "redraw").map(([k]) => k);
+  const txt = redrawIds.length ? redrawIds.join("\n") : "Chưa đánh dấu skill nào cần vẽ lại.";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+  alert("Danh sách đánh dấu vẽ lại (" + redrawIds.length + "):\n" + txt);
+};
 
 // Image cache for relative URLs
 const imgCache = new Map();
@@ -1164,6 +1262,14 @@ function getInspectorList() {
   if (activeSection === "skills") {
     if (subFilter === "flames") {
       list = DATA.flames.map(f => ({ ...f, _kind: "flame" }));
+    } else if (subFilter === "phase2") {
+      const skP2 = DATA.skills.filter(s => s.phase2_note).map(s => ({ ...s, _kind: "skill" }));
+      const flP2 = DATA.flames.filter(f => f.phase2_note).map(f => ({ ...f, _kind: "flame" }));
+      list = [...skP2, ...flP2];
+    } else if (subFilter === "marked") {
+      const skMk = DATA.skills.filter(s => reviewMarks[s.id] === "redraw").map(s => ({ ...s, _kind: "skill" }));
+      const flMk = DATA.flames.filter(f => reviewMarks[f.id] === "redraw").map(f => ({ ...f, _kind: "flame" }));
+      list = [...skMk, ...flMk];
     } else if (subFilter === "wide") {
       list = DATA.skills.filter(s => s.is_wide).map(s => ({ ...s, _kind: "skill" }));
     } else {
@@ -1225,28 +1331,39 @@ function setSection(sec) {
 }
 
 function renderInspector() {
+  applyPinModeUI();
   const list = getInspectorList();
   let curId = selectedIdBySection[activeSection] || "";
   let item = list.find(x => x.id === curId) || list[0] || null;
   if (item) selectedIdBySection[activeSection] = item.id;
 
+  const catEl = document.getElementById("inspectorCatalog");
+  const prevScroll = catEl ? catEl.scrollTop : 0;
   renderInspectorFilters();
   renderInspectorStage(item);
   renderInspectorCatalog(list, item ? item.id : "");
+  if (catEl) catEl.scrollTop = prevScroll;
 }
 
 function renderInspectorFilters() {
   const fb = document.getElementById("inspectorFilters");
+  const pinBtn = `<button onclick="togglePinMode()" title="Đổi kiểu ghim sân khấu">${pinMode === "top" ? "📌 Ghim: Trên-Dưới" : "📌 Ghim: Cạnh Nhau"}</button>`;
   if (activeSection === "skills") {
     const wideCount = DATA.skills.filter(s => s.is_wide).length;
+    const p2Count = DATA.skills.filter(s => s.phase2_note).length + DATA.flames.filter(f => f.phase2_note).length;
+    const mkCount = Object.values(reviewMarks).filter(v => v === "redraw").length;
     const opts = [
       ["all", `Tất cả Đấu Kỹ (${DATA.skills.length})`],
       ["wide", `⚡ Diện Rộng 2048px (${wideCount})`],
       ["shared", "Dùng Chung (27)"],
       ["hoa", "Hỏa"], ["bang", "Băng"], ["loi", "Lôi"], ["phong", "Phong"], ["doc", "Độc"], ["moc", "Mộc"],
-      ["flames", `🔥 28 Hỏa Chủng + Tuyệt Kỹ [X]`]
+      ["flames", `🔥 28 Hỏa Chủng + Tuyệt Kỹ [X]`],
+      ["phase2", `⚠ Cần Xem Raw (${p2Count})`],
+      ["marked", `⚑ Đánh Dấu Sửa (${mkCount})`]
     ];
-    fb.innerHTML = opts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("");
+    fb.innerHTML = opts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("")
+      + pinBtn
+      + (mkCount > 0 ? `<button onclick="copyReviewMarks()">📋 Copy DS Sửa (${mkCount})</button>` : "");
   } else if (activeSection === "gear_items") {
     const opts = [
       ["all", `Tất cả (${DATA.gear_items.length})`],
@@ -1255,22 +1372,22 @@ function renderInspectorFilters() {
       ["slot:weapon", "Vũ Khí"], ["slot:armor", "Áo"], ["slot:wings", "Đấu Dực"],
       ["slot:cauldron", "Dược Đỉnh"], ["slot:pendant", "Ngọc Bội"], ["slot:ring", "Nạp Giới"]
     ];
-    fb.innerHTML = opts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("");
+    fb.innerHTML = opts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("") + pinBtn;
   } else if (activeSection === "enemies") {
     const kOpts = [["all", `Tất cả (${DATA.enemies.length})`], ["boss", "☠ Boss"], ["mob", "🐺 Quái Thường"]];
     const vOpts = [["all", "Mọi Quyển"], ["1", "Q1"], ["2", "Q2"], ["3", "Q3"], ["4", "Q4"], ["5", "Q5"]];
     fb.innerHTML = kOpts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("")
-      + `<span style="width:12px"></span>`
-      + vOpts.map(([k, l]) => `<button class="${subFilter2===k?"active":""}" onclick="subFilter2='${k}';renderInspector()">${l}</button>`).join("");
+      + `<span style="width:8px"></span>`
+      + vOpts.map(([k, l]) => `<button class="${subFilter2===k?"active":""}" onclick="subFilter2='${k}';renderInspector()">${l}</button>`).join("") + pinBtn;
   } else if (activeSection === "npcs") {
     const opts = [["all", `🧑 105 NPC Thế Giới`], ["companions", `🐉 8 Bạn Đồng Hành / Khôi Lỗi`]];
-    fb.innerHTML = opts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("");
+    fb.innerHTML = opts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("") + pinBtn;
   } else if (activeSection === "maps") {
     const tOpts = [["all", `Tất cả (${DATA.zones.length})`], ["safe", "Làng An Toàn"], ["contest", "Up Quái"], ["free_pk", "Boss / PK"]];
     const vOpts = [["all", "Mọi Quyển"], ["0", "Hub MMO"], ["1", "Q1"], ["2", "Q2"], ["3", "Q3"], ["4", "Q4"], ["5", "Q5"]];
     fb.innerHTML = tOpts.map(([k, l]) => `<button class="${subFilter===k?"active":""}" onclick="subFilter='${k}';renderInspector()">${l}</button>`).join("")
-      + `<span style="width:12px"></span>`
-      + vOpts.map(([k, l]) => `<button class="${subFilter2===k?"active":""}" onclick="subFilter2='${k}';renderInspector()">${l}</button>`).join("");
+      + `<span style="width:8px"></span>`
+      + vOpts.map(([k, l]) => `<button class="${subFilter2===k?"active":""}" onclick="subFilter2='${k}';renderInspector()">${l}</button>`).join("") + pinBtn;
   }
 }
 
@@ -1285,6 +1402,25 @@ function renderInspectorStage(item) {
   let extraCtrl = "";
 
   if (activeSection === "skills") {
+    const curMark = reviewMarks[item.id] || "";
+    const vfxTools = `
+      <select onchange="vfxBgMode=this.value;drawInspectorCanvas()" title="Đổi nền sân khấu để soi viền/góc">
+        <option value="dark" ${vfxBgMode==="dark"?"selected":""}>Nền: Tối</option>
+        <option value="checker" ${vfxBgMode==="checker"?"selected":""}>Nền: Caro Xám</option>
+        <option value="light" ${vfxBgMode==="light"?"selected":""}>Nền: Sáng</option>
+      </select>
+      <button class="${vfxBlendMode==="alpha"?"active":""}" onclick="vfxBlendMode=(vfxBlendMode==='alpha'?'lighter':'alpha');renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))" title="Chuẩn Alpha giống Godot Shader hoặc Cộng Sáng">
+        ${vfxBlendMode==="alpha" ? "Blend: Chuẩn (In-Game)" : "Blend: Cộng Sáng"}
+      </button>
+      <button class="${vfxShowHero?"active":""}" onclick="vfxShowHero=!vfxShowHero;renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">
+        ${vfxShowHero ? "👤 Hiện Nhân Vật" : "👁 Chỉ Xem VFX"}
+      </button>`;
+    const reviewBar = `
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px;">
+        <button class="${curMark==='ok'?'active':''}" onclick="setReviewMark('${item.id}','ok')">✓ Đạt</button>
+        <button style="${curMark==='redraw'?'background:#7f1d1d;border-color:#ef4444;color:#fecaca;':''}" onclick="setReviewMark('${item.id}','redraw')">⚑ Đánh dấu vẽ lại (Phase 2)</button>
+        ${item.phase2_note ? `<span class="badge warn">⚠ ${item.phase2_note}</span>` : ""}
+      </div>`;
     if (item._kind === "flame") {
       const fsk = item.flame_skill || {};
       extraCtrl = `
@@ -1293,8 +1429,9 @@ function renderInspectorStage(item) {
         </select>
         <button class="${flameViewMode==="both"?"active":""}" onclick="flameViewMode='both';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">✦ Cả Hai</button>
         <button class="${flameViewMode==="skill"?"active":""}" onclick="flameViewMode='skill';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">💥 Chiêu [X]</button>
-        <button class="${flameViewMode==="halo"?"active":""}" onclick="flameViewMode='halo';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">🔥 Hào Quang</button>`;
-      rightHtml = `
+        <button class="${flameViewMode==="halo"?"active":""}" onclick="flameViewMode='halo';renderInspectorStage(getInspectorList().find(x=>x.id==='${item.id}'))">🔥 Hào Quang</button>
+        ${vfxTools}`;
+      rightHtml = reviewBar + `
         <div class="box" style="border-color:${item.mid_hex||"var(--gold)"}; margin-bottom:8px;">
           <div class="box-label" style="color:var(--gold)">⚡ Tuyệt Kỹ Dị Hỏa [X]: ${fsk.name || item.name}</div>
           <div style="display:flex; gap:10px; align-items:center; width:100%;">
@@ -1340,8 +1477,9 @@ function renderInspectorStage(item) {
       extraCtrl = `
         <select onchange="selectedPoseIdx=parseInt(this.value,10);drawInspectorCanvas()">
           ${DATA.player_poses.map((p, i) => `<option value="${i}" ${i===selectedPoseIdx?"selected":""}>Dáng: ${p.name}</option>`).join("")}
-        </select>`;
-      rightHtml = `
+        </select>
+        ${vfxTools}`;
+      rightHtml = reviewBar + `
         <div class="box">
           <div class="box-label">Mốc Tiến Hóa VFX 4×4 · ${item.is_wide ? "⚡ Diện Rộng HQ (2048×2048)" : "✦ Crisp HD (1024×1024)"}</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -1896,7 +2034,22 @@ function drawInspectorCanvas() {
   }
 
   // Grid nền sân khấu
-  ctx.strokeStyle = "rgba(148,163,184,0.12)";
+  if (activeSection === "skills") {
+    if (vfxBgMode === "light") {
+      ctx.fillStyle = "#f1f5f9"; ctx.fillRect(0, 0, W, H);
+    } else if (vfxBgMode === "checker") {
+      const sz = 16;
+      for (let yy = 0; yy < H; yy += sz) {
+        for (let xx = 0; xx < W; xx += sz) {
+          ctx.fillStyle = (((xx / sz) + (yy / sz)) % 2 === 0) ? "#334155" : "#475569";
+          ctx.fillRect(xx, yy, sz, sz);
+        }
+      }
+    } else {
+      ctx.fillStyle = "#0a1019"; ctx.fillRect(0, 0, W, H);
+    }
+  }
+  ctx.strokeStyle = vfxBgMode === "light" ? "rgba(15,23,42,0.12)" : "rgba(148,163,184,0.12)";
   for (let gx = 0; gx <= W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
   for (let gy = 0; gy <= H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
   const cx = W * 0.5, footY = H * 0.70;
@@ -1935,6 +2088,7 @@ function drawInspectorCanvas() {
 
   // Skills & Flames
   const poseObj = DATA.player_poses[selectedPoseIdx] || DATA.player_poses[0];
+  const compOp = vfxBlendMode === "lighter" ? "lighter" : "source-over";
   if (item._kind === "flame" && (flameViewMode === "halo" || flameViewMode === "both")) {
     const hIm = loadImg(item.vfx_url || "");
     if (hIm && hIm.complete && hIm.naturalWidth > 0) {
@@ -1943,12 +2097,12 @@ function drawInspectorCanvas() {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = compOp;
       ctx.drawImage(hIm, (hf % 4)*hw, Math.floor(hf / 4)*hh, hw, hh, cx - 105, footY - 190, 210, 210);
       ctx.restore();
     }
   }
-  const pIm = loadImg(poseObj && poseObj.sheet_url ? poseObj.sheet_url : DATA.player_idle_url);
+  const pIm = vfxShowHero ? loadImg(poseObj && poseObj.sheet_url ? poseObj.sheet_url : DATA.player_idle_url) : null;
   if (pIm && pIm.complete && pIm.naturalWidth > 0) {
     const rows = (poseObj && poseObj.sheet_url) ? 4 : 2;
     const fi = animFrame % (4 * rows);
@@ -1995,7 +2149,7 @@ function drawInspectorCanvas() {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = compOp;
       ctx.globalAlpha = Math.max(0, alphaEnv * (1 - bl));
       ctx.drawImage(vIm, (fa % 4)*vw, Math.floor(fa / 4)*vh, vw, vh, cx - dw*0.5, footY - dh*0.62, dw, dh);
       if (bl > 0.01 && fb !== fa) {
@@ -2012,14 +2166,16 @@ function renderInspectorCatalog(list, selId) {
   grid.innerHTML = list.map(x => {
     const isSel = x.id === selId;
     const thumb = x.icon_url || x.sheet_url || x.vfx_url || x.base_tile_url || "";
+    const mk = reviewMarks[x.id];
+    const mkTag = mk === "redraw" ? `<span style="color:#fca5a5;"> ⚑</span>` : (mk === "ok" ? `<span style="color:#86efac;"> ✓</span>` : (x.phase2_note ? `<span style="color:#fcd34d;" title="${x.phase2_note}"> ⚠</span>` : ""));
     const sub = x._kind === "flame"
       ? `[X] ${(x.flame_skill && x.flame_skill.name) || "Hỏa Kỹ"} · ⏱ ${Number((x.flame_skill&&x.flame_skill.vfx_duration)||2.5).toFixed(1)}s`
       : (x.element_scope ? `${x.is_wide ? "⚡2048" : "HD"} · ⏱ ${Number(x.vfx_duration||2.0).toFixed(1)}s · ${(x.ready_tiers||[]).length}/5 mốc` : (x.realm_label || x.zone_badge || x.cat || x.role || x.id));
     return `
-      <div class="card-item ${isSel ? "selected" : ""}" onclick="selectInspectorItem('${x.id}')">
+      <div class="card-item ${isSel ? "selected" : ""}" data-id="${x.id}" onclick="selectInspectorItem('${x.id}')">
         ${thumb ? `<img src="${thumb}" width="42" height="42" class="${x._kind==="flame"||x._kind==="skill"?"":"px-img"}" style="object-fit:contain; border-radius:6px; background:#070b11;">` : `<div style="width:42px;height:42px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;">${activeSection==="maps"?"🗺":"✦"}</div>`}
         <div class="card-meta">
-          <div class="card-title">${x.is_boss ? "☠ " : ""}${x.name}</div>
+          <div class="card-title">${x.is_boss ? "☠ " : ""}${x.name}${mkTag}</div>
           <div class="card-sub">${sub}</div>
         </div>
       </div>`;
@@ -2499,6 +2655,22 @@ document.querySelectorAll("#mainNav button").forEach(b => { b.onclick = () => se
 document.getElementById("globalSearch").oninput = () => {
   if (activeSection !== "character" && activeSection !== "overview") renderInspector();
 };
+document.addEventListener("keydown", e => {
+  if (activeSection === "character" || activeSection === "overview") return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const list = getInspectorList();
+  if (!list.length) return;
+  e.preventDefault();
+  const curId = selectedIdBySection[activeSection] || "";
+  const idx = Math.max(0, list.findIndex(x => x.id === curId));
+  const nextIdx = e.key === "ArrowDown" ? Math.min(list.length - 1, idx + 1) : Math.max(0, idx - 1);
+  if (nextIdx !== idx) {
+    selectInspectorItem(list[nextIdx].id);
+    const card = document.querySelector(`#inspectorCatalog .card-item[data-id="${list[nextIdx].id}"]`);
+    if (card) card.scrollIntoView({ block: "nearest" });
+  }
+});
 document.querySelectorAll(".dpose-btn").forEach(b => {
   b.onclick = () => { dressState.pose = b.dataset.pose; syncDressUI(); };
 });

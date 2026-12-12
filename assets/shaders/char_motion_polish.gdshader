@@ -49,6 +49,12 @@ uniform vec4 rarity_aura_col : source_color = vec4(1.0, 0.82, 0.36, 1.0);
 uniform float boss_phase2_strength : hint_range(0.0, 1.5) = 0.0;
 uniform vec4 boss_phase2_col : source_color = vec4(1.0, 0.22, 0.36, 1.0);
 
+varying vec4 v_vertex_color;
+
+void vertex() {
+	v_vertex_color = COLOR;
+}
+
 vec3 rgb2hsv(vec3 c) {
 	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
 	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
@@ -83,7 +89,7 @@ void fragment() {
 	vec2 sample_uv = clamp(cell_min + sample_local * cell_size, cell_min + vec2(0.0005), cell_max - vec2(0.0005));
 
 	vec4 tex = out_of_cell ? vec4(0.0) : texture(TEXTURE, sample_uv);
-	vec4 out_col = tex * COLOR;
+	vec4 out_col = tex * v_vertex_color;
 
 	// ĐỔI MÀU TRANG PHỤC TÁCH VÙNG THEO TRANG BỊ ĐANG ĐEO (Player Paper-Doll)
 	if (gear_recolor_strength > 0.01 && tex.a > 0.15) {

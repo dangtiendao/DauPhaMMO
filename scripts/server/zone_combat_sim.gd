@@ -651,16 +651,19 @@ func _tick_summon_zones(delta: float) -> void:
 			var burst_dmg: float = float(sz.get("dmg", 50.0)) * 2.1
 			var fb_sid: String = str(sz.get("skill_id", ""))
 			var fb_lv: int = int(sz.get("skill_level", 1))
+			var fb_fid: String = prof.active_flame_id
 			var fb_meta: Dictionary = { "hit_pts": [] }
 			_apply_player_aoe_damage(prof, center, rad * 1.15, burst_dmg, 40.0, 1.0, Vector2.ZERO, false, {
 				"skill_id": fb_sid, "skill_level": fb_lv, "max_targets": int(sz.get("max_targets", 0)), "realm_pen": 0.5
 			}, {}, fb_meta)
 			net._broadcast_combat_vfx(prof.zone_id, {
-				"kind": "skill",
+				"kind": "flame_skill" if fb_sid.begins_with("fskill_") else "skill",
 				"peer_id": owner_pid,
 				"skill_id": fb_sid,
 				"skill_level": fb_lv,
+				"flame_id": fb_fid,
 				"vfx_type": str(sz.get("final_vfx", "lotus_detonate")),
+				"vfx_duration": 1.0,
 				"skill_name": "PHÂN THÂN BỘC PHÁT",
 				"x": center.x,
 				"y": center.y,

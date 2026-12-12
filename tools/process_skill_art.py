@@ -314,41 +314,44 @@ def black_to_crisp_alpha_rgba(img: Image.Image, black_cutoff: int = 18) -> Image
     return rgba
 
 
-def _sharpen_rgba_frame(img: Image.Image, radius: float = 0.9, percent: int = 65) -> Image.Image:
-    """Làm nét vùng viền trung tính, tự động che lõi trắng rực (luma >= 224) để tránh hạt nhiễu đa sắc."""
+def _sharpen_rgba_frame(img: Image.Image, radius: float = 0.85, percent: int = 55) -> Image.Image:
+    """Làm nét theo độ sáng tỷ lệ trực tiếp trên RGB (tránh YCbCr roundtrip & khóa trắng >=200 chống nhiễu hạt màu)."""
     if img.width < 16 or img.height < 16:
         return img
     rgba = img.convert("RGBA")
     w, h = rgba.size
-    r, g, b, a = rgba.split()
-    rgb_orig = Image.merge("RGB", (r, g, b))
-    rgb_sharp = rgb_orig.filter(
+    _, _, _, alpha_band = rgba.split()
+    y_band = rgba.convert("L")
+    y_sharp = y_band.filter(
         ImageFilter.UnsharpMask(radius=radius, percent=percent, threshold=4)
     )
-    opx = rgba.load()
-    spx = rgb_sharp.load()
+    in_px = rgba.load()
+    y_orig_px = y_band.load()
+    y_shp_px = y_sharp.load()
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     out_px = out.load()
-    for y in range(h):
-        for x in range(w):
-            ro, go, bo, ao = opx[x, y]
+    for yy in range(h):
+        for xx in range(w):
+            ro, go, bo, ao = in_px[xx, yy]
             if ao == 0:
                 continue
-            luma = 0.299 * ro + 0.587 * go + 0.114 * bo
-            if luma >= 224.0:
-                out_px[x, y] = (ro, go, bo, ao)
-            elif luma <= 185.0:
-                rs, gs, bs = spx[x, y]
-                out_px[x, y] = (rs, gs, bs, ao)
-            else:
-                blend = (224.0 - luma) / 39.0
-                rs, gs, bs = spx[x, y]
-                out_px[x, y] = (
-                    int(round(ro + (rs - ro) * blend)),
-                    int(round(go + (gs - go) * blend)),
-                    int(round(bo + (bs - bo) * blend)),
-                    ao,
-                )
+            yo = y_orig_px[xx, yy]
+            if yo <= 12 or yo >= 220 or min(ro, go, bo) >= 200:
+                out_px[xx, yy] = (ro, go, bo, ao)
+                continue
+            ys = y_shp_px[xx, yy]
+            ratio = ys / float(max(1, yo))
+            if ratio < 0.78:
+                ratio = 0.78
+            elif ratio > 1.25:
+                ratio = 1.25
+            if yo > 180:
+                blend = (220.0 - yo) / 40.0
+                ratio = 1.0 + (ratio - 1.0) * blend
+            nr = min(255, max(0, int(round(ro * ratio))))
+            ng = min(255, max(0, int(round(go * ratio))))
+            nb = min(255, max(0, int(round(bo * ratio))))
+            out_px[xx, yy] = (nr, ng, nb, ao)
     return out
 
 
@@ -528,21 +531,21 @@ def detect_bg_mode(raw: Image.Image) -> str:
 
 
 def _strip_white_borders_and_crosslines(raw: Image.Image, cols: int = 2, rows: int = 2) -> Image.Image:
-    """Xóa sạch viền trắng/xám ngoại vi và đường chữ thập trắng chia lưới (nếu Gemini tự vẽ khung trắng)."""
+    """Xóa sạch viền trắng/xám ngoại vi, đường chữ thập chia lưới và khung hộp xám đậm quanh từng ô (trên nền đen)."""
     img = raw.convert("RGBA")
     w, h = img.size
     px = img.load()
 
-    def is_neutral_bright(r: int, g: int, b: int, min_v: int = 175) -> bool:
-        return min(r, g, b) >= min_v and (max(r, g, b) - min(r, g, b)) <= 38
+    def is_neutral(r: int, g: int, b: int, min_v: int = 175, max_diff: int = 38) -> bool:
+        return min(r, g, b) >= min_v and (max(r, g, b) - min(r, g, b)) <= max_diff
 
-    # 1. Flood-fill xóa khung viền trắng quanh mép ảnh thành nền đen (0,0,0,255)
+    # 1. Flood-fill xóa khung viền trắng/xám sáng ngoại vi nối từ 4 mép (kể cả góc trắng ngoài vòng tròn)
     visited = bytearray(w * h)
     q: collections.deque[tuple[int, int]] = collections.deque()
     for x in range(w):
         for y in (0, 1, h - 2, h - 1):
             r, g, b, a = px[x, y]
-            if is_neutral_bright(r, g, b, 175):
+            if is_neutral(r, g, b, 155, 38):
                 idx = y * w + x
                 if not visited[idx]:
                     visited[idx] = 1
@@ -550,44 +553,81 @@ def _strip_white_borders_and_crosslines(raw: Image.Image, cols: int = 2, rows: i
     for y in range(h):
         for x in (0, 1, w - 2, w - 1):
             r, g, b, a = px[x, y]
-            if is_neutral_bright(r, g, b, 175):
+            if is_neutral(r, g, b, 155, 38):
                 idx = y * w + x
                 if not visited[idx]:
                     visited[idx] = 1
                     q.append((x, y))
-    max_border_depth = max(24, int(min(w, h) * 0.055))
+    max_border_depth = max(28, int(min(w, h) * 0.06))
     while q:
         x, y = q.popleft()
+        r0, g0, b0, _ = px[x, y]
+        is_pure_ext_white = min(r0, g0, b0) >= 218 and (max(r0, g0, b0) - min(r0, g0, b0)) <= 22
         px[x, y] = (0, 0, 0, 255)
         for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
             if 0 <= nx < w and 0 <= ny < h:
-                # Chỉ đi sâu quanh mép ngoài hoặc dải phân chia giữa các ô để không ăn vào chi tiết chiêu
                 near_edge = (nx < max_border_depth or nx >= w - max_border_depth or ny < max_border_depth or ny >= h - max_border_depth)
-                near_split = any(abs(nx - int(w * k / cols)) <= 16 for k in range(1, cols)) or any(abs(ny - int(h * k / rows)) <= 16 for k in range(1, rows))
-                if not (near_edge or near_split):
-                    continue
+                near_split = any(abs(nx - int(w * k / cols)) <= 20 for k in range(1, cols)) or any(abs(ny - int(h * k / rows)) <= 20 for k in range(1, rows))
                 idx = ny * w + nx
                 if not visited[idx]:
                     r, g, b, a = px[nx, ny]
-                    if is_neutral_bright(r, g, b, 170):
+                    # Cho phép flood-fill nền trắng thuần sâu hơn khi góc ngoài là nền trắng (#FFFFFF)
+                    if (near_edge or near_split) and is_neutral(r, g, b, 145, 38):
+                        visited[idx] = 1
+                        q.append((nx, ny))
+                    elif is_pure_ext_white and is_neutral(r, g, b, 212, 22):
                         visited[idx] = 1
                         q.append((nx, ny))
 
-    # 2. Quét trực tiếp các hàng/cột quanh đường chia lưới nếu vẫn còn vạch kẻ trắng kéo dài > 68% chiều dài
+    # 2. Quét trực tiếp các hàng/cột dọc mép ngoài và quanh đường chia lưới (bắt cả khung xám đậm >= 24 như u_minh_doc)
+    row_bands = list(range(0, max_border_depth)) + list(range(max(0, h - max_border_depth), h))
     for k in range(1, rows):
         nom_y = int(round(h * k / float(rows)))
-        for y in range(max(0, nom_y - 18), min(h, nom_y + 19)):
-            white_cnt = sum(1 for x in range(w) if is_neutral_bright(px[x, y][0], px[x, y][1], px[x, y][2], 185))
-            if white_cnt >= int(w * 0.65):
-                for x in range(w):
+        row_bands.extend(range(max(0, nom_y - 22), min(h, nom_y + 23)))
+    for y in sorted(set(row_bands)):
+        neut_cnt = sum(1 for x in range(w) if is_neutral(px[x, y][0], px[x, y][1], px[x, y][2], 24, 30))
+        if neut_cnt >= int(w * 0.56):
+            for x in range(w):
+                r, g, b, _ = px[x, y]
+                if is_neutral(r, g, b, 14, 34):
                     px[x, y] = (0, 0, 0, 255)
+
+    col_bands = list(range(0, max_border_depth)) + list(range(max(0, w - max_border_depth), w))
     for k in range(1, cols):
         nom_x = int(round(w * k / float(cols)))
-        for x in range(max(0, nom_x - 18), min(w, nom_x + 19)):
-            white_cnt = sum(1 for y in range(h) if is_neutral_bright(px[x, y][0], px[x, y][1], px[x, y][2], 185))
-            if white_cnt >= int(h * 0.65):
-                for y in range(h):
+        col_bands.extend(range(max(0, nom_x - 22), min(w, nom_x + 23)))
+    for x in sorted(set(col_bands)):
+        neut_cnt = sum(1 for y in range(h) if is_neutral(px[x, y][0], px[x, y][1], px[x, y][2], 24, 30))
+        if neut_cnt >= int(h * 0.56):
+            for y in range(h):
+                r, g, b, _ = px[x, y]
+                if is_neutral(r, g, b, 14, 34):
                     px[x, y] = (0, 0, 0, 255)
+
+    # 3. Xóa khung viền xám mờ nội bộ từng ô (nếu một cạnh trong 24px quanh mép ô là dải xám liên tục)
+    cw_nom = w / float(cols)
+    ch_nom = h / float(rows)
+    for rr in range(rows):
+        for cc in range(cols):
+            x0, x1 = int(round(cc * cw_nom)), int(round((cc + 1) * cw_nom))
+            y0, y1 = int(round(rr * ch_nom)), int(round((rr + 1) * ch_nom))
+            cw_c, ch_c = x1 - x0, y1 - y0
+            for ly in list(range(0, min(22, ch_c))) + list(range(max(0, ch_c - 22), ch_c)):
+                gy = y0 + ly
+                nc = sum(1 for lx in range(cw_c) if is_neutral(px[x0 + lx, gy][0], px[x0 + lx, gy][1], px[x0 + lx, gy][2], 20, 26))
+                if nc >= int(cw_c * 0.58):
+                    for lx in range(cw_c):
+                        r, g, b, _ = px[x0 + lx, gy]
+                        if is_neutral(r, g, b, 12, 30):
+                            px[x0 + lx, gy] = (0, 0, 0, 255)
+            for lx in list(range(0, min(22, cw_c))) + list(range(max(0, cw_c - 22), cw_c)):
+                gx = x0 + lx
+                nc = sum(1 for ly in range(ch_c) if is_neutral(px[gx, y0 + ly][0], px[gx, y0 + ly][1], px[gx, y0 + ly][2], 20, 26))
+                if nc >= int(ch_c * 0.58):
+                    for ly in range(ch_c):
+                        r, g, b, _ = px[gx, y0 + ly]
+                        if is_neutral(r, g, b, 12, 30):
+                            px[gx, y0 + ly] = (0, 0, 0, 255)
     return img
 
 
@@ -607,32 +647,194 @@ def slice_grid_cells(raw: Image.Image, cols: int = 4, rows: int = 4) -> list[Ima
 
 
 def strip_gemini_star_cell33(raw: Image.Image, cols: int = 4, rows: int = 4) -> Image.Image:
-    """Làm sạch dấu sao mờ ở góc dưới-phải ảnh Gemini trước khi cắt lưới 4x4."""
+    """Xóa sạch dấu sao Gemini (và nhãn số nhỏ ở góc) ở góc dưới-phải của MỌI ô trong lưới mà không khoét lẹm chiêu."""
     img = raw.copy()
     w, h = img.size
-    cw, ch = w // cols, h // rows
+    cw, ch = w // max(1, cols), h // max(1, rows)
     px = img.load()
-    # Chỉ xử lý dải góc dưới-phải 170x170px của toàn ảnh nếu có dấu sao mờ
-    for y in range(max(0, h - 170), h):
-        for x in range(max(0, w - 170), w):
-            r, g, b, a = px[x, y]
-            # Nếu nằm trong nền đen hoặc nền magenta có vệt sao mờ -> ép về màu góc (0,0)
-            c0 = px[2, 2]
-            if is_magenta_pixel(c0[0], c0[1], c0[2]):
-                if is_magenta_pixel(r, g, b) or (r > 120 and b > 120 and abs(r - b) < 35 and g < 185):
-                    px[x, y] = (255, 0, 255, 255)
-            elif max(c0[0], c0[1], c0[2]) <= 85:
-                if abs(r - g) < 28 and abs(g - b) < 28 and r < 165:
-                    px[x, y] = (c0[0], c0[1], c0[2], 255)
-            elif min(c0[0], c0[1], c0[2]) >= 225:
-                # Dấu sao xám trên nền trắng: nếu ở góc cuối cùng bên phải dưới và trung tính -> xóa về trắng
-                if x >= w - 165 and y >= h - 165 and abs(r - g) < 24 and abs(g - b) < 24 and 110 <= r <= 235:
+    c0 = px[2, 2]
+    is_mag_bg = is_magenta_pixel(c0[0], c0[1], c0[2])
+    is_blk_bg = (not is_mag_bg) and max(c0[0], c0[1], c0[2]) <= 85
+
+    if is_mag_bg or (not is_blk_bg and min(c0[0], c0[1], c0[2]) >= 225):
+        for y in range(max(0, h - 170), h):
+            for x in range(max(0, w - 170), w):
+                r, g, b, _ = px[x, y]
+                if is_mag_bg:
+                    if is_magenta_pixel(r, g, b) or (r > 120 and b > 120 and abs(r - b) < 35 and g < 185):
+                        px[x, y] = (255, 0, 255, 255)
+                elif x >= w - 165 and y >= h - 165 and abs(r - g) < 24 and abs(g - b) < 24 and 110 <= r <= 235:
                     px[x, y] = (255, 255, 255, 255)
+        return img
+
+    # Trên nền đen: Pass 1 - Nhận diện chính xác ngôi sao 4 cánh Gemini (hình astroid đối xứng, sắc độ trung tính/xám nhạt)
+    # ở vùng góc dưới-phải (và sao lật góc dưới-trái) kể cả khi chạm nhẹ vào tia mờ, chỉ xóa pixel trung tính thuộc mặt nạ sao.
+    r_base = max(14, int(round(cw * (24.0 / 512.0))))
+    radii = sorted({r_base, max(12, int(round(r_base * 0.82)))}, reverse=True)
+    astroid_kernels = []
+    for rad in radii:
+        in_pts = []
+        bg_pts = []
+        erase_pts = []
+        for dy in range(-rad - 2, rad + 3):
+            for dx in range(-rad - 2, rad + 3):
+                u = abs(dx) / float(rad)
+                v = abs(dy) / float(rad)
+                val = (u ** 0.58) + (v ** 0.58)
+                if val <= 0.90:
+                    in_pts.append((dx, dy))
+                elif max(u, v) <= 0.98 and val >= 1.20:
+                    bg_pts.append((dx, dy))
+                if val <= 1.18:
+                    erase_pts.append((dx, dy))
+        astroid_kernels.append((rad, in_pts, bg_pts, erase_pts))
+
+    box_scan = min(cw, max(80, int(cw * 0.34)))
+    for rr in range(rows):
+        for cc in range(cols):
+            ox0, oy0 = cc * cw, rr * ch
+            ry0, ry1 = oy0 + ch - box_scan, oy0 + ch
+            for cname, rx0, rx1, is_rbase_only in (
+                ("BR", ox0 + cw - box_scan, ox0 + cw, False),
+                ("BL", ox0, ox0 + box_scan, True),
+            ):
+                best_score = 0.0
+                best_match = None
+                for rad, in_pts, bg_pts, erase_pts in astroid_kernels:
+                    if is_rbase_only and rad != r_base:
+                        continue
+                    x_lo = max(ox0 + rad + 1, rx0 + rad)
+                    x_hi = min(ox0 + cw - rad - 1, rx1 - rad)
+                    y_lo = max(oy0 + rad + 1, ry0 + rad)
+                    y_hi = min(oy0 + ch - rad - 1, ry1 - rad)
+                    for cy in range(y_lo, y_hi, 2):
+                        for cx in range(x_lo, x_hi, 2):
+                            cr, cg, cb, ca = px[cx, cy]
+                            cmx = max(cr, cg, cb)
+                            if ca < 20 or cmx < 45 or cmx > 240 or (cmx - min(cr, cg, cb)) > 30:
+                                continue
+                            in_vals = []
+                            for dx, dy in in_pts:
+                                r, g, b, a = px[cx + dx, cy + dy]
+                                mx = max(r, g, b)
+                                if a >= 20 and mx >= 38 and (mx - min(r, g, b)) <= 30:
+                                    in_vals.append(mx)
+                            in_frac = len(in_vals) / float(max(1, len(in_pts)))
+                            # Kiểm tra thêm nửa góc dưới-phải của sao (giúp bắt sao bị vòng phép đè một nửa)
+                            br_in_tot = br_in_hit = 0
+                            for dx, dy in in_pts:
+                                if dx >= -2 and dy >= -2:
+                                    br_in_tot += 1
+                                    r, g, b, a = px[cx + dx, cy + dy]
+                                    mx = max(r, g, b)
+                                    if a >= 20 and 40 <= mx <= 165 and (mx - min(r, g, b)) <= 30:
+                                        br_in_hit += 1
+                            br_in_frac = br_in_hit / float(max(1, br_in_tot))
+                            if in_frac < 0.62 and not (cname == "BR" and rad == r_base and br_in_frac >= 0.66 and in_frac >= 0.30):
+                                continue
+                            bg_black = 0
+                            br_bg_tot = br_bg_black = 0
+                            for dx, dy in bg_pts:
+                                r, g, b, a = px[cx + dx, cy + dy]
+                                mx = max(r, g, b)
+                                is_blk = (a < 20 or mx < 42)
+                                if is_blk:
+                                    bg_black += 1
+                                if dx >= 0 and dy >= 0:
+                                    br_bg_tot += 1
+                                    if is_blk:
+                                        br_bg_black += 1
+                            bg_frac = bg_black / float(max(1, len(bg_pts)))
+                            br_bg_frac = br_bg_black / float(max(1, br_bg_tot))
+                            if bg_frac < 0.48 and not (cname == "BR" and rad == r_base and br_bg_frac >= 0.78 and br_in_frac >= 0.66):
+                                continue
+                            in_vals.sort()
+                            med_v = in_vals[len(in_vals) // 2]
+                            # Tránh xóa lõi cháy sáng (>190) trừ phi hoàn toàn cô lập trên nền đen
+                            if med_v > 188 and bg_frac < 0.85:
+                                continue
+                            score = max(in_frac * bg_frac, 0.92 * br_in_frac * br_bg_frac if (cname == "BR" and rad == r_base) else 0.0)
+                            req_score = 0.56 if rad < r_base else (0.58 if is_rbase_only else 0.45)
+                            if score >= req_score and score > best_score:
+                                best_score = score
+                                best_match = (cx, cy, bg_frac, erase_pts)
+                if best_match is not None:
+                    mcx, mcy, mbg, merase = best_match
+                    max_kill_v = 245 if mbg >= 0.85 else 210
+                    for dx, dy in merase:
+                        ex, ey = mcx + dx, mcy + dy
+                        if ox0 <= ex < ox0 + cw and oy0 <= ey < oy0 + ch:
+                            r, g, b, a = px[ex, ey]
+                            mx = max(r, g, b)
+                            if a >= 20 and mx <= max_kill_v and (mx - min(r, g, b)) <= 32:
+                                px[ex, ey] = (0, 0, 0, 255)
+
+    # Pass 2: quét góc dưới-phải của TỪNG ô để xóa cụm sao nhỏ / số thứ tự cô lập còn sót
+    box_w = min(cw, max(72, int(cw * 0.34)))
+    box_h = min(ch, max(72, int(cw * 0.34)))
+    max_comp_span = max(42, int(cw * 0.16))
+
+    for rr in range(rows):
+        for cc in range(cols):
+            ox0, oy0 = cc * cw, rr * ch
+            bx0 = ox0 + cw - box_w
+            by0 = oy0 + ch - box_h
+            visited = set()
+            for sy in range(by0, oy0 + ch):
+                for sx in range(bx0, ox0 + cw):
+                    if (sx, sy) in visited:
+                        continue
+                    r, g, b, a = px[sx, sy]
+                    if a < 20 or max(r, g, b) <= 30 or (max(r, g, b) - min(r, g, b)) > 42:
+                        continue
+                    comp = []
+                    q = collections.deque([(sx, sy)])
+                    visited.add((sx, sy))
+                    touches_entry = False
+                    min_x = max_x = sx
+                    min_y = max_y = sy
+                    neut_cnt = 0
+                    while q:
+                        cx_p, cy_p = q.popleft()
+                        comp.append((cx_p, cy_p))
+                        pr, pg, pb, _ = px[cx_p, cy_p]
+                        if (max(pr, pg, pb) - min(pr, pg, pb)) <= 42:
+                            neut_cnt += 1
+                        if cx_p <= bx0 + 1 or cy_p <= by0 + 1:
+                            touches_entry = True
+                        if cx_p < min_x: min_x = cx_p
+                        if cx_p > max_x: max_x = cx_p
+                        if cy_p < min_y: min_y = cy_p
+                        if cy_p > max_y: max_y = cy_p
+                        for nx, ny in ((cx_p - 1, cy_p), (cx_p + 1, cy_p), (cx_p, cy_p - 1), (cx_p, cy_p + 1)):
+                            if bx0 <= nx < ox0 + cw and by0 <= ny < oy0 + ch and (nx, ny) not in visited:
+                                nr, ng, nb, na = px[nx, ny]
+                                if na >= 20 and max(nr, ng, nb) > 26 and (max(nr, ng, nb) - min(nr, ng, nb)) <= 46:
+                                    visited.add((nx, ny))
+                                    q.append((nx, ny))
+                    if touches_entry or len(comp) < 20:
+                        continue
+                    comp_w = max_x - min_x + 1
+                    comp_h = max_y - min_y + 1
+                    in_outer_corner = ((min_x + max_x) * 0.5 >= ox0 + cw - box_w * 0.86) and ((min_y + max_y) * 0.5 >= oy0 + ch - box_h * 0.86)
+                    if in_outer_corner and comp_w <= max_comp_span and comp_h <= max_comp_span and (neut_cnt / float(len(comp))) >= 0.75:
+                        # Xóa cụm dấu sao/số + 2px viền khử răng cưa trung tính quanh nó
+                        pad_set = set(comp)
+                        for cx_p, cy_p in comp:
+                            for dx in (-2, -1, 0, 1, 2):
+                                for dy in (-2, -1, 0, 1, 2):
+                                    nx, ny = cx_p + dx, cy_p + dy
+                                    if bx0 <= nx < ox0 + cw and by0 <= ny < oy0 + ch:
+                                        nr, ng, nb, _ = px[nx, ny]
+                                        if (max(nr, ng, nb) - min(nr, ng, nb)) <= 36:
+                                            pad_set.add((nx, ny))
+                        for cx_p, cy_p in pad_set:
+                            px[cx_p, cy_p] = (0, 0, 0, 255)
     return img
 
 
-def slice_grid_cells_smart_black(raw: Image.Image, cols: int = 4, rows: int = 4) -> list[Image.Image]:
-    """Tự bám rãnh đen tối nhất quanh đường chia chuẩn nếu AI căn lề hàng/cột hơi lệch trên nền #000000."""
+def slice_grid_cells_smart_black(raw: Image.Image, cols: int = 4, rows: int = 4, max_shift_px: int = 6) -> list[Image.Image]:
+    """Cắt lưới quanh đúng ranh giới chuẩn (dịch tối đa ±max_shift_px nếu có rãnh đen hẹp) để không làm lệch tâm ô."""
     w, h = raw.size
     rgb = raw.convert("RGB")
     px = rgb.load()
@@ -643,25 +845,16 @@ def slice_grid_cells_smart_black(raw: Image.Image, cols: int = 4, rows: int = 4)
         splits = [0]
         for k in range(1, parts):
             nom = int(round(k * total / float(parts)))
-            prev_s = splits[-1]
-            # Nếu đường chia chuẩn đã nằm gọn trên rãnh đen (< 16px sáng) thì giữ nguyên nom
-            if energy[nom] < 16:
+            if energy[nom] < 12 or max_shift_px <= 0:
                 splits.append(nom)
                 continue
-            lo = max(prev_s + int(total * 0.14), nom - int(total * 0.13))
-            hi = min(total - (parts - k) * int(total * 0.12), nom + int(total * 0.13))
+            lo = max(splits[-1] + 8, nom - max_shift_px)
+            hi = min(total - 8, nom + max_shift_px)
             if hi <= lo:
                 splits.append(nom)
                 continue
             best_pos = min(range(lo, hi + 1), key=lambda p: (energy[p], abs(p - nom)))
-            # Tìm tâm dải tối liên tiếp quanh best_pos
-            min_e = energy[best_pos]
-            l_p, r_p = best_pos, best_pos
-            while l_p > lo and energy[l_p - 1] <= min_e + 4:
-                l_p -= 1
-            while r_p < hi and energy[r_p + 1] <= min_e + 4:
-                r_p += 1
-            splits.append((l_p + r_p) // 2)
+            splits.append(best_pos if energy[best_pos] < energy[nom] else nom)
         splits.append(total)
         return splits
 
@@ -680,44 +873,12 @@ def _extract_clean_vfx_cell_centered(
     mode: str,
     crisp_alpha: bool = True,
 ) -> tuple[Image.Image | None, tuple[int, int], tuple[int, int, int, int] | None]:
-    """Khử nền từng ô nhưng giữ nguyên hệ tọa độ gốc quanh tâm ô để không làm nhảy vị trí giữa 16 frame."""
-    c = cell.copy()
+    """Khử nền từng ô giữ nguyên tọa độ tâm gốc mà không xóa cụt chi tiết sáng 38px ở biên ô."""
+    c = trim_and_strip_grid_lines(cell.copy(), margin_px=2)
     cw, ch = c.size
-    cpx = c.load()
-    for y in list(range(38)) + list(range(ch - 38, ch)):
-        if 0 <= y < ch:
-            min_ratio = 0.42 if (y < 24 or y >= ch - 24) else 0.55
-            bright = sum(1 for x in range(cw) if min(cpx[x, y][0], cpx[x, y][1], cpx[x, y][2]) >= 55 and (max(cpx[x, y][:3]) - min(cpx[x, y][:3])) <= 36)
-            if bright >= int(cw * min_ratio):
-                for x in range(cw):
-                    cpx[x, y] = (0, 0, 0, 0)
-    for x in list(range(38)) + list(range(cw - 38, cw)):
-        if 0 <= x < cw:
-            min_ratio = 0.42 if (x < 24 or x >= cw - 24) else 0.55
-            bright = sum(1 for y in range(ch) if min(cpx[x, y][0], cpx[x, y][1], cpx[x, y][2]) >= 55 and (max(cpx[x, y][:3]) - min(cpx[x, y][:3])) <= 36)
-            if bright >= int(ch * min_ratio):
-                for y in range(ch):
-                    cpx[x, y] = (0, 0, 0, 0)
-    c = trim_and_strip_grid_lines(c, margin_px=2)
     if mode == "black":
-        bpx = c.load()
-        bw, bh = c.size
-        q_edge = [(x, 0) for x in range(bw)] + [(x, bh - 1) for x in range(bw)] + [(0, y) for y in range(bh)] + [(bw - 1, y) for y in range(bh)]
-        seen_edge: set[tuple[int, int]] = set()
-        while q_edge:
-            ex, ey = q_edge.pop()
-            if (ex, ey) in seen_edge:
-                continue
-            seen_edge.add((ex, ey))
-            er, eg, eb, ea = bpx[ex, ey]
-            if ea > 0 and min(er, eg, eb) >= 185 and (max(er, eg, eb) - min(er, eg, eb)) <= 34:
-                bpx[ex, ey] = (0, 0, 0, 0)
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx, ny = ex + dx, ey + dy
-                    if 0 <= nx < bw and 0 <= ny < bh and (nx, ny) not in seen_edge:
-                        q_edge.append((nx, ny))
-        bg_val = max(raw_bg_sample) if max(raw_bg_sample) < 55 else 8
-        dyn_cutoff = min(38, max(18, bg_val + 12))
+        bg_val = max(raw_bg_sample) if max(raw_bg_sample) < 45 else 8
+        dyn_cutoff = min(34, max(16, bg_val + 10))
         c = black_to_crisp_alpha_rgba(c, black_cutoff=dyn_cutoff) if crisp_alpha else black_to_additive_rgba(c, black_cutoff=dyn_cutoff)
     else:
         c = remove_bg_flood_and_defringe(c, bg_hint=mode, tol=40.0)
@@ -733,13 +894,12 @@ def process_vfx_4x4(
     crisp_alpha: bool = True,
     sharpen: bool = True,
 ) -> dict[str, Any]:
-    raw = _strip_white_borders_and_crosslines(
-        strip_gemini_star_cell33(Image.open(src_path).convert("RGBA")),
-        cols=4,
-        rows=4,
-    )
-    mode = detect_bg_mode(raw) if bg_mode == "auto" else bg_mode
-    cells = slice_grid_cells_smart_black(raw, 4, 4) if mode == "black" else slice_grid_cells(raw, 4, 4)
+    raw_in = Image.open(src_path).convert("RGBA")
+    mode = detect_bg_mode(raw_in) if bg_mode == "auto" else bg_mode
+    raw = strip_gemini_star_cell33(raw_in, cols=4, rows=4)
+    if mode == "black":
+        raw = _strip_white_borders_and_crosslines(raw, cols=4, rows=4)
+    cells = slice_grid_cells_smart_black(raw, 4, 4, max_shift_px=4) if mode == "black" else slice_grid_cells(raw, 4, 4)
     c0 = raw.convert("RGB").getpixel((2, 2))
 
     max_half_extent = 1.0
@@ -767,7 +927,7 @@ def process_vfx_4x4(
             nh = max(1, int(round(sh * shared_scale)))
             res = sub.resize((nw, nh), Image.Resampling.LANCZOS)
             if sharpen:
-                res = _sharpen_rgba_frame(res, radius=0.85, percent=60)
+                res = _sharpen_rgba_frame(res, radius=0.80, percent=50)
             sub_cx = (bbox[0] + bbox[2]) * 0.5 - cw * 0.5
             sub_cy = (bbox[1] + bbox[3]) * 0.5 - ch * 0.5
             ox = max(2, min(cell_px - nw - 2, int(round(cell_px * 0.5 + sub_cx * shared_scale - nw * 0.5))))
@@ -811,7 +971,7 @@ def stitch_four_2x2_to_vfx_4x4(
         )
         mode = "black" if bg_mode in ("black", "auto") else detect_bg_mode(raw)
         detected_mode = mode
-        cells = slice_grid_cells_smart_black(raw, 2, 2) if mode == "black" else slice_grid_cells(raw, 2, 2)
+        cells = slice_grid_cells_smart_black(raw, 2, 2, max_shift_px=6) if mode == "black" else slice_grid_cells(raw, 2, 2)
         c0 = raw.convert("RGB").getpixel((2, 2))
         for cell in cells:
             cleaned, (cw, ch), bbox = _extract_clean_vfx_cell_centered(cell, c0, mode, crisp_alpha=crisp_alpha)
@@ -835,9 +995,9 @@ def stitch_four_2x2_to_vfx_4x4(
             sw, sh = sub.size
             nw = max(1, int(round(sw * shared_scale)))
             nh = max(1, int(round(sh * shared_scale)))
-            res = sub.resize((nw, nh), Image.Resampling.BICUBIC)
-            if sharpen:
-                res = _sharpen_rgba_frame(res, radius=0.85, percent=55)
+            res = sub.resize((nw, nh), Image.Resampling.BILINEAR)
+            if sharpen and cell_px < 512:
+                res = _sharpen_rgba_frame(res, radius=0.80, percent=45)
             # Giữ nguyên offset tâm so với tâm ô gốc
             sub_cx = (bbox[0] + bbox[2]) * 0.5 - cw * 0.5
             sub_cy = (bbox[1] + bbox[3]) * 0.5 - ch * 0.5
@@ -948,7 +1108,7 @@ def _apply_milestone_tier_fx(master_path: Path, out_path: Path, tier: int, layou
             # Ghép vòng ấn chú mảnh phía dưới/sau theo góc nhìn để phân biệt rõ cấp Lv.10 / Lv.15
             ring_layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
             draw = ImageDraw.Draw(ring_layer)
-            rx = int(cw * (0.40 if tier == 10 else 0.43))
+            rx = int(cw * (0.38 if tier == 10 else 0.41))
             ry = int(rx * (0.56 if is_iso else 1.0)) if layout_kind != "directional" else rx
             if layout_kind != "directional":
                 cx_t, cy_t = cw // 2, int(ch * (0.54 if is_iso else 0.50))
@@ -973,6 +1133,18 @@ def _apply_milestone_tier_fx(master_path: Path, out_path: Path, tier: int, layou
 def build_offline_milestones(skill_id: str = "") -> dict[str, int]:
     """Tạo lại toàn bộ _lv5/_lv10 từ Lv.1 và _lv15 từ Lv.20 (0 quota Gemini)."""
     skills_raw = json.loads(SKILLS_JSON.read_text(encoding="utf-8"))["skills"]
+    directional_behaviors = {
+        "flame_wave", "flame_dash", "thunder_blink", "ice_dragon_lance",
+        "wind_blade_wave", "poison_needles", "eternal_ruler_cleave", "toai_thach",
+        "bat_cuc_bang", "flame_dragon_stun",
+    }
+    ground_iso35_behaviors = {
+        "flame_plaza_seal", "purifying_lotus_array", "glacier_domain", "wood_thorn_domain",
+        "poison_fog_zone", "wind_cyclone_zone", "space_lock", "ocean_seal",
+        "flame_lava_lotus_zone", "flame_slow_cloud", "flame_emperor_domain",
+        "flame_blackhole_drain", "flame_yinyang_pull", "flame_pack_rush",
+        "ten_golden_puppets", "yellow_springs_wrath", "flame_tsunami_shred",
+    }
     elem_colors = {
         "hoa": (255, 138, 60),
         "bang": (112, 214, 255),
@@ -988,7 +1160,12 @@ def build_offline_milestones(skill_id: str = "") -> dict[str, int]:
         if skill_id and sid != skill_id:
             continue
         behav = s.get("behavior", "")
-        layout_k = "directional" if behav in ("flame_wave", "flame_dash", "thunder_blink", "ice_dragon_lance", "wind_blade_wave", "poison_needles", "eternal_ruler_cleave") else ("ground_iso35" if behav in ("flame_plaza_seal", "purifying_lotus_array", "glacier_domain", "wood_thorn_domain", "poison_fog_zone", "wind_cyclone_zone", "space_lock", "ocean_seal") else "hero_burst")
+        if behav in directional_behaviors or sid in ("toai_thach_chuong", "bat_cuc_bang"):
+            layout_k = "directional"
+        elif behav in ground_iso35_behaviors:
+            layout_k = "ground_iso35"
+        else:
+            layout_k = "hero_burst"
         col_rgb = elem_colors.get(s.get("element_scope", "shared"), (255, 209, 102))
         p_lv1 = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}.png")
         p_lv20 = res_to_abs(f"res://assets/sprites/vfx/vfx_{sid}_lv20.png")
@@ -1159,6 +1336,9 @@ def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool =
     avg_diff = 0.0
     black_box_cells = 0
     premature_empty = 0
+    border_line_cells = 0
+    star_remnant_cells = 0
+    chromatic_speckles = 0
     max_centroid_shift = 0.0
     if cols * rows > 1:
         cw, ch = w // cols, h // rows
@@ -1184,7 +1364,30 @@ def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool =
                                 corner_black += 1
                     if corner_tot > 0 and (corner_black / float(corner_tot)) >= 0.35:
                         black_box_cells += 1
-                    # 2. Phát hiện rỗng sớm trước frame 12 + tính trọng tâm
+                    # 1b. Phát hiện vạch kẻ viền thừa sát 4px mép ô + dấu sao sót góc dưới-phải + hạt nhiễu RGB lõi sáng
+                    edge_sample = max(1, cw // 128)
+                    top_b = sum(1 for xx in range(0, cw, edge_sample) if max(fpx[xx, 2][3], fpx[xx, 3][3]) > 18)
+                    bot_b = sum(1 for xx in range(0, cw, edge_sample) if max(fpx[xx, ch - 3][3], fpx[xx, ch - 4][3]) > 18)
+                    lft_b = sum(1 for yy in range(0, ch, edge_sample) if max(fpx[2, yy][3], fpx[3, yy][3]) > 18)
+                    rgt_b = sum(1 for yy in range(0, ch, edge_sample) if max(fpx[cw - 3, yy][3], fpx[cw - 4, yy][3]) > 18)
+                    if max(top_b, bot_b, lft_b, rgt_b) >= int((cw / float(edge_sample)) * 0.38):
+                        border_line_cells += 1
+                    c_zone = max(32, int(cw * 0.28))
+                    br_op = 0
+                    br_ring = 0
+                    for yy in range(ch - c_zone, ch - 4, edge_sample):
+                        for xx in range(cw - c_zone, cw - 4, edge_sample):
+                            if fpx[xx, yy][3] > 20:
+                                br_op += 1
+                    for xx in range(cw - c_zone - 4, cw - 2, edge_sample):
+                        if fpx[xx, ch - c_zone - 4][3] > 20:
+                            br_ring += 1
+                    for yy in range(ch - c_zone - 4, ch - 2, edge_sample):
+                        if fpx[cw - c_zone - 4, yy][3] > 20:
+                            br_ring += 1
+                    if br_op >= 10 and br_ring == 0:
+                        star_remnant_cells += 1
+                    # 2. Phát hiện rỗng sớm trước frame 12 + tính trọng tâm + nhiễu hạt màu
                     act = 0
                     tot = 0
                     wx_sum = 0.0
@@ -1193,12 +1396,19 @@ def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool =
                     for yy in range(0, ch, cell_step):
                         for xx in range(0, cw, cell_step):
                             tot += 1
-                            aa = fpx[xx, yy][3]
+                            rr, gg, bb, aa = fpx[xx, yy]
                             if aa > 24:
                                 act += 1
                                 wx_sum += xx * aa
                                 wy_sum += yy * aa
                                 w_sum += aa
+                                if aa > 180 and xx > cell_step and xx < cw - cell_step:
+                                    luma_p = 0.299 * rr + 0.587 * gg + 0.114 * bb
+                                    sat_p = max(rr, gg, bb) - min(rr, gg, bb)
+                                    if luma_p > 185.0 and sat_p > 75:
+                                        nb = fpx[xx - cell_step, yy]
+                                        if abs(sat_p - (max(nb[:3]) - min(nb[:3]))) > 65:
+                                            chromatic_speckles += 1
                     idx_f = r_i * cols + c_i
                     if idx_f <= 11 and (act / float(max(1, tot))) < 0.004:
                         premature_empty += 1
@@ -1242,6 +1452,9 @@ def audit_png(path: Path, cols: int = 1, rows: int = 1, allow_soft_alpha: bool =
     if check_continuity:
         res["black_box_cells"] = black_box_cells
         res["premature_empty"] = premature_empty
+        res["border_line_cells"] = border_line_cells
+        res["star_remnant_cells"] = star_remnant_cells
+        res["chromatic_speckles"] = chromatic_speckles
         res["max_centroid_shift"] = round(max_centroid_shift, 3)
     return res
 
@@ -1449,6 +1662,26 @@ def reprocess_normal_hd() -> dict[str, int]:
     return {"skills": updated_skills, "skipped_2048": skipped_2048, "flames": updated_flames}
 
 
+def restitch_all_hq() -> dict[str, Any]:
+    """Tái cắt ghép offline toàn bộ 142 job 2048x2048 từ hq_raw_v2, 171 milestone và 28 hào quang flame_*.png."""
+    queue_path = TOOLS_DIR / "_staging" / "hq_v2_queue.json"
+    if not queue_path.exists():
+        raise FileNotFoundError(f"Missing queue: {queue_path}")
+    q = json.loads(queue_path.read_text(encoding="utf-8"))
+    stitched_2048 = 0
+    for j in q.get("jobs", []):
+        parts = [PROJECT_DIR / j["phases"][str(k)]["raw_path"] for k in ("1", "2", "3", "4")]
+        if not all(p.exists() for p in parts):
+            continue
+        out_abs = PROJECT_DIR / j["out_rel"]
+        stitch_four_2x2_to_vfx_4x4(parts, out_abs, bg_mode="black", cell_px=WIDE_SKILL_CELL_PX, crisp_alpha=True, sharpen=True)
+        stitched_2048 += 1
+    ms_res = build_offline_milestones("")
+    reprocess_normal_hd()
+    print(f"[RestitchAllHQ] stitched_2048={stitched_2048} milestones={ms_res['built']} flames_1024=28")
+    return {"stitched_2048": stitched_2048, "milestones": ms_res["built"]}
+
+
 def verify_all(allow_partial_milestones: bool = False, allow_partial_hq: bool = True, check_continuity: bool = False) -> int:
     skills_raw = json.loads(SKILLS_JSON.read_text(encoding="utf-8"))["skills"]
     flames_raw = json.loads(FLAMES_JSON.read_text(encoding="utf-8"))["flames"]
@@ -1518,6 +1751,8 @@ def verify_all(allow_partial_milestones: bool = False, allow_partial_hq: bool = 
                         continuity_errs += 1
                         errors += 1
                     else:
+                        if check_continuity and (frep.get("border_line_cells", 0) > 0 or frep.get("star_remnant_cells", 0) > 0 or frep.get("chromatic_speckles", 0) > 8):
+                            print(f"[WARN] Quality check {fvfx.name}: borders={frep.get('border_line_cells')} stars={frep.get('star_remnant_cells')} speckles={frep.get('chromatic_speckles')}")
                         flame_hq_vfx_ok += 1
                 elif not allow_partial_hq:
                     print(f"[ERR] Bad flame skill VFX {fvfx.name} (expected 2048x2048): {frep}")
@@ -1558,12 +1793,15 @@ def verify_all(allow_partial_milestones: bool = False, allow_partial_hq: bool = 
                 print(f"[ERR] Continuity issue in {bp.name}: black_box={rep.get('black_box_cells')} empty={rep.get('premature_empty')}")
                 continuity_errs += 1
                 errors += 1
-            elif is_wide:
-                if rep["width"] == 2048:
-                    wide_2048_ok += 1
-                elif not allow_partial_hq:
-                    print(f"[ERR] Wide skill {bp.name} not 2048x2048 yet: {rep['width']}x{rep['height']}")
-                    errors += 1
+            else:
+                if check_continuity and (rep.get("border_line_cells", 0) > 0 or rep.get("star_remnant_cells", 0) > 0 or rep.get("chromatic_speckles", 0) > 8):
+                    print(f"[WARN] Quality check {bp.name}: borders={rep.get('border_line_cells')} stars={rep.get('star_remnant_cells')} speckles={rep.get('chromatic_speckles')}")
+                if is_wide:
+                    if rep["width"] == 2048:
+                        wide_2048_ok += 1
+                    elif not allow_partial_hq:
+                        print(f"[ERR] Wide skill {bp.name} not 2048x2048 yet: {rep['width']}x{rep['height']}")
+                        errors += 1
             checked_4x4 += 1
 
         for mlv in MILESTONE_LEVELS:
@@ -1605,6 +1843,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--init-state", action="store_true")
     ap.add_argument("--reprocess-normal-hd", action="store_true")
+    ap.add_argument("--restitch-all-hq", action="store_true")
     ap.add_argument("--mode", choices=["icon", "icon-grid", "vfx4x4", "stitch2x2", "player4x4"])
     ap.add_argument("--cols", type=int, default=3)
     ap.add_argument("--rows", type=int, default=3)
@@ -1640,6 +1879,10 @@ def main() -> int:
 
     if args.reprocess_normal_hd:
         reprocess_normal_hd()
+        return 0
+
+    if args.restitch_all_hq:
+        restitch_all_hq()
         return 0
 
     if args.build_offline_milestones:

@@ -14,6 +14,12 @@ uniform float turbulence : hint_range(0.0, 0.25) = 0.055;
 uniform vec2 scroll_dir = vec2(-1.0, -0.35);
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 
+varying vec4 v_vertex_color;
+
+void vertex() {
+	v_vertex_color = COLOR;
+}
+
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
 	p += dot(p, p + 45.32);
@@ -54,7 +60,7 @@ void fragment() {
 	// Dissolve mượt từ viền ngoài vào tâm lửa (đảm bảo tan sạch hoàn toàn khi dissolve = 1.0)
 	float dissolve_edge = dissolve * 1.25;
 	float dissolve_mask = smoothstep(dissolve_edge, dissolve_edge + 0.26, tex.a * (0.55 + 0.65 * n1));
-	float final_a = tex.a * COLOR.a * dissolve_mask;
+	float final_a = tex.a * v_vertex_color.a * dissolve_mask;
 
 	vec3 mapped;
 	if (lum > 0.64) {
@@ -67,6 +73,6 @@ void fragment() {
 
 	// Quầng sáng nhẹ ở lõi trắng nóng để Additive Blend rực mà không bị bệt phẳng
 	float hot_core = smoothstep(0.76, 1.0, lum) * 0.32;
-	vec3 final_rgb = (mapped + core_color.rgb * hot_core) * intensity;
+	vec3 final_rgb = (mapped + core_color.rgb * hot_core) * intensity * v_vertex_color.rgb;
 	COLOR = vec4(final_rgb, final_a);
 }

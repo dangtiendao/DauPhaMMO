@@ -13,6 +13,12 @@ uniform float wave_amp : hint_range(0.0, 0.08) = 0.022;
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 uniform float pulse_amp : hint_range(0.0, 0.5) = 0.14;
 
+varying vec4 v_vertex_color;
+
+void vertex() {
+	v_vertex_color = COLOR;
+}
+
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
 	p += dot(p, p + 34.53);
@@ -60,5 +66,5 @@ void fragment() {
 	}
 	col += core_color.rgb * (burn_rim * 0.85 + smoothstep(0.78, 1.0, lum) * 0.28);
 
-	COLOR = vec4(col * intensity * pulse, tex.a * COLOR.a * dmask);
+	COLOR = vec4(col * intensity * pulse * v_vertex_color.rgb, tex.a * v_vertex_color.a * dmask);
 }

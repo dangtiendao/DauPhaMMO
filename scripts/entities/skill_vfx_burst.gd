@@ -170,11 +170,23 @@ func _setup_shader_sprite() -> void:
 			sp_sk.centered = true
 			sp_sk.z_index = 2
 			sp_sk.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			var directional_mode: bool = vfx_mode in [
-				"flame_wave", "flame_dash", "thunder_blink", "ice_dragon_lance",
-				"wind_blade_wave", "poison_needles", "eternal_ruler_cleave", "toai_thach", "bat_cuc_bang"
-			]
-			sp_sk.rotation = aim_angle if directional_mode else 0.0
+			var directional_mode: bool = (vfx_mode in [
+				"flame_wave", "flame_dash", "ice_dragon_lance",
+				"wind_blade_wave", "poison_needles", "eternal_ruler_cleave", "bat_cuc_bang"
+			]) or (skill_id == "fskill_di_hoa_12_cuu_long")
+			var flip_lr_upright: bool = (vfx_mode in ["toai_thach", "thunder_blink"])
+			if directional_mode:
+				sp_sk.rotation = aim_angle
+				sp_sk.flip_h = false
+				sp_sk.flip_v = (cos(aim_angle) < 0.0)
+			elif flip_lr_upright:
+				sp_sk.rotation = 0.0
+				sp_sk.flip_h = (cos(aim_angle) < 0.0)
+				sp_sk.flip_v = false
+			else:
+				sp_sk.rotation = 0.0
+				sp_sk.flip_h = false
+				sp_sk.flip_v = false
 			var frame_px: float = maxf(64.0, float(skill_tex.get_width()) / 4.0)
 			var desired_scale: float = maxf(0.85, (radius_px * 2.05) / frame_px)
 			_shader_base_scale = (desired_scale * 0.25) if use_blend_shader else desired_scale
@@ -184,14 +196,9 @@ func _setup_shader_sprite() -> void:
 			_shader_sprite = sp_sk
 			_shader_mat = crisp_mat
 			_shader_kind = "custom_4x4"
-			var domain_spin: bool = (not directional_mode) and (vfx_mode in [
-				"flame_plaza_seal", "purifying_lotus_array", "glazed_lotus_vortex",
-				"reincarnation_fire_disc", "glacier_domain", "wind_cyclone_zone",
-				"poison_fog_zone", "wood_thorn_domain", "flame_lava_lotus_zone",
-				"flame_emperor_domain", "flame_blackhole_drain", "flame_yinyang_pull",
-				"flame_slow_cloud"
-			] or skill_id.begins_with("fskill_di_hoa_0"))
-			_shader_spin_speed = (0.35 if domain_spin else 0.0) * (1.0 if flip_dir >= 0.0 else -1.0)
+			# Mọi sheet 4x4 đều đã khóa góc nhìn 2.5D / 35° & tự xoay chuyển động bên trong 16 frame,
+			# tuyệt đối không xoay node Sprite2D để tránh làm lật nghiêng trụ/hoa sen/vòng trận như bánh xe.
+			_shader_spin_speed = 0.0
 			if not skill_id.begins_with("fskill_"):
 				_attach_canon_flame_overlay()
 			return
@@ -317,14 +324,15 @@ func _compute_lifecycle_envelope() -> Dictionary:
 	if elapsed < sustain_end:
 		var s_t: float = elapsed - intro_dur
 		var loop_fps: float = 7.5
-		var phase: float = fposmod(s_t * loop_fps, 4.0)
+		var rem_sus: float = sustain_end - elapsed
+		# Khóa fa_l tại mốc 0.12s cuối Sustain để nối mượt sang Frame 12 không bị nhảy pop
+		var eff_s_t: float = minf(s_t, maxf(0.0, (sustain_end - intro_dur) - 0.12))
+		var phase: float = fposmod(eff_s_t * loop_fps, 4.0)
 		var idx0: int = int(floor(phase)) % 4
 		var idx1: int = (idx0 + 1) % 4
 		var fa_l: int = 8 + idx0
 		var fb_l: int = 8 + idx1
 		var bl_l: float = clampf(phase - floor(phase), 0.0, 1.0)
-		# Nhịp kết nối mượt 100ms cuối Sustain về Frame 12 để tránh khựng sang Outro
-		var rem_sus: float = sustain_end - elapsed
 		if rem_sus < 0.12:
 			fb_l = 12
 			bl_l = clampf(1.0 - rem_sus / 0.12, 0.0, 1.0)

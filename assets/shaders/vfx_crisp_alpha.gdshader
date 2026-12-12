@@ -16,6 +16,12 @@ uniform float frame_a = 0.0;
 uniform float frame_b = 0.0;
 uniform float frame_blend : hint_range(0.0, 1.0) = 0.0;
 
+varying vec4 v_vertex_color;
+
+void vertex() {
+	v_vertex_color = COLOR;
+}
+
 vec2 _cell_uv(vec2 local_uv, float f_idx) {
 	float cols = max(1.0, sheet_cols);
 	float rows = max(1.0, sheet_rows);
@@ -69,7 +75,7 @@ void fragment() {
 		float rim_band = smoothstep(0.08, 0.42, c.a) * (1.0 - smoothstep(0.55, 0.92, c.a));
 		boosted = mix(boosted, boosted + tier_rim_color.rgb * 0.65, rim_band * tier_rim_strength);
 
-		float final_a = smoothstep(alpha_cutoff, alpha_cutoff + 0.10, c.a) * COLOR.a;
-		COLOR = vec4(boosted * COLOR.rgb, final_a);
+		float final_a = smoothstep(alpha_cutoff, alpha_cutoff + 0.10, c.a) * v_vertex_color.a;
+		COLOR = vec4(boosted * v_vertex_color.rgb, final_a);
 	}
 }
